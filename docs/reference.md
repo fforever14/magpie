@@ -3599,7 +3599,8 @@ computer too: a request without a key is refused 401 even on loopback, a
 browser page or app the gateway otherwise lets in there (Origin `null`, an
 app's scheme, a `*.localhost` page) included; a read-only key 403
 `gateway_key_read_only`; a key held to a budget, models or accounts 403
-`gateway_key_held`, whether or not it is told quotas. The account is
+`gateway_key_held`, whether or not it is told quotas, and so is a
+short-lived key, held to anything or not. The account is
 always named (400 without `user`). A second ask for the same account
 while one is out is answered 409. Another magpie's Codex card uses this,
 and so can an app reading `/v1/magpie/quotas/cards`, such as a DSH
