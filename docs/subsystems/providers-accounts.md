@@ -308,11 +308,11 @@ A provider being added is tested before its Save (star_flow_ai on X: a model cou
 ## Remote magpie
 
 The `remote-magpie` preset is of its own kind, `KindRemote` (`remote`), not
-a relay. The slim build removes its preset entry and GUI surface: the Add
-catalog offers only kept vendors, relays and `KindLocal` (`provider.InAddCatalog`
-and `addcatalog.js` leave out `KindRemote`), and the provider plumbing,
-`RemoteMagpiePreset` and `KindRemote` remain for a provider already saved with
-that preset, which still resolves and serves.
+a relay. The slim build removes its management surface and Add entry, not
+the provider plumbing: the Add catalog offers only kept vendors, relays and
+`KindLocal` (`provider.InAddCatalog` and `addcatalog.js` leave out
+`KindRemote`), while the runtime preset and provider tables remain so an
+existing saved provider still resolves, opens and serves.
 
 A remote magpie's list is followed in the background (`KeepRemoteListsFollowed`), as a plugin's and any list on a schedule are (`ListFollowed`),
 so an editor can be open when it drops a pick, a routing group or provider

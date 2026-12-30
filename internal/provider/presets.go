@@ -15,8 +15,8 @@ const (
 	KindVendor Kind = "vendor" // the model's own maker
 	KindRelay  Kind = "relay"  // an aggregator / API relay reselling many vendors
 	KindLocal  Kind = "local"  // something running on this machine
-	// KindRemote is another computer's magpie: kept for a provider saved
-	// with RemoteMagpiePreset, and not offered by the slim Add catalog
+	// KindRemote is another computer's magpie: kept in the runtime preset
+	// table for saved providers, but the slim Add catalog does not offer it
 	KindRemote Kind = "remote"
 )
 
@@ -1066,6 +1066,15 @@ var presets = []PresetDef{
 	{ID: MagnitudePreset, Name: "Magnitude", Icon: "magnitude", Kind: KindLocal, NoKey: true,
 		Chat: "http://localhost:10100/inference/v1", Anthropic: "http://localhost:10100/inference/anthropic",
 		Note: "local server, port 10100 by default", Website: "https://github.com/magnitudedev/magnitude"},
+
+	// another computer's magpie, shared on its network (remote_magpie.go):
+	// its providers, routing groups and usage stay there, each request
+	// goes on in the API the agent spoke
+	{ID: RemoteMagpiePreset, Name: "Remote magpie", Icon: "magpie", Kind: KindRemote,
+		Note:           "another computer's magpie, shared on its network",
+		Endpoint:       "http://192.168.1.20:3425",
+		EndpointHint:   "The address and API key the other computer's magpie shows in Settings › Network and sharing, under Share on local network. Its models and routing groups are listed here; each request goes on in the API the agent spoke.",
+		EndpointNeeded: "The other magpie's address is needed"},
 }
 
 func bedrockChat(region string) string {
