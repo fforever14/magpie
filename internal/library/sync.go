@@ -755,10 +755,6 @@ type AgentView struct {
 	// are still on disk ("skills", "mcp", "hooks", "env"): the rows of
 	// those list it, and no other (withGone in client.js)
 	Holds []string `json:"holds,omitempty"`
-	// Remote: not on this computer, and connected to the MCP router at its
-	// own address from another one (remote_agents.go): it is given the
-	// router's servers alone, and magpie writes nothing for it
-	Remote bool `json:"remote,omitempty"`
 	// Asleep is the WSL distro, not running now, the agent is in: it is
 	// listed by what magpie last knew of it (wsl_asleep.go), and a change
 	// for it is written there when the distro next runs. Unseen: magpie
@@ -1164,8 +1160,6 @@ func readView(problems []Problem, kind readKind) (*View, error) {
 			v.Agents = append(v.Agents, av)
 		}
 	}
-	// an agent on another computer using the router (remote_agents.go)
-	v.Agents = append(v.Agents, l.remoteViews(v.Agents)...)
 	// an agent on another computer syncing this library (elsewhere.go)
 	v.Agents = append(v.Agents, l.elsewhereViews(v.Agents)...)
 	of := func(what string) map[string]string {
@@ -1372,7 +1366,6 @@ type reach struct {
 	// (elsewhere.go), in shapes: a server kept to this one (Local) never
 	// reaches them
 	away     map[string]bool
-	remote   []string
 	order    []string // every agent it knows, as found
 	hub      bool
 	hubReady map[string]bool
@@ -1409,9 +1402,8 @@ func reachNow(l *Library) reach {
 			}
 		}
 	}
-	remotes := l.remotes()
 	for _, a := range awayAgents(func(id string) bool {
-		return r.mcp[id] != nil || r.shapes[id] != nil || slices.Contains(remotes, id)
+		return r.mcp[id] != nil || r.shapes[id] != nil
 	}) {
 		id := a.ID
 		r.shapes[id] = a.Shape
@@ -1421,12 +1413,6 @@ func reachNow(l *Library) reach {
 			r.hubReady[id] = l.server(HubEntry) == nil
 		}
 	}
-	for _, id := range remotes {
-		if r.mcp[id] == nil && r.shapes[id] == nil {
-			r.remote = append(r.remote, id)
-			r.order = append(r.order, id)
-		}
-	}
 	return r
 }
 
@@ -1434,8 +1420,7 @@ func (r reach) takes(a string, s *Server) bool {
 	if r.away[a] && s.Local {
 		return false
 	}
-	if r.mcp[a] != nil && r.mcp[a].supports(s) == nil || r.shapes[a] != nil && r.shapes[a].reaches(s) ||
-		slices.Contains(r.remote, a) && inHub(s, a) {
+	if r.mcp[a] != nil && r.mcp[a].supports(s) == nil || r.shapes[a] != nil && r.shapes[a].reaches(s) {
 		return true
 	}
 	// The router dials the server and expands its references in memory,

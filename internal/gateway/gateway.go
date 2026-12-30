@@ -1565,13 +1565,10 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("POST /v1/magpie/usage/requests", s.usageIngest)
 	mux.HandleFunc("GET /v1/magpie/quotas/history", s.quotasHistory)
 	mux.HandleFunc("GET "+provider.RemoteCardsPath, s.quotaCards)
-	mux.HandleFunc("GET "+provider.RemoteLibraryPath, s.sharedLibrary)
 	mux.HandleFunc("GET "+SkillsArchivePath, s.skillsArchive)
 	mux.HandleFunc("GET "+SkillsPullPath, s.skillsPull)
 	mux.HandleFunc("GET "+update.UpstreamPath+"{sum}", s.updateFile)
-	mux.HandleFunc("GET "+provider.RemoteAgentModelsPath, s.sharedAgentModels)
 	mux.HandleFunc("POST "+AgentConfigPath, s.agentConfig)
-	mux.HandleFunc("POST "+provider.RemoteAgentReportPath, s.agentReport)
 	mux.HandleFunc("POST "+provider.RemoteRefreshPath, s.quotaCardsRefresh)
 	mux.HandleFunc("POST "+provider.RemoteCodexResetPath, s.codexReset)
 	mux.HandleFunc("GET /v1/magpie/route", s.sessionRoute)
@@ -1855,54 +1852,6 @@ func (s *Server) quotaCards(w http.ResponseWriter, r *http.Request) {
 	writeCards(w, r, scope)
 }
 
-// SharedLibrary is the Library as another magpie is told it (JSON), set
-// by the app: the gateway doesn't know the library package.
-var SharedLibrary func() ([]byte, error)
-
-// sharedLibrary tells another magpie that has this one as its provider
-// the skills and prompts of the Library, to use them as its own (KoiLx0
-// on X). Only to this computer and to a full-access key of a magpie
-// shared on the local network: a key held to models, a budget or
-// accounts is the user's limit on what that caller may use, and so is one
-// held to some MCP servers, which get_skill gives none of it either
-// (hubSkillsHeldMCP).
-func (s *Server) sharedLibrary(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, "magpie's Library is told to another machine only when magpie is shared on the local network (Settings → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
-		return
-	}
-	who := access.Caller(r.Context())
-	if heldKey(who) {
-		refuseHeld(w, r, heldQuotasOff)
-		return
-	}
-	if who.MCPHeld() {
-		writeError(w, provider.Chat, http.StatusForbidden, "this gateway key is held to some MCP servers, so it is told nothing of magpie's Library. A key that may use every MCP server (the key's ··· › MCP servers in magpie's gateway keys) is told it")
-		return
-	}
-	if SharedLibrary == nil {
-		writeError(w, provider.Chat, http.StatusNotFound, "this magpie has no Library to tell")
-		return
-	}
-	b, err := SharedLibrary()
-	if err != nil {
-		writeError(w, provider.Chat, http.StatusInternalServerError, "reading the Library: "+err.Error())
-		return
-	}
-	// tagged, so a magpie reading it every minute gets a 304 while it is
-	// the same (frankittee on Discord, library.keepBorrowed)
-	sum := sha256.Sum256(b)
-	tag := `"` + hex.EncodeToString(sum[:16]) + `"`
-	w.Header().Set("ETag", tag)
-	w.Header().Set("Cache-Control", "no-store")
-	if etagMatches(r.Header.Get("If-None-Match"), tag) {
-		w.WriteHeader(http.StatusNotModified)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.Write(b)
-}
-
 // etagMatches is whether an If-None-Match header names tag, weak or not.
 func etagMatches(header, tag string) bool {
 	for _, t := range strings.Split(header, ",") {
@@ -1911,39 +1860,6 @@ func etagMatches(header, tag string) bool {
 		}
 	}
 	return false
-}
-
-// SharedAgentModels is the models this magpie's agents are on as another
-// magpie is told them (JSON, provider.AgentModels), set by the agent
-// package: the gateway doesn't read agents' configs.
-var SharedAgentModels func() ([]byte, error)
-
-// sharedAgentModels tells another magpie that has this one as its
-// provider the models this computer's agents are on, so its own agents
-// start on them and follow a change made here (KoiLx0 on X). Asked as the
-// Library is: this computer, or a full-access key of a magpie shared on
-// the local network.
-func (s *Server) sharedAgentModels(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, "magpie's agent models are told to another machine only when magpie is shared on the local network (Settings → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
-		return
-	}
-	if heldKey(access.Caller(r.Context())) {
-		refuseHeld(w, r, heldQuotasOff)
-		return
-	}
-	if SharedAgentModels == nil {
-		writeError(w, provider.Chat, http.StatusNotFound, "this magpie has no agents to tell")
-		return
-	}
-	b, err := SharedAgentModels()
-	if err != nil {
-		writeError(w, provider.Chat, http.StatusInternalServerError, "reading the agents' models: "+err.Error())
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	w.Write(b)
 }
 
 // remoteRefreshes is when another magpie last had each card read again

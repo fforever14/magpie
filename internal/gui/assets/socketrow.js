@@ -12,7 +12,6 @@ window.socketRow = function ({ p, pr, draft, at, socketable: can = () => !!p?.ta
   const MODES = ["", "auto", "on", "off"];
   const socketable = () => !["google-vertex", "mistral"].includes(p?.preset || pr?.id) && can();
   const def = () => {
-    if ((p?.preset || pr?.id) === "remote-magpie") return false;
     if (p?.account) return p.socketDefault ?? !!p.takesSocket;
     return /^\s*https:\/\/api\.openai\.com(?:[:/?#]|\s*$)/i.test(addressOf("responses"));
   };

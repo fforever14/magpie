@@ -163,9 +163,6 @@ func (r reach) seesEvery(s *Server) bool {
 		if !inHub(s, a) || r.away[a] {
 			return false
 		}
-		if slices.Contains(r.remote, a) {
-			continue
-		}
 		if ready, ok := r.hubReady[a]; !ok || !ready {
 			return false
 		}

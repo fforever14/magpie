@@ -12,6 +12,7 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"os"
+	"os/user"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -175,4 +176,17 @@ func codexRulesDropMagpie(raw []byte, user, workspace, own string, now time.Time
 	set, _ := config["model_provider"].(string)
 	first, _ := allowed[0].(string)
 	return cmp.Or(own, set, pin, first) == "openai" && cmp.Or(pin, "openai") == "openai"
+}
+
+// osUser is the account magpie runs as, without a Windows domain.
+func osUser() string {
+	u, err := user.Current()
+	if err != nil {
+		return ""
+	}
+	name := u.Username
+	if i := strings.LastIndexAny(name, `\/`); i >= 0 {
+		name = name[i+1:]
+	}
+	return name
 }

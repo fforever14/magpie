@@ -626,10 +626,8 @@ func daemonRun(args []string) error {
 	if web == "" {
 		return serve()
 	}
-	// the models a Remote magpie's agents are on, as the app follows them
-	go agent.KeepFollowingRemote(context.Background(), 30*time.Second)
-	// and a Remote magpie's skills and prompts (frankittee)
-	go library.KeepBorrowing(context.Background(), 30*time.Second)
+	// the day's-due memory publish, as the app's backend runs it
+	go library.KeepPublishedMemory(context.Background(), 30*time.Second)
 	w, err := gui.StartWeb(web, version)
 	if err != nil {
 		return err

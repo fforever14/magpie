@@ -13,14 +13,20 @@ import (
 // made for them. Whether the router is on, and who is given them, is the
 // gateway's (remoteSkillsFor): the pull script is given them with it off.
 
+// maxSharedFile and maxSharedAll cap how much one skill's files and all
+// of them together may take, read whole into the answer.
+const (
+	maxSharedFile = 8 << 20
+	maxSharedAll  = 24 << 20
+)
+
 // remoteSkill says whether the agent agentID on another computer is given
 // s: for "" (the address any app is given) every skill on here; for an
 // agent, one ticked for it, or ticked for no agent at all (a magpie in
 // Docker ticks none: it has no agent to tick), but for one kept for
-// projects alone, only an agent its project gives it to. One taken from another
-// magpie (Borrow) isn't passed on, as Shared leaves it out.
+// projects alone, only an agent its project gives it to.
 func (l *Library) remoteSkill(s *Skill, agentID string) bool {
-	if s == nil || s.OffHere || s.Dangling || l.borrowedSkill(s.Name) {
+	if s == nil || s.OffHere || s.Dangling {
 		return false
 	}
 	id, _, _ := strings.Cut(agentID, gateway.HubProjectSep)

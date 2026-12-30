@@ -393,11 +393,8 @@ dee@example.com`); otherwise it appears as **account not recorded**, never
 inferred from today's sign-in.
 
 One magpie can serve several computers (an office one, a personal one):
-share it on the network (Settings → Network and sharing → Share on local network), and on each
-other computer add it as a **Remote magpie** — in the app's Add sheet, under
-its own heading, Another computer's magpie, after On this machine; in the
-app's Providers page, Add provider › Another computer's magpie, with its
-address and key.
+share it on the network (Settings → Network and sharing → Share on local network), and give each
+client a named gateway key.
 Each computer's own magpie still wires its agents, while the providers,
 routing groups (`office/group/…`) and usage are the shared one's. A request
 goes on in the API the agent spoke — Anthropic Messages, Responses, Chat
@@ -671,13 +668,7 @@ it see quotas and the status line) and, while that is on,
 `quotaProviders` (the providers whose cards it is told); `limited` stays
 about its budget alone. A key that may use all of magpie (no budget,
 models, accounts or MCP servers, not read-only, issued or expiring, no
-cap on requests at once) is told `full: true`; a magpie that adds this
-one as a Remote magpie with such a key takes its MCP servers, skills and
-prompts at once. A magpie that has this
-one as a Remote magpie provider shows each of its keys' limits on its
-Usage page this way (#1547), including model-scoped limits with their
-models in the window's name, and marks the whole key used up only when a
-whole-key limit is spent (#10867). Requests from
+cap on requests at once) is told `full: true`. Requests from
 this computer that send no gateway key are not limited; a gateway key used
 from this computer is.
 
@@ -1082,9 +1073,9 @@ computer, and a WSL distro's agent with its key, are answered as before,
 over plain `http://127.0.0.1` too. A page open from another computer can't
 turn it on without a certificate, nor revoke or reissue its own.
 
-On the other computer, give a Remote magpie (or any provider of your own at
+On the other computer, give a provider of your own at
 an `https://` address, such as one behind an Nginx that checks client
-certificates) the three files under Advanced → Client certificate. They are
+certificates, the three files under Advanced → Client certificate. They are
 shown only to that provider's own host. curl takes them as `--cert
 client.pem --key client-key.pem --cacert ca.pem`. Not covered yet: a proxy
 or tunnel in front of magpie can't pass a certificate on, so with mTLS on
@@ -1094,7 +1085,7 @@ gateway calls on under mTLS (call the gateway's own port); there is no
 `.p12` for a browser yet (`openssl pkcs12 -export -in client.pem -inkey
 client-key.pem -out laptop.p12` makes one).
 
-**A self-signed certificate.** A Remote magpie, a provider of your own,
+**A self-signed certificate.** A provider of your own,
 or a preset pointed at a server of yours (Ollama or LM Studio on another
 computer behind `https://`), on a domain whose certificate this computer
 doesn't trust, such as a self-signed one, or one macOS calls "not
@@ -3614,29 +3605,6 @@ while one is out is answered 409. Another magpie's Codex card uses this,
 and so can an app reading `/v1/magpie/quotas/cards`, such as a DSH
 provider plugin, with a key of full access.
 
-When magpie updates, every Remote magpie it uses that runs an older
-release is asked to update too: `POST /v1/magpie/update?version=<v>`,
-sent with the provider's key a little after start and every hour, at most
-once in six hours for a version. Nothing is set up for it. This build
-puts no update in from the official releases, so the remote answers `off`
-whatever is asked — `current`, `off` (automatic updates or downloads are
-off there), or `unsupported`, always `off` in this build — with `why`
-`container`, `package` (with `manager` and `command`), `not-writable` or
-`source`. The provider's row says what came of it. With
-automatic updates off here, or a build that isn't a release, nothing is
-asked. Like the Codex reset, it takes an enabled gateway key with full
-access, from this computer too, and never answers a browser page: a
-read-only key is refused 403 `gateway_key_read_only` and a held key 403
-`gateway_key_held`.
-
-A Remote magpie can also be pushed its update from here, for a computer
-whose own link to GitHub is poor: a saved Remote magpie's editor shows
-Update, with the version it runs and the one out, and Push update, while
-it is behind. The push answers `off` in this build: nothing is
-downloaded, nothing restarts, and the editor says why. It
-takes the same key as the ask above. A container, a package manager's
-copy, a folder it can't write and a build from source take no push.
-
 An app of your own can read the Usage page's numbers too.
 `GET /v1/magpie/usage?period=<period>` is the gateway summary,
 the same JSON as the window's `/api/usage` (`path` is left out for another
@@ -3691,18 +3659,6 @@ only with a gateway key. A key held to a budget, to some models or to some
 accounts is told its own calls alone: `/v1/magpie/usage` refuses it with a
 403, and `/v1/magpie/usage/requests` keeps only its rows, filter lists and
 share of the split by key.
-
-A key can let the magpie on another computer show this one's usage (#6211):
-**This computer's usage** in the key's menu, under **Advanced**, or
-`magpie gateway-key usage <id> on` (`off` again, or no argument to see
-which). It is off until its owner turns it on, and a sync or a restore never
-does. A read-only or short-lived key, the sharing key and the Magpie Browser
-extension's can't have it. The computer that has this magpie as a **Remote magpie** with that key then
-lists it in **Usage** › **Requests** among the computers, with its requests
-in the totals, and reads them only while that page is open; when this
-computer is off, the last ones read stay, with the time they are from. A
-request the other computer sent through this one is in both logs and counts
-once, as the other computer's.
 
 What it reads is `GET /v1/magpie/usage/days?from=&to=` (`YYYY-MM-DD`; the
 last 31 days with neither, 90 days back at most): this computer's id and

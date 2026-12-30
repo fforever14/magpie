@@ -94,10 +94,10 @@ func webCmd(args []string) error {
 		w.Close()
 	})()
 	if w.ServesGateway() {
-		// a Remote magpie's skills and prompts, as the app's KeepLinked
-		// reads them (frankittee); another magpie serving the gateway
-		// (the app, the service) reads them itself
-		go library.KeepBorrowing(context.Background(), 30*time.Second)
+		// the day's-due memory publish, as the app's backend runs it;
+		// another magpie serving the gateway (the app, the service) runs
+		// it itself
+		go library.KeepPublishedMemory(context.Background(), 30*time.Second)
 	} else {
 		// another magpie has the gateway (the service, magpie serve, the
 		// app): this page shows its settings and accounts, read from the

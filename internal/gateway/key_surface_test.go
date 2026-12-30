@@ -27,9 +27,6 @@ var keySurfaceNeither = []string{
 	"GET " + SkillsArchivePath, "GET " + SkillsPullPath,
 	// a run on a visitor's comment, by its own secret, never with a key
 	"POST " + visitorRunPath + "{run}/v1/messages", visitorRunPath + "{run}/mcp",
-	// another computer's magpie telling its agents and their models: it
-	// uses no model and is told nothing back (agent_reports.go)
-	"POST " + provider.RemoteAgentReportPath,
 	// a release's file for another magpie's update (update_files.go)
 	"GET " + update.UpstreamPath + "{sum}",
 	// pages and files answered without a key, joins and proofs

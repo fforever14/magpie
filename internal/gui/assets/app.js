@@ -2814,7 +2814,6 @@ function paintUpdateAll(fresh = false) {
 // Update all updates every agent behind in turn (updateAllNow, in
 // agentsupdateall.js, loaded when it is clicked)
 const updateAllCLIs = () => import("./agentsupdateall.js").then(() => updateAllNow(), statusErr);
-
 // ---------- installing the agents not here (#727) ----------
 // Under the list, the agents magpie knows that aren't on this machine, each
 // with its vendor's install commands to copy into a terminal: the vendor's
@@ -9195,8 +9194,7 @@ function drawEditor(p, presetID) {
   }
 
   let name, url;
-  const remoteNew = isNew && pr?.id === "remote-magpie";
-  if (another && !remoteNew) {
+  if (another) {
     name = input(draft.name === pr.name ? "" : draft.name, t("e.g. {name} · Work", { name: pr.name }));
     const hint = el("div", "hint");
     const idHint = () => { hint.textContent = t("id {id} — a number is added if it is taken", { id: draft.id }); };
@@ -9642,28 +9640,6 @@ function drawEditor(p, presetID) {
     ed.append(...field(t("API key"), keyBox, isNew ? t("Kept in ~/.config/magpie/providers.json, readable by you alone. Nothing is read from your shell.") : ""));
   }
 
-  // blank, the preset's (treeman_26897)
-  if (remoteNew) {
-    const idIn = input("", pr.id);
-    name = input("", pr.name);
-    name.className = "provider-name";
-    idIn.className = "provider-id";
-    name.oninput = idIn.oninput = () => { draft.name = name.value.trim() || pr.name; draft.id = slug(idIn.value) || slug(name.value) || pr.id; idIn.placeholder = draft.id; };
-    name.onkeydown = idIn.onkeydown = key.onkeydown;
-    ed.append(...field(t("Name"), name), ...field(t("ID"), idIn));
-  }
-  // a Remote magpie's switches, Model names, and a saved one's Update
-  // (remotemagpie.js). Its switches are in the draft from the start (a new
-  // one's Library ticks stay unset, sent only when changed), though
-  // remotemagpie.js draws them once it loads: put there after the editor
-  // took its baseline, they read as a change and leaving asked Discard (as
-  // concurrencyDraft's rates did)
-  if ((p?.preset || pr?.id) === "remote-magpie") {
-    if (!p?.account) for (const k of [...(p ? ["libraryMCP", "libraryShared"] : []), "connectAgents", "reportAgents"]) draft[k] ??= !!p?.[k];
-    const at = ed.appendChild(new Comment()), d = draft;
-    import("./remotemagpie.js").then(() => remoteMagpieRows(p, at, () => draft === d && at.isConnected), statusErr);
-  }
-
   // A user-defined provider can have its own picture; presets keep theirs.
   if (custom) ed.append(...field(t("Icon"), iconPicker(ed), ""));
 
@@ -9737,9 +9713,7 @@ function drawEditor(p, presetID) {
   const addressOf = (k) => (draft[k] ?? (isNew && pr ? pr[k] : "")) || "";
   // every address it is asked at (provider.UncheckedHosts)
   const addresses = () => [...["chat", "responses", "anthropic", "gemini", "decide", "decisions"].map(addressOf), draft.mediaURL ?? p?.mediaURL, ...draft.addresses || []];
-  // another magpie masks by its own Settings (CrazyMouse_TT on X)
-  const remote = (p?.preset || pr?.id) === "remote-magpie";
-  advIn.append(...unmaskRow(t(remote ? "The other magpie gets requests as written and masks them by its own Settings › Privacy & Security. Off, they are masked here first." : "For a model running on this computer or your local network: secrets, personal data and your masked words go to it as written. Leave it off for a local relay or proxy that passes requests on to a vendor."), () => remote ? [] : addresses()));
+  advIn.append(...unmaskRow(t("For a model running on this computer or your local network: secrets, personal data and your masked words go to it as written. Leave it off for a local relay or proxy that passes requests on to a vendor."), () => addresses()));
 
   // a user's provider whose certificate nothing trusts (#2383, provider.TakesInsecureTLS)
   const tlsTakes = () => custom && (!p || !!p.takesInsecureTLS);
@@ -9977,7 +9951,7 @@ function drawEditor(p, presetID) {
   }
 
   // Jev's endpoint may be its gateway's own (Cloudflare's …/ai/run)
-  if (decides && !custom && (p?.preset || pr?.id) !== "remote-magpie") {
+  if (decides && !custom) {
     if (draft.decide === undefined) draft.decide = p?.decide || pr?.decide || "";
     const du = input((address && movedURLs(draft)?.decide) || draft.decide, pr?.decide || "https://…", "url");
     du.classList.add("decide-url");
@@ -10158,7 +10132,7 @@ function drawEditor(p, presetID) {
     if (p?.takesListOff) body.listOff = !!draft.listOff;
     if (p) { body.match = draft.match; body.fallback = draft.fallback; body.unlisted = draft.unlisted; body.hideGrouped = draft.hideGrouped; Object.assign(body, self.mediaHidden?.(draft)); body.noModels = noneChosen(); body.bestInFamily = bestChosen(); body.freeOnly = freeChosen(); Object.assign(body, awayDropped(p)); body.modelPrefs = modelPrefsOfDraft(); Object.assign(body, routingOfDraft(p)); }
     body.searches = !!draft.searches && searchable();
-    for (const k of ["libraryMCP", "libraryShared", "connectAgents", "reportAgents", "mediaURL", "mediaAPI", "quotaGroups", "balanceEvery", "streamOff", "streamOnly", "replayReasoning"]) if (draft[k] != null) body[k] = draft[k];
+    for (const k of ["mediaURL", "mediaAPI", "quotaGroups", "balanceEvery", "streamOff", "streamOnly", "replayReasoning"]) if (draft[k] != null) body[k] = draft[k];
     body.pinUpstream = !!draft.pinUpstream;
     if (twoKeyHeaders()) body.authHeader = draft.authHeader || "";
     body.unredacted = !!draft.unredacted;
@@ -10171,7 +10145,6 @@ function drawEditor(p, presetID) {
     if (socketable()) body.socket = draft.socket || "";
     if (restOff) limitRestBody(body, draft);
     body.noBalanceProbe = !!draft.noBalanceProbe;
-    if ((p?.preset || pr?.id) === "remote-magpie") body.upstreamProviders = !!draft.upstreamProviders;
     // a vendor's own rows send theirs (vendorrows.js, imported when the
     // editor drew them); not loaded, the server keeps what was saved
     window.vendorBody?.(body, draft, p);
@@ -10987,7 +10960,7 @@ function renderModels(p) {
   // in family: m.best, 48 of them; Free only: every free one, uncut, as
   // another magpie's are; else the first 24, but for those magpie found
   // for Bedrock)
-  const dashed = () => p.models.filter((m) => !noAPI(m) && (draft.free ? listsFree(m) : draft.best ? m.best : !m.found)).slice(0, draft.free || p.preset === "remote-magpie" ? 1e9 : draft.best ? 48 : 24).map((m) => m.id);
+  const dashed = () => p.models.filter((m) => !noAPI(m) && (draft.free ? listsFree(m) : draft.best ? m.best : !m.found)).slice(0, draft.free ? 1e9 : draft.best ? 48 : 24).map((m) => m.id);
   const noAPI = (m) => {
     const set = draft.modelPrefs?.[m.id]?.api;
     if (set === "decide") return false;
@@ -16743,7 +16716,7 @@ function renderPanelUse() {
   // the computers whose usage sync shares (#542): none, and it isn't there
   const comp = el("button", "sess-pick");
   comp.type = "button";
-  const copts = computerOpts(l?.computers, l?.remotes);
+  const copts = computerOpts(l?.computers);
   if (panelUseComputer && l && !copts.some((o) => o.v === panelUseComputer)) panelUseComputer = "";
   sessPick(comp, "All computers", panelUseComputer, copts, "Computer", (id) => { panelUseComputer = id; renderPanelUse(); loadPanelUse().catch(() => {}); });
   const open = el("button", "text", t("Open Usage"));
@@ -18175,16 +18148,14 @@ function quotaWindows(sub) {
 
 // computerOpts are the Computer filter's choices: this computer, the others
 // together, and each other one, as sync shares their usage (#542); none
-// while no other computer's is here. rs: how the Remote magpies' part stands
-// (#6211); one not reached says when what is here of it was told.
-function computerOpts(cs, rs) {
+// while no other computer's is here.
+function computerOpts(cs) {
   if (!cs?.length) return [];
   const others = cs.filter((c) => c.id !== "this");
   return [{ v: "this", name: t("This computer"), note: "" },
     ...(others.length > 1 ? [{ v: "others", name: t("Other computers"), note: "" }] : []),
-    ...others.map((c) => ({ v: c.id, name: c.name || c.id, note: asOf(rs?.find((r) => r.computer === c.id)?.at) }))];
+    ...others.map((c) => ({ v: c.id, name: c.name || c.id, note: "" }))];
 }
-const asOf = (at) => at ? t("As of {when}", { when: stamp(at) }) : "";
 // one formatter a language: toLocaleString makes one a call (~1 s of 40)
 let ledFmt, ledFmtLang;
 const ledNum = (n) => { const l = intlLang(); return typeof (n ||= 0) != "number" ? n.toLocaleString(l)

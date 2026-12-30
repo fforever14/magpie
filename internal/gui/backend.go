@@ -77,9 +77,7 @@ func startBackend() (gw *gateway.Server) {
 	// the Antigravity app on Windows, switched into WSL mode, finds the
 	// distro's config.json on magpie as its own row is (Windows only)
 	go agent.KeepAntigravityWSLFollowed(backendCtx)
-	// the memory digest published again when a day has passed, for what
-	// agents saved meanwhile — the desktop backend's own loop, the same
-	// pass KeepBorrowing runs for magpie serve and the web entries
+	// the day's-due memory publish, as the app's backend keeps it
 	go library.KeepPublishedMemory(backendCtx, 30*time.Second)
 	// memory kept here as the app keeps it, magpie web's and magpie serve
 	// --web's backend too (#7399): read from conversations by the one

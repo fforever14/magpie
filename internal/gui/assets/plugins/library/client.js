@@ -109,12 +109,6 @@ magpie.plugin("library", (ctx) => {
   // ticked here, given it there at that computer's next sync
   const elsewhereAgents = () => gatewayPage() ? [] : lib.agents.filter((a) => a.elsewhere && !isHidden(a));
   const onComputer = (a) => a.elsewhere.join(", ");
-  // an agent on another computer that connected to the router at its own
-  // address (remote_agents.go; bitxeno303 on X: DeepSeek Harness on their
-  // computer, magpie in Docker): ticked for servers alone, in gateway mode
-  // too, and magpie writes nothing for it
-  const remoteAgents = () => lib.agents.filter((a) => a.remote && !isHidden(a))
-    .map((a) => ({ ...a, aside: t("{agent} connects to the router from another computer", { agent: a.name }) }));
   // With no agent to write to, none on this computer or gateway mode, the
   // library is its MCP servers, served to any app through the router
   // (treeman_26897 on Discord: magpie on a server, an MCP entry point for
@@ -122,7 +116,7 @@ magpie.plugin("library", (ctx) => {
   // prompts it tells the magpies that use it as a Remote magpie
   // (fenglian980510 on X: a magpie in Docker had no Skills).
   const gatewayPage = () => typeof gatewayMode !== "undefined" && !!gatewayMode;
-  const agentless = () => !!lib && (gatewayPage() || !lib.agents.some((a) => !a.remote && !a.elsewhere));
+  const agentless = () => !!lib && (gatewayPage() || !lib.agents.some((a) => !a.elsewhere));
   // Until the library comes, its tabs are those it had last time: a page
   // with no agent here drew all a dozen, then three, and the sidebar's list
   // of them stood a dozen rows tall, empty, a moment (chen on Discord)
@@ -143,7 +137,7 @@ magpie.plugin("library", (ctx) => {
   // another computer syncing this library too.
   const twinned = (list, key) => list.map((a) => a[key]?.length ? { ...a, twins: a[key] } : a);
   const mcpAgents = () => [...twinned(shownAgents().filter((a) => a.mcp), "sameMCP")
-    .map((a) => a.mcpVia ? { ...a, aside: t("{agent} reads MCP servers through the {ext} extension", { agent: a.name, ext: a.mcpVia }) } : a), ...twinned(elsewhereAgents().filter((a) => a.mcp), "sameMCP"), ...remoteAgents()];
+    .map((a) => a.mcpVia ? { ...a, aside: t("{agent} reads MCP servers through the {ext} extension", { agent: a.name, ext: a.mcpVia }) } : a), ...twinned(elsewhereAgents().filter((a) => a.mcp), "sameMCP")];
   const skillAgents = () => [...twinned(shownAgents().filter((a) => a.skills), "sameSkills"), ...twinned(elsewhereAgents().filter((a) => a.skills), "sameSkills")];
   // A list of one row per agent (By agent, the router's agents) has twins
   // as one row too (xMopf7RF on X: Antigravity and Antigravity CLI were two
@@ -298,7 +292,7 @@ magpie.plugin("library", (ctx) => {
   function browse(u) { api("open", { url: u }).catch((e) => status(e.message, "err")); }
   function reveal(p) { api("library/reveal", { path: p }).catch((e) => status(e.message, "err")); }
 
-  const bridgedWhy = () => t("Added from a Remote magpie with this computer's key for it, so it stays on this computer");
+  const bridgedWhy = t("Added from a Remote magpie with this computer's key for it, so it stays on this computer");
 
   // A switch: on or off, nothing between.
   function toggle(on, label, onChange) {
@@ -8600,32 +8594,8 @@ magpie.plugin("library", (ctx) => {
       on.title = skills ? t("Give {agent} every skill", { agent: a.name }) : t("Give {agent} every server it can reach", { agent: a.name });
       off.title = skills ? t("Take every skill from {agent}", { agent: a.name }) : t("Take every server from {agent}", { agent: a.name });
       row.append(agentIcon(a.icon), who, on, off);
-      // one on another computer (remote_agents.go) is listed until it
-      // hasn't connected for a month; Remove takes it off now, its
-      // servers with it (五斤二十一 on Discord: a client that tried every
-      // agent's address left a chip of each)
-      if (a.remote && kind === "servers") {
-        const rm = button(t("Remove"), "action danger lib-updall lib-remoteoff", (e, b) => forgetRemote(a, b));
-        rm.disabled = busy;
-        rm.title = t("Take {agent} off the list until it connects again", { agent: a.name });
-        row.append(rm);
-      }
       return row;
     };
-    async function forgetRemote(a, b) {
-      busy = true;
-      for (const x of list.querySelectorAll("button")) x.disabled = true;
-      b.classList.add("busy");
-      try {
-        take(await api("library/servers/forget-remote", { agent: a.id }));
-        status(t("{name} removed", { name: a.name }), "ok");
-        render();
-      } catch (e) {
-        status(e.message, "err", 6000);
-      }
-      busy = false;
-      if (list.isConnected) draw();
-    }
     // what each button wrote is what the list then shows; the page under
     // it is drawn again too, its chips with it
     async function everyFor(a, on, b) {

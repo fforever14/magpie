@@ -4895,23 +4895,9 @@ function ledProviderMore(p) {
   };
 }
 
-// ledComputers are the Computer filter's choices, a Remote magpie whose
-// key may not see its usage there among them (#6211): picking it says where
-// that is turned on (ledUntold)
+// ledComputers are the Computer filter's choices.
 function ledComputers(l) {
-  const off = (l.remotes || []).filter((r) => r.state === "off").map((r) => ({ v: "remote:" + r.provider, name: r.name, note: "" }));
-  const opts = computerOpts(l.computers, l.remotes);
-  return off.length && !opts.length ? [{ v: "this", name: t("This computer"), note: "" }, ...off] : opts.concat(off);
-}
-const ledUntold = (r) => t("{name} doesn't show its usage here yet. Turn it on there: {where}", { name: r.name, where: [t("Gateway"), t("Gateway keys"), r.key, t("Advanced"), t("This computer's usage")].filter(Boolean).join(" › ") });
-// A Remote magpie's older days come in behind the page: it is read again
-// as they do, while it is looked at.
-let ledMore = 0;
-function ledReadMore(l) {
-  clearTimeout(ledMore);
-  if (l.remotes?.some((r) => r.reading)) ledMore = setTimeout(() => {
-    if (!document.hidden && view === "usage" && usageTab === "requests" && ledger === l) loadLedger(true).then(() => { if (ledger === l) ledReadMore(l); }, () => {});
-  }, 1500);
+  return computerOpts(l.computers);
 }
 
 // ledPages draws the ledger's pager, a page at a time, the newest first:
@@ -4958,7 +4944,6 @@ function ledPages(l) {
 
 function renderLedger() {
   const l = ledger;
-  ledReadMore(l);
   readsLater();
   const callers = l.callerKeys || [];
   const providers = l.providers || [];
@@ -4978,7 +4963,6 @@ function renderLedger() {
   const missingComputer = ledComputer && !computers.some((c) => c.v === ledComputer);
   if (missingAgent || missingProvider || missingAccount || missingCaller || missingComputer) {
     // one picked before its usage was here stays picked once it is
-    if (missingComputer) ledComputer = l.remotes?.find((r) => "remote:" + r.provider === ledComputer && computers.some((c) => c.v === r.computer))?.computer || "";
     if (missingAccount) ledAccount = "";
     if (missingAgent) ledAgent = keptAgents.join("\n");
     if (missingProvider) ledProvider = keptProviders.join("\n");
@@ -4994,10 +4978,8 @@ function renderLedger() {
   renderPeriod();
   renderArchive();
 
-  const untold = l.remotes?.find((r) => "remote:" + r.provider === ledComputer);
-  const unknown = untold || !l.total && l.unread; // none read, not none made (#11204)
-  if (untold) costHead("—", "", ledUntold(untold));
-  else if (unknown) costUnread(l.unread);
+  const unknown = !l.total && l.unread; // none read, not none made (#11204)
+  if (unknown) costUnread(l.unread);
   else costHead(fmtCost(l, l.provider), l.unpriced ? unpricedCalls(l.unpriced) : "", unpricedCallsWhy(l.unpriced));
 
   // the filters: choices seen in the period, and failures alone
@@ -5056,10 +5038,6 @@ function renderLedger() {
     $("#ledSum").append(" · ", jump);
   }
   $("#ledSum").title = unknown || sum.join() == exact.join() ? "" : exact.join(" · ");
-  // what is here of a Remote magpie not reached now is as it last was
-  for (const r of l.remotes || []) {
-    if (r.at && (!ledComputer || ledComputer === "others" || ledComputer === r.computer)) $("#ledSum").append(" · " + t("{label}: {value}", { label: r.name, value: asOf(r.at) }));
-  }
   // the two sources and their total, in the same block of cells as the totals
   // above them: what magpie carried, what it only read about in the agents'
   // own session files, and the two together. Each is a filter: picking one

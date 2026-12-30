@@ -800,8 +800,6 @@ func (a *Agent) Connect() error {
 //     own models in its list (the newest, for Claude Code), through magpie
 //   - "first": magpie has none of the model it is on: the first on the
 //     account it is signed in to, else a subscription's, else the first
-//   - "remote": the models a Remote magpie's same agent is on
-//     (remote_picks.go)
 //
 // Field and Value are the field set and what it was set to, where Connect
 // picked one model ("" for kept, again and joined).
@@ -877,13 +875,6 @@ func (a *Agent) connect() (Connection, error) {
 	if a.Join != nil {
 		if ok, err := a.Join(); ok || err != nil {
 			return Connection{How: "joined"}, err
-		}
-	}
-	// the models the Remote magpie's same agent is on (remote_picks.go);
-	// not for files made for another computer (gen.go)
-	if !isGenKey(a.ID) {
-		if c, ok, err := a.connectRemote(); ok || err != nil {
-			return c, err
 		}
 	}
 	// the field magpie is picked in: the one listing magpie's models (for

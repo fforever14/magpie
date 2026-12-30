@@ -161,11 +161,6 @@ type Hub interface {
 	// gives: the switch turned off, the server removed or edited, here or
 	// by another magpie (the window, the CLI)
 	Prune()
-	// Met is told of an agent that connected to its own address from
-	// another computer (hubMeet): one magpie knows that isn't on this
-	// computer is recorded, and given the servers on the first time
-	// (library/remote_agents.go)
-	Met(agent string)
 	// Version changes whenever a list the hub gives may have: a server
 	// added, edited, removed or ticked, the switch, a server's tools
 	// listed other than before. The hub's event stream (hubEvents) tells
@@ -1126,24 +1121,7 @@ func hubServersFor(ctx context.Context, agent string) []HubServer {
 	return hubServersOf(ctx, agent)
 }
 
-// hubMeet tells the Library of an agent on another computer that
-// connected to its own address (Hub.Met): a magpie in Docker has none of
-// the agents that use its router (bitxeno303 on X: DeepSeek Harness on
-// their own computer had no tools at /mcp/magpie/hub/dsh), and nothing
-// could be ticked for one. A request from this computer, a web page's, or
-// another magpie's router is no agent of another computer's.
-func hubMeet(r *http.Request, agent string) {
-	if agent == "" || MCPHub == nil || local(r) || hubFromPage(r) || FromRouter(r.Context()) {
-		return
-	}
-	MCPHub.Met(HubAgentOf(agent))
-}
-
 func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, map[string]any) {
-	switch m.Method {
-	case "initialize", "tools/list":
-		hubMeet(r, agent)
-	}
 	switch m.Method {
 	case "initialize":
 		// the session id first, as what is kept of a client is kept by it

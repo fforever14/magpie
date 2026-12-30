@@ -303,14 +303,13 @@ func usageRoutes(mux *http.ServeMux, w Windows) {
 		q := r.URL.Query()
 		offset, _ := strconv.Atoi(q.Get("offset"))
 		limit, _ := strconv.Atoi(q.Get("limit"))
-		remotes := usageapi.ReadRemotes()
 		l, err := usageapi.LedgerPageOf(r.Context(), periodOf(q.Get("period")), ledgerFilter(r), offset, limit, labelPick(q.Get("label")))
 		if usageUnread(rw, err) {
 			return
 		}
 		labelRequests(&l)
 		titleRequests(&l)
-		writeJSON(rw, usageapi.LedgerHere{Ledger: l, Remotes: remotes})
+		writeJSON(rw, l)
 	}))
 	// the MCP tool calls magpie saw over a period (24h, 7d, 30d), by server
 	// and tool: the Library's MCP page counts each server's from it, and
@@ -629,12 +628,9 @@ func usageRoutes(mux *http.ServeMux, w Windows) {
 		since := provider.QuotaHistorySince(days, time.Now())
 		// with why a stretch has no readings, where this computer knows
 		hs := provider.WithQuotaMisses(provider.QuotaHistories(since, "", ""), since)
-		// and a remote magpie's, for its cards (office/codex)
-		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
-		defer cancel()
 		// asked for on every visit to the Usage page, ~1 MB over 45 days of
 		// a few accounts: only those read since are sent again
-		writeJSONRows(rw, r, "accounts", rowsOf[provider.QuotaHistory](append(hs, provider.RemoteQuotaHistories(ctx, days)...)), struct{}{})
+		writeJSONRows(rw, r, "accounts", rowsOf[provider.QuotaHistory](hs), struct{}{})
 	})
 	// Historical whole-window estimates come only from this computer's
 	// readings and ledger. Selecting a cycle never asks a vendor.
@@ -653,23 +649,11 @@ func usageRoutes(mux *http.ServeMux, w Windows) {
 	// spends one of a Codex account's rate-limit resets, which the page
 	// has asked the user about first: the one they chose (Credit, an id
 	// of its resets.each), else the one that runs out first; what it did
-	// comes back. A card from a remote magpie (Provider "office/codex")
-	// has that magpie spend it, on its account (#3850)
+	// comes back
 	mux.HandleFunc("POST /api/usage/codex-reset", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct{ Provider, User, Credit string }
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 			fail(rw, err)
-			return
-		}
-		if in.Provider != "" && in.Provider != "codex" {
-			ctx, cancel := context.WithTimeout(r.Context(), provider.RemoteResetWait+10*time.Second)
-			defer cancel()
-			out, err := provider.UseRemoteCodexReset(ctx, in.Provider, in.User, in.Credit)
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			writeJSON(rw, out)
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)

@@ -15,8 +15,8 @@ const (
 	KindVendor Kind = "vendor" // the model's own maker
 	KindRelay  Kind = "relay"  // an aggregator / API relay reselling many vendors
 	KindLocal  Kind = "local"  // something running on this machine
-	// KindRemote is another computer's magpie: kept in the runtime preset
-	// table for saved providers, but the slim Add catalog does not offer it
+	// KindRemote is another computer's magpie: kept for a provider saved
+	// with RemoteMagpiePreset, and not offered by the slim Add catalog
 	KindRemote Kind = "remote"
 )
 
@@ -1066,15 +1066,6 @@ var presets = []PresetDef{
 	{ID: MagnitudePreset, Name: "Magnitude", Icon: "magnitude", Kind: KindLocal, NoKey: true,
 		Chat: "http://localhost:10100/inference/v1", Anthropic: "http://localhost:10100/inference/anthropic",
 		Note: "local server, port 10100 by default", Website: "https://github.com/magnitudedev/magnitude"},
-
-	// another computer's magpie, shared on its network (remote_magpie.go):
-	// its providers, routing groups and usage stay there, each request
-	// goes on in the API the agent spoke
-	{ID: RemoteMagpiePreset, Name: "Remote magpie", Icon: "magpie", Kind: KindRemote,
-		Note:           "another computer's magpie, shared on its network",
-		Endpoint:       "http://192.168.1.20:3425",
-		EndpointHint:   "The address and API key the other computer's magpie shows in Settings › Network and sharing, under Share on local network. Its models and routing groups are listed here; each request goes on in the API the agent spoke.",
-		EndpointNeeded: "The other magpie's address is needed"},
 }
 
 func bedrockChat(region string) string {
@@ -1172,12 +1163,10 @@ var addCatalogKeep = map[string]bool{
 	"commandcode": true, "siliconflow": true,
 }
 
-// inAddCatalog reports whether the Add sheet lists p: the vendors and
+// InAddCatalog reports whether the Add sheet lists p: the vendors and
 // relays kept above, and every preset of this machine (a local server).
-// KindRemote stays in the runtime table for a saved remote provider, but
-// the slim Add sheet does not offer another computer's magpie.
-// InAddCatalog reports whether the Add sheet lists p; exported for the
-// providers state's AddPresets field.
+// KindRemote (another computer's magpie) is not offered.
+// Exported for the providers state's AddPresets field.
 func InAddCatalog(p PresetDef) bool {
 	switch p.Kind {
 	case KindLocal:

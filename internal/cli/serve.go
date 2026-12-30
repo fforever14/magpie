@@ -157,11 +157,8 @@ func serve() error {
 	gateway.SetUpdater(serveUpdateAsked(follow))
 	gateway.SetPusher(servePusher{follow}) // an update pushed to it
 	go provider.KeepRemotesUpdated(ctx, version)
-	// the models a Remote magpie's agents are on, as the app follows them
-	go agent.KeepFollowingRemote(ctx, 30*time.Second)
-	// and the skills and prompts of a Remote magpie whose Library is
-	// used here, as the app's KeepLinked reads them (frankittee)
-	go library.KeepBorrowing(ctx, 30*time.Second)
+	// the day's-due memory publish, as the app's backend runs it
+	go library.KeepPublishedMemory(ctx, 30*time.Second)
 	// memory kept as the app's backend keeps it: conversations read and
 	// the nightly tidy through this gateway, retention, and memories read
 	// for search by meaning; Docker's default runs this (#7399)

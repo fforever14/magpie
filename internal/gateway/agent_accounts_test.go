@@ -421,7 +421,7 @@ func TestAgentAccountsDoNotHoldGatewayKey(t *testing.T) {
 	h := lanGuard(New().Handler())
 	const claudeUA = "claude-cli/2.1.0 (external, cli)"
 	routes := []string{"/v1/magpie/quotas", "/v1/magpie/quotas/history", "/v1/magpie/usage", StatuslinePath,
-		AccountsPath, provider.RemoteCardsPath, "/v1/magpie/concurrency", provider.RemoteAgentModelsPath}
+		AccountsPath, provider.RemoteCardsPath, "/v1/magpie/concurrency"}
 	type limit struct {
 		Full   bool     `json:"full"`
 		HeldTo []string `json:"heldTo"`

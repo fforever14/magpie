@@ -1416,12 +1416,6 @@ func Takes(q, kind string) (string, error) {
 		}
 	}
 	what := map[string]string{"instructions": "instructions", "mcp": "MCP servers", "skills": "skills"}[kind]
-	// one on another computer using the router (remote_agents.go) takes
-	// its servers there, while it isn't on this one: an app found by its
-	// program alone (Kiro CLI) too
-	if kind == "mcp" && a.WSL == "" && isRemote(a.ID) && targetByID(a.ID) == nil {
-		return a.ID, nil
-	}
 	// one on another computer syncing this library (elsewhere.go) is
 	// given it there, when that computer told of a place for it
 	if a.WSL == "" && elsewhereTakes(a.ID, kind) && targetByID(a.ID) == nil {

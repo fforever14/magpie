@@ -251,7 +251,7 @@ func (l *Library) elsewhereViews(listed []AgentView) []AgentView {
 func twinsHere(listed, away []AgentView) {
 	at := map[string]int{}
 	for i, v := range listed {
-		if !v.Gone && !v.Remote && v.Elsewhere == nil && v.Asleep == "" {
+		if !v.Gone && v.Elsewhere == nil && v.Asleep == "" {
 			at[v.ID] = i
 		}
 	}

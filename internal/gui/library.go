@@ -1007,10 +1007,6 @@ func libraryRoutes(mux *http.ServeMux, w Windows) {
 		case "servers/on-some":
 			// those with no call in 30 days, off at once (gandli on X)
 			res, err = library.ServersOn(in.Names, in.On)
-		case "servers/forget-remote":
-			// an agent on another computer off the lists now, its servers
-			// with it, until it connects again (五斤二十一 on Discord)
-			res, err = library.ForgetRemote(in.Agent)
 		case "servers/agents-all":
 			res, err = library.EveryServerAgents(in.Agents, in.On)
 		case "servers/agents-some":

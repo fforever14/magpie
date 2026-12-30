@@ -77,16 +77,6 @@ type Library struct {
 	// which hands each call on to the library's servers ticked for it, in
 	// place of their own entries (#2679, mcp_hub.go)
 	MCPHub bool `json:"mcpHub,omitempty"`
-	// RemoteAgents are the agents not on this computer that connected to
-	// the router at their own address from another one (remote_agents.go):
-	// a magpie in Docker has none of its own. This computer's own:
-	// Collect doesn't carry it
-	RemoteAgents []string `json:"remoteAgents,omitempty"`
-	// RemoteSeen is when each of RemoteAgents last connected, RFC 3339
-	// (remote_agents.go): one not seen for remoteFor is no longer
-	// listed. A string, so a stamp that can't be read is one value
-	// unknown, not a library that can't be. This computer's own
-	RemoteSeen map[string]string `json:"remoteSeen,omitempty"`
 	// removed are the plugins this change takes out, whose folders are
 	// still there while the agents' files are written (pluginHookLeft)
 	removed map[string]bool
@@ -114,12 +104,6 @@ type Library struct {
 	// BridgesOn are the Remote magpies (provider ids) the user asked to
 	// give their router a server, in the editor's switch (bridge_mcp.go)
 	BridgesOn []string `json:"bridgesOn,omitempty"`
-	// BorrowOn are the Remote magpies (provider ids) whose Library's
-	// skills and prompts this computer uses, and Borrowed what it took
-	// from each (borrow.go). This computer's own: Collect doesn't carry
-	// either.
-	BorrowOn []string             `json:"borrowOn,omitempty"`
-	Borrowed map[string]*Borrowed `json:"borrowed,omitempty"`
 	// SeenSkills are, by repository and ref ("owner/repo@ref", or a git
 	// address and ref), or by a folder the user added ("folder:<path>"),
 	// the folders of skills there the page has offered: picked or not at
@@ -335,7 +319,6 @@ func load() (*Library, error) {
 	l.heal()          // magpie's own servers run this computer's magpie (self_here.go)
 	l.carryTwin()     // Claude Magpie keeps what it was given as Claude Desktop (desktop_twin.go)
 	l.leaveUsersOut() // a token typed as an address's user name (skill_from.go, #8178)
-	l.stampRemote()   // a remote agent recorded before RemoteSeen, seen now (remote_agents.go)
 	for _, p := range l.Projects {
 		l.pruneSkillsOff(p) // a project's off of a skill no longer on for that agent (project_scope.go, #8592)
 	}
@@ -537,7 +520,6 @@ func changeLocked(f func(l *Library) error, mcp bool) (*Result, error) {
 func (l *Library) beyondMCP() []byte {
 	mcp, away, projects, applied, icons := l.MCP, l.Away, l.Projects, l.Applied, l.Icons
 	mcpHub, bridgesOn, bridgesOffered, pluginsOffered := l.MCPHub, l.BridgesOn, l.BridgesOffered, l.PluginsOffered
-	remoteAgents, remoteSeen := l.RemoteAgents, l.RemoteSeen
 	artifactsOffered, artifactsWithdrawn := l.ArtifactsOffered, l.ArtifactsWithdrawn
 	restored := false
 	restore := func() {
@@ -547,13 +529,11 @@ func (l *Library) beyondMCP() []byte {
 		restored = true
 		l.MCP, l.Away, l.Projects, l.Applied, l.Icons = mcp, away, projects, applied, icons
 		l.MCPHub, l.BridgesOn, l.BridgesOffered, l.PluginsOffered = mcpHub, bridgesOn, bridgesOffered, pluginsOffered
-		l.RemoteAgents, l.RemoteSeen = remoteAgents, remoteSeen
 		l.ArtifactsOffered, l.ArtifactsWithdrawn = artifactsOffered, artifactsWithdrawn
 	}
 	defer restore()
 	l.MCP, l.Away, l.Projects, l.Applied, l.Icons = nil, nil, nil, nil, nil
 	l.MCPHub, l.BridgesOn, l.BridgesOffered, l.PluginsOffered = false, nil, nil, nil
-	l.RemoteAgents, l.RemoteSeen = nil, nil // magpie writes nothing for them (remote_agents.go)
 	l.ArtifactsOffered, l.ArtifactsWithdrawn = false, false
 	b, err := json.Marshal(l)
 	restore()

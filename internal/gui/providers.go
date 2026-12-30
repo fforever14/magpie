@@ -13,7 +13,6 @@ import (
 	"github.com/yetone/magpie/internal/egress"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/lazy"
-	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
@@ -625,28 +624,6 @@ type providerJSON struct {
 	// ThisDevice: kept on this computer, out of sync: marked so, or on its
 	// loopback (provider.Provider.OnThisDevice)
 	ThisDevice bool `json:"thisDevice,omitempty"`
-	// LibraryMCP: a Remote magpie whose router is a Library server, or
-	// is to be one (library.RemoteMCPOn)
-	LibraryMCP bool `json:"libraryMCP,omitempty"`
-	// LibraryShared: a Remote magpie whose Library's skills and prompts
-	// are used here (library.BorrowedOn), and LibraryNote what its last
-	// read said went wrong or was left as the user's (KoiLx0 on X)
-	LibraryShared bool   `json:"libraryShared,omitempty"`
-	LibraryNote   string `json:"libraryNote,omitempty"`
-	// LibraryTakenOut and LibraryTakenSets: what was taken from it and
-	// the user took out here since, which it doesn't take again until
-	// Bring back (library.TakenOut, Blues on Discord)
-	LibraryTakenOut  []string `json:"libraryTakenOut,omitempty"`
-	LibraryTakenSets int      `json:"libraryTakenSets,omitempty"`
-	// ConnectAgents: a Remote magpie whose connected agents are
-	// connected here too, those installed here (agent.ConnectsAgents)
-	ConnectAgents bool `json:"connectAgents,omitempty"`
-	// ReportAgents: a Remote magpie told this computer's agents, for its
-	// Agents page (agent.ReportsAgents)
-	ReportAgents bool `json:"reportAgents,omitempty"`
-	// RemoteUpdate: a Remote magpie's word on its last ask to follow
-	// this magpie's version (remoteUpdateNote)
-	RemoteUpdate *remoteUpdateJSON `json:"remoteUpdate,omitempty"`
 	// CapStop and CapCareful: how its accounts end at their caps
 	// (plugins#349), set on their own with capstop and capcareful
 	CapStop    bool `json:"capStop,omitempty"`
@@ -2505,9 +2482,6 @@ func providersStateIn(rows *modelRows) providersJSON {
 	uses := agentUses(agents, findGroup)
 	desktop := desktopNumbers(uses)
 	have := map[string]bool{}
-	var remoteMCP map[string]bool // read once, at the first Remote magpie
-	var connects map[string]bool  // the same
-	var reports map[string]bool   // the same
 	all := provider.All()
 	// both lists made once at their size: each grown by append was 6 MB of
 	// what forty polls of the Providers page allocated with real accounts
@@ -2527,26 +2501,6 @@ func providersStateIn(rows *modelRows) providersJSON {
 		// a preset is added once any provider is its, whatever its id
 		have[p.ID], have[p.Preset] = true, true
 		info := providerInfoIn(p, provider.KeptListing(p), uses, desktop, &sets)
-		if p.IsRemoteMagpie() {
-			if remoteMCP == nil {
-				remoteMCP = library.RemoteMCPOn()
-			}
-			info.LibraryMCP = remoteMCP[p.ID]
-			info.LibraryShared = library.BorrowedOn()[p.ID]
-			info.LibraryNote = library.BorrowNote(p.ID)
-			if info.LibraryShared {
-				info.LibraryTakenOut, info.LibraryTakenSets = library.TakenOut(p.ID)
-			}
-			if connects == nil {
-				connects = agent.ConnectsAgents()
-			}
-			info.ConnectAgents = connects[p.ID]
-			if reports == nil {
-				reports = agent.ReportsAgents()
-			}
-			info.ReportAgents = reports[p.ID]
-			info.RemoteUpdate = remoteUpdateNote(p.ID, time.Now())
-		}
 		s.Providers = append(s.Providers, info)
 		media = append(media, gatewayMedia(p, info)...)
 	}
@@ -3106,10 +3060,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 			ClearSessionToken bool `json:"clearSessionToken"`
 			// From is the id the provider had: another is a rename
 			From string `json:"from"`
-			// LibraryMCP, on a Remote magpie, is its editor's switch: its
-			// router a Library server (library.SetRemoteMCP); left out,
-			// it stays as it is
-			LibraryMCP *bool `json:"libraryMCP"`
 			// MediaURL and MediaAPI are a custom provider's Image and
 			// video URL and its format (moreurls.js), sent once changed;
 			// left out, they are kept
@@ -3118,16 +3068,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 			// QuotaGroups are a custom provider's named allowances
 			// (quotagroups.js), [] for none; left out, they are kept
 			QuotaGroups *[]provider.QuotaGroup `json:"quotaGroups"`
-			// LibraryShared, on a Remote magpie, is the switch for its
-			// Library's skills and prompts (library.SetBorrow)
-			LibraryShared *bool `json:"libraryShared"`
-			// ConnectAgents, on a Remote magpie, is the switch that
-			// connects here the agents it has connected
-			// (agent.SetConnectAgents)
-			ConnectAgents *bool `json:"connectAgents"`
-			// ReportAgents, on a Remote magpie, is the switch that tells
-			// it this computer's agents (agent.SetReportAgents)
-			ReportAgents *bool `json:"reportAgents"`
 			// CopyOf, with New, is the provider the new one is a copy of
 			// (#268): its key and what else the form doesn't carry are
 			// taken from it when left out
@@ -4196,45 +4136,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 					return
 				}
 			}
-			// a Remote magpie's router given a server or taken out, before
-			// its list below asks it
-			askHub := false
-			if req.LibraryMCP != nil {
-				if p, err := provider.Find(in.ID); err == nil && p.IsRemoteMagpie() && library.RemoteMCPOn()[in.ID] != *req.LibraryMCP {
-					if _, err := library.SetRemoteMCP(in.ID, *req.LibraryMCP); err != nil {
-						fail(rw, err)
-						return
-					}
-					askHub = *req.LibraryMCP
-				}
-			}
-			if req.ConnectAgents != nil {
-				if p, err := provider.Find(in.ID); err == nil && p.IsRemoteMagpie() && agent.ConnectsAgents()[in.ID] != *req.ConnectAgents {
-					agent.SetConnectAgents(in.ID, *req.ConnectAgents)
-					if *req.ConnectAgents {
-						go agent.FollowRemotePicks(context.Background())
-					}
-				}
-			}
-			if req.ReportAgents != nil {
-				if p, err := provider.Find(in.ID); err == nil && p.IsRemoteMagpie() && agent.ReportsAgents()[in.ID] != *req.ReportAgents {
-					agent.SetReportAgents(in.ID, *req.ReportAgents)
-					if *req.ReportAgents {
-						go agent.FollowRemotePicks(context.Background())
-					}
-				}
-			}
-			if req.LibraryShared != nil {
-				if p, err := provider.Find(in.ID); err == nil && p.IsRemoteMagpie() && library.BorrowedOn()[in.ID] != *req.LibraryShared {
-					if _, err := library.SetBorrow(in.ID, *req.LibraryShared); err != nil {
-						fail(rw, err)
-						return
-					}
-					if *req.LibraryShared {
-						go remoteLibraryRead(in.ID)
-					}
-				}
-			}
 			provider.ForgetBalances()
 			if old == nil || old.AccessKeyID != in.AccessKeyID || old.SecretAccessKey != in.SecretAccessKey {
 				// the plan's windows are read afresh with the new access key
@@ -4268,9 +4169,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 						}
 					}
 				} else {
-					if askHub {
-						provider.AskRemoteHub(ctx, in.ID)
-					}
 					if old.Contexts["*"] != p.Contexts["*"] && p.ListHoldsWindow() {
 						// a window set for all its models over a list
 						// that gives one of them less may be over a list
@@ -4283,18 +4181,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 					}
 				}
 				cancel()
-				// a Remote magpie just added with a key that may use all
-				// of it, the user's own hub: its MCP servers, skills and
-				// prompts come with it, unless a switch was set by hand
-				// (starballl on X). After its list, which tells a magpie
-				// that is this one.
-				if req.New && p.IsRemoteMagpie() && (req.LibraryMCP == nil || req.LibraryShared == nil) {
-					ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
-					if _, shared := library.AddedRemote(ctx, in.ID, req.LibraryMCP == nil, req.LibraryShared == nil); shared {
-						go remoteLibraryRead(in.ID)
-					}
-					cancel()
-				}
 			}
 			// after the list is fetched: a limit has to name a model it has
 			if req.Outputs != nil {
@@ -4880,65 +4766,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 				fail(rw, err)
 				return
 			}
-		case "libraryback":
-			// what the user took out here of a Remote magpie's skills and
-			// prompts, taken in again (library.BringBack, Blues on
-			// Discord: the switch turned off and on was the only way)
-			p, err := provider.Find(in.ID)
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			if !p.IsRemoteMagpie() || !library.BorrowedOn()[p.ID] {
-				fail(rw, errors.New("only a Remote magpie whose skills and prompts are used here brings them back"))
-				return
-			}
-			n, err := library.BringBack(p.ID)
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			ctx, cancel := context.WithTimeout(r.Context(), 2*provider.RemoteLibraryWait)
-			defer cancel()
-			if _, err := library.UseRemoteLibrary(ctx, p.ID); err != nil {
-				fail(rw, err)
-				return
-			}
-			skills, sets := library.TakenOut(p.ID)
-			writeJSON(rw, map[string]any{"forgot": n, "takenOut": skills, "takenSets": sets})
-			return
-		case "pushlook", "pushupdate":
-			// a Remote magpie's update pushed from here (KaCli on Discord,
-			// provider.PushRemoteUpdate): pushlook is whether it is behind
-			// and can take one, pushupdate the push
-			p, err := provider.Find(in.ID)
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			if p.Preset != provider.RemoteMagpiePreset {
-				fail(rw, errors.New("only a Remote magpie takes an update pushed from here"))
-				return
-			}
-			if r.PathValue("action") == "pushlook" {
-				ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
-				defer cancel()
-				look, err := provider.RemotePushLook(ctx, *p, update.Latest)
-				if err != nil {
-					fail(rw, err)
-					return
-				}
-				writeJSON(rw, look)
-				return
-			}
-			// it goes on if the page goes away: the file is sent once
-			out, err := provider.PushRemoteUpdate(context.WithoutCancel(r.Context()), *p, update.Latest)
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			writeJSON(rw, out)
-			return
 		case "peekcert":
 			// the certificate the form's HTTPS address shows, taken
 			// unchecked, for its editor to offer it to be trusted
@@ -6196,16 +6023,6 @@ func withdrawnLines() []withdrawnJSON {
 		out = append(out, line)
 	}
 	return out
-}
-
-// remoteLibraryRead reads the Library of the Remote magpie id, its "Use
-// its skills and prompts" switch just turned on; a variable for the tests.
-var remoteLibraryRead = func(id string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*provider.RemoteLibraryWait)
-	defer cancel()
-	if _, err := library.UseRemoteLibrary(ctx, id); err != nil {
-		log.Printf("library: the Library of %s: %v", id, err)
-	}
 }
 
 // agentChoiceJSON is an account or key an agent may be set to use

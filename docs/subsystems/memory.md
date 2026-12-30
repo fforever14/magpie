@@ -272,12 +272,12 @@ the prompt cache built on them — change mid-session only then:
 
 - a change the user makes in the GUI publishes at once
   (`library.PublishMemory(false)` from [internal/gui/memory.go](../../internal/gui/memory.go));
-- `library.KeepBorrowing`'s loop publishes once a day for what agents
-  saved meanwhile (`PublishMemory(true)` → `memory.PublishDue`, which
-  writes nothing while memory has never held anything); the desktop app's
-  backend runs the same pass through `library.KeepPublishedMemory`
-  ([internal/gui/backend.go](../../internal/gui/backend.go)), and magpie
-  serve and the web entries through `KeepBorrowing`.
+- `library.KeepPublishedMemory`'s loop publishes once a day for what
+  agents saved meanwhile (`PublishMemory(true)` → `memory.PublishDue`,
+  which writes nothing while memory has never held anything); the desktop
+  app's backend starts it
+  ([internal/gui/backend.go](../../internal/gui/backend.go)), and so do
+  magpie serve and the web entries.
 
 `Library.memoryDigest` adds the agent's digest (global, its own, and each
 project's under the folders it was seen in) to the instructions of the
