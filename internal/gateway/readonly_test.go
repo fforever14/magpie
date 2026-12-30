@@ -21,12 +21,10 @@ import (
 // classified before it ships: the guard refuses it until then.
 var readOnlyRefused = []string{
 	// the Library's skills and prompts: a held key is a display, not a client
-	"GET /v1/magpie/library", "GET " + SkillsArchivePath, "GET " + SkillsPullPath,
+	"GET " + SkillsArchivePath, "GET " + SkillsPullPath,
 	// a release's file for another magpie's update: a client's, not a
 	// display's (update_files.go)
 	"GET " + update.UpstreamPath + "{sum}",
-	// the models this computer's agents are on: a client's picks to follow
-	"GET /v1/magpie/agent-models",
 	// an action of Claude Code's checked by a model: spends it
 	"POST " + ClaudeCheckPath,
 	// an agent's files for another computer: a client's setup, not a display's
