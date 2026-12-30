@@ -21,15 +21,18 @@ const CATALOG_VENDORS = new Set([
 const CATALOG_RELAYS = new Set([
   "openrouter", "opencode-go", "opencode-zen", "commandcode", "siliconflow",
 ]);
-const inCatalog = (pr) => pr.kind === "local" || pr.kind === "remote"
+const inCatalog = (pr) => pr.kind === "local"
   || (pr.kind === "vendor" ? CATALOG_VENDORS.has(pr.id) : pr.kind === "relay" ? CATALOG_RELAYS.has(pr.id) : false);
 // The API may keep the Add catalog in its own list (addPresets, from the
 // server's AddCatalog) while presets stays the full runtime list the
-// provider editor needs. Older/backend answers without it are filtered here.
+// provider editor needs. Older/backend answers without it are filtered here;
+// KindRemote (a saved remote provider's preset) is never offered in the slim
+// Add catalog.
 const addPresets = () => {
   const p = providers || {};
   const given = p.addPresets || p.addCatalog || p.catalogPresets;
-  return Array.isArray(given) ? given : (p.presets || []).filter(inCatalog);
+  const list = Array.isArray(given) ? given : (p.presets || []).filter(inCatalog);
+  return list.filter((pr) => pr.kind !== "remote");
 };
 
 const sheetAt = {};
@@ -141,7 +144,6 @@ function tile(pr) {
 window.drawCatalog = function (tiles, query, at = sheetAt) {
   tiles.replaceChildren();
   const f = query.trim().toLowerCase();
-  // the note is found in the words it is shown in, too (远程 for Remote magpie)
   const hit = (pr) => !f || pr.name.toLowerCase().includes(f) || pr.id.includes(f) || hostOf(pr.chat || pr.responses || pr.anthropic).includes(f) || (pr.note || "").toLowerCase().includes(f) || (pr.note ? t(pr.note).toLowerCase().includes(f) : false);
   // a section: its name, what it is in a word, and its rows, three to a line
   const section = (title, hint) => {
@@ -219,9 +221,7 @@ window.drawCatalog = function (tiles, query, at = sheetAt) {
       grid.append(r);
     }
   }
-  // another computer's magpie is no relay: a heading of its own, after
-  // this machine's (Avalon on Discord didn't find it among the relays)
-  for (const [kind, title, hint] of [["vendor", "Vendors", "the makers' own APIs"], ["relay", "Relays", "one key, many vendors"], ["local", "On this machine", ""], ["remote", "Another computer's magpie", "shared on its network"]]) {
+  for (const [kind, title, hint] of [["vendor", "Vendors", "the makers' own APIs"], ["relay", "Relays", "one key, many vendors"], ["local", "On this machine", ""]]) {
     // a vendor's China endpoint is a preset of its own: one row with the global one
     const list = addPresets(), byId = new Map(list.map((p) => [p.id, p]));
     const rows = list.filter((p) => p.kind === kind && !(p.id.endsWith("-cn") && byId.has(p.id.slice(0, -3))))

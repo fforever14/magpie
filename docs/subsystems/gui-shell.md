@@ -3505,12 +3505,12 @@ saves, narrow layouts and all five languages in Chromium and WebKit.
 
 ### Agents on other computers
 
-The Agents page's second tab, Other computers (This computer's list is
-the first; beside the sidebar they are its rows under Agents, `NAV_SUBS`,
-and on a phone they are in More), lists who called this gateway from
-another computer in the last 30 days (#8318, phase 1; AGI_on_the_way on X,
-wangtx-wtx, sandro1123). It reads `GET /api/agents/remote`
-(`remote_agents.go`), which folds the usage log (`usage.RemoteCallers`,
+In the slim build the Agents page shows only this computer's list:
+`remoteagents.js` is removed and `app.js` does not draw an Other computers
+tab, nav sub-row, finder entry or Gateway-page section. The backend route
+`GET /api/agents/remote` (`remote_agents.go`) still lists who called this gateway
+from another computer in the last 30 days (#8318, phase 1; AGI_on_the_way on X,
+wangtx-wtx, sandro1123). It folds the usage log (`usage.RemoteCallers`,
 memoized over the log's full blocks as `ProviderLastUsed` is): one row per
 device, agent and gateway key, with its key's newest name, when it was last
 seen and the model and provider of its newest answered call. A failed call
@@ -3526,21 +3526,11 @@ here by sync, are kept apart from the log and never reach it. The device is `Via
 proxy's client ("{client} via {proxy}"), else the name the gateway's lookup
 found for the address (`clientNames`, as the Routing page's agent nodes),
 else the address; #2966's per-computer identity doesn't exist yet. A log
-that is there but can't be read says so in one line, never "none". The
-section is drawn by `remoteagents.js`, imported once Agents is the page
-open in the window or a browser (`remoteAgentsAt`, from `renderAgents`
-and `show`; never the panel, never while another page is open), asking
-at most every 30s. The tab says how many computers it lists; with none it
-says how to pair one (add this magpie as a Remote magpie on the other
-computer and tick "List this computer's agents on this remote"), since
-AGI_on_the_way on X, after phase 1, didn't find it under a long list and
-shown only once a computer had called. The tab picked is kept
-(`magpie.agentsTab`), and the finder has it. A gateway that hides the
-Agents page (`gatewayHides`) draws it on the Gateway page under Gateway
-keys, as a section shown once a computer has called. It is read-only: nothing is asked of or written on the
-other computer, and like the rest of `/api` a gateway key never reaches it.
-See `TestRemoteCallersByDeviceAgentAndKey`, `TestRemoteAgentsByDevice` and
-`remote-agents.test.cjs`.
+that is there but can't be read says so in one line, never "none". The removed GUI asked this route at most every 30s and drew the Other
+computers tab or Gateway-page section; the slim GUI no longer calls it. It
+is read-only: nothing is asked of or written on the other computer, and like
+the rest of `/api` a gateway key never reaches it. See
+`TestRemoteCallersByDeviceAgentAndKey` and `TestRemoteAgentsByDevice`.
 
 A computer whose magpie reports its agents (phase 2, `POST
 /v1/magpie/agents/report`, [Remote magpie APIs](gateway-routing.md#remote-magpie-apis))

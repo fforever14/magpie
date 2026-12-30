@@ -94,9 +94,6 @@ function renderGatewayView() {
   renderGatewayModels();
   readAgentsOff();
   renderActivity();
-  // a gateway that hides the Agents page (a container, --gateway, On)
-  // lists other computers' agents here, under the keys they call with
-  if (gatewayHides("agents")) remoteAgentsAt($("#gatewayKeysBlock"));
 }
 
 // Gateway keys are wanted while shared, and by a web page listed in
@@ -1285,8 +1282,6 @@ magpie.plugin("gateway", (ctx) => {
       if (was && !$("#view-gateway").classList.contains("loading") && same({ ...was, gateway: { ...was.gateway, calls: 0 } }, { ...providers, gateway: { ...providers.gateway, calls: 0 } })) {
         if (!same(was.gateway.calls, providers.gateway.calls) && !gatewayHeld(renderActivity)) renderActivity();
       } else renderGatewayView();
-      // other computers' agents are asked again when drawn the same too
-      if (gatewayHides("agents")) remoteAgentsAt($("#gatewayKeysBlock"));
       // and what each key has used of its limits, read on open only before
       refreshGatewayKeys();
     },

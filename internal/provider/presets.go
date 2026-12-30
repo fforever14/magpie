@@ -15,8 +15,8 @@ const (
 	KindVendor Kind = "vendor" // the model's own maker
 	KindRelay  Kind = "relay"  // an aggregator / API relay reselling many vendors
 	KindLocal  Kind = "local"  // something running on this machine
-	// KindRemote is another computer's magpie: not a relay, so the add
-	// lists give it a heading of its own, after this machine's
+	// KindRemote is another computer's magpie: kept in the runtime preset
+	// table for saved providers, but the slim Add catalog does not offer it
 	KindRemote Kind = "remote"
 )
 
@@ -1173,13 +1173,14 @@ var addCatalogKeep = map[string]bool{
 }
 
 // inAddCatalog reports whether the Add sheet lists p: the vendors and
-// relays kept above, and every preset of this machine (a local server)
-// and of another computer's magpie.
+// relays kept above, and every preset of this machine (a local server).
+// KindRemote stays in the runtime table for a saved remote provider, but
+// the slim Add sheet does not offer another computer's magpie.
 // InAddCatalog reports whether the Add sheet lists p; exported for the
 // providers state's AddPresets field.
 func InAddCatalog(p PresetDef) bool {
 	switch p.Kind {
-	case KindLocal, KindRemote:
+	case KindLocal:
 		return true
 	case KindVendor, KindRelay:
 		return addCatalogKeep[p.ID]
@@ -1188,9 +1189,9 @@ func InAddCatalog(p PresetDef) bool {
 }
 
 // AddCatalog lists the presets the Add sheet offers, in Presets' order:
-// the kept vendors and relays, and every local and remote one. It is the
-// catalog's display alone — nothing here reads it to resolve a saved
-// provider, so Preset, keyRegion and PresetSearches are unaffected.
+// the kept vendors and relays, and every local one. It is the catalog's
+// display alone — nothing here reads it to resolve a saved provider, so
+// Preset, keyRegion and PresetSearches are unaffected.
 func AddCatalog() []PresetDef {
 	out := make([]PresetDef, 0, len(presets))
 	for _, p := range presets {

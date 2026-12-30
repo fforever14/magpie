@@ -1274,7 +1274,7 @@ type providersJSON struct {
 	Providers []providerJSON `json:"providers"`
 	Presets   []presetJSON   `json:"presets"`
 	// AddPresets is the Add sheet's narrowed catalog (provider.AddCatalog):
-	// the kept vendors and relays, and every local and remote one. Presets
+	// the kept vendors and relays, and every local one. Presets
 	// stays the full runtime table the editor reads (M1); a page from
 	// before this field filters Presets itself (addcatalog.js).
 	AddPresets []presetJSON `json:"addPresets,omitempty"`
