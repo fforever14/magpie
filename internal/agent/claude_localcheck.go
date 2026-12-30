@@ -1,12 +1,11 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/desktopdir"
 	"os"
 	"path/filepath"
 	"slices"
 	"time"
-
-	"github.com/yetone/magpie/internal/desktopdir"
 )
 
 // Claude Code's own auto mode check, the one claudeReviewEnv "0" asks for

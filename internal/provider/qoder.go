@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/qoder"
+	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Qoder ("qoder") and Qoder CN ("qoder-cn")
 // are retired built-in subscriptions served by their plugin,
 // @magpie-community/opencode-qoder-auth, moved or not. Their built-in
@@ -8,18 +19,6 @@ package provider
 // A fix belongs in the plugin (github.com/magpie-community/plugins,
 // packages/qoder), with the movers' min raised in
 // internal/provider/migrate_qoder.go.
-
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/qoder"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // qoderMu keeps a Qoder account's saved pairs still while the move reads
 // them. Credentials are decoded into private values on every read.

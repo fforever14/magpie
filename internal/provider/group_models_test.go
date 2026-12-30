@@ -2,87 +2,10 @@ package provider
 
 import (
 	"encoding/json"
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
 )
-
-// NG_shiyu on X: a group by pattern was a list of patterns on its page. A
-// group shared now says which models they matched, by the names a public
-// list has for them: Qoder's own gmodel as GLM-5.3. What only the user's
-// relay calls a model stays here, and is counted; one the group names
-// itself, in a weight, goes as it does there.
-func TestPublicShareSaysWhatItsPatternsMatched(t *testing.T) {
-	foundAsHome(t, Provider{ID: "myrelay", Name: "My Relay", Key: "sk-relay-secret", Chat: "http://127.0.0.1:1/v1",
-		Models: []string{"GLM-5.2", "acme-vip/glm-5.4", "glm-5.4@1m", "acme-house-1", "acme-tuned", "glm-5.3-secret"}})
-	if err := SaveGroup(Group{ID: "all", Name: "All", Members: []string{"qoder/gfmodel"}, Match: []string{"myrelay/*", "qoder/*"}, Routing: Weighted,
-		Weights: map[string]int{"myrelay/acme-tuned": 3}, Placed: []string{"qoder/gmodel", "myrelay/acme-house-1", "myrelay/GLM-5.2"}}); err != nil {
-		t.Fatal(err)
-	}
-	s, err := PublicShare("all")
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := slices.Sorted(slices.Values(s.Models))
-	if want := []string{"custom/acme-tuned", "custom/glm-5.2", "custom/glm-5.4", "qoder/glm-5.3"}; !slices.Equal(got, want) {
-		t.Errorf("says it matched %v, want %v", got, want)
-	}
-	if s.Models[0] != "qoder/glm-5.3" {
-		t.Errorf("not in the group's order: %v", s.Models)
-	}
-	// Ultimate, acme-house-1 and glm-5.3-secret; gfmodel is a member
-	if s.Unnamed != 3 {
-		t.Errorf("%d more, want 3 of %v", s.Unnamed, groupByID(t, "all").Matched)
-	}
-	raw, _ := json.Marshal(s)
-	for _, leak := range []string{"myrelay", "My Relay", "sk-relay", "127.0.0.1", "acme-house", "acme-vip", "secret", "ltimate", "placed"} {
-		if strings.Contains(string(raw), leak) {
-			t.Errorf("carries %q: %s", leak, raw)
-		}
-	}
-	// the rest of it is PublicGroup's, and says none
-	p, err := PublicGroup("all")
-	if err != nil || p.Models != nil || p.Unnamed != 0 {
-		t.Fatalf("PublicGroup: %+v %v", p, err)
-	}
-	p.Group.Placed = nil
-	a, _ := json.Marshal(p.Group)
-	b, _ := json.Marshal(s.Group)
-	if string(a) != string(b) {
-		t.Errorf("the group itself differs:\n%s\n%s", a, b)
-	}
-	if text, err := ShareGroup("all"); err != nil || strings.Contains(text, "unnamed") || strings.Contains(text, `"models"`) {
-		t.Errorf("the text to copy says them: %s %v", text, err)
-	}
-	// here every one of them is served, Qoder's by its public name too
-	if here, of := SharedHere(s); here != 5 || of != 5 {
-		t.Errorf("counts %d of %d of its own", here, of)
-	}
-}
-
-// A group with no pattern says no models beside its members, and one whose
-// patterns match more than SharedModelsMost counts the rest.
-func TestPublicShareSaysSoManyModels(t *testing.T) {
-	var ids []string
-	weights := map[string]int{}
-	for i := range SharedModelsMost + 7 {
-		ids = append(ids, fmt.Sprintf("m%d", i))
-		weights["mine/"+ids[i]] = 2
-	}
-	shareHome(t, Provider{ID: "mine", Name: "Mine", Key: "k", Chat: "http://127.0.0.1:1/v1", Models: ids})
-	for _, g := range []Group{{ID: "few", Name: "Few", Members: []string{"mine/m1"}}, {ID: "many", Name: "Many", Match: []string{"mine/*"}, Routing: Weighted, Weights: weights}} {
-		if err := SaveGroup(g); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if s, err := PublicShare("few"); err != nil || s.Models != nil || s.Unnamed != 0 {
-		t.Errorf("a group with no pattern: %+v %v", s, err)
-	}
-	if s, err := PublicShare("many"); err != nil || len(s.Models) != SharedModelsMost || s.Unnamed != 7 {
-		t.Errorf("says %d models and %d more, %v", len(s.Models), s.Unnamed, err)
-	}
-}
 
 // A magpie from before the models were said (v0.1.7660) imports a share
 // that says them as one that doesn't: the format is the one it knows, and
@@ -92,10 +15,11 @@ func TestSharedModelsAndAnOlderMagpie(t *testing.T) {
 	if err := SaveGroup(Group{ID: "all", Name: "All", Match: []string{"mine/*"}, Weights: map[string]int{"mine/own": 2}, Routing: Weighted}); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicShare("all")
-	if err != nil || len(s.Models) == 0 {
-		t.Fatalf("%+v %v", s, err)
+	s, err := sharedGroup("all")
+	if err != nil {
+		t.Fatal(err)
 	}
+	s.Models = []string{"mine/glm-5.3"}
 	raw, _ := json.Marshal(s)
 	var old struct {
 		Magpie  string          `json:"magpie"`
@@ -166,9 +90,22 @@ func TestSharedModelIsTheSame(t *testing.T) {
 		}
 		// as a member, and as what a pattern matched
 		for _, s := range []SharedGroup{{Group: Group{Members: []string{c.shared}}}, {Group: Group{Match: []string{"theirs/*"}}, Models: []string{c.shared}}} {
-			if here, of := SharedHere(s); here != want || of != 1 {
+			if here, of := sharedHereCount(s); here != want || of != 1 {
 				t.Errorf("%s with %s here: %d of %d, want %d", c.shared, c.here, here, of, want)
 			}
 		}
 	}
+}
+
+// sharedHereCount is what SharedHere was: how many of the models s names
+// this magpie serves now, and of how many.
+func sharedHereCount(s SharedGroup) (here, of int) {
+	at := modelsHere()
+	members, matched := sharedNames(s)
+	for _, m := range slices.Concat(members, matched) {
+		if at.serves(m) {
+			here++
+		}
+	}
+	return here, len(members) + len(matched)
 }

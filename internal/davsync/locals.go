@@ -1,5 +1,24 @@
 package davsync
 
+import (
+	"bytes"
+	"cmp"
+	"compress/gzip"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The plugins added from a folder or a file (cheez_ai on X). No registry has
 // them, so with the providers synced each computer puts its own at
 // magpie/usage/<id>.magpie-plugin, files and all, one file a plugin, sealed
@@ -15,26 +34,6 @@ package davsync
 // takes nothing away. One added again has another id (plugin.Local.ID).
 //
 // A computer that follows the server brings the others' in and puts nothing.
-
-import (
-	"bytes"
-	"cmp"
-	"compress/gzip"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"maps"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 const (
 	pluginExt     = ".magpie-plugin"

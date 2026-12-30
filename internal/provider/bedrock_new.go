@@ -6,6 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/steady"
 	"io"
 	"log"
 	"net/http"
@@ -17,12 +22,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // The models of Amazon Bedrock that its preset doesn't name yet. The

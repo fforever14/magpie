@@ -12,7 +12,6 @@ import (
 
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // #7547: Codex received the backend's compaction refusal, but neither
@@ -49,7 +48,7 @@ func TestCodexBackendFailureOutsideResponsesIsRecorded(t *testing.T) {
 				if tc.body != "" && rec.Body.String() != tc.body {
 					t.Errorf("vendor's response changed: %q, want %q", rec.Body, tc.body)
 				}
-				rows := usage.Load(time.Time{})
+				rows := usageLoad(time.Time{})
 				if len(rows) != 1 {
 					t.Errorf("Usage Requests has %d rows, want one failure: %+v", len(rows), rows)
 				} else {
@@ -99,7 +98,7 @@ func TestCodexBackendNonResponseAPIKeyFailureKeepsVendorMessage(t *testing.T) {
 	if rec.Code != http.StatusUnauthorized || !strings.Contains(rec.Body.String(), "Incorrect API key provided") {
 		t.Fatalf("response %d %s", rec.Code, rec.Body)
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 1 || !strings.Contains(rows[0].Error, "Incorrect API key provided") || rows[0].ErrType != "invalid_request_error" || rows[0].RequestID != "backend-key-failure" {
+	if rows := usageLoad(time.Time{}); len(rows) != 1 || !strings.Contains(rows[0].Error, "Incorrect API key provided") || rows[0].ErrType != "invalid_request_error" || rows[0].RequestID != "backend-key-failure" {
 		t.Errorf("Usage Requests lost the vendor's refusal: %+v", rows)
 	}
 	if calls := s.Recent(); len(calls) != 1 || !strings.Contains(calls[0].Error, "Incorrect API key provided") {
@@ -124,7 +123,7 @@ func TestCodexBackendNonResponseSuccessIsNotAChatCall(t *testing.T) {
 	if rec.Code != 200 || rec.Body.String() != reply {
 		t.Fatalf("response %d %s", rec.Code, rec.Body)
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 0 {
+	if rows := usageLoad(time.Time{}); len(rows) != 0 {
 		t.Errorf("successful non-turn request became a chat call: %+v", rows)
 	}
 	if calls := s.Recent(); len(calls) != 0 {
@@ -148,7 +147,7 @@ func TestCodexBackendNonResponseTransportFailureIsRecorded(t *testing.T) {
 	if rec.Code != 502 || !strings.Contains(rec.Body.String(), "synthetic backend connection failure") {
 		t.Fatalf("response %d %s", rec.Code, rec.Body)
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 1 || rows[0].Status != 502 || !strings.Contains(rows[0].Error, "synthetic backend connection failure") {
+	if rows := usageLoad(time.Time{}); len(rows) != 1 || rows[0].Status != 502 || !strings.Contains(rows[0].Error, "synthetic backend connection failure") {
 		t.Errorf("Usage Requests lost the connection failure: %+v", rows)
 	}
 	if calls := s.Recent(); len(calls) != 1 || calls[0].Status != 502 || !strings.Contains(calls[0].Error, "synthetic backend connection failure") {
@@ -172,7 +171,7 @@ func TestCodexBackendResponseFailureIsRecordedOnce(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("response %d %s", rec.Code, rec.Body)
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 1 || !strings.Contains(rows[0].Error, "cannot complete this request") {
+	if rows := usageLoad(time.Time{}); len(rows) != 1 || !strings.Contains(rows[0].Error, "cannot complete this request") {
 		t.Errorf("turn failure must have exactly one ledger row: %+v", rows)
 	}
 	if calls := s.Recent(); len(calls) != 1 || !strings.Contains(calls[0].Error, "cannot complete this request") {
@@ -220,7 +219,7 @@ func TestCodexBackendNonResponseFailureKeepsAccountAndKeyHolds(t *testing.T) {
 	if rec := post(); rec.Code != http.StatusBadRequest || asks.Load() != 1 {
 		t.Fatalf("allowed compaction: %d %s, asks %d", rec.Code, rec.Body, asks.Load())
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 1 || rows[0].Provider != "codex" || rows[0].ProviderAccount != "spare@example.com" || rows[0].CallerKeyID != keys[0].ID {
+	if rows := usageLoad(time.Time{}); len(rows) != 1 || rows[0].Provider != "codex" || rows[0].ProviderAccount != "spare@example.com" || rows[0].CallerKeyID != keys[0].ID {
 		t.Fatalf("failure lost the account or gateway key: %+v", rows)
 	}
 	setAccount("codex/me@example.com")

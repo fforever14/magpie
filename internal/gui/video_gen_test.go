@@ -1,13 +1,12 @@
 package gui
 
 import (
-	"os"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"slices"
+	"testing"
 )
 
 // Settings › Models › Images › Video generation lists a custom provider's model the

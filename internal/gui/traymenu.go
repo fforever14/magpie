@@ -2,7 +2,6 @@ package gui
 
 import (
 	"fmt"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/uilang"
 )

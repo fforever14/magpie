@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Google accounts brought in from another tool's export rather than signed
 // in again: Antigravity Cockpit (jlcodes99/vscode-antigravity-cockpit) and
 // Antigravity Manager export [{email, refresh_token}], Antigravity Manager
@@ -11,19 +23,6 @@ package provider
 // finished: the token refreshed with Google, whose account it is asked,
 // the Code Assist project found; only then is it kept, as a signed-in
 // account is. Tokens are never logged or sent back.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"net/url"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // ImportedAccount is what became of one account in an import.
 type ImportedAccount struct {

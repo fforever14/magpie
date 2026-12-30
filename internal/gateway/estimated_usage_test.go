@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // The Cursor plugin's "Estimate tool steps" option (plugins#1615): a tool
@@ -137,7 +136,7 @@ func TestEstimatedUsageThreeStepTurnBooksTheSame(t *testing.T) {
 						}
 					}
 					var got totals
-					recs := usage.Load(time.Time{})
+					recs := usageLoad(time.Time{})
 					n := 0
 					for _, r := range recs {
 						if r.Time.Before(start.Add(-time.Second)) {

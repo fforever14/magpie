@@ -89,13 +89,22 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await p.locator("#ledChart svg").waitFor();
 
         // a while of the page's own polls, then the split by model at provider
+        // (a fake clock's run leaves no room for a response to come back, and
+        // the page keeps one read in flight: give each interval its turn)
+        const runPolls = async (ms) => {
+          for (let t = 0; t < ms; t += 5 * 1000) {
+            await p.clock.runFor(5 * 1000);
+            await p.evaluate(() => 0);
+            await new Promise((r) => setImmediate(r));
+          }
+        };
         let polls = seen.polls;
-        await p.clock.runFor(8 * 60e3);
+        await runPolls(8 * 60e3);
         assert(seen.polls - polls >= 80, `the page polled ${seen.polls - polls} times in 8 minutes`);
         await reader.click(p, p.locator("#ledSplit .opt").nth(1));
         await p.locator("#ledRank button.rk").nth(1).waitFor();
         polls = seen.polls;
-        await p.clock.runFor(4 * 60e3);
+        await runPolls(4 * 60e3);
         assert(seen.polls - polls >= 40, `the page polled ${seen.polls - polls} times in 4 more minutes`);
 
         const tip = p.locator("#ledChart .tip");

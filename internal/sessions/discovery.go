@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // Directory membership changes with the directory's mtime; file contents don't.

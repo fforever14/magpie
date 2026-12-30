@@ -8,6 +8,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/wslrun"
 	"io"
 	"log"
 	"net"
@@ -22,18 +33,6 @@ import (
 	"sync"
 	"time"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/wslrun"
 )
 
 // An agent installed in a WSL distro reads its config there, not in
@@ -145,26 +144,6 @@ func (p place) claudeDir() string {
 		return p.join(".claude")
 	}
 	return appdir.ClaudeDirIn(p.home)
-}
-
-// hermesHome is Hermes Agent's folder at the place: $HERMES_HOME, else
-// %LOCALAPPDATA%\hermes on Windows and ~/.hermes elsewhere, on this machine
-// (appdir.HermesHome); ~/.hermes in a distro, which is Linux and whose
-// variables magpie can't read.
-func (p place) hermesHome() string {
-	if p.spell != nil {
-		return p.join(".hermes")
-	}
-	return appdir.HermesHomeIn(p.home)
-}
-
-// hermesDefault is Hermes's default folder at the place, whatever
-// HERMES_HOME says: the root of its profiles.
-func (p place) hermesDefault() string {
-	if p.spell != nil {
-		return p.join(".hermes")
-	}
-	return appdir.HermesDefaultIn(p.home)
 }
 
 // exists is whether there is a file or folder at path, as an agent looks
@@ -497,9 +476,6 @@ func (k wslKind) served() wslKind {
 }
 
 var wslKinds = []wslKind{
-	// its daemon, which magpie starts there itself (claudescience_wsl.go):
-	// the probe looks in ~/.local/bin, where its installer puts it
-	{id: ScienceID, name: scienceName, dir: ".claude-science", bin: "claude-science", in: scienceIn, ownNotice: true},
 	{id: "codex", name: "Codex", dir: ".codex", bin: "codex", in: codexIn,
 		restart: newNotice("{agent} in WSL {distro} builds its model list at start-up — restart it, the app-server its sessions share ({command} there) and the Codex app's WSL connection to see this."),
 		asleep: func(key string) func(map[string]string) []Option {
@@ -532,6 +508,7 @@ var wslKinds = []wslKind{
 			}
 			return nil
 		}},
+
 	// its version says which file its MCP servers go in (Pi 0.99 reads
 	// mcp.json itself, library's piMCP)
 	{id: "pi", name: "Pi", dir: ".pi", bin: "pi", in: piIn, version: true,
@@ -563,52 +540,10 @@ var wslKinds = []wslKind{
 			}
 			return nil
 		}},
-	// OmO, a fork of Pi, at its default folder: the distro's variables
-	// that move it aren't read
-	{id: "omo", name: "OmO", dir: ".omo", bin: "omo", in: omoIn,
-		asleep: func(key string) func(map[string]string) []Option {
-			if key == "model" {
-				return func(cur map[string]string) []Option {
-					return withVia(ownOptions("", cur["model"]), "omo", magpieID+"/")
-				}
-			}
-			return nil
-		}},
-	// Prime Agent, Pi's files in a folder of its own, at its default
-	// folder: the distro's variable that moves it isn't read
-	{id: "prime-agent", name: "Prime Agent", dir: ".prime/agent", bin: "prime-agent", in: primeAgentIn,
-		asleep: func(key string) func(map[string]string) []Option {
-			if key == "model" {
-				return func(cur map[string]string) []Option {
-					return withVia(ownOptions("", cur["model"]), "prime-agent", magpieID+"/")
-				}
-			}
-			return nil
-		}},
-	// mu, Pi's files in ~/.mu/agent: the distro's variables that move it
-	// and its old ~/.kyrn aren't read. No bin: mu is maildir-utils' too
-	{id: "mu", name: "mu", dir: ".mu/agent", in: muIn,
-		asleep: func(key string) func(map[string]string) []Option {
-			if key == "model" {
-				return func(cur map[string]string) []Option {
-					return withVia(ownOptions("", cur["model"]), "mu", magpieID+"/")
-				}
-			}
-			return nil
-		}},
-	// Feynman, Pi's files in ~/.feynman/agent: the distro's FEYNMAN_HOME
-	// that moves it isn't read
-	{id: "feynman", name: "Feynman", dir: ".feynman/agent", bin: "feynman", in: feynmanIn,
-		asleep: func(key string) func(map[string]string) []Option {
-			if key == "model" {
-				return func(cur map[string]string) []Option {
-					return withVia(ownOptions("", cur["model"]), "feynman", magpieID+"/")
-				}
-			}
-			return nil
-		}},
+
 	{id: "stepcode", name: "StepCode", dir: ".stepcode", in: stepcodeIn,
 		asleep: wslOwnAsleep("stepcode", "model")},
+
 	// only its settings.json: its sign-in, sessions and prompt history,
 	// read on this machine for Claude Code here, aren't read in a distro.
 	// Its version says whether it still has an auto mode check of its own
@@ -653,6 +588,7 @@ var wslKinds = []wslKind{
 				return claudeViaMagpie(false)
 			}
 		}},
+
 	// The CLIs below keep a plain file in the distro's home, written as on
 	// this machine, at their default folders: the distro's variables that
 	// move them (OPENCODE_CONFIG_DIR, KIMI_CODE_HOME, HERMES_HOME, …)
@@ -662,9 +598,11 @@ var wslKinds = []wslKind{
 	{id: "opencode", name: "OpenCode", dir: ".config/opencode", bin: "opencode", in: opencodeIn, version: true,
 		restart: newNotice("{agent} in WSL {distro} reads its config at start-up — restart open opencode sessions to use this."),
 		asleep:  wslOwnAsleep("opencode", "model", "small")},
+
 	{id: "mimocode", name: "MiMo Code", dir: ".config/mimocode", bin: "mimo", in: mimocodeIn,
 		restart: newNotice("{agent} in WSL {distro} reads its config at start-up — restart open mimo sessions to use this."),
 		asleep:  wslOwnAsleep("mimocode", "model", "small")},
+
 	// Kimi Code's ~/.kimi-code, or the old kimi-cli's ~/.kimi where that is
 	// all there is; a stopped distro's is looked at once it is started
 	{id: "kimi", name: "Kimi Code", dir: ".kimi-code", bin: "kimi", in: kimiIn,
@@ -677,6 +615,7 @@ var wslKinds = []wslKind{
 				return withVia(kimiOwnOptions("", cur["model"]), "kimi", magpieID+"/")
 			}
 		}},
+
 	// Qwen Code's ~/.qwen, one settings.json of the same shape as this
 	// machine's; a stopped distro's is looked at once it is started
 	// its version says whether its settings are 1.x's providers or 0.x's
@@ -691,6 +630,7 @@ var wslKinds = []wslKind{
 				return withVia(qwenOwnOptions("", "", "", cur["model"]), "qwen", magpieID+"/")
 			}
 		}},
+
 	{id: "omp", name: "omp", dir: ".omp", bin: "omp", in: ompIn, version: true,
 		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open omp sessions to use this."),
 		asleep: func(key string) func(map[string]string) []Option {
@@ -701,76 +641,7 @@ var wslKinds = []wslKind{
 				return withVia(ompOwnOptions("", cur[key]), "omp", magpieID+"/")
 			}
 		}},
-	{id: "crush", name: "Crush", dir: ".config/crush", bin: "crush", in: crushIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open crush sessions to use this."),
-		asleep:  wslOwnAsleep("crush", "model", "small")},
-	{id: "hermes", name: "Hermes Agent", dir: ".hermes", bin: "hermes", in: hermesIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open Hermes sessions to use this.")},
-	// no bin: morph is other tools' name too
-	{id: "morph", name: "Mister Morph", dir: ".morph", in: morphIn,
-		restart: newNotice("{agent} in WSL {distro} uses this for new tasks in its Console — restart open morph chats to use it there.")},
-	// no bin: grok is also other tools' name, as on this machine
-	{id: "grok", name: "Grok Build CLI", dir: ".grok", in: grokIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open grok sessions to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			if key != "model" {
-				return nil
-			}
-			// its models_cache.json and config.toml are the distro's files
-			return func(cur map[string]string) []Option {
-				opts := viaMagpie("grok", magpieID+"/")
-				for i := range opts {
-					opts[i].Same = opts[i].own
-				}
-				return append(grokOwnOptions("", "", cur["model"]), opts...)
-			}
-		}},
-	// Kigi, a fork of Grok Build, with its config.toml in ~/.kigi
-	{id: "kigi", name: "Kigi", dir: ".kigi", bin: "kigi", in: kigiIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open kigi sessions to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			if key != "model" {
-				return nil
-			}
-			// its models_cache.json and config.toml are the distro's files
-			return func(cur map[string]string) []Option {
-				return withVia(kigiOwnOptions("", "", cur["model"]), "kigi", magpieID+"/")
-			}
-		}},
-	{id: "droid", name: "Droid", dir: ".factory", bin: "droid", in: droidIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open droid sessions to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			if key != "model" {
-				return nil
-			}
-			return func(cur map[string]string) []Option {
-				var own []Option
-				if c := cur["model"]; c != "" && !usesMagpie(c) {
-					own = append(own, Option{Value: c, Icon: modelIcon("", c)})
-				}
-				return withVia(group("Droid", own), "droid", magpieID+"/")
-			}
-		}},
-	// fx by its folder, or before its first start by a command that says a
-	// 0.x version: fx is also the JSON viewer's name (30 on). Its
-	// installer's ~/.local/bin/fx is asked before the one on PATH, as on
-	// this machine (fxVersion); the version says whether it takes each
-	// model's reasoning levels (#6636).
-	{id: "fx", name: "fx", dir: ".fx", bin: "fx", installed: ".local/bin/fx", in: fxIn, version: true,
-		accept:  func(d distro) bool { return d.Has["dir:.fx"] || strings.HasPrefix(d.Versions["fx"], "0.") },
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open fx sessions to use this.")},
-	{id: "commandcode", name: "Command Code", dir: ".commandcode", bin: "command-code", in: commandCodeIn,
-		restart: newNotice("{agent} in WSL {distro} wants its own sign-in there (cmd login) even for models through magpie, and reads its settings at start-up — restart open Command Code sessions to use this.")},
-	{id: "minimax-code", name: "MiniMax Code", dir: ".minimax", bin: "mcode", in: miniMaxIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open mcode sessions to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			if key != "model" {
-				return nil
-			}
-			return func(cur map[string]string) []Option {
-				return withVia(miniMaxOwnOptions("", cur["model"]), "minimax-code", magpieID+"/")
-			}
-		}},
+
 	// version: a dsh with no profile yet is told from one before profiles
 	// by it (liby233)
 	{id: "dsh", name: "DeepSeek Harness", dir: ".dsh", bin: "dsh", in: dshIn, version: true,
@@ -797,13 +668,7 @@ var wslKinds = []wslKind{
 				return static(dshEfforts...)
 			}
 		}},
-	{id: "empryo", name: "Empryo", dir: ".empryo", bin: "empryo", in: empryoIn,
-		restart: newNotice("{agent} in WSL {distro} reads its config at start-up — restart open empryo sessions to use this.")},
-	// no bin: nanobot is other tools' name too
-	{id: "nanobot", name: "nanobot", dir: ".nanobot", in: nanobotIn,
-		restart: newNotice("{agent} in WSL {distro}: its gateway and WebUI take this at their next reply; restart an open `nanobot agent` chat to use it there.")},
-	{id: "paimon", name: "Paimon", dir: ".config/paimon", bin: "paimon", in: paimonIn,
-		restart: newNotice("{agent} in WSL {distro} reads its model at start-up — restart open paimon sessions there to use this.")},
+
 	// Alma's desktop app (its folder made once opened) or alma-server,
 	// reached at Windows' localhost (alma_wsl.go): it reads its providers
 	// live, so nothing waits on a restart
@@ -816,47 +681,17 @@ var wslKinds = []wslKind{
 			// while the distro runs
 			return func(map[string]string) []Option { return withVia(nil, "alma", magpieID+"/") }
 		}},
-	{id: "miniq", name: "miniQ", dir: ".local/share/miniq", bin: "miniq", in: miniqIn,
-		restart: newNotice("{agent} in WSL {distro}: magpie tells its running daemon; if it still answers with the old model, restart miniQ there.")},
-	// Ante ships macOS and Linux builds alone, and suggests WSL on Windows,
-	// so a Windows machine's Ante is usually this one
-	{id: "ante", name: "Ante", dir: ".ante", bin: "ante", in: anteIn,
-		restart: newNotice("{agent} in WSL {distro} reads its catalog at start-up — restart open ante sessions to use this.")},
-	{id: "muse", name: "Muse Code", dir: ".config/muse", bin: "muse", in: museIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open muse sessions to use this.")},
+
 	{id: "qoder", name: "Qoder", dir: ".qoder", bin: "qodercli", in: qoderIn,
 		restart: newNotice("{agent} in WSL {distro} reads its settings as a session starts — open sessions keep the model they have; new ones use this.")},
+
 	{id: "qoder-cn", name: "Qoder CN", dir: ".qoder-cn", bin: "qoderclicn", in: qoderCNIn,
 		restart: newNotice("{agent} in WSL {distro} reads its settings as a session starts — open sessions keep the model they have; new ones use this.")},
+
 	// lgtm on Discord: magpie didn't find a CodeBuddy Code installed in WSL
 	{id: "codebuddy", name: "CodeBuddy Code", dir: ".codebuddy", bin: "codebuddy", in: codebuddyIn,
 		restart: newNotice("{agent} in WSL {distro} reads its model when a session starts — restart open codebuddy sessions, or run /clear in them, to use this.")},
-	// Cline's CLI, and its VS Code extension in a Remote - WSL window, which
-	// keep the same ~/.cline
-	{id: "cline", name: "Cline", dir: ".cline", bin: "cline", in: clineIn,
-		restart: newNotice("{agent} in WSL {distro} reads its provider as a session starts — open sessions keep the model they have; new ones use this. Reload VS Code's window for its extension."),
-		asleep:  wslOwnAsleep("cline", "model")},
-	{id: "atomcode", name: "AtomCode", dir: ".atomcode", bin: "atomcode", in: atomcodeIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open atomcode sessions to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			if key != "model" {
-				return nil
-			}
-			// the models of its config.toml are the distro's files
-			return func(cur map[string]string) []Option {
-				return withVia(atomcodeOwnModels("", cur["model"]), "atomcode", magpieID+"/")
-			}
-		}},
-	// Open Code Review's ~/.opencodereview: no bin, as `ocr` is other
-	// programs' name too; ocr reads its config on every run. A stopped
-	// distro's config.json is looked at once it is started
-	{id: ocrID, name: "Open Code Review", dir: ".opencodereview", in: ocrIn,
-		asleep: wslOwnAsleep(ocrID, "model")},
-	// Snow CLI's ~/.snow, its profiles the distro's own; a stopped
-	// distro's are looked at once it is started
-	{id: "snow", name: "Snow CLI", dir: ".snow", bin: "snow", in: snowIn,
-		restart: newNotice("{agent} in WSL {distro} reads its profile at start-up — restart open snow sessions to use this."),
-		asleep:  wslOwnAsleep("snow", "model")},
+
 	// no dir: Antigravity keeps its folders in ~/.gemini too, so only the
 	// command says Gemini CLI is there
 	{id: "gemini", name: "Gemini CLI", bin: "gemini", in: geminiIn,
@@ -878,6 +713,7 @@ var wslKinds = []wslKind{
 				return out
 			}
 		}},
+
 	// Antigravity CLI, by its own folder under ~/.gemini or its command
 	// (mimi001234 on Discord: magpie didn't find agy in WSL); it takes the
 	// gateway only from how it is started, so the distro's shells get the
@@ -897,6 +733,7 @@ var wslKinds = []wslKind{
 				return withVia(group("Antigravity CLI", own), "agy", magpieID+"/")
 			}
 		}},
+
 	// the Antigravity app in WSL mode (2.30 on): the app stays on
 	// Windows and runs its language server in the distro, which reads
 	// the gateway in the distro's ~/.gemini/config/config.json
@@ -922,61 +759,6 @@ var wslKinds = []wslKind{
 						return nil
 					}
 					return withVia(nil, "antigravity", magpieID+"/")
-				}
-			}
-			return nil
-		}},
-	// Block's goose, by its folder alone: a goose command may be pressly's
-	// database migration tool
-	{id: "goose", name: "Goose", dir: ".config/goose", in: func(at place) *Agent { return gooseIn(at, at.join(".config")) },
-		restart: newNotice("{agent} in WSL {distro} loads its providers at start-up — restart open goose sessions to use magpie's models."),
-		asleep:  wslOwnAsleep("goose", "model")},
-	// Reasonix's native CLI (1.39 on), by its command and the version it
-	// gives: the historical npm client is reasonix too, and ~/.reasonix is
-	// both's
-	// MothX's ~/.mothx in the distro: its MOTHX_DIR there isn't read
-	{id: "mothx", name: "MothX", dir: ".mothx", bin: "mothx", in: mothxIn,
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — restart open mothx sessions to use this."),
-		asleep:  wslOwnAsleep("mothx", "model")},
-	// PenguinHarness's ~/.penguin/data in the distro: its PENGUIN_HOME
-	// there isn't read; its server reads the file again as it changes
-	{id: "penguin", name: "PenguinHarness", dir: ".penguin", bin: "penguin", in: penguinIn,
-		asleep: wslOwnAsleep("penguin", "model")},
-	// OpenClaw's ~/.openclaw in the distro (EKvan on Discord): its
-	// OPENCLAW_HOME, OPENCLAW_STATE_DIR, OPENCLAW_PROFILE and
-	// OPENCLAW_CONFIG_PATH there aren't read. Its gateway reads
-	// openclaw.json again as it changes, so nothing restarts; its live
-	// options read magpie's memory alone, so a stopped distro's are those.
-	{id: "openclaw", name: "OpenClaw", dir: ".openclaw", bin: "openclaw", in: openClawAt,
-		restart: newNotice("{agent} in WSL {distro} takes this up without a restart. A chat that already has a model keeps it: send /model default in that chat to move it onto this one.")},
-	{id: "reasonix", name: "Reasonix", bin: "reasonix", in: reasonixIn, version: true,
-		accept: func(d distro) bool {
-			v := d.Versions["reasonix"]
-			return strings.HasPrefix(v, "2.") || strings.HasPrefix(v, "1.39.")
-		},
-		restart: newNotice("{agent} in WSL {distro} reads its settings at start-up — start a new reasonix process to use this."),
-		asleep: func(key string) func(map[string]string) []Option {
-			switch key {
-			case "model", "planner":
-				return func(cur map[string]string) []Option {
-					out := append(ownOptions("", cur[key]), viaMagpieShared("reasonix", magpieID+"/")...)
-					if key == "planner" {
-						out = append([]Option{{Value: "off", Label: "off", Note: "Disable the separate planner"}}, out...)
-					}
-					return out
-				}
-			case "effort":
-				// the levels of magpie's model, as its provider is written them
-				return func(cur map[string]string) []Option {
-					ref, ok := strings.CutPrefix(cur["model"], magpieID+"/")
-					if !ok {
-						return nil
-					}
-					levels := reasonixCatalogAt(magpieModels("reasonix"), ref, "", "").Overrides[ref].Efforts
-					if len(levels) == 0 {
-						return nil
-					}
-					return static(append([]string{"auto"}, levels...)...)
 				}
 			}
 			return nil
@@ -1053,12 +835,6 @@ func wslKindOf(id string) wslKind {
 	}
 	panic("no WSL agent " + id)
 }
-
-// wslCodex is Codex in a distro.
-func wslCodex(d distro) *Agent { return wslAgent(wslKindOf("codex"), d) }
-
-// wslPi is Pi in a distro.
-func wslPi(d distro) *Agent { return wslAgent(wslKindOf("pi"), d) }
 
 // wslAgent is an agent in a distro: its own reading and writing, at the
 // distro's home, with the distro's way to the gateway. A distro that isn't
@@ -1331,17 +1107,6 @@ func WSLBin(a *Agent) string {
 		}
 	}
 	return ""
-}
-
-// WSLLocal is linux, an absolute path as the distro of a spells it
-// (one an agent's own config names), where magpie opens it: through the
-// distro's root, below a link where the link leads (WSLOpen).
-func WSLLocal(a *Agent, linux string) (string, error) {
-	d, err := agentDistro(a)
-	if err != nil {
-		return "", err
-	}
-	return d.open(d.local(linux))
 }
 
 // asleep is a stopped distro's agent: its fields read what magpie last

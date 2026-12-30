@@ -1,37 +1,20 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+)
+
 // A model's own note (lixiaoshuang15 on X): one line the user writes for
 // one model of a provider, kept in settings' ModelNotes by "<provider
 // id>/<model id>". It is shown only: the gateway puts it first in the
 // description Claude Desktop's model menu shows under the model's name
 // (desktopModels). No request, prompt or agent file carries it.
 
-import (
-	"fmt"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
-
-// ModelNote is the note the user gave provider pid's model, "" for none.
-func ModelNote(pid, model string) string {
-	if pid == "" || model == "" {
-		return ""
-	}
-	return heldSettings().ModelNotes[pid+"/"+model]
-}
-
 // maxModelNote bounds one model's note, in runes: a line under a name in a
 // menu.
 const maxModelNote = 160
-
-// SetModelNote gives a provider's model, spelt "provider/model", the note
-// text, in place of the one it had; "" takes it away. Its spaces and line
-// breaks are made one space each, as it is shown on one line.
-func SetModelNote(ref, text string) error {
-	_, err := setModelNote(ref, text)
-	return err
-}
 
 func setModelNote(ref, text string) (bool, error) {
 	p, model, err := splitRef(ref)
@@ -64,4 +47,16 @@ func setModelNote(ref, text string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func ModelNote(pid, model string) string {
+	if pid == "" || model == "" {
+		return ""
+	}
+	return heldSettings().ModelNotes[pid+"/"+model]
+}
+
+func SetModelNote(ref, text string) error {
+	_, err := setModelNote(ref, text)
+	return err
 }

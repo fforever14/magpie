@@ -3,15 +3,14 @@ package usage
 import (
 	"encoding/csv"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func TestProviderAndCallerIdentitiesRemainIndependent(t *testing.T) {

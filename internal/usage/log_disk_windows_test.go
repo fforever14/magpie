@@ -3,13 +3,12 @@ package usage
 import (
 	"bytes"
 	"errors"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // A file that is mapped is replaced by a save, and what is mapped of the

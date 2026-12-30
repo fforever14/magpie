@@ -1,17 +1,17 @@
 package provider
 
-// A sub2api key's own limits: its panel lets the owner give a key a
-// spending limit per 5 hours, day and 7 days (rate_limit_5h/1d/7d), and
-// once it has one, the key's /v1/usage answers in its quota_limited mode
-// with each window's spend, limit and reset — and, unless the key has a
-// total quota too, no "remaining" at all.
-
 import (
 	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
 )
+
+// A sub2api key's own limits: its panel lets the owner give a key a
+// spending limit per 5 hours, day and 7 days (rate_limit_5h/1d/7d), and
+// once it has one, the key's /v1/usage answers in its quota_limited mode
+// with each window's spend, limit and reset — and, unless the key has a
+// total quota too, no "remaining" at all.
 
 // sub2APIWindows are the windows a sub2api key's rate_limits name, with
 // the names magpie's cards already give a 5-hour, a day's and a week's.

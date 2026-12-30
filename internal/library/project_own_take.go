@@ -1,5 +1,19 @@
 package library
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"maps"
+	"os"
+	pathpkg "path"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Take over on a skill of the project's own (jasonidae on X: v0.1.6941's
 // Take over kept a skill with the agents that had it, which tells an
 // agent's folder from every project, "不是单个project和全局project做了区
@@ -9,21 +23,6 @@ package library
 // the agents here that read that folder in a project. No agent is given it
 // user-wide; Use everywhere (ProjectSkillEverywhere) stays the user's own
 // promotion.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"maps"
-	"os"
-	pathpkg "path"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // ProjectSkillTakeOver takes the project's own skill at rel (a path under
 // the project, .claude/skills/<name>) into the library for this project

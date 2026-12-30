@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/lastgood"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // An account the user signs Codex or Claude Code in to themselves stays
 // signed in while it is spent (hey_akie on X: "ChatGPT signed out right
 // after I signed in, again and again", magpie's switch moving Codex off the
@@ -19,20 +32,6 @@ package provider
 // change since that isn't magpie's own switch is told apart. With none
 // kept, the first look after an update, it can't be told and the switch
 // goes on as it did.
-
-import (
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"log"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // signInSeen is what magpie knows of an agent's sign-in between its looks.
 type signInSeen struct {

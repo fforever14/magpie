@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A Claude model no catalog lists has its maker's price in what Anthropic

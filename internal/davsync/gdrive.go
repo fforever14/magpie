@@ -1019,23 +1019,6 @@ func GDriveSignInStatus(id string) (GDriveSignIn, bool) {
 	return f.st, true
 }
 
-// WaitGDriveSignIn waits for sign-in id to end, or ctx.
-func WaitGDriveSignIn(ctx context.Context, id string) (GDriveSignIn, error) {
-	gdriveFlows.Lock()
-	f, ok := gdriveFlows.m[id]
-	gdriveFlows.Unlock()
-	if !ok {
-		return GDriveSignIn{}, errors.New("no such Google sign-in")
-	}
-	select {
-	case <-f.done:
-	case <-ctx.Done():
-		return GDriveSignIn{}, ctx.Err()
-	}
-	st, _ := GDriveSignInStatus(id)
-	return st, nil
-}
-
 // CancelGDriveSignIn ends sign-in id, whatever it came to, and forgets it.
 func CancelGDriveSignIn(id string) {
 	gdriveFlows.Lock()
@@ -1082,4 +1065,20 @@ func (c Config) fromGoogleSignIn(take bool) (Config, error) {
 	}
 	c.URL, c.User, c.Password = GDriveAddress(email, c.GDriveFolder()), "", refresh
 	return c, nil
+}
+
+func WaitGDriveSignIn(ctx context.Context, id string) (GDriveSignIn, error) {
+	gdriveFlows.Lock()
+	f, ok := gdriveFlows.m[id]
+	gdriveFlows.Unlock()
+	if !ok {
+		return GDriveSignIn{}, errors.New("no such Google sign-in")
+	}
+	select {
+	case <-f.done:
+	case <-ctx.Done():
+		return GDriveSignIn{}, ctx.Err()
+	}
+	st, _ := GDriveSignInStatus(id)
+	return st, nil
 }

@@ -3,12 +3,11 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Free only (niuniu_8964 on X: 将"只选免费"按钮改成和"每系最新"一样的筛选条件;

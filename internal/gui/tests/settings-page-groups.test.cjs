@@ -4,8 +4,8 @@
 // (Appearance, Increase contrast, Accent color, Background image,
 // Colorblind mode, Reduce motion, Loading bird, Routing savings, Text size
 // and the fonts) and the rest in the next, Language first. About has the
-// version and every update setting in one card, Version to Update source,
-// and the rest (Config folder, Log, Command line, …) in the next. Rows keep
+// version in its first card and the rest (Config folder, Log, Command line,
+// …) in the next. Rows keep
 // their order within each, and nothing is added or taken away. In every
 // language, both engines, a wide window and narrow ones:
 // - each named row is in its own group, and no row of the other is;
@@ -57,7 +57,7 @@ const GENERAL = {
   rest: ["#langPick", "#traySegs", "#plainNamesSegs", "#loginSegs", "#quitAskSegs", "#keepAwakeSegs"],
 };
 const ABOUT = {
-  look: [".whatsnew-row", ".whatsnew-auto-row", ".update-pill-row", ".update-auto-row", ".update-every-row", ".update-channel-row", ".update-download-row", ".update-restart-row", ".update-mirror-row", "#updateSourceRow"],
+  look: ["#about .about-update .row"],
   rest: ["#logRow", ".cli-row", "#uninstallRow"],
 };
 
@@ -123,7 +123,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       oneEach(await groups(page, "general", GENERAL), `${lang} ${width} General`);
 
       await page.goto("http://magpie.test/?view=settings&tab=about");
-      await page.locator("#updateSourcePick > span").waitFor();
+      await page.locator("#about .about-update .row").waitFor();
       await page.locator("#about .cli-row").waitFor();
       const about = await groups(page, "about", ABOUT);
       oneEach(about, `${lang} ${width} About`);
@@ -140,11 +140,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       const tr = (s) => page.evaluate((s) => t(s), s);
       await search(page, await tr("Command line"));
       assert.ok(await seen(page, "#about .cli-row"), "Command line is found");
-      assert.equal(await seen(page, "#about .update-channel-row"), false, "an update row isn't");
+      assert.equal(await seen(page, "#about .about-update .row"), false, "Version isn't");
       assert.equal(await cardsShown(page, "about"), 1, "About's group with nothing found is set aside");
-      await search(page, await tr("Update channel"));
-      assert.ok(await seen(page, "#about .update-channel-row"), "Update channel is found");
-      assert.equal(await seen(page, "#about .cli-row"), false);
+      await search(page, await tr("Version"));
+      assert.ok(await seen(page, "#about .about-update .row"), "Version is found");
+      assert.equal(await page.locator("#about .whatsnew-row, #about .update-auto-row, #about #updateSourceRow").count(), 0, "no update rows");
       await search(page, "language");
       assert.ok(await seen(page, "#langPick"), "Language is found");
       assert.equal(await seen(page, "#themeSegs"), false);

@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Kylin_Cloud on X: models left out of an agent's own list on the Agents

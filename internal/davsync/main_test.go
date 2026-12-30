@@ -1,9 +1,8 @@
 package davsync
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/testenv"
+	"testing"
 )
 
 // The tests run in a home of their own, never the user's real files.

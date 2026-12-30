@@ -2,14 +2,13 @@ package library
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/mcpauth"
+	"github.com/yetone/magpie/internal/mcpauth/mcpauthtest"
 	"io"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/mcpauth"
-	"github.com/yetone/magpie/internal/mcpauth/mcpauthtest"
 )
 
 // A server whose sign-in doesn't let magpie register itself (GitHub's, 新v学员

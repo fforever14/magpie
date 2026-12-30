@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -15,9 +17,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // agy keeps its own Google sign-in where go-keyring puts it: an entry of

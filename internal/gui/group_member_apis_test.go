@@ -2,10 +2,9 @@ package gui
 
 import (
 	"encoding/json"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // 小八 on Discord: two providers that only embed, both "routing only"

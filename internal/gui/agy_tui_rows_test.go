@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // swag15183972801 on X asked where agy-tui's quota is. An agy-tui that

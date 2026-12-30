@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"math/big"
 	"net/url"
@@ -17,10 +20,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Switching agy's own account (#1908), as magpie switches Codex's and
@@ -422,10 +421,10 @@ func AntigravitySwitchesAs() (string, error) {
 	}
 	id := PluginID(agyCLIID)
 	if _, ok := PluginOf(id); !ok {
-		return "", errors.New("Antigravity's built-in is retired and its saved accounts serve nothing; agy's accounts are agy-cli's, which isn't added: magpie accounts add antigravity adds it; nothing was changed")
+		return "", errors.New("Antigravity's built-in is retired and its saved accounts serve nothing; agy's accounts are agy-cli's, which isn't added: install it on the Plugins page; nothing was changed")
 	}
 	if !agySwitchesKeyring() {
-		return "", errors.New("Antigravity's built-in is retired and its saved accounts serve nothing; agy and the Antigravity app are switched as agy-cli's accounts with Only switch agy's sign-in on: magpie accounts switch-only agy-cli on; nothing was changed")
+		return "", errors.New("Antigravity's built-in is retired and its saved accounts serve nothing; agy and the Antigravity app are switched as agy-cli's accounts with Only switch agy's sign-in on, on the web page's Subscriptions tab; nothing was changed")
 	}
 	return id, nil
 }
@@ -488,7 +487,7 @@ func switchAgyLogin(pp plugin.Provider, user string) error {
 			return fmt.Errorf("magpie couldn't read agy's sign-in in %s, so it doesn't know who agy is signed in to; nothing was changed (%v)", where, err)
 		}
 		if want := firstNonEmpty(email, user); on != "" && !strings.EqualFold(on, want) {
-			return fmt.Errorf("agy is signed in to %s, not %s: it was signed in outside magpie, which kept no sign-in of %s to give it; sign in to %s again (magpie accounts add antigravity); nothing was changed", on, want, want, want)
+			return fmt.Errorf("agy is signed in to %s, not %s: it was signed in outside magpie, which kept no sign-in of %s to give it; sign in to %s again on the web page's Subscriptions tab; nothing was changed", on, want, want, want)
 		}
 		if err := switchSideLogin(agent, user, ls); err != nil {
 			return err

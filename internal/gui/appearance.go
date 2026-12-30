@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
 	"math"
 	"math/big"
 	"net/http"
@@ -15,9 +17,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Settings › General's Accent color and Background image

@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
-	"net/http"
-	"slices"
-
 	"github.com/yetone/magpie/internal/pluginrt"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"slices"
 )
 
 // What the user does with magpie (the onboarding sheet, usefor.js):

@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 	"log"
 	"net/http"
 	"net/url"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A Remote magpie follows this one's version (nnlrl_75403 on Discord):
@@ -127,18 +126,6 @@ func RemoteUpdateOf(id string, now time.Time) (RemoteUpdate, bool) {
 	return a.out, true
 }
 
-// ForgetRemoteUpdatesForTest drops what remotes answered.
-func ForgetRemoteUpdatesForTest() {
-	remoteUpdates.Lock()
-	remoteUpdates.m = nil
-	remoteUpdates.Unlock()
-}
-
-// SetRemoteUpdateForTest keeps out as id's last answer.
-func SetRemoteUpdateForTest(id string, out RemoteUpdate) {
-	noteRemoteUpdate(id, "", out, time.Now())
-}
-
 func noteRemoteUpdate(id, from string, out RemoteUpdate, now time.Time) {
 	remoteUpdates.Lock()
 	if remoteUpdates.m == nil {
@@ -150,10 +137,13 @@ func noteRemoteUpdate(id, from string, out RemoteUpdate, now time.Time) {
 
 // UpdateRemotes asks every Remote magpie in use (on, not this one) on an
 // older release than version to update itself, each at most once in
-// remoteUpdateAgain for a version. Nothing is asked from a build that
-// isn't a release, nor while automatic updates are off here: the user
-// keeps this magpie where it is, and its remotes with it.
+// remoteUpdateAgain for a version. This build takes no update from the
+// official releases (update's OfficialOff), so it asks nothing: its
+// remotes keep their versions, as this one keeps its own.
 func UpdateRemotes(ctx context.Context, version string) {
+	if update.OfficialOff() {
+		return
+	}
 	if !update.Released(version) {
 		return
 	}
@@ -207,4 +197,14 @@ func KeepRemotesUpdated(ctx context.Context, version string) {
 		UpdateRemotes(ctx, version)
 		t.Reset(time.Hour)
 	}
+}
+
+func ForgetRemoteUpdatesForTest() {
+	remoteUpdates.Lock()
+	remoteUpdates.m = nil
+	remoteUpdates.Unlock()
+}
+
+func SetRemoteUpdateForTest(id string, out RemoteUpdate) {
+	noteRemoteUpdate(id, "", out, time.Now())
 }

@@ -1,10 +1,9 @@
 package davsync
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // #1821: an upload with keys from a magpie that knows no access key (one

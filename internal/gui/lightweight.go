@@ -4,6 +4,10 @@ package gui
 
 import (
 	"cmp"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/yetone/magpie/internal/omarchy"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"os"
 	"path/filepath"
@@ -11,12 +15,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-
-	"github.com/yetone/magpie/internal/omarchy"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The windows, h.main and h.panel, are nil while lightweight mode has let

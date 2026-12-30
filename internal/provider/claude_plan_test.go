@@ -4,12 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Claude Max 20x is sold as Claude Ultra now, but Claude Code still says

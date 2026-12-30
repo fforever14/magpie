@@ -1,5 +1,17 @@
 package agent
 
+import (
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The agents magpie knows that aren't on this machine, with the commands
 // their vendors give to install them (#727): on a new computer the Agents
 // page said only "Install Claude Code, Codex, Gemini CLI, OpenCode…", and
@@ -14,19 +26,6 @@ package agent
 // package manager this machine has, the first of bun, yarn, pnpm and npm
 // (packageManager), installs the package, and the page says to get Node.js
 // from nodejs.org when there is none at all.
-
-import (
-	"context"
-	"errors"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // InstallCmd is one way to install an agent's CLI.
 type InstallCmd struct {
@@ -168,14 +167,6 @@ var packageManagers = map[string][]string{
 // packageManagerOrder is the order magpie looks for a Node.js package
 // manager in: bun, yarn, pnpm, then npm, which Node.js comes with.
 var packageManagerOrder = []string{"bun", "yarn", "pnpm"}
-
-// packageManager is the Node.js package manager the agents' commands run
-// with here: the first of packageManagerOrder this machine has, else npm
-// where npmPath finds it; "" when none is, and the page says to get Node.js first.
-func packageManager() string {
-	name, _ := findPackageManager()
-	return name
-}
 
 // findPackageManager is packageManager with the program it found.
 func findPackageManager() (name, path string) {

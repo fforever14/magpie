@@ -2,7 +2,7 @@ package library
 
 import (
 	"encoding/json"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"reflect"
 	"runtime"
 	"strings"

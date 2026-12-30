@@ -221,7 +221,7 @@ func TestOpenAIDecisionsClassify(t *testing.T) {
 		t.Fatalf("sent %v", turn)
 	}
 	n := 0
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		if rec.Provider == "openai" {
 			if rec.Kind != "routing" || !rec.ByMagpie() || rec.Model != "gpt-6-luna" || rec.Input != 42 {
 				t.Fatalf("classifier's record: %+v", rec)
@@ -342,7 +342,7 @@ func TestOpenAIDecisionsCallsShown(t *testing.T) {
 		t.Fatalf("%d classifier calls in Recent calls, want 2: %+v", n, s.Recent())
 	}
 	n = 0
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Kind == "routing" && ids[r.RouteID] {
 			n++
 		}

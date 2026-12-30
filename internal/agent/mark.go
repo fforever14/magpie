@@ -1,11 +1,10 @@
 package agent
 
 import (
-	"net/url"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
+	"net/url"
+	"strings"
 )
 
 // MarkWritten has every TOML, YAML and dotenv line magpie writes that

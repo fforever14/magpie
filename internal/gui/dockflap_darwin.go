@@ -397,7 +397,6 @@ func dockFlap() {
 	C.mpDockStill()
 }
 
-// dockFramePNG writes the tile at t, 0..1 of the flap, cut from app's icon.
 func dockFramePNG(app, file string, t float64) bool {
 	if !dockReady(app) {
 		return false
@@ -410,9 +409,6 @@ func dockFramePNG(app, file string, t float64) bool {
 	return C.mpDockPNG(cf, C.double(bob), C.double(tail), C.double(wing), at) != 0
 }
 
-// dockFrameFreed makes a Dock frame's image on this goroutine's thread, as
-// dockFlap does, lets it go, and says whether its pixels went with it; ok
-// is false when there was nothing to watch.
 func dockFrameFreed() (freed, ok bool) {
 	r := C.mpDockFrameFreed()
 	return r == 1, r >= 0

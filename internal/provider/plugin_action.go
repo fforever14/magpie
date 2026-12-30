@@ -3,11 +3,10 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin's usage card can name buttons of its own (auth.usage's

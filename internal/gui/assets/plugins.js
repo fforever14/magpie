@@ -248,7 +248,6 @@
   }
   let npmTries = 0;
   let npmAnswered = false;
-  let countsGone = false;
   let weekPicks, weekDraw;
   async function askNPM(only, w) {
     const names = [...new Set([...(listings || []).map((l) => l.package), ...(mine?.plugins || []).filter((e) => onNPM(e.spec)).map((e) => name(e.spec))])]
@@ -277,7 +276,6 @@
   let loadCore = null, loadTaggedP = null;
   async function load() {
     backAt = performance.now();
-    window.pmPartners?.again();
     const key = tab + (query ? ":q" : "");
     if (!body || (!mine && !listings) || shown !== key) draw();
     inLoad++;
@@ -292,8 +290,7 @@
     // GitHub's list: it doesn't wait for it (the week did, ~20s on a
     // first look: the owner, 11-27)
     Promise.allSettled([...parts, loadCore.then(() => askNPM()),
-      import("./plugincounts.js").then(() => window.pmCounts.load(drawDiscover), () => { countsGone = true; drawDiscover(); }),
-      import("./pluginpartners.js").then(drawDiscover),
+      import("./riskmark.js").then(drawDiscover),
       import("./pluginown.js").then(() => { pmOwn.use({ builtins: (next) => { builtins = next; }, draw: drawBody, dlGlyph, logo, kindChip, byline, actionFor }); drawSoon(); }),
     ]).then(() => { inLoad--; soon && drawBody(); });
     weekPicks || import("./pluginweek.js").then((m) => { weekPicks = m.picks; weekDraw = m.draw; }, () => { weekPicks = () => null; }).then(drawDiscover);
@@ -342,9 +339,8 @@
   // and origin picks let go, so a row looked for is drawn
   // (pluginpagemenu.js)
   window.pluginTabTo = (id, all) => { tab = id; if (all) inst.kind = inst.src = ""; };
-  // opened from another page (app.js show): on Installed when an update
-  // waits, and the opening counted for its partners (provider.CountPage)
-  window.pmOpen = (up) => { if (up) tab = "installed"; api("page", { page: "plugins" }).catch(() => {}); };
+  // opened from another page (app.js show): on Installed when an update waits
+  window.pmOpen = (up) => { if (up) tab = "installed"; };
   // pluginQuery: Discover, looking for q (the add sheet found nothing by it)
   window.pluginQuery = (q) => {
     query = q;
@@ -767,7 +763,6 @@
     }
     window.pluginRisk?.(meta, l);
     if (l.github) meta.append(stars(l.github.stars));
-    window.pmCounts?.chips(meta, l.package);
     if (l.npm?.weekly) {
       const d = el("span", "pm-dl");
       d.append(glyph(DOWN, 11, 1.5), el("span", "", t("{n}/week", { n: count(l.npm.weekly) })));
@@ -852,27 +847,21 @@
   // it (magpie's community, another author on npm, a repository its
   // author tagged on GitHub), is the same card, its source said under its
   // name. A strip picks the kind, a menu the source; the top is the
-  // week's picks: one a day, the most used and the most liked. Both are
-  // counted in magpie, not npm's downloads (any npm user's) or GitHub's
-  // stars (a repository's, which a plugin in a starred one inherits).
+  // week's picks: one a day, and npm's most downloaded last week, not
+  // GitHub's stars (a repository's, which a plugin in a starred one inherits).
   const ORDER = ["pv", "mw", "pm", "ag", "tl", "pg"];
   const SHELVES = { pv: "Subscriptions", mw: "Gateway middleware", pm: "Privacy", ag: "Agents", tl: "Tools for agents", pg: "Pages" };
   const SHORT = { pv: "Subscriptions", mw: "Middleware", pm: "Privacy", ag: "Agents", tl: "Tools", pg: "Pages" };
   const SHELF_N = { pv: 6 };
   const SOURCES = [["", "All sources"], ["ours", "magpie community"], ["third", "Other authors"], ["gh", "Unofficial, on GitHub"]];
-  const SORTS = [["hot", "Most popular"], ["liked", "Most liked"], ["name", "Name"]];
+  const SORTS = [["hot", "Most popular"], ["name", "Name"]];
   let kindPick = "", srcPick = "", onlyNew = false, sortPick = "hot";
   const srcOf = (l) => l.github ? "gh" : l.community ? "ours" : "third";
   const hotOf = (l) => l.npm?.weekly || 0;
-  // who uses it and who likes it in magpie, last week (plugincounts.js)
-  const usersOf = (l) => window.pmCounts?.users(l.package) || 0;
-  const likesOf = (l) => window.pmCounts?.likes(l.package) || 0;
-  const freshOf = (l) => window.pmCounts?.fresh?.(l.package) || 0;
   const nameOrder = (a, b) => byWords(a.name, b.name);
-  // Most popular: by who uses it in magpie, then npm's downloads; stars
-  // only order what neither knows
-  const byHot = (a, b) => !!b.builtin - !!a.builtin || usersOf(b) - usersOf(a) || hotOf(b) - hotOf(a) || (b.github?.stars || 0) - (a.github?.stars || 0) || nameOrder(a, b);
-  const ranked = (list, how = sortPick) => [...list].sort(how === "name" ? nameOrder : how === "liked" && window.pmCounts ? (a, b) => pmCounts.order(a, b, byHot) : byHot);
+  // Most popular: by npm's downloads; stars only order what npm doesn't know
+  const byHot = (a, b) => !!b.builtin - !!a.builtin || hotOf(b) - hotOf(a) || (b.github?.stars || 0) - (a.github?.stars || 0) || nameOrder(a, b);
+  const ranked = (list, how = sortPick) => [...list].sort(how === "name" ? nameOrder : byHot);
 
   // every plugin the market can show: the list's, and the repositories
   // tagged on GitHub it doesn't list already
@@ -937,10 +926,10 @@
   };
 
   function recSection(all) {
-    // GitHub's list too: a repository there can lead Most used or Most
-    // liked, so the ranks don't move once drawn
-    const p = npmAnswered && tagged && (countsGone || window.pmCounts?.answered)
-      ? weekPicks?.(all, { usersOf, likesOf, freshOf, hotOf, byHot, entryOf }) : undefined;
+    // GitHub's list too: a repository there can lead Most downloaded, so
+    // the ranks don't move once drawn
+    const p = npmAnswered && tagged
+      ? weekPicks?.(all, { hotOf, byHot, entryOf }) : undefined;
     if (p === null) return null;
     const sec = el("section", "pm-sec pm-recs");
     const h = el("div", "pm-rectitle");
@@ -954,7 +943,7 @@
         for (let i = 0; i < 5; i++) g.append(el("div", "sk"));
         grid.append(g);
       }
-    } else weekDraw(grid, p, { opens, byline, showSource, logo, kindOf, usersOf, likesOf, freshOf, hotOf, count, SHORT, actionFor, waitLine, detail, summary, sumIn });
+    } else weekDraw(grid, p, { opens, byline, showSource, logo, kindOf, hotOf, count, SHORT, actionFor, waitLine, detail, summary, sumIn });
     sec.append(h, grid);
     return sec;
   }
@@ -1271,8 +1260,6 @@
     noteSameNames(catalog);
     const all = catalog.filter(match);
     const out = [];
-    const partners = window.pmPartners?.({ f, all: catalog, kindPick, srcPick, onlyNew, entryOf, kindOf, opens, npm, logo, actionFor, waitLine, glyph, OUTL });
-    if (partners) out.push(partners);
     if (!f) {
       const rec = recSection(all);
       if (rec) out.push(rec);
@@ -1421,7 +1408,7 @@
     return b;
   }
 
-  // Built-in: magpie's own plugins (Sessions, Library, routing groups…),
+  // Built-in: magpie's own plugins (Library, routing groups…),
   // each with a switch (renderBuiltins in app.js), read afresh each time
   // the tab is drawn
   let builtins = null, builtinsFailed = "";
@@ -1795,7 +1782,7 @@
   // what a plugin's page may read of magpie's: what its package.json's
   // magpie.permissions declares, each a read with no secret in it
   const READS = { "usage:summary": "your usage totals, by model", "usage:day": "your usage by day, agent and model", "providers:list": "your providers' names and logos" };
-  const PAGES = { sessions: "Sessions", library: "Library", routing: "Routing", usage: "Usage" };
+  const PAGES = { library: "Library", routing: "Routing", usage: "Usage" };
   function pageLine(p) {
     const d = el("div", "sub pm-mw pm-page");
     const reads = (p.reads || []).map((r) => t(READS[r] || r));
@@ -1967,8 +1954,6 @@
     // link leaves out none, so no homepage needs no test of its own
     const hp = l.npm?.homepage;
     if (hp !== l.npm?.repository && !hp?.startsWith(l.npm.repository + "#")) link(t("Homepage"), hp);
-    const like = local ? null : window.pmCounts?.like(l.package, () => { const e = entryOf(l.package); return !!e && !e.off; });
-    if (like) links.append(like);
     const share = pl?.shareButton(l.package);
     if (share) links.append(share);
     main.append(links);
@@ -2001,7 +1986,7 @@
     confirmAsk = ed;
     openModal(ed);
     // the button follows an install or a sign-in made while it's open
-    const tick = setInterval(() => { if (!ed.isConnected) return stop(); redrawAct(); like?.sync(); }, 600);
+    const tick = setInterval(() => { if (!ed.isConnected) return stop(); redrawAct(); }, 600);
     function stop() { clearInterval(tick); }
     // the README takes the skeleton's place, and the dialog grows to it on
     // the spring it opened on, centred as it goes, not in one jump; the

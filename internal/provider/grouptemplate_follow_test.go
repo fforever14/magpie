@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // deepseekHome is a sandbox HOME with models.dev's DeepSeek as the catalog

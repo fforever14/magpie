@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // #656: Codex's Ultra on Copilot's gpt-6.1-sol. Codex offers it on a model

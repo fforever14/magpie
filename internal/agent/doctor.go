@@ -2,12 +2,11 @@ package agent
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Doctor is what the Agents page says of each agent on this computer that

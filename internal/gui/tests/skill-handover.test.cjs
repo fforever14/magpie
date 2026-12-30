@@ -6,7 +6,7 @@
 // read); the skills' heading moves all of them at once. With SKILL.md half
 // edited in the sheet it asks before its ask takes the sheet's place. Each asks first, in the page, saying
 // where the folder goes (or that only a link goes), who keeps it and how
-// to put it back; Cancel posts nothing; the move posts
+// it goes; Cancel posts nothing; the move posts
 // skills/hand-over once with the names. A row not kept there has no
 // button, and no click scrolls the page. Five languages, Chromium and
 // WebKit, wide and narrow. No backend: the API is faked here.
@@ -130,12 +130,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const pb = await src.locator(".lib-path").boundingBox();
         assert(pb.width > 40, `the path gave way to the button at ${width}px: ${pb.width}px`);
 
-        // it asks first, saying where it goes and how to put it back
+        // it asks first, saying where it goes
         await one.click();
         await sheet.locator(".lib-confirm").first().waitFor();
         assert.equal((await sheet.locator(".ehead b").textContent()).trim(), w.ask);
         const said = (await sheet.locator(".lib-confirm").allTextContents()).join(" ");
-        for (const x of [w.where, w.lib, "Codex", "Gemini CLI", "magpie library skill hand-back orca"]) assert(said.includes(x), `the sheet doesn't say ${x}: ${said}`);
+        for (const x of [w.where, w.lib, "Codex", "Gemini CLI"]) assert(said.includes(x), `the sheet doesn't say ${x}: ${said}`);
         await sheet.locator(".bar button", { hasText: w.cancel }).click();
         await sheet.waitFor({ state: "detached" });
         assert.deepEqual(posts, [], "Cancel posts nothing");

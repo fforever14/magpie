@@ -1,6 +1,8 @@
 package provider
 
-import "time"
+import (
+	"time"
+)
 
 // Google's Code Assist quota (the agy CLI's /usage, and the Antigravity
 // app's) answers from replicas that disagree for days after a reset: one

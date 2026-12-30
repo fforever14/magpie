@@ -3,6 +3,8 @@ package provider
 import (
 	"bytes"
 	"encoding/binary"
+	xdraw "golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 	"image"
 	"image/color"
 	"image/gif"
@@ -10,9 +12,6 @@ import (
 	"image/png"
 	"net/http"
 	"slices"
-
-	xdraw "golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
 )
 
 // A picture fetched for a provider (its site's icon, an address typed for

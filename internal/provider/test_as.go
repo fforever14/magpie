@@ -6,6 +6,8 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lazyre"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -15,9 +17,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A relay can serve only the agents its plan is sold for, and tell them by
@@ -176,14 +175,6 @@ func keptHeader(k string) bool {
 		}
 	}
 	return k != "anthropic-beta"
-}
-
-// shapeHeader is one of client's headers that is the same on each of its
-// requests: kept, and no conversation's own. One that differs between two
-// of the client's windows would write the file again on each of their
-// requests (#3394).
-func shapeHeader(k string) bool {
-	return keptHeader(k) && !conversationHeader(k)
 }
 
 // SawClient notes the headers the gateway let go on as client sent them,

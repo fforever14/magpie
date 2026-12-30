@@ -152,8 +152,8 @@ this repository, and ships in the next release.
 An adapter is an [`Agent`](../internal/agent/agent.go) value. What your
 app offers decides its shape:
 
-- **magpie edits your config file** (most adapters; [`fx.go`](../internal/agent/fx.go),
-  [`empryo.go`](../internal/agent/empryo.go)). `Dir`, `Path` and `Bin` find
+- **magpie edits your config file** (most adapters; [`fx.go``fx.go`,
+  [`empryo.go``empryo.go`). `Dir`, `Path` and `Bin` find
   the app; each `Field` (`model`, `effort`, …) has `Get`, `Set` and
   `Options`. Connecting adds a `magpie` provider at the gateway, keyed
   `magpie-<id>`, and sets your model to one of magpie's; `Set("")` (the
@@ -163,12 +163,12 @@ app offers decides its shape:
   be restarted to see a change; `Sync` rewrites a model list your app keeps
   in a file rather than asking `/v1/models`.
 - **Your app takes a provider only through its own import link, which the
-  user confirms in your app** ([`cindy.go`](../internal/agent/cindy.go)).
+  user confirms in your app** ([`cindy.go``cindy.go`).
   `Import` returns the link (`yourapp://provider/import?…` carrying the
   gateway's URL, the key `magpie-<id>` and the endpoints), the row's button
   opens it, and the user says yes once, in your app. `Added` reads,
   read-only, whether your app has magpie already. Leave `Added` nil if your
-  app has no public status reader (as [Lody](../internal/agent/lody.go) does);
+  app has no public status reader (as [Lody`lody.go` does);
   the row then asks the user to confirm in your app without claiming an
   import status. magpie writes nothing of yours. This suits an app that keeps
   its providers in a database or encrypted.

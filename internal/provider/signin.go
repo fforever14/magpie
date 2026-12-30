@@ -1,13 +1,5 @@
 package provider
 
-// Adding a subscription from magpie itself. magpie runs the vendor's own
-// browser sign-in — the one `codex login` runs, with its OAuth client —
-// takes the tokens at a callback on this machine, and keeps the account
-// with the others in logins.json. A Claude account is signed in by Claude
-// Code itself (claude_signin.go). An agent that has no
-// account yet is signed in to it straight away; otherwise it stays one
-// click away, beside the rest.
-
 import (
 	"bytes"
 	"context"
@@ -17,6 +9,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/redact"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/signinpage"
 	"io"
 	"net"
 	"net/http"
@@ -26,13 +23,15 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/redact"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/signinpage"
 )
+
+// Adding a subscription from magpie itself. magpie runs the vendor's own
+// browser sign-in — the one `codex login` runs, with its OAuth client —
+// takes the tokens at a callback on this machine, and keeps the account
+// with the others in logins.json. A Claude account is signed in by Claude
+// Code itself (claude_signin.go). An agent that has no
+// account yet is signed in to it straight away; otherwise it stays one
+// click away, beside the rest.
 
 // The vendors' sign-in pages; vars so tests can point them elsewhere.
 var (
@@ -245,23 +244,6 @@ func randomToken(n int) string {
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 
-// StartSignIn begins adding an account to an agent: open the returned URL
-// in a browser and the rest happens on its own; SignInStatus follows it.
-//
-// An agent signed in with a CLI that isn't installed has it installed first:
-// the sign-in is then "installing", and gets its URL when that is done.
-func StartSignIn(agent string) (SignInState, error) {
-	// "zcode:bigmodel" is ZCode signed in on BigModel (智谱)
-	agent, site, _ := strings.Cut(agent, ":")
-	return StartSignInAt(agent, site)
-}
-
-// StartSignInAt is StartSignIn on one of the sites an agent signs in on:
-// ZCode's "zai" (the default) or "bigmodel".
-func StartSignInAt(agent, site string) (SignInState, error) {
-	return StartSignInWith(agent, SignInOptions{Site: site})
-}
-
 // StartSignInWith is StartSignIn with the sign-in's choices: its site and
 // the proxy it goes through.
 func StartSignInWith(agent string, o SignInOptions) (SignInState, error) {
@@ -272,7 +254,7 @@ func StartSignInWith(agent string, o SignInOptions) (SignInState, error) {
 	// one moved onto its plugin signs in there: an account signed in to
 	// here would be the built-in's, which nothing serves now
 	if PluginServes(agent) {
-		return SignInState{}, fmt.Errorf("%s runs on its plugin: sign in through the plugin (magpie plugin login %s)", agent, agent)
+		return SignInState{}, fmt.Errorf("%s runs on its plugin: sign in through the plugin, on the Plugins page", agent)
 	}
 	s := &signInFlow{verifier: randomToken(48), state: randomToken(24), done: make(chan struct{}), site: site, away: o.Away}
 	if err := s.pickProxy(agent, o); err != nil {
@@ -657,23 +639,6 @@ func (s *signInFlow) claim() bool {
 	}
 	s.claimed = true
 	return true
-}
-
-// WaitSignIn blocks until a sign-in is over, for the command line.
-func WaitSignIn(ctx context.Context, id string) (SignInState, error) {
-	signIns.Lock()
-	s, ok := signIns.m[id]
-	signIns.Unlock()
-	if !ok {
-		return SignInState{}, errors.New("no such sign-in")
-	}
-	select {
-	case <-s.done:
-		return s.status(), nil
-	case <-ctx.Done():
-		s.finish(SignInState{State: "canceled"})
-		return s.status(), ctx.Err()
-	}
 }
 
 // installed notes how far the CLI's download is, while it installs.
@@ -1145,4 +1110,30 @@ func signInPage(w http.ResponseWriter, ok bool, title, msg string) {
 		status = http.StatusBadRequest
 	}
 	signinpage.Write(w, status, ok, title, msg)
+}
+
+func StartSignIn(agent string) (SignInState, error) {
+	// "zcode:bigmodel" is ZCode signed in on BigModel (智谱)
+	agent, site, _ := strings.Cut(agent, ":")
+	return StartSignInAt(agent, site)
+}
+
+func WaitSignIn(ctx context.Context, id string) (SignInState, error) {
+	signIns.Lock()
+	s, ok := signIns.m[id]
+	signIns.Unlock()
+	if !ok {
+		return SignInState{}, errors.New("no such sign-in")
+	}
+	select {
+	case <-s.done:
+		return s.status(), nil
+	case <-ctx.Done():
+		s.finish(SignInState{State: "canceled"})
+		return s.status(), ctx.Err()
+	}
+}
+
+func StartSignInAt(agent, site string) (SignInState, error) {
+	return StartSignInWith(agent, SignInOptions{Site: site})
 }

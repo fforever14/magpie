@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,8 +10,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 const (

@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
-	"path/filepath"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/netproxy"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/testenv"
+	"path/filepath"
+	"testing"
+	"time"
 )
 
 // A card's button (auth.action) is run as its account, so it goes

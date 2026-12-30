@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"sync"
+	"time"
+)
+
 // ChatGPT (Codex) and Claude accounts brought in from another tool's files
 // rather than signed in again: CLIProxyAPI keeps each as
 // {type: "codex", id_token, access_token, refresh_token, account_id, email, …}
@@ -26,20 +39,6 @@ package provider
 // on, as a sign-in in magpie would make it. A Claude one is kept as it
 // came, magpie asking Anthropic nothing; Claude Code refreshes it the first
 // time it runs on it. Tokens are never logged or sent back.
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // loginImport is one account read from a file.
 type loginImport struct {
@@ -362,13 +361,6 @@ func sub2apiEntry(agent string, x, c map[string]any) loginImport {
 	return e
 }
 
-// ImportLogins brings in ChatGPT (agent "codex") or Claude ("claude")
-// accounts from other tools' files (see above), each file's text one
-// element of files, and says what became of each.
-func ImportLogins(ctx context.Context, agent string, files []string) ([]ImportedAccount, error) {
-	return ImportLoginsWith(ctx, agent, files, ImportOptions{})
-}
-
 // ImportOptions are an import's choices beyond its files (xjdata on X:
 // an outside tool that signs an account in again hands magpie the new
 // login, for that account and no other).
@@ -415,14 +407,6 @@ func ImportLoginsWith(ctx context.Context, agent string, files []string, o Impor
 		o.Target = t
 	}
 	return importLogins(ctx, agent, files, o)
-}
-
-// ImportCodexAccessOnly is ImportLogins for ChatGPT accounts kept access
-// token only (codex_access_only.go): each is kept with the access token
-// the file has, never refreshed, so the sign-in it came from stays signed
-// in. One whose access token has run out isn't taken.
-func ImportCodexAccessOnly(ctx context.Context, files []string) ([]ImportedAccount, error) {
-	return ImportLoginsWith(ctx, "codex", files, ImportOptions{AccessOnly: true})
 }
 
 func importLogins(ctx context.Context, agent string, files []string, o ImportOptions) ([]ImportedAccount, error) {
@@ -867,4 +851,12 @@ func offTarget(agent string, e loginImport, t ImportTarget, kept []savedLogin) s
 		}
 	}
 	return fmt.Sprintf("magpie has no %s account %s in workspace %s to update", map[string]string{"codex": "ChatGPT", "claude": "Claude"}[agent], t.Email, t.Workspace)
+}
+
+func ImportLogins(ctx context.Context, agent string, files []string) ([]ImportedAccount, error) {
+	return ImportLoginsWith(ctx, agent, files, ImportOptions{})
+}
+
+func ImportCodexAccessOnly(ctx context.Context, files []string) ([]ImportedAccount, error) {
+	return ImportLoginsWith(ctx, "codex", files, ImportOptions{AccessOnly: true})
 }

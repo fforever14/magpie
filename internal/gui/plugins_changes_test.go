@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // /api/plugins/changes says what each named package's versions changed

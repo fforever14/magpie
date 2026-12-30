@@ -2,12 +2,11 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // ModelList is everything that decides which of magpie's models an agent's

@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A Baidu Qianfan Token Plan Personal provider is told where and how to

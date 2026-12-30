@@ -1,12 +1,9 @@
 package provider
 
-// How much of its allowance each of an agent's accounts has used, the one
-// the agent is signed in to and every saved one, so picking which to use
-// next is a look at the list, not a guess.
-
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"net/http"
 	"slices"
@@ -14,9 +11,11 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// How much of its allowance each of an agent's accounts has used, the one
+// the agent is signed in to and every saved one, so picking which to use
+// next is a look at the list, not a guess.
 
 var loginUsageCache struct {
 	sync.Mutex
@@ -97,30 +96,6 @@ type loginRead struct {
 	e     loginUsageEntry
 }
 
-// LoginReadsDone waits, at most till ctx ends, for every account's usage
-// being read now to be read: a read outlives the request that began it,
-// and a test changes what it reads (CodexBase) only once none is.
-func LoginReadsDone(ctx context.Context) {
-	for {
-		c := &loginUsageCache
-		c.Lock()
-		var r *loginRead
-		for _, p := range c.pending {
-			r = p
-			break
-		}
-		c.Unlock()
-		if r == nil {
-			return
-		}
-		select {
-		case <-r.done:
-		case <-ctx.Done():
-			return
-		}
-	}
-}
-
 // loginUsageFor, when set, stands in for LoginUsage's readings (tests),
 // as UsageClaudeVia does for Claude's own. It is held for reading while it
 // runs: Allowances reads in the background and returns without waiting,
@@ -128,15 +103,6 @@ func LoginReadsDone(ctx context.Context) {
 var loginUsageFor struct {
 	sync.RWMutex
 	f func(ctx context.Context, agent string) map[string]SubscriptionQuota
-}
-
-// LoginUsageVia has tests stand in for LoginUsage's readings. It returns
-// once no reading is still running through the one it replaces, and none
-// starts through it after.
-func LoginUsageVia(f func(ctx context.Context, agent string) map[string]SubscriptionQuota) {
-	loginUsageFor.Lock()
-	loginUsageFor.f = f
-	loginUsageFor.Unlock()
 }
 
 // loginUsageStandIn is the stand-in's reading, and false when there is none.
@@ -985,4 +951,31 @@ func namedFor(l Login, q SubscriptionQuota) SubscriptionQuota {
 		q.User = l.User
 	}
 	return q
+}
+
+func LoginUsageVia(f func(ctx context.Context, agent string) map[string]SubscriptionQuota) {
+	loginUsageFor.Lock()
+	loginUsageFor.f = f
+	loginUsageFor.Unlock()
+}
+
+func LoginReadsDone(ctx context.Context) {
+	for {
+		c := &loginUsageCache
+		c.Lock()
+		var r *loginRead
+		for _, p := range c.pending {
+			r = p
+			break
+		}
+		c.Unlock()
+		if r == nil {
+			return
+		}
+		select {
+		case <-r.done:
+		case <-ctx.Done():
+			return
+		}
+	}
 }

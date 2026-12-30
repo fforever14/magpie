@@ -1,23 +1,22 @@
 package gui
 
-// Run with MAGPIE_USAGE_SCALE=1 go test -tags nogui ./internal/gui
-// -run TestUsageScale -count=1 -v. The fixture is entirely synthetic.
-
 import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
 	"os"
 	"path/filepath"
 	"runtime"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
+
+// Run with MAGPIE_USAGE_SCALE=1 go test -tags nogui ./internal/gui
+// -run TestUsageScale -count=1 -v. The fixture is entirely synthetic.
 
 func TestUsageScale(t *testing.T) {
 	if os.Getenv("MAGPIE_USAGE_SCALE") != "1" {

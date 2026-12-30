@@ -5,6 +5,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	toml "github.com/pelletier/go-toml/v2"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/claudelock"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/imagemcp"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/tooldefaults"
+	yaml "gopkg.in/yaml.v3"
 	"io/fs"
 	"maps"
 	"math"
@@ -17,19 +28,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
-
-	toml "github.com/pelletier/go-toml/v2"
-	"github.com/tidwall/jsonc"
-	"gopkg.in/yaml.v3"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/claudelock"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/imagemcp"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/tooldefaults"
 )
 
 // Server is one MCP server: a command magpie's agents start, or a URL they
@@ -159,24 +157,6 @@ type OAuthApp struct {
 
 // Remote reports whether the server is reached by URL.
 func (s *Server) Remote() bool { return s.Transport == "http" || s.Transport == "sse" }
-
-// ServerOf is a server as it is typed: a URL, or a command and its
-// arguments.
-func ServerOf(name string, cmd []string) (Server, error) {
-	s := Server{Name: name, Agents: []string{}}
-	switch {
-	case len(cmd) == 0:
-		return s, fmt.Errorf("a URL or a command is needed")
-	case strings.HasPrefix(cmd[0], "http://") || strings.HasPrefix(cmd[0], "https://"):
-		if len(cmd) > 1 {
-			return s, fmt.Errorf("a server by URL takes nothing after it")
-		}
-		s.Transport, s.URL = "http", cmd[0]
-	default:
-		s.Transport, s.Command, s.Args = "stdio", cmd[0], cmd[1:]
-	}
-	return s, nil
-}
 
 func (s *Server) check() error {
 	if err := checkName("server", s.Name); err != nil {
@@ -586,11 +566,6 @@ func (f *mcpFile) supports(s *Server) error {
 			return err
 		}
 	}
-	if f.Format == fmtFx {
-		if err := fxTakes(s); err != nil {
-			return err
-		}
-	}
 	if f.Format == fmtDsh && s.Name != "" && !dshServerName.MatchString(s.Name) {
 		return errDshName
 	}
@@ -728,12 +703,8 @@ func (s *Server) callWait() time.Duration {
 	return time.Duration(s.callSecs()) * time.Second
 }
 
-// callSecs is s's call timeout in seconds: its CallTimeout, else a plugin
-// tools server's pluginCallWait; 0 for none.
+// callSecs is s's call timeout in seconds: its CallTimeout; 0 for none.
 func (s *Server) callSecs() int {
-	if s.CallTimeout == 0 && s.Plugin != "" {
-		return pluginCallWait()
-	}
 	return s.CallTimeout
 }
 
@@ -2729,4 +2700,20 @@ func foundServersOf(l *Library, targets []*Target) []Found {
 		out = append(out, *byName[n])
 	}
 	return out
+}
+
+func ServerOf(name string, cmd []string) (Server, error) {
+	s := Server{Name: name, Agents: []string{}}
+	switch {
+	case len(cmd) == 0:
+		return s, fmt.Errorf("a URL or a command is needed")
+	case strings.HasPrefix(cmd[0], "http://") || strings.HasPrefix(cmd[0], "https://"):
+		if len(cmd) > 1 {
+			return s, fmt.Errorf("a server by URL takes nothing after it")
+		}
+		s.Transport, s.URL = "http", cmd[0]
+	default:
+		s.Transport, s.Command, s.Args = "stdio", cmd[0], cmd[1:]
+	}
+	return s, nil
 }

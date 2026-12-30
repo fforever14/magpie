@@ -2,13 +2,12 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A custom provider's Gemini URL may be a relay's rather than Google's
@@ -145,6 +144,4 @@ func (p Provider) geminiListAuth(base string) catalog.GeminiAuth {
 	}
 }
 
-// ForgetGeminiBearers forgets every relay host learned to take a Bearer
-// token, for tests.
 func ForgetGeminiBearers() { geminiBearers.Clear() }

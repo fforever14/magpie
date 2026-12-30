@@ -2,13 +2,12 @@ package provider
 
 import (
 	"bytes"
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // deepSeekListed writes models.dev's DeepSeek, as read 2026-11-13, its V4.1

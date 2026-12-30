@@ -1,15 +1,14 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // #2685: a bare npx the check's PATH lacks is the one a terminal would run

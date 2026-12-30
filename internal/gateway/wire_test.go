@@ -178,7 +178,7 @@ func TestUpstreamNameReachesTheVendorOnly(t *testing.T) {
 
 	// a call is recorded under the canonical name; what the vendor's own
 	// answer said it was is kept beside it, which is what that field is for
-	rows := usage.Load(time.Time{})
+	rows := usageLoad(time.Time{})
 	if len(rows) == 0 {
 		t.Fatal("no call was recorded")
 	}
@@ -409,7 +409,7 @@ func TestUpstreamWildcardNamesEachModel(t *testing.T) {
 		t.Errorf("the model answered under the relay's own id is marked swapped: %+v", r.Tries[0])
 	}
 	// and the ledger, which reads the records back, marks it the same way
-	rows, _, _ := usage.Ledger(usage.Month, usage.Filter{})
+	rows, _, _ := usageLedger(usage.Month, usage.Filter{})
 	if len(rows) == 0 {
 		t.Fatal("the ledger has no rows")
 	}
@@ -1058,7 +1058,7 @@ func TestUpstreamNameReadTheSameByTheRouteAndTheLedger(t *testing.T) {
 		if rec.Code != 200 {
 			t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 		}
-		rows, _, _ := usage.Ledger(usage.All, usage.Filter{Query: "gemini-3.7-flash"})
+		rows, _, _ := usageLedger(usage.All, usage.Filter{Query: "gemini-3.7-flash"})
 		if len(rows) == 0 {
 			t.Fatal("the ledger holds no row for the turn")
 		}

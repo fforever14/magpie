@@ -386,7 +386,7 @@ func callVoiceUsage(t *testing.T, n int) []usage.Record {
 	t.Helper()
 	var recs []usage.Record
 	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
-		if recs = usage.Load(time.Time{}); len(recs) >= n {
+		if recs = usageLoad(time.Time{}); len(recs) >= n {
 			break
 		}
 	}

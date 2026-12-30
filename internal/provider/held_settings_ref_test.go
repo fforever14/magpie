@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // Inside a request the settings are read in place, one copy for the

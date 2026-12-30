@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"path/filepath"
-
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
+	"path/filepath"
 )
 
 // codexWindowsFiles are codexDeviceRules' places on Windows: those under

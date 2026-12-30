@@ -2,11 +2,10 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"math"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // #4791 (hayden4608 on Discord, handong66): four accounts of one plan,

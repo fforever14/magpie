@@ -1,5 +1,16 @@
 package library
 
+import (
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"maps"
+	"net"
+	"net/url"
+	"slices"
+	"strings"
+)
+
 // oi (egoist/oi) reads its user-wide MCP servers from mcp.json in its
 // config folder ($XDG_CONFIG_HOME/oi, else ~/.config/oi), the "servers"
 // object, else "mcpServers" (src/plane/mcp.zig loadConfig, docs/mcp.md).
@@ -12,20 +23,6 @@ package library
 // secrets.isSecretName, secrets.looksLikeSecretValue), and is given as
 // {"env": NAME} instead, with an optional "prefix" such as "Bearer ".
 // Read at egoist/oi 83bb6e91.
-
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"maps"
-	"net"
-	"net/url"
-	"os"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // oiServerName is a server name oi takes.
 var oiServerName = lazyre.New(`^[A-Za-z0-9-]+$`)
@@ -186,26 +183,4 @@ func oiSecretValue(v string) bool {
 func oiAuthValue(v string) bool {
 	l := strings.ToLower(v)
 	return strings.HasPrefix(l, "bearer ") || strings.HasPrefix(l, "basic ")
-}
-
-// oiMCPKey is the object magpie keeps oi's servers under in path: "" for
-// the format's servers, or mcpServers in a file that has those and no
-// servers, which oi would read in their place.
-func oiMCPKey(path string) string {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return ""
-	}
-	var top map[string]json.RawMessage
-	if json.Unmarshal(b, &top) != nil {
-		return ""
-	}
-	if _, ok := top["servers"]; ok {
-		return ""
-	}
-	var m map[string]json.RawMessage
-	if raw, ok := top["mcpServers"]; ok && json.Unmarshal(raw, &m) == nil && m != nil {
-		return "mcpServers"
-	}
-	return ""
 }

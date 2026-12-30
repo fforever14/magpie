@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A key's own usage windows, for routing, as Allowances is a subscription
 // account's: a sub2api key its owner gave a 5-hour, day or 7-day limit
 // tells what it has spent of each, as a plan bought with a key (Kimi
@@ -11,15 +20,6 @@ package provider
 // a window the key was out of no longer full — its limit raised in the
 // panel, or its usage reset — tells OnRenewed's hooks, as a Codex reset
 // spent does an account's, so what sat out for it comes back.
-
-import (
-	"context"
-	"errors"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-)
 
 var keyAllowances struct {
 	sync.Mutex
@@ -401,12 +401,6 @@ func keyCardTag(p Provider) string {
 	return keyTag("balance", p.Key)
 }
 
-// keyAllowanceOf is the allowance routing goes by from ws, p's key's
-// windows read at now: each counts the models that draw on it (paidOnly).
-func keyAllowanceOf(p Provider, ws []QuotaWindow, now time.Time) Allowance {
-	return keyAllowanceRead(p, SubscriptionQuota{Windows: ws}, now, false)
-}
-
 // keyAllowanceRead is keyAllowanceOf of q, a reading of p's key: with
 // keep one just made, kept for the next to be judged by (aheadWindows).
 func keyAllowanceRead(p Provider, q SubscriptionQuota, now time.Time, keep bool) Allowance {
@@ -548,4 +542,8 @@ func forgetKeyAllowances() {
 	}
 	c.gen++
 	c.Unlock()
+}
+
+func keyAllowanceOf(p Provider, ws []QuotaWindow, now time.Time) Allowance {
+	return keyAllowanceRead(p, SubscriptionQuota{Windows: ws}, now, false)
 }

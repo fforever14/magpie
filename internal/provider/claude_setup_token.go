@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"strings"
+	"unicode"
+)
+
 // A Claude account added by a setup-token: the long-lived token `claude
 // setup-token` prints, which Claude Code takes in CLAUDE_CODE_OAUTH_TOKEN.
 // magpie keeps it in logins.json as it keeps a sign-in, and hands it to the
@@ -14,20 +27,6 @@ package provider
 // reply's rate-limit headers tell it. There is nothing to put in Claude
 // Code's keychain or .credentials.json for it: Claude Code itself is
 // switched to it through its settings.json (claude_token_env.go).
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
-	"unicode"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // claudeTokenAuth is a setup-token as savedLogin.Auth keeps it.
 type claudeTokenAuth struct {

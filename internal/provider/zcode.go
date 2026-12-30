@@ -1,5 +1,28 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"os/user"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): ZCode ("zcode") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-zcode-auth (provider.BuiltinRetired). Its
@@ -16,30 +39,6 @@ package provider
 // (base64url), AES-256-GCM under sha256 of $ZCODE_CREDENTIAL_SECRET, or
 // else of "zcode-credential-fallback:<platform>:<home>:<user>". The
 // accounts magpie signed in to keep their key in logins.json.
-
-import (
-	"bytes"
-	"context"
-	"crypto/aes"
-	"crypto/cipher"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"os/user"
-	"path/filepath"
-	"runtime"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // Where ZCode's coding plan and its sign-in are; vars so tests can point
 // them elsewhere.

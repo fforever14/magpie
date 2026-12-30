@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // FlatSep stands for each slash of a catalog id in its flat spelling.
 //

@@ -12,6 +12,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/helperexe"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/shelf"
+	"github.com/yetone/magpie/internal/steady"
 	"io"
 	"log"
 	"maps"
@@ -27,16 +36,6 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/helperexe"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/shelf"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 //go:embed host.js

@@ -3,13 +3,12 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // #589: a Codex call through the gateway whose upstream told a cache write

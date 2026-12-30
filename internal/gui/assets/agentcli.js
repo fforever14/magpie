@@ -109,9 +109,8 @@ function updateOutput(fails) {
   close.focus(NO_SCROLL);
 }
 
-// askUninstallNow: the command that runs, the agent's sessions kept unless
-// the user ticks them along, and what the command printed when it fails
-// (haha1897 on X). Its folder, settings and sign-in stay.
+// askUninstallNow: the command that runs, and what the command printed when
+// it fails (haha1897 on X). Its folder, settings and sign-in stay.
 window.askUninstallNow = function (a) {
   const c = cliInfo[a.id] || {};
   const ed = el("div", "editor disconnect-ask uninstall-ask");
@@ -121,30 +120,28 @@ window.askUninstallNow = function (a) {
   const notes = [el("p", "ag-note", t("{agent}'s own folder, settings and sign-in stay.", { agent: a.name }))];
   if (a.wired) notes.push(el("p", "ag-note", t("magpie is taken out of its config, as Disconnect does.")));
   if (c.admin) notes.push(el("p", "ag-note", t("Windows asks for an administrator first.")));
-  const [keep, box] = tick(t("Also remove {agent}'s sessions from magpie", { agent: a.name }), false);
-  keep.classList.add("un-sessions");
   const err = el("p", "un-err");
   const out = el("pre", "un-out");
   err.hidden = out.hidden = true;
-  ed.append(head, cmd, ...notes, keep, err, out);
+  ed.append(head, cmd, ...notes, err, out);
   const bar = el("div", "bar");
   const go = el("button", "text primary danger-fill", t("Uninstall"));
   go.onclick = async (e) => {
     e.stopPropagation();
-    go.disabled = box.disabled = true;
+    go.disabled = true;
     go.classList.add("busy");
     err.hidden = out.hidden = true;
     try {
-      const r = await api("agents/uninstall/" + encodeURIComponent(a.id), { sessions: box.checked });
+      const r = await api("agents/uninstall/" + encodeURIComponent(a.id), {});
       closeConfirmAsk();
       if (r.still) status(t("{agent} is still found at {path}: another copy, installed some other way. magpie left it as it is.", { agent: a.name, path: r.still }), "warn", 12000);
       else if (r.disconnectError) status(t("{agent} was uninstalled, but magpie couldn't be taken out of its config: {why}", { agent: a.name, why: r.disconnectError }), "warn", 12000);
-      else saidOk(r.trashed?.deleted.length ? t("{agent} was uninstalled, and {n} of its sessions moved to magpie's trash", { agent: a.name, n: r.trashed.deleted.length }) : t("{agent} was uninstalled", { agent: a.name }));
+      else saidOk(t("{agent} was uninstalled", { agent: a.name }));
       try { state = await api("state"); } catch {}
       renderAgents();
       loadCLIs();
     } catch (x) {
-      go.disabled = box.disabled = false;
+      go.disabled = false;
       go.classList.remove("busy");
       err.textContent = x.output ? t("The uninstall didn't finish. This is what it printed:") : x.message;
       err.hidden = false;

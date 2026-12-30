@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/lastgood"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sync"
+)
+
 // An account Codex is signed in to in another of its folders (codexHomeLogins)
 // was read again from there at every look, so Remove refused it and said to
 // run `CODEX_HOME=… codex logout` (charliepu on Discord, Windows: the
@@ -8,17 +18,6 @@ package provider
 // record: that folder is listed no more while it holds that sign-in. Its
 // files are left as they are. A sign-in made there again is another token,
 // which nothing here names: it is listed again with no step of the user's.
-
-import (
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"sync"
-
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // codexAsideMu guards the record's file.
 var codexAsideMu sync.Mutex

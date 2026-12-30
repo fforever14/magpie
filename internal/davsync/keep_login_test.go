@@ -1,10 +1,9 @@
 package davsync
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // Which account an agent is kept signed in to is this computer's own

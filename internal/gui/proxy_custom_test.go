@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Custom proxy remembered (Zane on Discord): a proxy of the user's own,

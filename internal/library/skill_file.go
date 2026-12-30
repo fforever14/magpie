@@ -1,5 +1,19 @@
 package library
 
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"unicode/utf8"
+)
+
 // A skill's files read and edited in the page (refeccd on Discord: skills
 // handed over to magpie from ~/.agents/skills could no longer be edited
 // there, where the user used to). What is saved goes into the library's
@@ -8,21 +22,6 @@ package library
 // agent meanwhile loses to the newer save and is kept aside with the
 // backups (takeEdits). A skill from GitHub saved here is changed here
 // (editState): an update asks before it replaces the edit.
-
-import (
-	"bytes"
-	"errors"
-	"fmt"
-	"io"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 const (
 	skillFileMax  = 1 << 20 // a text file larger than this is not opened in the page

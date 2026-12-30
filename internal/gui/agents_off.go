@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
-	"net/http"
-	"slices"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/provider"
+	"net/http"
+	"slices"
 )
 
 // The models turned off for agents on the Gateway page's model list

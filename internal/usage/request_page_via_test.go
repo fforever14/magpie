@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // viaAll builds a ledger with two gateway rows and three session-file calls,

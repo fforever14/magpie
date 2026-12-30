@@ -1,12 +1,11 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // fenglian980510 on X: in magpie's Docker gateway the Library had MCP and
 // no Skills. A magpie on another computer that adds this one as a provider,
-// with Use its skills and prompts on, takes its skills and prompt sets
+// with Use its skills and prompts on, takes its skills
 // (GET /v1/magpie/library), so with no agent here, or in gateway mode, the
-// Library has Instructions and Skills beside MCP: the sets and the skills,
-// the line saying who takes them, the box to install one, and nothing of
-// agents (no chips, no agents' own skills or part for them, no projects,
-// no Agents list).
+// Library has Memory, MCP and Skills: the skills, the line saying who takes
+// them, the box to install one, and nothing of agents (no chips, no agents'
+// own skills or part for them, no projects, no Agents list).
 // The page still opens on MCP unless the reader picked another tab. In
 // every language, both engines, the app with no agents at 1100px and a
 // browser in gateway mode at 420px: no sideways scroll, no native select.
@@ -135,7 +134,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await tabs(page).first().waitFor();
 
         // the tabs a client takes from, opened on MCP with none picked
-        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map((x) => x.trim().replace(/ · \d+$/, "")), [w("Instructions"), w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
+        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map((x) => x.trim().replace(/ · \d+$/, "")), [w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
         assert.equal(await tabName(v), w("MCP servers"), `${where}: opened on`);
 
         // Skills: the skill, who takes it, and nothing of agents
@@ -190,27 +189,19 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         for (const gone of ["#lib-skillhow", "#lib-skillwhere", ".lib-ownway"]) assert.equal(await more.locator(gone).count(), 0, `${where}: ${gone} is shown with router on`);
         assert.deepEqual(await sideways(page), [], `${where}: sideways scroll, Advanced with router on`);
 
-        // Instructions: the sets, who takes them, and no Agents list
-        await pick(page, w("Instructions"));
-        await v.locator(".lib-sets").waitFor();
-        assert.equal((await v.locator(".lib-intro").first().textContent()).trim(), w("A magpie on another computer that adds this one as a provider, with Use its skills and prompts on, takes these sets, and its agents read them."), where);
-        text = await v.textContent();
-        for (const gone of [w("None of your agents reads a user-wide instructions file magpie knows."), w("Project instructions"), "Claude Code"]) assert.ok(!text.includes(gone), `${where}: ${gone} is shown`);
-        assert.deepEqual(await sideways(page), [], `${where}: sideways scroll, instructions`);
-
         // the pick is kept: the page opens on it again
         await page.reload();
         // the Library may be the view the page comes back on already
         await page.locator('button[data-view="library"]').waitFor();
         if (!(await v.isVisible())) await page.locator('button[data-view="library"]').click();
-        await v.locator(".lib-sets").waitFor();
-        assert.equal(await tabName(v), w("Instructions"), `${where}: the pick wasn't kept`);
-        // the tabs shown, the side nav's at a wide window, are the same four
+        await v.locator(".lib-body:not(.lib-skel)").waitFor();
+        assert.equal(await tabName(v), w("Skills"), `${where}: the pick wasn't kept`);
+        // the tabs shown, the side nav's at a wide window, are the same three
         if (!web) {
           await page.waitForFunction(() => !document.querySelector(".nav-sub .nav-s") || window.navSections);
           await tabs(page).first().waitFor();
           const side = (await tabs(page).allTextContents()).map((x) => x.trim().replace(/\s*(· )?\d+$/, ""));
-          for (const n of [w("Instructions"), w("Memory"), w("MCP servers"), w("Skills")]) assert.ok(side.includes(n), `${where}: no ${n} tab: ${side}`);
+          for (const n of [w("Memory"), w("MCP servers"), w("Skills")]) assert.ok(side.includes(n), `${where}: no ${n} tab: ${side}`);
         }
 
         assert.deepEqual(errors, []);

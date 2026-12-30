@@ -1,13 +1,12 @@
 package sessions
 
 import (
-	"os"
-	"path/filepath"
-	"runtime"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/dirent"
 	"github.com/yetone/magpie/internal/lazyre"
+	"os"
+	"path/filepath"
+	"runtime"
 )
 
 // Orca (github.com/stablyai/orca, read at e7394f64) runs the user's own

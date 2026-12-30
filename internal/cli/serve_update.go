@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
@@ -75,6 +76,12 @@ func serveWhere(follow *serveFollow) (app, exe string, out provider.RemoteUpdate
 // that couldn't tell its own program, which wouldn't restart.
 func serveUpdateAsked(follow *serveFollow) func(want string) provider.RemoteUpdate {
 	return func(want string) provider.RemoteUpdate {
+		// this build puts no update in from the official releases, from the
+		// network or pushed, the GUI's updater included (update.OfficialOff):
+		// a Remote magpie's ask answers off whatever is wanted
+		if update.OfficialOff() {
+			return provider.RemoteUpdate{State: "off"}
+		}
 		switch {
 		case !update.Released(version):
 			return provider.RemoteUpdate{State: "unsupported", Why: "source"}
@@ -129,6 +136,10 @@ func serveUpdateAsked(follow *serveFollow) func(want string) provider.RemoteUpda
 type servePusher struct{ follow *serveFollow }
 
 func (s servePusher) PushAsset() (string, provider.RemoteUpdate) {
+	// this build takes no pushed release either (update.OfficialOff)
+	if update.OfficialOff() {
+		return "", provider.RemoteUpdate{State: "off"}
+	}
 	if !update.Released(version) {
 		return "", provider.RemoteUpdate{State: "unsupported", Why: "source"}
 	}
@@ -143,6 +154,11 @@ func (s servePusher) PushAsset() (string, provider.RemoteUpdate) {
 }
 
 func (s servePusher) TakePush(ctx context.Context, rel *update.Release) error {
+	// and the install entry is shut the same way: a file already on disk
+	// never goes in from a push in this build
+	if update.OfficialOff() {
+		return errors.New("update pushes are off in this build")
+	}
 	app, exe, out := serveWhere(s.follow)
 	if out.State != "" {
 		return errors.New("this magpie can't replace itself where it runs")
@@ -157,3 +173,12 @@ func (s servePusher) TakePush(ctx context.Context, rel *update.Release) error {
 	log.Printf("updated to %s, pushed from a magpie using this one; restarting once idle", rel.Version)
 	return nil
 }
+
+// updateExecutable, updateInContainer and updatePackagedBy are
+// update.Executable, gateway.InContainer and update.PackagedBy; vars so a
+// test can stand in for them.
+var (
+	updateExecutable  = update.Executable
+	updateInContainer = gateway.InContainer
+	updatePackagedBy  = update.PackagedBy
+)

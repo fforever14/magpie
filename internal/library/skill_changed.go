@@ -1,5 +1,16 @@
 package library
 
+import (
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A skill from GitHub can be changed on this machine after it was
 // installed: the user edits it in the library's folder, an agent it is
 // linked into edits it there, or an agent's copy is edited and taken in
@@ -17,17 +28,6 @@ package library
 // again) is the install's, not a change of the user's: it neither marks
 // the skill changed nor is lost to an update, which carries it over to
 // the version fetched (carryInstalled).
-
-import (
-	"fmt"
-	"io/fs"
-	"log"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-)
 
 // installedDirs are the folders installing a skill's dependencies, or
 // running it, makes in it, wherever in it they are.

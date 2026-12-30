@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A subscription account the gateway rests, or one of its models, is in

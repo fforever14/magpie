@@ -293,7 +293,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
       // another setting saved keeps the pick
       const n = posted.length;
-      await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), noStats: true }));
+      await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), colorblind: true }));
       await page.waitForTimeout(200);
       assert.equal(posted.length, n + 1);
       assert.equal(posted.at(-1).searcher, "openai", "another setting saved sends the pick as it was");
@@ -317,7 +317,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await click(page.locator("#list li:not(.group)").filter({ hasText: new RegExp(`^${w.off}`) }));
       await page.waitForFunction((off) => document.querySelector("#searchList button.searcher-pick")?.innerText === off, w.off);
       assert.equal(posted.at(-1).searcher, "off");
-      await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), noStats: true }));
+      await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), colorblind: true }));
       assert.equal(posted.at(-1).searcher, "off");
       // The row is drawn when the page opens and again when the state and
       // the settings come; the one scrolled to is the one that stays (#1745).

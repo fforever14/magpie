@@ -7,19 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"log"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/autostart"
 	"github.com/yetone/magpie/internal/catalog"
@@ -33,6 +20,18 @@ import (
 	"github.com/yetone/magpie/internal/update"
 	"github.com/yetone/magpie/internal/upstream"
 	"github.com/yetone/magpie/internal/usage"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // The providers page: the vendors the user added, the presets they can add
@@ -1051,10 +1050,9 @@ type presetJSON struct {
 	New bool `json:"new,omitempty"`
 }
 
-// pluginPartnerJSON is a plugin's partner as the Plugins page lists it: its
-// package, its name and logo, its tagline by language and the languages
-// it is listed in, and its site (a usemagpie.ai/go link, siteHost the
-// host it sends the browser to).
+// pluginPartnerJSON was a plugin's partner as the Plugins page listed it.
+// The slim build lists no partners; the field stays for the page's read
+// of the state and is always empty.
 type pluginPartnerJSON struct {
 	ID       string            `json:"id"`
 	Name     string            `json:"name"`
@@ -1064,25 +1062,6 @@ type pluginPartnerJSON struct {
 	Langs    []string          `json:"langs,omitempty"`
 	Website  string            `json:"website,omitempty"`
 	SiteHost string            `json:"siteHost,omitempty"`
-	// New is a partner Discover hasn't shown the user yet, whose plugin
-	// they don't have: Plugins in the sidebar says so (provider.PartnerNoticed)
-	New bool `json:"new,omitempty"`
-}
-
-// pluginPartners are the Plugins page's partners listed now, each new
-// until Discover has shown it, unless its plugin is installed already.
-func pluginPartners() []pluginPartnerJSON {
-	pps := provider.PluginPartners()
-	if len(pps) == 0 {
-		return nil
-	}
-	installed := plugin.Load().Plugins
-	out := make([]pluginPartnerJSON, 0, len(pps))
-	for _, pa := range pps {
-		have := slices.ContainsFunc(installed, func(e plugin.Entry) bool { return plugin.PackageName(e.Spec) == pa.Plugin })
-		out = append(out, pluginPartnerJSON{ID: pa.ID, Name: pa.Name, Plugin: pa.Plugin, Icon: pa.Icon, Notes: pa.Notes, Langs: pa.Langs, Website: pa.Website, SiteHost: pa.SiteHost, New: !have && !provider.PartnerNoticed(pa.ID)})
-	}
-	return out
 }
 
 type gatewayJSON struct {
@@ -1294,6 +1273,11 @@ type excludedJSON struct {
 type providersJSON struct {
 	Providers []providerJSON `json:"providers"`
 	Presets   []presetJSON   `json:"presets"`
+	// AddPresets is the Add sheet's narrowed catalog (provider.AddCatalog):
+	// the kept vendors and relays, and every local and remote one. Presets
+	// stays the full runtime table the editor reads (M1); a page from
+	// before this field filters Presets itself (addcatalog.js).
+	AddPresets []presetJSON `json:"addPresets,omitempty"`
 	// PluginPartners are the partners whose product is a plugin: the
 	// Plugins page lists them first in Discover
 	PluginPartners []pluginPartnerJSON `json:"pluginPartners,omitempty"`
@@ -2529,8 +2513,15 @@ func providersStateIn(rows *modelRows) providersJSON {
 	// what forty polls of the Providers page allocated with real accounts
 	s.Providers = make([]providerJSON, 0, len(all))
 	media := []gwMediaJSON{}
-	partners, presets := provider.Partners(), provider.Presets()
-	s.Presets = make([]presetJSON, 0, len(partners)+len(presets))
+	// Presets is the full runtime table: an existing provider's editor
+	// reads its preset's kinds, key plans and regions from here, whatever
+	// the Add sheet offers (M1). The Add catalog's narrowed list is its
+	// own field (AddPresets), which addcatalog.js prefers and an older
+	// page filters out of presets as before.
+	presets := provider.Presets()
+	addPresets := provider.AddCatalog()
+	s.Presets = make([]presetJSON, 0, len(presets))
+	s.AddPresets = make([]presetJSON, 0, len(addPresets))
 	sets := infoSets{rows: rows} // one for every provider's info
 	for _, p := range all {
 		// a preset is added once any provider is its, whatever its id
@@ -2559,17 +2550,28 @@ func providersStateIn(rows *modelRows) providersJSON {
 		s.Providers = append(s.Providers, info)
 		media = append(media, gatewayMedia(p, info)...)
 	}
-	// partners first, as the add sheet lists them
-	for _, pa := range partners {
-		s.Presets = append(s.Presets, presetJSON{PresetDef: pa.PresetDef, Added: have[pa.ID], Notes: pa.Notes, Langs: pa.Langs, New: !have[pa.ID] && !provider.PartnerNoticed(pa.ID), OwnClient: presetOwnClient(pa.PresetDef)})
+	// a partner preset a provider on this machine is still on (its key
+	// regions and plans the editor reads from a preset) keeps its runtime
+	// metadata here: the partner's promotion stays out of the Add list,
+	// which the AddPresets field alone feeds
+	for _, pp := range provider.PartnerPresets() {
+		if !have[pp.ID] {
+			continue // nobody here is on it: no Add listing, no editor need
+		}
+		vendor, keyRegions := presetAccessKey(pp)
+		s.Presets = append(s.Presets, presetJSON{PresetDef: pp, Added: true, AccessKey: vendor != "", AccessKeyVendor: vendor, AccessKeyRegions: keyRegions, OwnClient: presetOwnClient(pp)})
 	}
 	for _, pr := range presets {
 		bases := provider.Provider{Chat: pr.Chat, Responses: pr.Responses, Anthropic: pr.Anthropic}
 		team := provider.TakesZhipuTeam(bases)
 		vendor, keyRegions := presetAccessKey(pr)
-		s.Presets = append(s.Presets, presetJSON{PresetDef: pr, Added: have[pr.ID], ZhipuTeam: team, AccessKey: vendor != "", AccessKeyVendor: vendor, AccessKeyRegions: keyRegions, Vertex: pr.ID == provider.VertexPreset, OwnClient: presetOwnClient(pr)})
+		j := presetJSON{PresetDef: pr, Added: have[pr.ID], ZhipuTeam: team, AccessKey: vendor != "", AccessKeyVendor: vendor, AccessKeyRegions: keyRegions, Vertex: pr.ID == provider.VertexPreset, OwnClient: presetOwnClient(pr)}
+		s.Presets = append(s.Presets, j)
+		if provider.InAddCatalog(pr) {
+			s.AddPresets = append(s.AddPresets, j)
+		}
 	}
-	s.PluginPartners = pluginPartners()
+	s.PluginPartners = nil // the slim build lists no partners
 	cat, models := provider.CatalogGroups()
 	s.Gateway = gatewayJSON{URL: gateway.URL(), OnNetwork: gateway.OnNetwork(), Models: models, Calls: []gateway.Call{}, Groups: []gwGroupJSON{}, DecisionGroups: []gwGroupJSON{}, Media: media}
 	shared := settings.Shared()
@@ -2682,6 +2684,8 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 	importAppsRoutes(mux)
 	pluginRoutes(mux, w)
 	traceRoutes(mux)
+	agentOpenRoutes(mux, w)
+	sessionReadsRoutes(mux)
 	contextRoutesAPI(mux)
 	tuneRoutes(mux)
 	groupRoutes(mux)
@@ -5808,32 +5812,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 			http.Error(rw, "", http.StatusNotImplemented)
 			return
 		}
-		rw.WriteHeader(http.StatusNoContent)
-	})
-	// the add sheet and the Plugins page count what they showed of the
-	// partners and what was opened of them (provider.CountPartner); only
-	// listed partners count.
-	// Those shown are no longer new (provider.NoticePartners).
-	mux.HandleFunc("POST /api/partner", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct {
-			What string
-			IDs  []string
-		}
-		_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
-		if len(in.IDs) <= provider.MaxPartners {
-			provider.CountPartner(in.What, in.IDs...)
-			if in.What == provider.PartnerShown {
-				provider.NoticePartners(in.IDs...)
-			}
-		}
-		rw.WriteHeader(http.StatusNoContent)
-	})
-	// a page opened whose openings are counted (provider.CountPage): the
-	// Plugins page, where its partners are listed
-	mux.HandleFunc("POST /api/page", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Page string }
-		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
-		provider.CountPage(in.Page)
 		rw.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("POST /api/open", func(rw http.ResponseWriter, r *http.Request) {

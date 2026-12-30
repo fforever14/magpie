@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Claude Code's two metadata.user_id forms, as its bundles build them:
@@ -132,7 +131,7 @@ func TestClaudeUserSessionThroughGateway(t *testing.T) {
 		}
 	}
 	found := map[string]bool{}
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Agent == "claude" {
 			if r.NativeSession != r.Session {
 				t.Errorf("usage native session %q, session %q", r.NativeSession, r.Session)

@@ -2,11 +2,10 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"net/url"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // signInNotice is the id a sign-in alert is notified under, followed by

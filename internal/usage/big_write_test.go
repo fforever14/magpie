@@ -1,10 +1,9 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // recih on X (#6199): a page's cache totals hide one request that wrote a

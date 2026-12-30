@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func proxyGoneHome(t *testing.T, s settings.Settings) {

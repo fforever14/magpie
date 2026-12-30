@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // ollamaLatest is the tag Ollama reads a name with none as having: llama3

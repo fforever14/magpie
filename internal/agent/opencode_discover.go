@@ -5,6 +5,8 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
 	"io/fs"
 	"maps"
 	"math"
@@ -13,9 +15,6 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // OpenCode finds magpie's models itself (chawyehsu on X, after
@@ -200,11 +199,6 @@ func init() {
 		return agent, openCodeModelList(block)
 	}
 }
-
-// openCodePluginFor is the plugin's source for magpie's block: the
-// gateway's address and key, and the models it lists when magpie doesn't
-// answer.
-func openCodePluginFor(block any) string { return openCodePluginWith(block, nil, false) }
 
 // openCodePluginWith is openCodePluginFor for a config OpenChamber's
 // OpenCode reads too (shared): the plugin tells the gateway which app

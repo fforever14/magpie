@@ -2,10 +2,9 @@ package gui
 
 import (
 	"fmt"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
+	"time"
 )
 
 // turnDoneText is the notification that an agent's turn is done (itieniu

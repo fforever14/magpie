@@ -9,6 +9,15 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/ghtoken"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/libc"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/source"
+	"github.com/yetone/magpie/internal/stall"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"io/fs"
 	"log"
@@ -22,16 +31,6 @@ import (
 	"sync"
 	"syscall"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/ghtoken"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/libc"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/source"
-	"github.com/yetone/magpie/internal/stall"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // BunVersion is the Bun magpie downloads to run plugins with the first

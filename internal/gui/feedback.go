@@ -2,16 +2,15 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/rosetta"
+	"github.com/yetone/magpie/internal/winarm"
 	"net/http"
 	"os"
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/rosetta"
-	"github.com/yetone/magpie/internal/winarm"
 )
 
 // FeedbackURL is the post on X where users reply with feedback; Settings ›

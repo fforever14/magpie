@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -11,8 +12,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // agyConversation is the path of a conversation of the Antigravity app's

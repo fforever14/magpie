@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A GET or HEAD writes nothing, so it drops nothing held (provider.Changed

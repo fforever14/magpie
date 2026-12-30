@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 var anthropicHi = sse(
@@ -90,7 +89,7 @@ func TestTranslatedEffortLoggedAsSent(t *testing.T) {
 		if r.Effort != c.asked || len(r.Tries) != 1 || r.Tries[0].Effort != c.went {
 			t.Errorf("%s to %s: route at %q, tries %+v; want asked %q, went %q", c.body, c.up, r.Effort, r.Tries, c.asked, c.went)
 		}
-		recs := usage.Load(time.Time{})
+		recs := usageLoad(time.Time{})
 		if len(recs) == 0 || recs[len(recs)-1].Effort != c.went {
 			t.Errorf("%s to %s: logged %+v, want %q", c.body, c.up, recs, c.went)
 		}

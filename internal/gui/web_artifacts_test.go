@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/testenv"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // #7665 (tossp): magpie web on a server opens an artifact to the browser

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/dirent"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -13,10 +15,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // Antigravity CLI's (agy's) conversations, on the Sessions page (RickyWei on
@@ -79,9 +77,6 @@ type agySummaryRead struct {
 	rows map[string]agySummary
 }
 
-// agySummariesOf are the rows of the conversation_summaries.db in dir.
-func agySummariesOf(dir string) map[string]agySummary { return agySummariesOn(dir, runtime.GOOS) }
-
 // agySummariesOn is agySummariesOf with the folders the rows name read as
 // goos names them: "linux" for a WSL distro's, read from Windows.
 func agySummariesOn(dir, goos string) map[string]agySummary {
@@ -121,10 +116,6 @@ func readAgySummaries(path, goos string) (map[string]agySummary, bool) {
 	defer done()
 	return agyRowsOn(db, goos)
 }
-
-// agyRows reads the rows; a database made before preview, or before
-// parent_conversation_id and agent_name, were columns is read without them.
-func agyRows(db *sql.DB) (map[string]agySummary, bool) { return agyRowsOn(db, runtime.GOOS) }
 
 // agyRowsOn is agyRows with the folders read as goos names them.
 func agyRowsOn(db *sql.DB, goos string) (map[string]agySummary, bool) {

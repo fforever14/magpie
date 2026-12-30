@@ -5,17 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	toml "github.com/pelletier/go-toml/v2"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/edit"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/pelletier/go-toml/v2"
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // StepCode keeps its configuration in ~/.stepcode/config.toml (or

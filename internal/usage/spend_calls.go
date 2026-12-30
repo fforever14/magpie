@@ -2,11 +2,10 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // KeySpends is KeySpent and KeySpentShared call by call: each call on the

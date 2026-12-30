@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // providers/delete removes the providers picked together (eiyuuzaki2333 on

@@ -4,12 +4,11 @@ package gui
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/sys/windows"
 	"log"
 	"os"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/settings"
-	"golang.org/x/sys/windows"
 )
 
 // stopBesideElevated ends a launch while the magpie running on this

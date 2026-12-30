@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A preset names several catalogs; each one's models get its logo
 // (zzstar101 on X: step-5-preview of "stepfun-ai" had none of StepFun's).

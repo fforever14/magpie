@@ -6,18 +6,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/memory"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
 	"maps"
 	"os"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/memory"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // applied is the last sync that brought parts in from the server (#6428):
@@ -314,45 +313,8 @@ func itemsOf(b backup.Bundle, p string) map[string]item {
 			}
 			var x any
 			json.Unmarshal(v, &x)
-			if k == "instructions" {
-				out["instructions\x00"] = item{Kind: "instructions", Raw: string(v)}
-				continue
-			}
-			// billion-context's own config is one file, shown by its name
-			if k == "bili" {
-				out["bili\x00"] = item{Kind: "file", Name: "billion-context.json", Raw: string(v)}
-				continue
-			}
-			// Claude Code's own plugins: each marketplace by its name, each
-			// plugin by its id
-			if k == "claudePlugins" {
-				var cp library.ClaudePlugins
-				json.Unmarshal(v, &cp)
-				for name, m := range cp.Marketplaces {
-					out["claudeMarketplace\x00"+name] = item{Kind: "claudeMarketplace", Name: name, Raw: string(m)}
-				}
-				for _, id := range cp.Enabled {
-					out["claudePlugin\x00"+id] = item{Kind: "claudePlugin", Name: id, Raw: "true"}
-				}
-				continue
-			}
-			// the library's own plugins, each by its name: what it is and
-			// where from, its files as one digest, not as their bytes
-			if k == "plugins" {
-				var ps []*library.CarriedPlugin
-				json.Unmarshal(v, &ps)
-				for _, p := range ps {
-					if p == nil {
-						continue
-					}
-					c := *p
-					c.Files, c.Exec, c.Left = nil, nil, nil
-					r, _ := json.Marshal(struct {
-						library.CarriedPlugin
-						Files string `json:"files,omitempty"`
-					}{c, filesDigest(p.Files)})
-					out["plugin\x00"+p.Name] = item{Kind: "plugin", Name: p.Name, Raw: string(r)}
-				}
+			if k == "memory" {
+				out["memory\x00"] = item{Kind: "instructions", Raw: string(v)}
 				continue
 			}
 			flatten(out, k, x)
@@ -363,16 +325,6 @@ func itemsOf(b backup.Bundle, p string) map[string]item {
 
 // agentNames are the agents whose own settings go, as their makers name them.
 var agentNames = map[string]string{"claude": "Claude Code", "codex": "Codex", "pi": "Pi", "omp": "omp"}
-
-// filesDigest is a digest of a plugin's carried files, "" for none: a
-// change to one of them is a change to the plugin.
-func filesDigest(files map[string][]byte) string {
-	if files == nil {
-		return ""
-	}
-	j, _ := json.Marshal(files) // its keys in order
-	return sum(j)
-}
 
 type item struct {
 	Kind, Name, Raw string
@@ -489,8 +441,12 @@ func UndoSync(force bool) ([]string, error) {
 				if _, err := bringAgents(kept.Agents, ownNow); err != nil {
 					return fmt.Errorf("bringing back the %s: %w", p, err)
 				}
-			} else if err := bringBack(kept, p, ownNow); err != nil {
+			} else if probs, err := bringBack(kept, p, ownNow); err != nil {
 				return fmt.Errorf("bringing back the %s: %w", p, err)
+			} else if p == "library" && len(probs) > 0 {
+				for _, pr := range probs {
+					log.Printf("sync: undo: %s: %s", pr.What, pr.Error)
+				}
 			}
 			back = append(back, p)
 		}

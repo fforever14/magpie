@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -8,8 +9,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The sidebar's plugin pages are listed in the order they were dragged to
@@ -109,7 +108,6 @@ func TestPluginPagesFoldKept(t *testing.T) {
 	if strings.Contains(boot(), "navFolded") {
 		t.Fatalf("open by default, but boot.js = %s", boot())
 	}
-	post("/api/plugin-pages/fold", `{}`, http.StatusBadRequest)
 	post("/api/nav/fold", `{"group":"plugins"}`, http.StatusBadRequest)
 	for _, tc := range []struct {
 		path, body string
@@ -120,9 +118,6 @@ func TestPluginPagesFoldKept(t *testing.T) {
 		{"/api/plugin-pages/arrange", `{"order":["plugin-a"]}`, true},
 		{"/api/nav/fold", `{"group":"plugins","folded":false}`, false},
 		{"/api/settings", `{"theme":"light"}`, false},
-		// a window from before nav/fold
-		{"/api/plugin-pages/fold", `{"folded":true}`, true},
-		{"/api/plugin-pages/fold", `{"folded":false}`, false},
 	} {
 		post(tc.path, tc.body, http.StatusOK)
 		if got := settings.Load().PluginPagesFolded; got != tc.folded {

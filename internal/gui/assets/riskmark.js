@@ -6,13 +6,13 @@
 // (riskRow). No mark is no promise: what a vendor acts on is its call.
 // Imported with advgroups.js (advMod) before the Providers page and its
 // Add sheet draw, with the Plugins page's Discover and its sheets
-// (pluginRisk; pluginpartners.js, pluginlink.js), by Settings
-// (renderReplies), and by the sheets that say a note in full
-// (signsheets.js, acctimport.js, agymove.js).
+// (pluginRisk; pluginlink.js), by Settings (renderReplies), and by the
+// sheets that say a note in full (signsheets.js, acctimport.js, agymove.js).
 
-// the notes, by subscription; the CLI says Claude's, WorkBuddy's, ZCode's,
-// Antigravity's, TeleAgent's and Xingchi's too (provider.ClaudeRisk,
-// WorkBuddyRisk, ZCodeRisk, AntigravityRisk, TeleAgentRisk, XingchiRisk)
+// the notes, by subscription; the provider's own notes say Claude's,
+// WorkBuddy's, ZCode's, Antigravity's, TeleAgent's and Xingchi's too
+// (provider.ClaudeRisk, WorkBuddyRisk, ZCodeRisk, AntigravityRisk,
+// TeleAgentRisk, XingchiRisk)
 // NancyTom on X, 11-04
 const WORKBUDDY_RISK = "Tencent may suspend a WorkBuddy account it sees used outside WorkBuddy. Accounts of the international build, WorkBuddy AI, have been banned after use through other agents (DeepSeek Harness among them), and changing an agent's prompt doesn't prevent it. Use an account you can afford to lose.";
 // a Start Plan used through magpie was suspended with Zhipu's own 405,
@@ -63,13 +63,13 @@ const PLUGIN_OF = {
 };
 // AGY_RISK: said before a first Antigravity account is used, the built-in's
 // or agy-cli's (WdBlink_ on X: an agy-cli account was suspended after use
-// from Claude Code); the CLI says provider.AntigravityRisk
+// from Claude Code); the provider's note is provider.AntigravityRisk
 window.AGY_RISK = "Google may suspend an Antigravity account it sees used from another agent. Use one you can afford to lose.";
 
 // PLUGIN_RISK: said for a plugin's provider whose package.json declares
 // magpie.providers.<id>.risk true, with no note of its own (#9171: the
 // plugin's author is the one who finds out, TeleAgent and Floatboat); the
-// CLI says provider.PluginRiskNote
+// provider's note is provider.PluginRiskNote
 const PLUGIN_RISK = "This plugin's author warns that its vendor may suspend or ban an account it sees used outside the vendor's own apps. Use an account you can afford to lose.";
 
 // noteKey: a subscription's in NOTES. Xingchi's plugins each name their

@@ -2,17 +2,16 @@
 
 package gui
 
+import (
+	"github.com/yetone/magpie/internal/gateway"
+	"sync"
+	"unsafe"
+)
+
 /*
 #include <stdint.h>
 */
 import "C"
-
-import (
-	"sync"
-	"unsafe"
-
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 type macHotKeyEntry struct {
 	artID    string

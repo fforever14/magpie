@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"net/http/httptest"
 	"strings"
@@ -47,7 +48,7 @@ func TestResponsesDeltaOfAsMarshalled(t *testing.T) {
 				ne.deltaOf(k.typ, k.index, strings.Repeat("y", 7000), k.logprobs)
 				got.Body.Reset()
 				ne.deltaOf(k.typ, k.index, text, k.logprobs)
-				if got.Body.String() != old.Body.String() {
+				if !bytes.Equal(jsonWithInvalidUTF8Normalized(got.Body.Bytes()), jsonWithInvalidUTF8Normalized(old.Body.Bytes())) {
 					t.Fatalf("%s %q at %v:\n got %q\nwant %q", k.typ, text, at, got.Body.String(), old.Body.String())
 				}
 				if ne.seq != oe.seq {
@@ -156,9 +157,9 @@ func TestResponsesEncoderStreamAsMarshalled(t *testing.T) {
 				t.Fatalf("%s: %v: %s", name, err, data)
 			}
 			again, _ := json.Marshal(m)
-			// Marshal writes a byte that isn't UTF-8 as \ufffd, and the
-			// U+FFFD it decodes to as itself
-			if string(again) != strings.ReplaceAll(data, `\ufffd`, "\ufffd") {
+			// Marshal writes a byte that isn't UTF-8 as U+FFFD on Go 1.27,
+			// while the hand writer escapes it as \ufffd; both decode alike
+			if !bytes.Equal(jsonWithInvalidUTF8Normalized(again), jsonWithInvalidUTF8Normalized([]byte(data))) {
 				t.Fatalf("%s isn't as marshalled:\n got %s\nwant %s", name, data, again)
 			}
 			if m["type"] != name {
@@ -176,8 +177,13 @@ func TestResponsesEncoderStreamAsMarshalled(t *testing.T) {
 	if deltas != 9 {
 		t.Fatalf("%d deltas, want 9:\n%s", deltas, rec.Body.String())
 	}
-	for _, want := range []string{`"delta":" bad \ufffd"`, `"delta":" more \u2028"`, `"delta":"\"/a\u003cb\u003e\"}"`} {
-		if !strings.Contains(rec.Body.String(), want) {
+	body := string(jsonWithInvalidUTF8Normalized(rec.Body.Bytes()))
+	for _, want := range []string{
+		"\"delta\":\" bad \uFFFD\"",
+		"\"delta\":\" more \u2028\"",
+		`"delta":"\"/a\u003cb\u003e\"}"`,
+	} {
+		if !strings.Contains(body, want) {
 			t.Fatalf("no %s in\n%s", want, rec.Body.String())
 		}
 	}

@@ -200,14 +200,14 @@ func qoderSend(t *testing.T, h http.Handler, name, token string, extra map[strin
 	for k, v := range extra {
 		req.Header.Set(k, v)
 	}
-	before := len(usage.Load(time.Time{}))
+	before := len(usageLoad(time.Time{}))
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	if rec.Code != 200 {
 		t.Fatalf("%s: %d %s", name, rec.Code, rec.Body.String())
 	}
 	for range 200 {
-		if rs := usage.Load(time.Time{}); len(rs) > before {
+		if rs := usageLoad(time.Time{}); len(rs) > before {
 			return rs[len(rs)-1]
 		}
 		time.Sleep(20 * time.Millisecond)

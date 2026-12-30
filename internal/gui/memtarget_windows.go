@@ -4,14 +4,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"golang.org/x/sys/windows"
 	"log"
 	"reflect"
 	"syscall"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-	"golang.org/x/sys/windows"
 )
 
 // A closed window on Windows is hidden, its WebView2 kept: the tray panel

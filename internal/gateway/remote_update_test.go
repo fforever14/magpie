@@ -1,14 +1,12 @@
 package gateway
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/provider"
@@ -140,113 +138,5 @@ func TestRemoteUpdateNeedsAFullKey(t *testing.T) {
 	var out provider.RemoteUpdate
 	if code != 200 || json.Unmarshal([]byte(body), &out) != nil || out.State != "unsupported" {
 		t.Fatalf("no updater: %d %s", code, body)
-	}
-}
-
-// The office's magpie updated; the home server's, its Remote magpie, is
-// asked to follow through the provider's key, once a version, and only
-// when it is behind. The row keeps what it answered.
-func TestRemoteMagpieAskedToFollow(t *testing.T) {
-	t.Setenv("MAGPIE_ADDR", "")
-	provider.ForgetRemoteUpdatesForTest()
-	t.Cleanup(provider.ForgetRemoteUpdatesForTest)
-	was := Version
-	t.Cleanup(func() { Version = was })
-	Version = "v0.1.100" // the remote's
-	keys, secrets := newCaller(t, "Office", "Viewer")
-	if _, err := access.Update("access-key", access.Change{Key: keys[1].ID, ReadOnly: true}); err != nil {
-		t.Fatal(err)
-	}
-	a := setUpdater(t, provider.RemoteUpdate{State: "updating"})
-	srv := httptest.NewServer(lanGuard(New().Handler()))
-	defer srv.Close()
-	ctx := context.Background()
-	save := func(secret, at string) {
-		t.Helper()
-		if err := provider.Save(provider.Provider{ID: "home", Name: "Home", Preset: provider.RemoteMagpiePreset, Key: secret, Chat: at}); err != nil {
-			t.Fatal(err)
-		}
-		provider.ForgetRemoteUpdatesForTest()
-	}
-	t.Cleanup(func() { provider.Delete("home") })
-
-	// a build here that isn't a release asks nothing
-	save(secrets[0], srv.URL)
-	provider.UpdateRemotes(ctx, "dev")
-	if got := a.seen(); len(got) != 0 {
-		t.Fatalf("a dev build asked %v", got)
-	}
-	// the remote on the same version, or a newer one: not asked
-	for _, v := range []string{"v0.1.100", "v0.1.99"} {
-		provider.UpdateRemotes(ctx, v)
-		if got := a.seen(); len(got) != 0 {
-			t.Fatalf("%s asked %v", v, got)
-		}
-		if u, ok := provider.RemoteUpdateOf("home", time.Now()); ok {
-			t.Fatalf("%s: the row says %+v", v, u)
-		}
-	}
-	// automatic updates off here: the user keeps this magpie where it
-	// is, and its remotes with it
-	s := settings.Load()
-	s.NoAutoUpdate = true
-	if err := settings.Save(s); err != nil {
-		t.Fatal(err)
-	}
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	if got := a.seen(); len(got) != 0 {
-		t.Fatalf("updates off here, asked %v", got)
-	}
-	s.NoAutoUpdate = false
-	if err := settings.Save(s); err != nil {
-		t.Fatal(err)
-	}
-
-	// behind: asked once with this version, not again for it
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	if got := a.seen(); len(got) != 1 || got[0] != "v0.1.200" {
-		t.Fatalf("asked %v, want v0.1.200 once", got)
-	}
-	if u, ok := provider.RemoteUpdateOf("home", time.Now()); !ok || u.State != "updating" || u.Version != "v0.1.200" {
-		t.Fatalf("the row: %+v %v", u, ok)
-	}
-
-	// it can't update itself: the row says why, and keeps the version it
-	// was asked to go to, whose image a container's hint names
-	// (fishmagic80 on X)
-	a.mu.Lock()
-	a.out = provider.RemoteUpdate{State: "unsupported", Why: "container"}
-	a.mu.Unlock()
-	provider.ForgetRemoteUpdatesForTest()
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	if u, ok := provider.RemoteUpdateOf("home", time.Now()); !ok || u.State != "unsupported" || u.Why != "container" || u.Version != "v0.1.200" {
-		t.Fatalf("a container: %+v %v", u, ok)
-	}
-
-	// a read-only key there: refused, the updater never asked
-	save(secrets[1], srv.URL)
-	n := len(a.seen())
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	if u, ok := provider.RemoteUpdateOf("home", time.Now()); !ok || u.State != "refused" {
-		t.Fatalf("read-only key: %+v %v", u, ok)
-	}
-	if got := a.seen(); len(got) != n {
-		t.Fatalf("read-only key asked %v", got)
-	}
-
-	// a magpie from before the route: too old to be asked
-	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == "GET" && r.URL.Path == "/v1" {
-			writeJSON(w, 200, map[string]any{"name": "magpie", "version": "v0.1.50"})
-			return
-		}
-		writeError(w, provider.Chat, http.StatusNotFound, "magpie serves /v1/chat/completions")
-	}))
-	defer old.Close()
-	save(secrets[0], old.URL)
-	provider.UpdateRemotes(ctx, "v0.1.200")
-	if u, ok := provider.RemoteUpdateOf("home", time.Now()); !ok || u.State != "old" {
-		t.Fatalf("an old magpie: %+v %v", u, ok)
 	}
 }

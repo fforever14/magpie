@@ -2,6 +2,8 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"log"
 	"net/http"
@@ -11,9 +13,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Trust its certificate… asks the address in the form, whichever of the

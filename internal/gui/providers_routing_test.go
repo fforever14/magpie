@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider's Routing and Stays are picked in its editor and made with its

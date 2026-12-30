@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"strings"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // refreshPath takes up the PATH an installer just wrote to the registry,

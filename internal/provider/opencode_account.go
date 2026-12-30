@@ -1,5 +1,27 @@
 package provider
 
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/redact"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
 // An OpenCode account, signed in to from magpie as OpenCode signs in to
 // one, whose token signs the requests to Zen's free tier.
 //
@@ -39,29 +61,6 @@ package provider
 // OpenCode's own sign-in (its opencode.db) is never read or written: a
 // copy refreshed here would rotate OpenCode's refresh token and sign
 // OpenCode out.
-
-import (
-	"bytes"
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/redact"
-)
 
 // openCodeClientID is the client OpenCode signs in as.
 const openCodeClientID = "opencode-cli"

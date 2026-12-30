@@ -3,6 +3,7 @@ package plugin
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gwmw"
 	"io/fs"
 	"math"
 	"os"
@@ -12,8 +13,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/gwmw"
 )
 
 // Gateway is the asynchronous request-hook entry a package runs in Bun:

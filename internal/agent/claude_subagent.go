@@ -1,12 +1,11 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/edit"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // ClaudeSubagent is the model set for Claude Code's subagents

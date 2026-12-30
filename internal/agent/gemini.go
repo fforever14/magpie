@@ -2,13 +2,12 @@ package agent
 
 import (
 	"fmt"
-	"path/filepath"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/provider"
+	"path/filepath"
+	"strings"
 )
 
 // Gemini CLI only speaks Google's own API, so "provider" here is how it

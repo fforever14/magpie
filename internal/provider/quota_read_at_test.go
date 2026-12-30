@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/testenv"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A Claude account's allowance is what Claude Code last told: shown again

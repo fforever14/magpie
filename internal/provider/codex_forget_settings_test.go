@@ -2,11 +2,10 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // visamzh on X: an account removed from ChatGPT's provider stayed listed

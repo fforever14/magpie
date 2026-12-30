@@ -1,14 +1,5 @@
 package library
 
-// A skill its source no longer has (スライム on Discord): the repository
-// it came from was read, and its folder isn't there any more. An update
-// then has nothing to fetch, which is no failure of the update: the skill
-// is marked removed from its source (Skill.Gone), for the page to say so
-// and offer to take out every such skill of a source at once. Nothing is
-// taken out by itself, as the user may keep using it. Only a source read
-// whole tells: a fetch that failed, or a skill left out of a fetch as too
-// big, says nothing of whether it is still there.
-
 import (
 	"errors"
 	"fmt"
@@ -19,6 +10,15 @@ import (
 	"syscall"
 	"time"
 )
+
+// A skill its source no longer has (スライム on Discord): the repository
+// it came from was read, and its folder isn't there any more. An update
+// then has nothing to fetch, which is no failure of the update: the skill
+// is marked removed from its source (Skill.Gone), for the page to say so
+// and offer to take out every such skill of a source at once. Nothing is
+// taken out by itself, as the user may keep using it. Only a source read
+// whole tells: a fetch that failed, or a skill left out of a fetch as too
+// big, says nothing of whether it is still there.
 
 // GoneError is a skill its source was read without: it was removed there.
 type GoneError struct {
@@ -106,14 +106,6 @@ func (l *Library) setGone(gone, there []string) bool {
 // till it is updated, installed again or removed.
 func goneCheck(e *GoneError) SkillCheck {
 	return SkillCheck{Name: e.Name, Status: "gone", Error: e.Error()}
-}
-
-// RemoveGoneSkills takes out of the library, as RemoveSkills does, the
-// skills named that their sources no longer have; with none named, every
-// such skill. One found in its source again since is left, and said in
-// Unremoved.
-func RemoveGoneSkills(names []string) (*Result, error) {
-	return RemoveGoneSkillsHow(names, true)
 }
 
 // RemoveGoneSkillsHow is RemoveGoneSkills, with keep false deleting their

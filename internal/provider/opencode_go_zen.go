@@ -2,11 +2,10 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"slices"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Zen's free models on an OpenCode Go provider (CorrectRoad on X: "magpie

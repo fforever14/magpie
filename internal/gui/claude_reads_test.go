@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // settings/quota-reads sets what it is sent: Claude's own choice (WhiCCX on

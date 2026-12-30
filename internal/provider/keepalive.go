@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Keeping saved accounts signed in. A ChatGPT account saved in magpie but
 // not the one Codex is signed in to is refreshed only when it is used or
 // its allowance looked at — and one waiting its turn (smart
@@ -24,18 +35,6 @@ package provider
 // one is renewed, every eight days. One switched off is kept too, as a
 // ChatGPT one is: it is a sign-in the user kept for later, and found
 // signed out when turned on again it was no reserve (#4532).
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"log"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // keepAliveEvery is how long a saved sign-in goes before it is renewed:
 // Codex's own TOKEN_REFRESH_INTERVAL (codex-rs login/src/auth/manager.rs,
@@ -97,13 +96,6 @@ type Renewal struct {
 	Renewed bool   `json:"renewed"`
 	Err     string `json:"error,omitempty"`
 	Lapsed  bool   `json:"lapsed,omitempty"`
-}
-
-// RenewLogins renews the saved ChatGPT and Claude sign-ins not in the
-// agent's hands that have gone every or longer without it; every 0 renews
-// all of them, one that failed lately too.
-func RenewLogins(ctx context.Context, every time.Duration) []Renewal {
-	return renewLogins(ctx, every, 0)
 }
 
 // renewLogins is RenewLogins renewing at most atOnce of the due sign-ins
@@ -328,4 +320,8 @@ func KeepLoginsAlive(ctx context.Context) {
 		cancel()
 		t.Reset(time.Hour)
 	}
+}
+
+func RenewLogins(ctx context.Context, every time.Duration) []Renewal {
+	return renewLogins(ctx, every, 0)
 }

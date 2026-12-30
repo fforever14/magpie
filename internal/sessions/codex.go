@@ -3,6 +3,7 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/tidwall/gjson"
 	pathpkg "path"
 	"slices"
 	"strings"
@@ -11,8 +12,6 @@ import (
 	"unicode"
 	"unicode/utf8"
 	"unsafe"
-
-	"github.com/tidwall/gjson"
 )
 
 // Codex writes a rollout file per session (a session picked up again later
@@ -116,12 +115,6 @@ var (
 	cxSubAgentEvent    = []byte(`"type":"sub_agent_activity"`)
 	cxStartedKind      = []byte(`"kind":"started"`)
 )
-
-func codexLine(s *state, b []byte, main bool) {
-	if codexHead(s, b, main) {
-		codexBody(s, b, main)
-	}
-}
 
 // codexHead notes the time of a line, from its start, and says whether the
 // rest of it is worth reading: from its type and its payload's, which a

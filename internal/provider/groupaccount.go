@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"fmt"
+	"strings"
+)
+
 // A group's member may name one account or key of its provider
 // (EastonXvii on X): "codex/gpt-6-astra#<account>". A request routed to
 // that member is sent on that account alone, never spilling over to the
@@ -21,11 +26,6 @@ package provider
 // account's, kept through renames, a key's fingerprint), so "#" and the
 // id are what a member's id ends with; typed, it may be the name the
 // account is shown by. No model id magpie has met has a "#" in it.
-
-import (
-	"fmt"
-	"strings"
-)
 
 // AccountMark puts a member's account after its model: "a/m:high#<id>".
 const AccountMark = "#"

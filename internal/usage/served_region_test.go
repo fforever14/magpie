@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // WorkBuddy AI lists DeepSeek V4.1 Flash as deepseek-v4.1-flash-sg, its
 // paid id for the Singapore deployment, and answers under the model's own

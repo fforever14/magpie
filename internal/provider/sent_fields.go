@@ -3,9 +3,8 @@ package provider
 import (
 	"bytes"
 	"encoding/json"
-	"strings"
-
 	"github.com/yetone/magpie/internal/jsonread"
+	"strings"
 )
 
 // What signing a request reads off its body: the model, the last message's

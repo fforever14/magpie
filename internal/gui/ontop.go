@@ -2,10 +2,9 @@ package gui
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"runtime"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The main window's pin keeps it above other apps' windows, for Usage or

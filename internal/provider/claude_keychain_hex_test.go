@@ -2,14 +2,13 @@ package provider
 
 import (
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A sign-in magpie wrote on several lines, read through the cache from the

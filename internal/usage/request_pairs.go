@@ -1,10 +1,9 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"slices"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // pairMemo is what pairRows found over one list of chunks, named by their

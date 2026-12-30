@@ -1,5 +1,20 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"log"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A subscription account whose sign-in its vendor revoked. ChatGPT answers
 // a request on a revoked token 401 "token_revoked" (ysicing, #1793), and
 // waiting doesn't mend it: the account was signed out elsewhere, its
@@ -13,22 +28,6 @@ package provider
 //
 // Claude's sign-ins keep their own mark (claude_auth.go), as do Copilot's
 // (copilot_lapsed.go); a plugin's account is its plugin's to mark.
-
-import (
-	"bytes"
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"log"
-	"net/http"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // revokedPrefix starts a savedLogin's Refused when it holds the mark of a
 // credential its vendor revoked.

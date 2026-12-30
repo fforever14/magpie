@@ -1,5 +1,12 @@
 package library
 
+import (
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // A skill folder copied into the library's own skills folder by hand
 // (jwaitq on Discord) is the library's: the user put it where the
 // library keeps its skills. #595 only showed it under "In your agents",
@@ -9,13 +16,6 @@ package library
 // already linking to it and to no other. Removing a skill takes its
 // folder out of the library's (to the backups, or deleted), so one the
 // user removed is never brought back.
-
-import (
-	"log"
-	"os"
-	"path/filepath"
-	"strings"
-)
 
 // adoptLibraryFolders lists in l each direct child of the library's skills
 // folder with a SKILL.md that l doesn't list. Left out: a name starting

@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/fx"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/fx"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Currency "By provider" (onkashiko on X): the window is told which

@@ -3,12 +3,11 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"maps"
 	"net/url"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A remote magpie is another computer's magpie gateway, shared on its

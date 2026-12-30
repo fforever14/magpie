@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
 	"log"
 	"os"
 	"path/filepath"
@@ -12,9 +14,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A leftover is a dependency of plugins/package.json that no plugin on the

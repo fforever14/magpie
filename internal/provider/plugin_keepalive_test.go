@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"net/http"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // fakeSignIns replaces what the keeper sees and does: the sign-ins kept

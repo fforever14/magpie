@@ -2,6 +2,9 @@ package gui
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/redact"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,10 +13,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/redact"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestSettingsSaveKeepsCorruptFile(t *testing.T) {
@@ -23,7 +22,6 @@ func TestSettingsSaveKeepsCorruptFile(t *testing.T) {
 		{"/api/settings/panel-art", `{"hidden":true}`},
 		{"/api/settings/savings", `{"on":false}`},
 		{"/api/settings/claude-code-download", `{"on":false}`},
-		{"/api/plugin-pages/fold", `{"folded":true}`},
 		{"/api/nav/fold", `{"group":"models","folded":true}`},
 		{"/api/providers/groups", `{"groups":[{"id":"g1","name":"Relays","members":["relay"]}]}`},
 		{"/api/providers/groups/fold", `{"id":"g1","folded":true}`},
@@ -257,7 +255,6 @@ func TestSettingsSaveKeepsWhatItDoesNotSend(t *testing.T) {
 		CodexWarmAtOf:           map[string]string{"me@example.com": "09:00"},
 		ClaudeWarmAtOf:          map[string]string{"me@example.com": "11:00"},
 		TextSize:                125,
-		UpdateSkip:              "0.1.500",
 		UpdateMirror:            "https://mirror.example/",
 		Window:                  []int{900, 700},
 		WindowMaximised:         true,
@@ -374,6 +371,7 @@ func TestSettingsSaveKeepsWhatItDoesNotSend(t *testing.T) {
 	was.GatewayKeysUsageHidden = true
 	// the Claude subscription's Advanced › Download Claude Code automatically, settings/claude-code-download
 	was.ClaudeCodeNoDownload = true
+	was.SessionTerminal = "com.apple.Terminal" // agent/resumed-session terminal, kept when not sent
 	if err := settings.Save(was); err != nil {
 		t.Fatal(err)
 	}
@@ -409,36 +407,6 @@ func TestSettingsSaveKeepsWhatItDoesNotSend(t *testing.T) {
 		if !reflect.DeepEqual(wv.Field(i).Interface(), nv.Field(i).Interface()) {
 			t.Errorf("%s: %v after a save of the Settings page, was %v", typ.Field(i).Name, nv.Field(i).Interface(), wv.Field(i).Interface())
 		}
-	}
-}
-
-// The Update pill hidden for one version stays hidden for it through a save
-// of the Settings page, which doesn't send it, and comes back once cleared.
-func TestUpdateSkip(t *testing.T) {
-	h := t.TempDir()
-	t.Setenv("HOME", h)
-	t.Setenv("USERPROFILE", h)
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(h, ".config"))
-	t.Setenv("XDG_CACHE_HOME", filepath.Join(h, ".cache"))
-	post := func(path, body string) {
-		t.Helper()
-		rec := httptest.NewRecorder()
-		Handler(nil, nil).ServeHTTP(rec, httptest.NewRequest("POST", path, strings.NewReader(body)))
-		if rec.Code != http.StatusOK {
-			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
-		}
-	}
-	post("/api/settings/update-skip", `{"version":"0.1.501"}`)
-	if s := settings.Load(); s.UpdateSkip != "0.1.501" {
-		t.Fatalf("skip %q", s.UpdateSkip)
-	}
-	post("/api/settings", `{"theme":"dark","noUpdatePill":true}`)
-	if s := settings.Load(); s.UpdateSkip != "0.1.501" || !s.NoUpdatePill || s.Theme != "dark" {
-		t.Fatalf("after a save: skip %q pill off %v theme %q", s.UpdateSkip, s.NoUpdatePill, s.Theme)
-	}
-	post("/api/settings/update-skip", `{"version":""}`)
-	if s := settings.Load(); s.UpdateSkip != "" || !s.NoUpdatePill {
-		t.Fatalf("cleared: skip %q pill off %v", s.UpdateSkip, s.NoUpdatePill)
 	}
 }
 

@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin reports how busy each model is (magpie.load), for the provider

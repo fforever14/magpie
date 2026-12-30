@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/usage"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestPurposeAssetMatchesUsage(t *testing.T) {

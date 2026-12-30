@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // What a call told to another computer's magpie says in its words is no

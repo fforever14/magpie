@@ -1,5 +1,35 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/json"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io/fs"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Google Vertex AI serves Google's Gemini models from the user's own
 // Google Cloud project, on its generateContent API:
 // https://<host>/v1/projects/<project>/locations/<location>/publishers/google/models/<model>:streamGenerateContent,
@@ -29,37 +59,6 @@ package provider
 // which serves Gemini models alone. With a project too it is asked at that
 // project's address, signed by the key in place of a token. Either may go
 // to Vertex.BaseURL instead of Google's host.
-
-import (
-	"cmp"
-	"context"
-	"crypto"
-	"crypto/rand"
-	"crypto/rsa"
-	"crypto/sha256"
-	"crypto/x509"
-	"encoding/base64"
-	"encoding/json"
-	"encoding/pem"
-	"errors"
-	"fmt"
-	"io/fs"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // VertexPreset is the preset's id.
 const VertexPreset = "google-vertex"
@@ -183,20 +182,6 @@ var (
 	vertexRoot           = func(loc string) string { return "https://" + vertexHost(loc) }
 	googleIAMCredentials = "https://iamcredentials.googleapis.com/v1"
 )
-
-// VertexForTest points Vertex AI at root, Google's token endpoint at token
-// and IAM Credentials at iam until the returned function runs, and forgets
-// the tokens minted. Tests outside this package use it.
-func VertexForTest(root, token, iam string) func() {
-	oldR, oldT, oldI := vertexRoot, googleTokenURL, googleIAMCredentials
-	vertexRoot = func(string) string { return root }
-	googleTokenURL, googleIAMCredentials = token, iam
-	forgetVertexTokens()
-	return func() {
-		vertexRoot, googleTokenURL, googleIAMCredentials = oldR, oldT, oldI
-		forgetVertexTokens()
-	}
-}
 
 // vertexBase is where the provider's requests go, the model's path
 // (VertexPath) after it: its project at its location. "" until those are
@@ -543,12 +528,6 @@ type vertexToken struct {
 	// rather than minting again, which would have each in turn wait as long
 	mints  atomic.Int64
 	failed error
-}
-
-func forgetVertexTokens() {
-	vertexTokens.Lock()
-	vertexTokens.m = map[string]*vertexToken{}
-	vertexTokens.Unlock()
 }
 
 // vertexAccessToken is the token a request to the provider is signed
@@ -920,4 +899,21 @@ func vertexExpressModels() []string {
 		}
 	}
 	return out
+}
+
+func forgetVertexTokens() {
+	vertexTokens.Lock()
+	vertexTokens.m = map[string]*vertexToken{}
+	vertexTokens.Unlock()
+}
+
+func VertexForTest(root, token, iam string) func() {
+	oldR, oldT, oldI := vertexRoot, googleTokenURL, googleIAMCredentials
+	vertexRoot = func(string) string { return root }
+	googleTokenURL, googleIAMCredentials = token, iam
+	forgetVertexTokens()
+	return func() {
+		vertexRoot, googleTokenURL, googleIAMCredentials = oldR, oldT, oldI
+		forgetVertexTokens()
+	}
 }

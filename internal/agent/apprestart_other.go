@@ -2,7 +2,9 @@
 
 package agent
 
-import "errors"
+import (
+	"errors"
+)
 
 var errNotWindows = errors.New("only on Windows")
 

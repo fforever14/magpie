@@ -30,6 +30,7 @@ function server(gate) {
     if (url.pathname === "/api/state") return route.fulfill({ json: { agents: [], profiles: [], settings: { lang: "en", theme: "light" } } });
     if (url.pathname === "/api/plugins") return route.fulfill({ json: { plugins: [] } });
     if (url.pathname === "/api/library") { await gate; return route.fulfill({ json: lib }); }
+    if (url.pathname === "/api/memory") return route.fulfill({ json: { agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] } });
     if (url.pathname === "/api/usage/quotas") return route.fulfill({ json: [] });
     if (url.pathname === "/api/groups") return route.fulfill({ json: { groups: [] } });
     if (url.pathname === "/api/providers") return route.fulfill({ json: { providers: [], gateway: { running: true } } });
@@ -73,7 +74,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     assert.equal(await skel.getAttribute("aria-busy"), "true");
 
     const tabs = v.locator(".lib-head .lib-tabs .opt");
-    assert.deepEqual(await tabs.allTextContents(), ["Instructions", "Memory", "MCP servers", "Skills", "Hooks", "Environment variables", "Subagents", "Slash commands", "Rules", "Claude plugins", "RTK", "billion-context", "context-mode"]);
+    assert.deepEqual(await tabs.allTextContents(), ["Memory", "MCP servers", "Skills"]);
     assert.equal(await v.locator(".lib-tabs .opt.on").textContent(), "Skills");
     assert.ok(await v.locator(".lib-head .lib-more").isDisabled(), "the folder waits for the library");
     // Skills in outline: rows with a switch, no section heading
@@ -81,21 +82,21 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     assert.ok(await skel.locator(".lib-sk-switch").count() >= 3);
 
     // another tab picked while waiting: its own outline, and it stays picked
-    await tabs.filter({ hasText: "Instructions" }).click();
-    assert.equal(await v.locator(".lib-tabs .opt.on").textContent(), "Instructions");
-    assert.equal(await v.locator(".lib-skel .row-head").count(), 1, "Instructions' outline has the Agents heading");
-    assert.equal(await page.evaluate(() => localStorage.getItem("magpie.libTab")), "instructions");
+    await tabs.filter({ hasText: "Memory" }).click();
+    assert.equal(await v.locator(".lib-tabs .opt.on").textContent(), "Memory");
+    assert.equal(await skel.locator(".lib-sk-switch").count(), 1, "Memory's outline has its digest switch");
+    assert.equal(await page.evaluate(() => localStorage.getItem("magpie.libTab")), "memory");
 
     const before = await v.locator(".lib-tabs").boundingBox();
     open();
     await v.locator(".lib-head .lib-more:not([disabled])").waitFor();
     assert.equal(await v.locator(".lib-skel").count(), 0, "the outline goes");
-    assert.deepEqual(await v.locator(".lib-tabs .opt").allTextContents(), ["Instructions", "Memory", "MCP servers · 1", "Skills · 1", "Hooks", "Environment variables", "Subagents", "Slash commands", "Rules", "Claude plugins", "RTK", "billion-context", "context-mode", "Pi packages"]);
-    assert.equal(await v.locator(".lib-tabs .opt.on").textContent(), "Instructions");
+    assert.deepEqual(await v.locator(".lib-tabs .opt").allTextContents(), ["Memory", "MCP servers · 1", "Skills · 1"]);
+    assert.equal(await v.locator(".lib-tabs .opt.on").textContent(), "Memory");
     assert.equal(await v.locator(".lib-head .lib-more").getAttribute("title"), "~/.magpie/library");
     const after = await v.locator(".lib-tabs").boundingBox();
     assert.deepEqual([after.x, after.y], [before.x, before.y], "the tabs don't move");
-    await v.getByText("Write it once", { exact: false }).waitFor();
+    await v.locator(".lib-memcard").waitFor();
     assert.deepEqual(errors, []);
   });
 }

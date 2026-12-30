@@ -2,15 +2,14 @@ package sessions
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/settings"
 	"net"
 	"net/url"
 	"os"
 	"path/filepath"
 	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A provider the user added in ZCode by hand, pointed at this magpie's
@@ -34,10 +33,6 @@ var zcGateway struct {
 	stamp string
 	ids   map[string]bool
 }
-
-// zcodeGateway is whether ZCode's provider id is magpie's gateway: the id
-// magpie writes, or one whose base URL is this gateway's.
-func zcodeGateway(id string) bool { return zcodeGatewayIn(zcodeGatewayIDs(), id) }
 
 // zcodeGatewayIn is zcodeGateway with ids, one reading of zcodeGatewayIDs.
 func zcodeGatewayIn(ids map[string]bool, id string) bool {

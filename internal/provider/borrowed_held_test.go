@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // The Providers page lists every relay's models, and the relays a user

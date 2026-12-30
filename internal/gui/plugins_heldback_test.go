@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Discover leaves out agy-cli, which npm doesn't have, unless it is

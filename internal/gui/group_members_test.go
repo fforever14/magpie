@@ -2,10 +2,9 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 func groupMembersOf(n int) []provider.Member {

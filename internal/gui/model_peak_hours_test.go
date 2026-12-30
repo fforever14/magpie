@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A model billed double in its peak hours says whether now is in them and

@@ -3,6 +3,7 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -10,8 +11,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestS3UsageListingMustFinish(t *testing.T) {

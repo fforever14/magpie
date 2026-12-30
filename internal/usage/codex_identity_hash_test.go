@@ -3,9 +3,8 @@ package usage
 import (
 	"crypto/sha256"
 	"fmt"
-	"testing"
-
 	"github.com/yetone/magpie/internal/sessions"
+	"testing"
 )
 
 // A settled count's key changes with any thread's identity, and only with

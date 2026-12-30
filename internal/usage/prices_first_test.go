@@ -2,12 +2,11 @@ package usage
 
 import (
 	"bufio"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // rowsMadeBy leaves an index on disk whose rows are of code's making.

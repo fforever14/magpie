@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
+	"strings"
 )
 
 // Codex's voice chat with magpie as its provider (xiax0603 on X, #4417:

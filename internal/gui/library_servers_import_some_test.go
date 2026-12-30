@@ -2,6 +2,8 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/testenv"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,9 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // The MCP list's "In your agents" Select brings in the servers picked in

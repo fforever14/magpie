@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A relay listing one model under two spellings of its id names both as

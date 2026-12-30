@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Factory ("factory") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-factory-auth (provider.BuiltinRetired). Its
@@ -13,32 +22,12 @@ package provider
 // (github.com/magpie-community/plugins, packages/factory), with the
 // mover's min raised in internal/provider/migrate_factory.go.
 
-import (
-	"context"
-	"encoding/json"
-	"io"
-	"net/http"
-	"sync"
-	"time"
-)
-
 // Where Factory and its WorkOS sign-in are; vars so tests can point them
 // elsewhere.
 var (
 	factoryAPI   = "https://api.factory.ai"
 	factoryAPIEU = "https://api.eu.factory.ai"
 )
-
-// FactoryBaseForTest points Factory's API at api, and its EU region at eu,
-// until the returned function runs. A provider built after the call uses
-// them. Tests outside this package use it.
-func FactoryBaseForTest(api, eu string) func() {
-	oldA, oldE := factoryAPI, factoryAPIEU
-	factoryAPI, factoryAPIEU = api, eu
-	return func() {
-		factoryAPI, factoryAPIEU = oldA, oldE
-	}
-}
 
 var (
 	factoryClient = &http.Client{Timeout: 30 * time.Second, CheckRedirect: KeepsCredentials}
@@ -217,15 +206,6 @@ var factoryModels = []factoryModel{
 	{"nemotron-3-ultra", "Nemotron 3 Ultra", Chat, "baseten", 202000, 65536, []string{"high"}, false},
 }
 
-// factoryCore is whether a model is one of the open ones Factory hosts,
-// billed to Droid Core; droid's registry has every one of them as provider
-// "factory", served by Fireworks, Baseten or Mistral. Gemini is Google's,
-// on the standard pool with Claude, GPT and Grok.
-func factoryCore(id string) bool {
-	m, ok := factoryModelOf(id)
-	return ok && m.upstream != "anthropic" && m.upstream != "openai" && m.upstream != "xai" && m.upstream != "google"
-}
-
 func factoryModelOf(id string) (factoryModel, bool) {
 	for _, m := range factoryModels {
 		if m.id == id {
@@ -245,3 +225,16 @@ func factoryAPIs(model string) []Protocol {
 }
 
 // ---- the provider ---------------------------------------------------------
+
+func FactoryBaseForTest(api, eu string) func() {
+	oldA, oldE := factoryAPI, factoryAPIEU
+	factoryAPI, factoryAPIEU = api, eu
+	return func() {
+		factoryAPI, factoryAPIEU = oldA, oldE
+	}
+}
+
+func factoryCore(id string) bool {
+	m, ok := factoryModelOf(id)
+	return ok && m.upstream != "anthropic" && m.upstream != "openai" && m.upstream != "xai" && m.upstream != "google"
+}

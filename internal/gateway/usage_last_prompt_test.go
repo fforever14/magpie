@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A reply that more than one upstream request answered tells its client
@@ -199,7 +198,7 @@ func TestRetriedReplyTellsLastPrompt(t *testing.T) {
 			} else {
 				wantPrompt(t, anthUsageOf(t, body), 120000, 0, 380000)
 			}
-			records := usage.Load(time.Time{})
+			records := usageLoad(time.Time{})
 			if len(records) != 1 || records[0].Input != 4*120000 || records[0].CacheRead != 4*380000 {
 				t.Errorf("ledger %+v, want each of the four tries billed", records)
 			}
@@ -227,7 +226,7 @@ func TestLaterTryZeroCacheReadNotTold(t *testing.T) {
 		if u["prompt_tokens"] != 11.0 || details["cached_tokens"] != 0.0 {
 			t.Errorf("client told %v, want the continuation's prompt 11 with nothing cached", u)
 		}
-		if r := usage.Load(time.Time{}); len(r) != 1 || r[0].Input != 18 || r[0].CacheRead != 100 {
+		if r := usageLoad(time.Time{}); len(r) != 1 || r[0].Input != 18 || r[0].CacheRead != 100 {
 			t.Errorf("ledger %+v, want input 7+11, the cut try's 100 reads once", r)
 		}
 	})
@@ -267,7 +266,7 @@ func TestLaterTryZeroCacheReadNotTold(t *testing.T) {
 			t.Fatalf("search reply = %d after %d rounds: %s", w.Code, calls, w.Body)
 		}
 		wantPrompt(t, anthUsageOf(t, w.Body.String()), 9, 0, 0)
-		if r := usage.Load(time.Time{}); len(r) != 1 || r[0].Input != 14 || r[0].CacheRead != 100 {
+		if r := usageLoad(time.Time{}); len(r) != 1 || r[0].Input != 14 || r[0].CacheRead != 100 {
 			t.Errorf("ledger %+v, want input 5+9, the first round's 100 reads once", r)
 		}
 	})

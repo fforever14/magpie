@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Devin ("devin") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-devin-auth (provider.BuiltinRetired). Its
@@ -19,17 +29,6 @@ package provider
 // CLI's own sign-in is never touched. logins.json names those homes; the
 // CLI's own account is remembered there too, with no home, so it can stand
 // behind another or be turned off.
-
-import (
-	"context"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // devinAccountsDir holds the homes of the Devin accounts magpie signed in.
 func devinAccountsDir() string { return filepath.Join(filepath.Dir(Path()), "devin") }

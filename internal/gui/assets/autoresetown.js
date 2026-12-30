@@ -7,7 +7,7 @@
 
 // renderAutoResetOwn lists each ChatGPT account under
 // "Codex: auto-use resets", with its switch, the same say as on the
-// account's card (settings' codexAutoReset, the CLI's quota auto-reset).
+// account's card (settings' codexAutoReset, the quota auto-reset).
 // Avalon on Discord: it was only on the accounts' cards, not in the
 // window's Settings. The row shows while a Codex account is there
 // (codexUsers): one removed has no row, its switch still saved or not.
@@ -140,7 +140,7 @@ window.autoResetOwnPaint = function (s) {
 // renderResetWait: how near its renewal a used-up week is waited for
 // instead of using a reset (settings/codex-reset-wait; Steve055s on X),
 // for every account; Off, the default, never waits. A pick from the app's
-// menu; a value set outside the choices (the CLI) is shown and kept.
+// menu; a value set outside the choices is shown and kept.
 const RESET_WAITS = [0, 3, 6, 12, 24, 48, 72];
 function renderResetWait(s, hidden) {
   const row = $("#codexResetWaitRow");
@@ -237,7 +237,7 @@ function renderResetDays(s, hidden) {
 // renderResetLead: how long before a reset about to run out unused it is
 // used, under the accounts' switches, one for them all; a pick from the
 // app's menu (settings/codex-reset-lead). A value set outside the choices
-// (Custom…, or the CLI) is shown and kept (shangyuan0818 on Discord).
+// (Custom…, or a saved value) is shown and kept (shangyuan0818 on Discord).
 function renderResetLead(s, hidden) {
   const row = $("#codexResetLeadRow");
   if (!row) return;

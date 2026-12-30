@@ -5,11 +5,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"github.com/klauspost/compress/zstd"
 	"io"
 	"os"
 	"sync"
-
-	"github.com/klauspost/compress/zstd"
 )
 
 // Reading on through a file of zstd frames, as dsh writes its sessions: a

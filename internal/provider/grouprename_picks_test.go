@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A routing group picked for an agent shown only its picks stays picked

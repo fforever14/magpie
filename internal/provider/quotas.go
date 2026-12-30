@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Quotas is what is left everywhere magpie can ask: the signed-in
@@ -43,14 +42,6 @@ func InProviderOrder(qs []SubscriptionQuota) []SubscriptionQuota {
 	out := slices.Clone(qs)
 	slices.SortStableFunc(out, func(a, b SubscriptionQuota) int { return rank(a) - rank(b) })
 	return out
-}
-
-// Allotted is Quotas without the keys' balances: the accounts and plans
-// whose allowance runs out and starts again, which is what magpie quota
-// wait waits on; no key's balance is asked for.
-func Allotted(ctx context.Context) []SubscriptionQuota {
-	plans, subs := seatCards(PlanQuotas(ctx), SubscriptionUsage(ctx))
-	return append(withAccountNames(subs), withKeyNames(plans)...)
 }
 
 func quotas(ctx context.Context) (subs, plans, balances []SubscriptionQuota) {
@@ -361,21 +352,4 @@ func ResetClock(at, now time.Time) string {
 		return at.Format("Mon 15:04")
 	}
 	return at.Format("Jan 2 15:04")
-}
-
-// PlanTerm says when a plan's paid time ends, "renews Oct 18", "expires
-// Oct 18" or "until Oct 18" when the vendor doesn't say which; "" when
-// it isn't known.
-func PlanTerm(until *time.Time, renew string) string {
-	if until == nil {
-		return ""
-	}
-	d := until.Local().Format("Jan 2")
-	switch renew {
-	case "auto":
-		return "renews " + d
-	case "off":
-		return "expires " + d
-	}
-	return "until " + d
 }

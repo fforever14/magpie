@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // KoiLx0 on X: a Remote magpie editor's "Connect new agents to this

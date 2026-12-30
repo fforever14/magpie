@@ -4,14 +4,13 @@ import (
 	"bytes"
 	_ "embed"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/deskentry"
+	"github.com/yetone/magpie/internal/proc"
 	"log"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/deskentry"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // desktopIcon is the entry's Icon=magpie, put in the user's icon theme: the

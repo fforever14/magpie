@@ -2,6 +2,7 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // chen on Discord (v0.1.5636): Fetch models said only "{p}: {n} models",

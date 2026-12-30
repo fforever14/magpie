@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -11,8 +12,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // kiloList is the Kilo Gateway's /models as it answers (October 2026):

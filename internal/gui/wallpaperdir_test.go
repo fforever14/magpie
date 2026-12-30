@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -16,8 +17,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // folderAnswer is what POST /api/appearance/folder answers.

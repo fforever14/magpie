@@ -1,6 +1,8 @@
 package library
 
-import "slices"
+import (
+	"slices"
+)
 
 // A backup or a sync can leave the skills or the MCP servers out of the
 // Library it carries (GenevaVelm7852 on X: one computer on Ubuntu and one

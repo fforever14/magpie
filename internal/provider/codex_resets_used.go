@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/settings"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // What magpie spent of a Codex account's rate-limit resets, kept so the
 // user can see it afterwards (foobra12 on Discord: "magpie会自动使用codex
 // 重置卡吗 我发现刚才好像不小心自动给我使用了一张"). Auto-use spends one
@@ -8,21 +22,6 @@ package provider
 // read the same whether magpie spent it, the user did, or it ran out. Each
 // use is kept in codex-resets-used.json, by account, and shown on the
 // account's card and by `magpie quota auto-reset`.
-
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // Why a reset was used: by itself as the account's week was used up and no
 // other account could answer (AutoUseCodexReset), by itself as it was about

@@ -3,14 +3,13 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // wcqqq1214 on X (#9098): Claude Code through magpie on Qoder's plugin

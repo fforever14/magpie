@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/urlmemo"
 	"net"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/urlmemo"
 )
 
 // A model server on this computer's loopback (Ollama, LM Studio, llama.cpp

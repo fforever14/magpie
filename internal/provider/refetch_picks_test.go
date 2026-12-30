@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // A remote magpie that offers fewer models, one of its providers renamed:

@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // Model ids without the provider (settings.BareModelIDs; love1sbug on X):
@@ -35,10 +34,6 @@ func BareOnly() bool {
 	s := settings.Ref()
 	return s.BareModelIDs && s.BareModelIDsOnly
 }
-
-// SetBareModelIDs turns settings.BareModelIDs on, beside the provider/model
-// ids, or off.
-func SetBareModelIDs(on bool) error { return SetBareIDs(on, false) }
 
 // SetBareIDs sets settings.BareModelIDs to on and BareModelIDsOnly to only
 // (which off clears). The list is built for each request, so the next one
@@ -204,3 +199,5 @@ func OnlyBare(shown []Entry, bares []Bare) (rows []int, ids []string) {
 	}
 	return rows, ids
 }
+
+func SetBareModelIDs(on bool) error { return SetBareIDs(on, false) }

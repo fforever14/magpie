@@ -1,16 +1,5 @@
 package provider
 
-// A ChatGPT workspace seat with no rate-limit window of its own is held to
-// the spend limit its workspace set it: /wham/usage answers "rate_limit":
-// null and tells the limit under spend_control.individual_limit, in USD on
-// an ent26 seat (#8431, 0xcb198609 on X) and in credits on a usage-based
-// one (#4259). Read without it, the card had nothing but its image row,
-// and `magpie quota codex` the plan alone. The fixtures are the reports'
-// own replies (testdata/codex_usage_ent26_spend_limit.json,
-// codex_usage_business_usage_based.json). The cap-boundary and
-// unknown-figure cases follow karla9's patch (karla9/magpie#1), which
-// carried LovelessCodes's for #4259.
-
 import (
 	"context"
 	"encoding/json"
@@ -22,6 +11,17 @@ import (
 	"testing"
 	"time"
 )
+
+// A ChatGPT workspace seat with no rate-limit window of its own is held to
+// the spend limit its workspace set it: /wham/usage answers "rate_limit":
+// null and tells the limit under spend_control.individual_limit, in USD on
+// an ent26 seat (#8431, 0xcb198609 on X) and in credits on a usage-based
+// one (#4259). Read without it, the card had nothing but its image row,
+// and `magpie quota codex` the plan alone. The fixtures are the reports'
+// own replies (testdata/codex_usage_ent26_spend_limit.json,
+// codex_usage_business_usage_based.json). The cap-boundary and
+// unknown-figure cases follow karla9's patch (karla9/magpie#1), which
+// carried LovelessCodes's for #4259.
 
 // codexSpendFixture is a testdata reply as a map, for a case to edit.
 func codexSpendFixture(t *testing.T, name string) map[string]any {

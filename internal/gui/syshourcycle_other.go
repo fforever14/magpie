@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"os"
-
 	"github.com/yetone/magpie/internal/proc"
+	"os"
 )
 
 // readHourCycle asks GNOME (and what follows its setting: Cinnamon,

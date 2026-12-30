@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // ARNO on Discord: 我发现是之前很多能自动推导 reasoning_efforts 列表的模型

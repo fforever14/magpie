@@ -1,5 +1,18 @@
 package agent
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
 // Antigravity, Google's desktop app (2.15 and later), sends its requests to
 // a gateway of the user's instead of Google when its settings file turns one
 // on (~/.antigravity/settings.json up to 2.29, ~/.gemini/config/config.json
@@ -46,20 +59,6 @@ package agent
 // sync (held). admin_settings.json, which an organisation installs, and
 // the AGY_LLM_GATEWAY_* variables win over this file, field by field.
 
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-)
-
 const (
 	antigravityModel  = "models.defaultModelId"
 	antigravityList   = "models.list"
@@ -73,10 +72,6 @@ const (
 	agyCLI = "agy-cli"
 	agyTUI = "agy-tui"
 )
-
-// antigravityCatalog is the catalog Antigravity's app is pointed at: the
-// gateway's models, each with its window (gateway.antigravityModels).
-func antigravityCatalog() string { return antigravityCatalogAt(gateway.URL()) }
 
 // antigravityCatalogAt is antigravityCatalog at gw, the gateway as the
 // app's language server reaches it.

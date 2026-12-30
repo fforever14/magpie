@@ -4,7 +4,6 @@ package gui
 
 import (
 	"fmt"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/yetone/magpie/internal/proc"
 )

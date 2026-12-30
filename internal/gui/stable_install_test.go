@@ -2,6 +2,8 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,9 +11,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A fresh install of Stable's version stays on Stable (fishmagic80 on X):

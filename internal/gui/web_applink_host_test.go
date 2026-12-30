@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/agent"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // An app's import link from a page in a browser is opened on the computer

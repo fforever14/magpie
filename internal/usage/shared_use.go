@@ -5,15 +5,14 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"github.com/yetone/magpie/internal/gitrepo"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // What the other computers spent in each repository, for the Sessions tab's
@@ -35,11 +34,6 @@ type RepoUse struct {
 }
 
 type repoUseKey struct{ date, computer, repo, agent, model string }
-
-func (a repoUseKey) compare(b repoUseKey) int {
-	return cmp.Or(strings.Compare(a.repo, b.repo), strings.Compare(a.computer, b.computer),
-		strings.Compare(a.agent, b.agent), strings.Compare(a.model, b.model))
-}
 
 // repoDay is a kept day summed up by repository, a few rows of what can be
 // thousands of calls.
@@ -64,12 +58,20 @@ type repoPass struct {
 	done   chan struct{} // closed when it has been
 }
 
-// OthersRepoUse is what the other computers' calls made from the date from
-// to the date to ("" for no end) spent in repositories, and a stamp that
-// changes when it may have. A day not summed up before, or brought by sync
-// since, is waited for up to wait; until it is in, ok is false and nothing
-// is said rather than a part of it. Days whose prices or names alone
-// changed are as they were until they have been read again.
+// repoDaysBy is what prices, names and clears a call now, and the zone of
+// the dates; a var for a test to hold it.
+var repoDaysBy = func() string {
+	return fmt.Sprintf("%s|%s|%s|%s", sessions.Local(), usagePriceCacheKey(time.Now()), clientAgentsKey(), clearedKey())
+}
+
+func ComputerNames() map[string]string { return sharedNames() }
+
+func ForgetOthersRepoUse() {
+	repoDays.Lock()
+	defer repoDays.Unlock()
+	repoDays.of = nil
+}
+
 func OthersRepoUse(from, to string, wait time.Duration) (use []RepoUse, stamp string, ok bool) {
 	var since time.Time
 	if from != "" {
@@ -98,15 +100,6 @@ func OthersRepoUse(from, to string, wait time.Duration) (use []RepoUse, stamp st
 	}
 }
 
-// repoDaysBy is what prices, names and clears a call now, and the zone of
-// the dates; a var for a test to hold it.
-var repoDaysBy = func() string {
-	return fmt.Sprintf("%s|%s|%s|%s", sessions.Local(), usagePriceCacheKey(time.Now()), clientAgentsKey(), clearedKey())
-}
-
-// passRepoDays is the pass under way, or a new one over srcs. repoDaysBy is
-// asked in the pass too: the first time it reads every day kept
-// (readPassed), which nobody is to wait long for.
 func passRepoDays(srcs []sharedSource) *repoPass {
 	repoDays.Lock()
 	defer repoDays.Unlock()
@@ -132,7 +125,6 @@ func passRepoDays(srcs []sharedSource) *repoPass {
 	return p
 }
 
-// repoDaysOf are the summed days of srcs, nil while one is to be read first.
 func repoDaysOf(srcs []sharedSource) (days []*repoDay) {
 	repoDays.Lock()
 	defer repoDays.Unlock()
@@ -146,94 +138,6 @@ func repoDaysOf(srcs []sharedSource) (days []*repoDay) {
 	return days
 }
 
-// is whether d was read from the file as s has it.
-func (d *repoDay) is(s sharedSource) bool {
-	return d != nil && d.size == s.size && d.mod.Equal(s.mod)
-}
-
-// staleRepoDays are those of srcs to read: not read as they are now, or
-// priced and named by something else than by.
-func staleRepoDays(srcs []sharedSource, by string) (read []sharedSource) {
-	repoDays.Lock()
-	defer repoDays.Unlock()
-	for _, s := range srcs {
-		d := repoDays.of[s.path]
-		if !d.is(s) || d.by != by || !d.bad.IsZero() && time.Since(d.bad) > time.Minute {
-			read = append(read, s)
-		}
-	}
-	return read
-}
-
-// readRepoDays sums up the days of srcs into repoDays, and lets go of those
-// whose file is gone.
-func readRepoDays(srcs []sharedSource, by string) {
-	cost, alias, cleared := NewCoster(), provider.UsageAlias(), readCleared()
-	for _, s := range srcs {
-		d := &repoDay{size: s.size, mod: s.mod, by: by}
-		if day, ok := readSharedDay(s.path); ok {
-			d.use = sumByRepo(day.Calls, s.computer, cost, alias, cleared)
-		} else {
-			d.bad = time.Now()
-		}
-		repoDays.Lock()
-		if repoDays.of == nil {
-			repoDays.of = map[string]*repoDay{}
-		}
-		repoDays.of[s.path] = d
-		repoDays.Unlock()
-	}
-	all, _ := syncedSources(time.Time{})
-	on := make(map[string]bool, len(all))
-	for _, s := range all {
-		on[s.path] = true
-	}
-	repoDays.Lock()
-	defer repoDays.Unlock()
-	maps.DeleteFunc(repoDays.of, func(p string, _ *repoDay) bool { return !on[p] })
-}
-
-func sumByRepo(calls []SharedCall, computer string, cost func(Record) (float64, bool), alias func(string) string, cleared *clearSet) map[repoUseKey]RepoUse {
-	var out map[repoUseKey]RepoUse
-	zone := sessions.Local()
-	good := map[string]bool{} // whether a repository is named as Key names one
-	for i := range calls {
-		c := &calls[i]
-		if c.Repo == "" || c.IsRejected() || c.IsProbe() || c.Input+c.Output+c.CacheRead+c.CacheWrite == 0 {
-			continue
-		}
-		is, had := good[c.Repo]
-		if !had {
-			is = gitrepo.Key("https://"+c.Repo) == c.Repo
-			good[c.Repo] = is
-		}
-		r := c.Record
-		r.Computer = computer
-		if !is || cleared.hides(&r) {
-			continue
-		}
-		k := repoUseKey{r.Time.In(zone).Format(time.DateOnly), computer, c.Repo, ReportedAs(r.Agent), usageModelKey(r.Model, alias)}
-		u, had := out[k]
-		if !had {
-			u = RepoUse{Computer: computer, Repo: c.Repo, Agent: k.agent, Model: k.model, Priced: true}
-		}
-		usd, priced := cost(r)
-		u.Input += r.Input
-		u.Output += r.Output
-		u.CacheRead += r.CacheRead
-		u.CacheWrite += r.CacheWrite
-		u.CacheWrite1h += r.CacheWrite1h
-		u.Cost += usd
-		u.Priced = u.Priced && priced
-		if out == nil {
-			out = map[repoUseKey]RepoUse{}
-		}
-		out[k] = u
-	}
-	return out
-}
-
-// sumRepoDays adds the days' rows up over the range, in an order of their own.
 func sumRepoDays(days []*repoDay, from, to string) []RepoUse {
 	sum := map[repoUseKey]RepoUse{}
 	for _, d := range days {
@@ -278,13 +182,89 @@ func repoStamp(srcs []sharedSource, days []*repoDay, from, to string) string {
 	return fmt.Sprintf("%x", h.Sum(nil))
 }
 
-// ComputerNames is what each of the other computers whose days are kept
-// here is called, by id.
-func ComputerNames() map[string]string { return sharedNames() }
-
-// ForgetOthersRepoUse lets go of the days summed up, for nobody asking.
-func ForgetOthersRepoUse() {
+func staleRepoDays(srcs []sharedSource, by string) (read []sharedSource) {
 	repoDays.Lock()
 	defer repoDays.Unlock()
-	repoDays.of = nil
+	for _, s := range srcs {
+		d := repoDays.of[s.path]
+		if !d.is(s) || d.by != by || !d.bad.IsZero() && time.Since(d.bad) > time.Minute {
+			read = append(read, s)
+		}
+	}
+	return read
+}
+
+func readRepoDays(srcs []sharedSource, by string) {
+	cost, alias, cleared := NewCoster(), provider.UsageAlias(), readCleared()
+	for _, s := range srcs {
+		d := &repoDay{size: s.size, mod: s.mod, by: by}
+		if day, ok := readSharedDay(s.path); ok {
+			d.use = sumByRepo(day.Calls, s.computer, cost, alias, cleared)
+		} else {
+			d.bad = time.Now()
+		}
+		repoDays.Lock()
+		if repoDays.of == nil {
+			repoDays.of = map[string]*repoDay{}
+		}
+		repoDays.of[s.path] = d
+		repoDays.Unlock()
+	}
+	all, _ := syncedSources(time.Time{})
+	on := make(map[string]bool, len(all))
+	for _, s := range all {
+		on[s.path] = true
+	}
+	repoDays.Lock()
+	defer repoDays.Unlock()
+	maps.DeleteFunc(repoDays.of, func(p string, _ *repoDay) bool { return !on[p] })
+}
+
+func (a repoUseKey) compare(b repoUseKey) int {
+	return cmp.Or(strings.Compare(a.repo, b.repo), strings.Compare(a.computer, b.computer),
+		strings.Compare(a.agent, b.agent), strings.Compare(a.model, b.model))
+}
+
+func (d *repoDay) is(s sharedSource) bool {
+	return d != nil && d.size == s.size && d.mod.Equal(s.mod)
+}
+
+func sumByRepo(calls []SharedCall, computer string, cost func(Record) (float64, bool), alias func(string) string, cleared *clearSet) map[repoUseKey]RepoUse {
+	var out map[repoUseKey]RepoUse
+	zone := sessions.Local()
+	good := map[string]bool{} // whether a repository is named as Key names one
+	for i := range calls {
+		c := &calls[i]
+		if c.Repo == "" || c.IsRejected() || c.IsProbe() || c.Input+c.Output+c.CacheRead+c.CacheWrite == 0 {
+			continue
+		}
+		is, had := good[c.Repo]
+		if !had {
+			is = gitrepo.Key("https://"+c.Repo) == c.Repo
+			good[c.Repo] = is
+		}
+		r := c.Record
+		r.Computer = computer
+		if !is || cleared.hides(&r) {
+			continue
+		}
+		k := repoUseKey{r.Time.In(zone).Format(time.DateOnly), computer, c.Repo, ReportedAs(r.Agent), usageModelKey(r.Model, alias)}
+		u, had := out[k]
+		if !had {
+			u = RepoUse{Computer: computer, Repo: c.Repo, Agent: k.agent, Model: k.model, Priced: true}
+		}
+		usd, priced := cost(r)
+		u.Input += r.Input
+		u.Output += r.Output
+		u.CacheRead += r.CacheRead
+		u.CacheWrite += r.CacheWrite
+		u.CacheWrite1h += r.CacheWrite1h
+		u.Cost += usd
+		u.Priced = u.Priced && priced
+		if out == nil {
+			out = map[repoUseKey]RepoUse{}
+		}
+		out[k] = u
+	}
+	return out
 }

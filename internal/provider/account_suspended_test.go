@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // Who says an account is suspended, each in the vendor's own words from

@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/davsync"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/davsync"
 )
 
 // Settings' choice of how much of this computer's usage the server keeps

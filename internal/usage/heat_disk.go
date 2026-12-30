@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash"
 	"io"
 	"math"
@@ -15,8 +16,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The heatmap's settled days are kept on disk between runs (heat-v1.json).

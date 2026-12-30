@@ -99,7 +99,7 @@ func TestEmbeddingsGoToTheModelsProvider(t *testing.T) {
 	}
 	var recs []usage.Record
 	for i := 0; i < 50; i++ {
-		if recs = usage.Load(time.Time{}); len(recs) >= 2 {
+		if recs = usageLoad(time.Time{}); len(recs) >= 2 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)

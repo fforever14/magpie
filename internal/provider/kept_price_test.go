@@ -2,14 +2,13 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // movedOnCatalog is makerOwnCatalog once DeepSeek has moved on: models.dev

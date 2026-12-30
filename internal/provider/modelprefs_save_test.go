@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The provider editor's Model settings are made with its Save, all at

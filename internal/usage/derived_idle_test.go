@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // What is kept of each chunk by its serial stays while it was read within

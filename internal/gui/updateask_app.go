@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // askUpdateJS has the window's page ask about the update; askUpdateURL
 // opens a window made again on the question.

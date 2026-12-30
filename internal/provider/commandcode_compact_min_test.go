@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // Codex compacts a long thread with its custom tool calls in the history and

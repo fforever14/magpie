@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"math"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A relay's own daily check-in (dsl_492 on X: 中转站每天自动签到): a New
 // API relay (new-api, and the panels built on it) pays a little quota
 // once a day to an account that presses 签到, through GET and POST
@@ -19,24 +36,6 @@ package provider
 //
 // What came of it is kept in relay-checkin.json by provider and new-api
 // user id (relayCheckinKey).
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"math"
-	"net/http"
-	"net/url"
-	"path/filepath"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // relayCheckinBy is the WorkBuddyCheckin.By of a relay's check-in.
 func relayCheckinBy(id string) string { return "relay:" + id }

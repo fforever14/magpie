@@ -2,14 +2,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // tuneCalls is an agent's conversations on one model that grow by 5K a

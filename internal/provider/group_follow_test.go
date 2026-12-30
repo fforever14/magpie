@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // groupMembers are the members of the group id as Groups reads it, nil

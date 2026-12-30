@@ -3,6 +3,7 @@ package provider
 import (
 	"bytes"
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,8 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // sub2apiUsage is a sub2api key's /v1/usage as sub2api v0.1.149 answered

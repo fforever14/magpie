@@ -1,11 +1,10 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/agent"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // An agent in a WSL distro takes the skill names its kind does: Alma,
@@ -21,14 +20,14 @@ func TestWSLTwinsGetSkillNames(t *testing.T) {
 	write(t, filepath.Join(h, ".qwen", "settings.json"), "{}\n")
 	t.Cleanup(agent.FakeWSL(map[string]string{
 		"Ubuntu": "home:/home/me\nbin:gemini /usr/bin/gemini\ndir:.qwen\nbin:qwen /usr/bin/qwen\ndir:.config/alma\n" +
-			"dir:.dsh\nbin:dsh /usr/bin/dsh\ndir:.factory\nbin:droid /usr/bin/droid\n",
+			"dir:.dsh\nbin:dsh /usr/bin/dsh\n",
 	}, map[string]string{"Ubuntu": root}))
 	src := filepath.Join(home(), "src")
 	const name, odd = "Tidy-Notes", "PDF_Tools"
 	write(t, filepath.Join(src, name, "SKILL.md"), "---\ndescription: Tidy notes\n---\n\n# Notes\n")
 	skill(t, filepath.Join(src, odd), odd, "Read PDFs")
 	named := []string{"alma@wsl:Ubuntu", "gemini@wsl:Ubuntu", "qwen@wsl:Ubuntu"}
-	spec := []string{"dsh@wsl:Ubuntu", "droid@wsl:Ubuntu"}
+	spec := []string{"dsh@wsl:Ubuntu"}
 	ok(t)(InstallSkills(src, []string{name}, named))
 	ok(t)(InstallSkills(src, []string{odd}, spec))
 	for _, id := range append(named, spec...) {

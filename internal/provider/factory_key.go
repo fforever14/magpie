@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"strings"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Factory ("factory") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-factory-auth (provider.BuiltinRetired). A key
@@ -12,17 +22,6 @@ package provider
 // sign-in stored, so a key alone sends none; whoami, asked with the key,
 // says whose it is and where Factory serves its org, as droid's yP checks a
 // key before it is used ("invalid-api-key" when whoami refuses it).
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // factoryKeyPrefix is droid's Uh: what a Factory API key starts with.
 const factoryKeyPrefix = "fk-"

@@ -2,6 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -9,11 +13,6 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestRoutingEffectiveCosts(t *testing.T) {

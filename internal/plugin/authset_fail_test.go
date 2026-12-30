@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/testenv"
 	"io"
 	"log"
 	"net/http"
@@ -9,8 +10,6 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A plugin's own client.auth.set that can't be saved (plugin-auth.json

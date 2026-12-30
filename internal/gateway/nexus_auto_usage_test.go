@@ -53,8 +53,8 @@ func TestNexusAutoSpeedsByTheModelItPicked(t *testing.T) {
 			t.Fatalf("%d %s", rec.Code, rec.Body.String())
 		}
 	}
-	waitFor(t, "three calls recorded", func() bool { return len(usage.Load(time.Time{})) == len(picks) })
-	for _, r := range usage.Load(time.Time{}) {
+	waitFor(t, "three calls recorded", func() bool { return len(usageLoad(time.Time{})) == len(picks) })
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Agent != "pi" || r.Model != "auto" || r.Served == "" || r.TTFT <= 0 {
 			t.Fatalf("a call recorded as %+v; want Pi's auto, the model that answered and its first token's wait", r)
 		}

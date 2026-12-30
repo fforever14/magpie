@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/davsync"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/davsync"
 )
 
 // Settings › Sync's Copy setup and its paste on another computer

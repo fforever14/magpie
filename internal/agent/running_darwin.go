@@ -2,13 +2,11 @@ package agent
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/proc"
+	"golang.org/x/sys/unix"
 	"strconv"
 	"strings"
 	"time"
-
-	"golang.org/x/sys/unix"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // listRunningNow lists the processes a pgrep -f pattern matches, each with

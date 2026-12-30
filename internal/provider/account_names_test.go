@@ -3,14 +3,13 @@ package provider
 import (
 	"bytes"
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // #1515: a plugin's signed-in account (ZCode's, through

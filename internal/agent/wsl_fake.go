@@ -10,12 +10,18 @@ import (
 	"time"
 )
 
-// FakeWSL, for other packages' tests, stands in for wsl.exe on any
-// system: each distro named in probes is installed and running, answers
-// the probe with what probes has for it (wslProbeScript()'s output: "home:/
-// home/me\ndir:.codex\n…") and is opened at roots' folder for it. What
-// magpie remembers of WSL is forgotten, before and after; the returned
-// func puts everything back.
+var fakeStop func(string, bool)
+
+// fakeCalls counts, for each of FakeWSL's distros, the commands run in it
+// (wsl.exe -d name …): each one would start a stopped distro.
+var fakeCalls struct {
+	sync.Mutex
+	in map[string]int
+}
+
+// realWSLRun is wsl.exe itself, for FakeWSLRealLinks.
+var realWSLRun = wslRun
+
 func FakeWSL(probes, roots map[string]string) func() {
 	on, run, root, exec := wslOn, wslRun, wslRoot, wslExec
 	reset := func() {
@@ -88,77 +94,6 @@ func FakeWSL(probes, roots map[string]string) func() {
 	}
 }
 
-var fakeStop func(string, bool)
-
-// fakeCalls counts, for each of FakeWSL's distros, the commands run in it
-// (wsl.exe -d name …): each one would start a stopped distro.
-var fakeCalls struct {
-	sync.Mutex
-	in map[string]int
-}
-
-// StopFakeWSL, for other packages' tests, has FakeWSL's distro name stop,
-// as the user stopping it (wsl --shutdown) does: wsl.exe lists it as not
-// running from now on.
-func StopFakeWSL(name string) {
-	if fakeStop != nil {
-		fakeStop(name, true)
-	}
-}
-
-// StartFakeWSL has a distro StopFakeWSL stopped run again, as the user
-// opening a WSL shell does.
-func StartFakeWSL(name string) {
-	if fakeStop != nil {
-		fakeStop(name, false)
-	}
-}
-
-// FakeWSLBusy, for other packages' tests, has FakeWSL's wsl.exe take late
-// to list the running distros, while a read waits for it only 20ms
-// (wslRunningWait), as on a busy Windows (#8890): a read takes a running
-// distro as stopped, and WSLRunsAsked waits for the answer. Call it after
-// FakeWSL; the returned func puts both back.
-func FakeWSLBusy(late time.Duration) func() {
-	run, wait := wslRun, wslRunningWait
-	wslRunningWait = 20 * time.Millisecond
-	wslRun = func(d time.Duration, args ...string) ([]byte, error) {
-		if strings.Join(args, " ") == "-l --running -q" {
-			time.Sleep(late)
-		}
-		return run(d, args...)
-	}
-	wsl.Lock()
-	wsl.runAt = time.Time{}
-	wsl.Unlock()
-	return func() { wslRun, wslRunningWait = run, wait }
-}
-
-// FakeWSLRuns is how many commands magpie ran in FakeWSL's distro name
-// (wsl.exe -d name …), each of which starts a stopped distro.
-func FakeWSLRuns(name string) int {
-	fakeCalls.Lock()
-	defer fakeCalls.Unlock()
-	return fakeCalls.in[name]
-}
-
-// FakeWSLDrives, for other packages' tests, has Windows' drives ("C:")
-// opened at roots' folder for each, where a link in a FakeWSL distro to
-// /mnt/c leads (distro.open); the returned func puts it back.
-func FakeWSLDrives(roots map[string]string) func() {
-	was := wslDrive
-	wslDrive = func(drive string) string {
-		if r, ok := roots[drive]; ok {
-			return r + string(filepath.Separator)
-		}
-		return was(drive)
-	}
-	return func() { wslDrive = was }
-}
-
-// fakeLinks does what wsl_links.go's scripts do in a distro opened at
-// root, on this system's own links: a link the distro would lead to
-// /home/me/x leads to root's home/me/x here, which this system follows.
 func fakeLinks(root string, argv []string) ([]byte, error) {
 	if len(argv) < 5 || argv[0] != "sh" || argv[1] != "-c" {
 		return nil, errors.New("unexpected command in WSL: " + strings.Join(argv, " "))
@@ -203,16 +138,14 @@ func fakeLinks(root string, argv []string) ([]byte, error) {
 	return nil, errors.New("unexpected script in WSL: " + argv[2])
 }
 
-// realWSLRun is wsl.exe itself, for FakeWSLRealLinks.
-var realWSLRun = wslRun
+func FakeWSLRuns(name string) int {
+	fakeCalls.Lock()
+	defer fakeCalls.Unlock()
+	return fakeCalls.in[name]
+}
 
-// FakeWSLRealLinks, for a test on Windows with a real distro behind
-// FakeWSL's root (\\wsl.localhost\<distro>), has the links in it made,
-// read and removed by the real wsl.exe, in that distro alone.
-func FakeWSLRealLinks() (restore func()) {
-	exec := wslExec
-	wslExec = func(distro string, argv ...string) ([]byte, error) {
-		return realWSLRun(30*time.Second, append([]string{"-d", distro, "--exec"}, argv...)...)
+func StopFakeWSL(name string) {
+	if fakeStop != nil {
+		fakeStop(name, true)
 	}
-	return func() { wslExec = exec }
 }

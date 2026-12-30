@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Claude Code's permission mode is the user's own setting (EricChenChannel

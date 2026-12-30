@@ -2,9 +2,8 @@ package gui
 
 import (
 	"errors"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/uninstall"
+	"net/http"
 )
 
 // what Settings › Uninstall magpie asks of the system; the tests put

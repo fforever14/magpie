@@ -3,7 +3,6 @@ package gui
 import (
 	"cmp"
 	"context"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/library"

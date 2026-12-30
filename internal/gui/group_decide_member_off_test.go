@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // #10483: memberJSON.Decides stays true for a decision member whose provider

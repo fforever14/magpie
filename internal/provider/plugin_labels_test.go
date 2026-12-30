@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // OAuth-only and keyless-only plugins (such as agy-tui, agy-cli, and

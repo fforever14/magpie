@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // Where Tuned for you says Codex runs now is worked out the same way in

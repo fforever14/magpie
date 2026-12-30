@@ -2,10 +2,9 @@ package provider
 
 import (
 	"bytes"
+	"github.com/tidwall/gjson"
 	"net/http"
 	"strings"
-
-	"github.com/tidwall/gjson"
 )
 
 // errorTypes are OpenRouter's canonical names for what went wrong, and

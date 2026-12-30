@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"strings"
 	"testing"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // callCounts answers as CountsCall does, asked again and again, for

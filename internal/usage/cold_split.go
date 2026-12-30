@@ -2,13 +2,12 @@ package usage
 
 import (
 	"encoding/binary"
+	"github.com/klauspost/compress/s2"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 	"unsafe"
-
-	"github.com/klauspost/compress/s2"
 )
 
 // A first start, with no sums kept on disk, built the page's cells, the

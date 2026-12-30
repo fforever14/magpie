@@ -2,11 +2,10 @@ package agent
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
+	yaml "gopkg.in/yaml.v3"
 	"maps"
 	"slices"
-
-	"github.com/yetone/magpie/internal/settings"
-	"gopkg.in/yaml.v3"
 )
 
 // dshEffortsWantedKey is where the stash keeps the reasoningEfforts magpie has

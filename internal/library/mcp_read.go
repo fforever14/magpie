@@ -3,7 +3,6 @@ package library
 import (
 	"bytes"
 	"encoding/json"
-
 	"github.com/yetone/magpie/internal/jsonread"
 )
 

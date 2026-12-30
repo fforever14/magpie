@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Codex's background app-server. Codex CLI (0.156 on) can keep one running
 // for its sessions to attach to — `codex app-server --managed-daemon`,
 // started by the CLI and left running — and it reads the ChatGPT sign-in
@@ -14,24 +31,6 @@ package provider
 // The daemon is told apart by --managed-daemon: the app-servers other apps
 // run for themselves (the ChatGPT app's own codex, an editor's) are started
 // without it, and they are none of magpie's business.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // CodexDaemonRestart is the command that restarts Codex's app-server, for
 // the user to run themselves.
@@ -167,10 +166,6 @@ var (
 
 // codexDaemonRecheck is how long CodexDaemonStale trusts what it last saw.
 const codexDaemonRecheck = 5 * time.Second
-
-// noteCodexSwitch remembers, when Codex's account changes from one to
-// another, the app-server left running on the one before.
-func noteCodexSwitch(from, to string) { noteCodexSwitchBy(from, to, false) }
 
 // noteCodexSwitchBy is noteCodexSwitch, byMagpie saying magpie made the
 // switch by itself (switchLoginBy).
@@ -612,9 +607,6 @@ func splitExe(args string) (exe, rest string) {
 	return exe, rest
 }
 
-// CodexHome is the Codex home magpie wires and signs Codex in through.
-func CodexHome() string { return codexHome() }
-
 // CodexPIDs lists the Codex processes running now that may hold a thread
 // sending to magpie's gateway: the Codex app's app-server, the managed
 // daemon, the CLI's sessions, an editor's codex. A relay magpie leaves at
@@ -666,3 +658,7 @@ func StopIdleCodexDaemon(ctx context.Context) (bool, error) {
 	}
 	return true, nil
 }
+
+func noteCodexSwitch(from, to string) { noteCodexSwitchBy(from, to, false) }
+
+func CodexHome() string { return codexHome() }

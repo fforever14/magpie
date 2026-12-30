@@ -5,6 +5,9 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,10 +16,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func barkSandbox(t *testing.T) {

@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A gateway that resells several vendors names each catalog; its models

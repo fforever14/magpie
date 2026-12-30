@@ -1,6 +1,8 @@
 package library
 
-import "slices"
+import (
+	"slices"
+)
 
 // Magpie Artifacts (gateway's artifacts_mcp.go) is the user's to add:
 //
@@ -57,28 +59,6 @@ const claudeArtifactTool = "Artifact"
 func artifactsServer() MarketServer {
 	return localServer(ArtifactsServerName, "Magpie Artifacts", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Pages your agents make for you (reports, charts, diagrams, prototypes, small apps), kept on this computer with every version and opened in your browser, whichever account made them. For Claude Code it takes the place of its own Artifact tool: magpie adds \"Artifact\" to permissions.deny in ~/.claude/settings.json while Claude Code has it. Delete that line to keep both.", magpieCommand, []string{"mcp", "artifacts"})
-}
-
-// withdrawArtifacts takes back, once, the Magpie Artifacts the first
-// Sync of 11-24 added unasked (ArtifactsOffered): the server under its
-// name, ticked on every agent that adding ticked. True when it changed
-// the library.
-func (l *Library) withdrawArtifacts() bool {
-	if !l.ArtifactsOffered || l.ArtifactsWithdrawn {
-		return false
-	}
-	l.ArtifactsWithdrawn = true
-	s := l.server(ArtifactsServerName)
-	if s == nil || serverKey(s) != artifactsKey {
-		return true
-	}
-	for _, t := range Targets() {
-		if t.MCP != nil && t.MCP.supports(s) == nil && !slices.Contains(s.Agents, t.Agent.ID) {
-			return true // an agent unticked: the user's now
-		}
-	}
-	_ = removeServer(l, ArtifactsServerName)
-	return true
 }
 
 // artifactsGiven is whether agent id has Magpie Artifacts: ticked on it,

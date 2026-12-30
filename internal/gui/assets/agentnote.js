@@ -23,7 +23,6 @@ const CONNECTED_HOW = {
 };
 function connectedSaid(a, c) {
   const plain = t("{agent} is connected to magpie", { agent: a.name });
-  if (a.native && c?.how === "joined") return [plain, plain];
   if (c?.how === "joined") return [t("{agent} is connected to magpie · it stays on its own last pick; magpie's models join its {cmd}", { agent: a.name, cmd: PICKS_IN[kindOf(a)] || "/model" })];
   const now = state.agents.find((x) => x.id === a.id);
   const f = now && startField(now);

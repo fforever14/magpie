@@ -4,6 +4,7 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,8 +14,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The chunks a start reads from the file are of the file's pages, not of

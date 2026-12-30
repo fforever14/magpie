@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/godbus/dbus/v5"
+import (
+	dbus "github.com/godbus/dbus/v5"
+)
 
 // desktopScheme is the colour scheme a Linux desktop prefers, as
 // xdg-desktop-portal's org.freedesktop.appearance color-scheme has it.

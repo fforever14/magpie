@@ -4,6 +4,10 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/egress"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"net"
 	"net/http"
@@ -12,11 +16,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/egress"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Settings › Proxy's Test (#2076, c4ex): whether the proxy in force is the

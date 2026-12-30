@@ -87,7 +87,7 @@ func TestUpstreamNameSentIsKept(t *testing.T) {
 		t.Errorf("a try that went out as its model keeps %+v; want no sent name, and none a vendor said", tr)
 	}
 
-	rows := usage.Load(time.Time{})
+	rows := usageLoad(time.Time{})
 	wire := map[string]string{}
 	for _, r := range rows {
 		wire[r.Provider] = r.Wire
@@ -188,7 +188,7 @@ func TestPluginSentModelIsKept(t *testing.T) {
 			if tr := lastRoute(s).Tries; len(tr) != 1 || tr[0].Wire != c.want {
 				t.Errorf("said %q, stream %v: the try keeps %+v; want sent as %q", c.said, stream, tr, c.want)
 			}
-			rows := usage.Load(time.Time{})
+			rows := usageLoad(time.Time{})
 			if len(rows) == 0 || rows[len(rows)-1].Wire != c.want {
 				t.Errorf("said %q, stream %v: the ledger's last row keeps %q; want %q", c.said, stream, rows[len(rows)-1].Wire, c.want)
 			}

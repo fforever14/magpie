@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A privacyRules plugin's categories reach Settings › Privacy & Security as one group

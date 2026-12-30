@@ -1,5 +1,15 @@
 package library
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // An agent that holds a skill's name to the Agent Skills spec drops one
 // whose SKILL.md gives any other, and says nothing the user sees: DeepSeek
 // Harness's filesystem provider (packages/skill/skill-filesystem,
@@ -16,17 +26,6 @@ package library
 // alone says another name, one it takes (agentNames), made and made again
 // as any copy magpie gives is (copyInAs), and an edit made in it goes back
 // to the library with the library's own name line (takeEdits).
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // specAgents are the agents that drop a skill whose SKILL.md names it
 // otherwise than the spec does, or names it not at all: dsh, and DS Bot,

@@ -22,8 +22,6 @@ const listings = () => [
 ];
 const npm = { [A]: { version: "0.1.0", weekly: 10 }, [B]: { version: "0.1.0", weekly: 20 } };
 const repo = (spec) => ({ spec, repo: spec.slice(7), url: "https://github.com/" + spec.slice(7), owner: "someone", description: "A repository.", stars: 3, kind: "provider" });
-// the repository GitHub's newer answer adds leads Most used
-const counts = { [A]: { users: 50, likes: 2 }, [B]: { users: 20, likes: 1 }, [NEW]: { users: 900 } };
 const state = { bun: true, bunVersion: "1.3.0", plugins: [] };
 
 function server(lang, h) {
@@ -38,7 +36,6 @@ function server(lang, h) {
     if (url.pathname === "/api/plugins") return json(state);
     if (url.pathname === "/api/plugins/listings") return json({ listings: listings() });
     if (url.pathname === "/api/plugins/market") return json({ listings: listings(), state });
-    if (url.pathname === "/api/plugins/counts") return json({ plugins: counts, liked: [] });
     if (url.pathname === "/api/plugins/npm") {
       h.npmAsked?.();
       await h.npm;
@@ -102,8 +99,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const view = page.locator("#view-plugins");
         await view.locator(".pm-recs .pm-hero[data-pkg]").waitFor();
         // the stale list was drawn, then asked again with wait, and the
-        // repository GitHub's newer answer has leads Most used
-        await page.waitForFunction((spec) => document.querySelector("#view-plugins .pm-recs .pm-rank .pm-rrow")?.dataset.pkg === spec, NEW);
+        // repository GitHub's newer answer has is drawn as a card
+        await view.locator(`.pm-card[data-pkg="${NEW}"]`).waitFor();
         assert.equal(h.waited, true);
         assert.ok(await view.locator(`.pm-card[data-pkg="${OLD}"]`).count(), "the stale list's repository is drawn");
         assert.deepEqual(errors, []);

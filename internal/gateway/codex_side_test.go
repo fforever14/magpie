@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // codexSideRequest is one of the Codex app's hidden side turns as it sends
@@ -105,7 +104,7 @@ func TestCodexSideTurnsOnThePickedModel(t *testing.T) {
 	}
 
 	var kinds []string
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		kinds = append(kinds, u.Provider+":"+u.Kind)
 	}
 	want := "openai:thread_title openai:thread_description openai:thread_summary fake:thread_title fake:thread_description fake:thread_summary openai:"

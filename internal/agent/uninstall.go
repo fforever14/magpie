@@ -1,5 +1,14 @@
 package agent
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/update"
+	"strings"
+	"unicode/utf8"
+)
+
 // Uninstalling an agent's CLI from the Agents page (haha1897 on X: the
 // agents installed with a package manager, managed and removed in one
 // place). Only a CLI whose install magpie can tell for sure is offered:
@@ -10,16 +19,6 @@ package agent
 // never offered. Nothing is deleted by path: the package manager removes
 // what it installed. The agent's own folder (~/.claude, ~/.codex), its
 // settings and sign-in stay.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"strings"
-	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/update"
-)
 
 // uninstaller is the command that takes away what u, the CLI's updater,
 // would update: the same manager, in the same place; nil when there is

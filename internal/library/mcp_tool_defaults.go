@@ -4,16 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/tooldefaults"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/tooldefaults"
 )
 
 // A server's tools can have default arguments (Server.ToolDefaults,
@@ -40,38 +39,6 @@ func init() {
 	}
 }
 
-// ServerToolDefault sets what the server's tool is given for the argument
-// arg when a call leaves it out: value, as JSON, or nothing when it is "".
-// The page sets one at a time, so none it hasn't seen is written over.
-func ServerToolDefault(name, tool, arg, value string) (*Result, error) {
-	one, err := tooldefaults.Tools{tool: {arg: json.RawMessage(value)}}.Clean()
-	if err != nil {
-		return nil, err
-	}
-	tool, arg = strings.TrimSpace(tool), strings.TrimSpace(arg)
-	return changeMCP(func(l *Library) error {
-		s := l.server(name)
-		if s == nil {
-			return fmt.Errorf("no server called %s", name)
-		}
-		all := tooldefaults.Tools{}
-		maps.Copy(all, s.ToolDefaults)
-		args := maps.Clone(all[tool])
-		if args == nil {
-			args = map[string]json.RawMessage{}
-		}
-		delete(args, arg)
-		maps.Copy(args, one[tool])
-		all[tool] = args
-		all, err := all.Clean()
-		if err != nil {
-			return err
-		}
-		s.ToolDefaults = all
-		return nil
-	})
-}
-
 // reachesItself is whether t's agent, given s, starts or reaches it with
 // no magpie between them, so that its calls are given no defaults: the
 // page names it beside them. hub is whether the agent is on the router.
@@ -94,13 +61,7 @@ func toolDefaultsOf(s *Server) *tooldefaults.Server {
 		return nil
 	}
 	return &tooldefaults.Server{Defaults: s.ToolDefaults, Args: func(ctx context.Context, tool string) tooldefaults.Args {
-		var ts []map[string]json.RawMessage
-		var err error
-		if s.Plugin != "" {
-			ts, err = pluginHubTools(ctx, s)
-		} else {
-			ts, err = backendOf(s).lastTools(ctx)
-		}
+		ts, err := backendOf(s).lastTools(ctx)
 		if err != nil {
 			return tooldefaults.Unknown
 		}
@@ -225,4 +186,36 @@ func relayForget(name string) {
 	relayed.Lock()
 	delete(relayed.m, name)
 	relayed.Unlock()
+}
+
+// ServerToolDefault sets what the server's tool is given for the argument
+// arg when a call leaves it out: value, as JSON, or nothing when it is "".
+// The page sets one at a time, so none it hasn't seen is written over.
+func ServerToolDefault(name, tool, arg, value string) (*Result, error) {
+	one, err := tooldefaults.Tools{tool: {arg: json.RawMessage(value)}}.Clean()
+	if err != nil {
+		return nil, err
+	}
+	tool, arg = strings.TrimSpace(tool), strings.TrimSpace(arg)
+	return changeMCP(func(l *Library) error {
+		s := l.server(name)
+		if s == nil {
+			return fmt.Errorf("no server called %s", name)
+		}
+		all := tooldefaults.Tools{}
+		maps.Copy(all, s.ToolDefaults)
+		args := maps.Clone(all[tool])
+		if args == nil {
+			args = map[string]json.RawMessage{}
+		}
+		delete(args, arg)
+		maps.Copy(args, one[tool])
+		all[tool] = args
+		all, err := all.Clean()
+		if err != nil {
+			return err
+		}
+		s.ToolDefaults = all
+		return nil
+	})
 }

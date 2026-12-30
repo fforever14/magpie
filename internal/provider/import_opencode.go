@@ -3,14 +3,13 @@ package provider
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // OpenCode's own sign-ins, as `opencode auth login` keeps them: auth.json in

@@ -2,13 +2,12 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // an ask that couldn't tell leaves the account served, on disk too, where

@@ -3,6 +3,8 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"net"
 	"net/http"
@@ -10,9 +12,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // lc on Discord: the editor's "Send requests unmasked" is saved on a

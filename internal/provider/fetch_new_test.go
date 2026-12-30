@@ -2,14 +2,13 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // An account signed in while magpie runs gets its vendor's list the next

@@ -1,15 +1,14 @@
 package gui
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/tune"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // Tuned for you weighs a model magpie routes at what magpie bills its

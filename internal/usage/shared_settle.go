@@ -1,5 +1,17 @@
 package usage
 
+import (
+	"cmp"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"sync"
+	"time"
+)
+
 // One account read on several computers (plugins#1835). A plugin that
 // lists its account's calls made outside magpie (auth.calls: Cursor's)
 // lists the account's every call on each computer signed in to it, so each
@@ -25,19 +37,6 @@ package usage
 // from the server comes whole and is settled again. Only reported calls
 // are looked at: the gateway's and the session files' are each made on
 // one computer.
-
-import (
-	"cmp"
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"slices"
-	"sort"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // keptDay is another computer's day as it is kept here: its calls, less
 // the reported copies counted from elsewhere, which are in Held.

@@ -1,5 +1,22 @@
 package usage
 
+import (
+	"cmp"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Shared usage (#542): with WebDAV or S3 sync on, each computer puts the
 // calls its Usage page lists on the server, a file a day, under an id of
 // its own, and brings the others' down to usage-others beside usage.jsonl.
@@ -9,24 +26,6 @@ package usage
 // session ran in (host/owner/repo, shared_repo.go), never a folder or a
 // request's content. The labels the user put on sessions go in a file of
 // their own beside the days (package labels, davsync's shareLabels).
-
-import (
-	"cmp"
-	"crypto/rand"
-	"encoding/hex"
-	"encoding/json"
-	"maps"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-)
 
 // ThisComputer is the Filter.Computer of the calls made here.
 const ThisComputer = "this"

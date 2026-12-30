@@ -2,6 +2,7 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,8 +10,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // syncedPair is two computers syncing through one fake S3, with a Remote

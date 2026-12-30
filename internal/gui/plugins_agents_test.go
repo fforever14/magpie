@@ -2,16 +2,15 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The Agents page's Install another agent says Plugins has more agents

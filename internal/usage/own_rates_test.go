@@ -2,7 +2,7 @@ package usage
 
 import (
 	"encoding/json"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"

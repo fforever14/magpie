@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // oMLX (omlx.ai, github.com/jundot/omlx) is a local server on :8000 that
 // speaks all three APIs. A fresh install binds loopback and asks no key, so

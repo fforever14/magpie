@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"log"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"log"
 )
 
 // webView2Check: only Windows' windows are WebView2.

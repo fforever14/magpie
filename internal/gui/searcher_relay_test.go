@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A custom provider on OpenAI's Responses API, saved by the editor with

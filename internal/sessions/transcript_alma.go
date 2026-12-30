@@ -4,11 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"net/url"
-	"strings"
-
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
+	"net/url"
+	"strings"
 )
 
 // almaTranscript reads an Alma chat from its rows in chat_threads.db (the

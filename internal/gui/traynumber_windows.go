@@ -3,10 +3,9 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/w32"
 	"os"
 	"path/filepath"
-
-	"github.com/wailsapp/wails/v3/pkg/w32"
 )
 
 // trayIconSize is the size Windows draws a tray icon at, in pixels at the

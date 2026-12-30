@@ -32,14 +32,14 @@ const SCHEMA = {
   properties: { hide: { type: "string", title: "Hidden sections", description: "The Library's tabs left out of its page; agents are given what they hold as before", default: "" } },
   "x-order": ["hide"],
 };
-const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins", "rtk", "bili", "ctxmode"];
+const TABS = ["memory", "mcp", "skills"];
 
 const words = {
-  en: { sections: "Sections", hidden2: "Sections · 2 hidden", hooks: "Hooks", env: "Environment variables", instructions: "Instructions", last: "One section always shows" },
-  zh: { sections: "分区", hidden2: "分区 · 已隐藏 2 个", hooks: "Hooks", env: "环境变量", instructions: "指令", last: "至少保留一个分区" },
-  "zh-TW": { sections: "分區", hidden2: "分區 · 已隱藏 2 個", hooks: "Hooks", env: "環境變數", instructions: "指令", last: "至少保留一個分區" },
-  ja: { sections: "セクション", hidden2: "セクション · 2 個を非表示", hooks: "フック", env: "環境変数", instructions: "指示", last: "少なくとも 1 つのセクションは表示されます" },
-  de: { sections: "Bereiche", hidden2: "Bereiche · 2 ausgeblendet", hooks: "Hooks", env: "Umgebungsvariablen", instructions: "Anweisungen", last: "Ein Bereich bleibt immer sichtbar" },
+  en: { sections: "Sections", hidden2: "Sections · 2 hidden", a: "Memory", b: "MCP servers", lastTab: "Skills", last: "One section always shows" },
+  zh: { sections: "分区", hidden2: "分区 · 已隐藏 2 个", a: "记忆", b: "MCP 服务器", lastTab: "技能", last: "至少保留一个分区" },
+  "zh-TW": { sections: "分區", hidden2: "分區 · 已隱藏 2 個", a: "記憶", b: "MCP 伺服器", lastTab: "技能", last: "至少保留一個分區" },
+  ja: { sections: "セクション", hidden2: "セクション · 2 個を非表示", a: "メモリ", b: "MCP サーバー", lastTab: "スキル", last: "少なくとも 1 つのセクションは表示されます" },
+  de: { sections: "Bereiche", hidden2: "Bereiche · 2 ausgeblendet", a: "Memory", b: "MCP-Server", lastTab: "Skills", last: "Ein Bereich bleibt immer sichtbar" },
 };
 
 function serve(lang, config, posts) {
@@ -61,6 +61,7 @@ function serve(lang, config, posts) {
     if (url.pathname === "/api/plugins/listings") return json({ listings: [] });
     if (url.pathname === "/api/plugins/github") return json({ repos: [] });
     if (url.pathname === "/api/library") return json(view);
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     if (url.pathname === "/api/library/rtk") return json({ path: "", agents: [] });
     if (url.pathname === "/api/library/market/servers" || url.pathname === "/api/library/market/skills") return json({ items: [] });
     if (url.pathname === "/api/groups") return json({ groups: [], models: [] });
@@ -87,8 +88,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       for (const width of [1100, 800, 420]) {
         const where = `${width}px`;
         const context = await browser.newContext({ viewport: { width, height: 760 }, reducedMotion: "reduce" });
-        // the reader had Hooks open last
-        await context.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "hooks"); } catch {} });
+        // the reader had Memory open last
+        await context.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "memory"); } catch {} });
         const page = await context.newPage();
         page.setDefaultTimeout(5000);
         page.setDefaultNavigationTimeout(60000);
@@ -118,40 +119,41 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const box = await menu.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width + 0.5, `${where}: the menu runs out of the window`);
 
-        // Hooks and Environment variables unticked: saved at once, the menu stays
-        await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/plugins/builtin"), items.filter({ hasText: w.hooks }).first().click()]);
-        await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/plugins/builtin"), items.filter({ hasText: w.env }).first().click()]);
-        assert.deepEqual(posts.map(([p, b]) => [p, b.config]), [["/api/plugins/builtin", { hide: "hooks" }], ["/api/plugins/builtin", { hide: "hooks,env" }]], where);
+        // Memory and MCP servers unticked: saved at once, the menu stays
+        await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/plugins/builtin"), items.filter({ hasText: w.a }).first().click()]);
+        await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/plugins/builtin"), items.filter({ hasText: w.b }).first().click()]);
+        assert.deepEqual(posts.map(([p, b]) => [p, b.config]), [["/api/plugins/builtin", { hide: "memory" }], ["/api/plugins/builtin", { hide: "memory,mcp" }]], where);
         assert.ok(await menu.isVisible(), `${where}: the menu closed`);
         await page.waitForFunction((s) => document.querySelector('#builtinList .feat-row[data-id="library"] .lib-sections')?.textContent === s, w.hidden2);
         await page.keyboard.press("Escape");
         await menu.waitFor({ state: "detached" });
 
-        // the Library page: Hooks and Environment variables gone from its
-        // tabs and the sidebar's list, and Hooks, open last, gives way to
-        // the first tab
+        // the Library page: Memory and MCP servers gone from its
+        // tabs and the sidebar's list, and Memory, open last, gives way to
+        // the first tab shown
         await page.evaluate(() => document.querySelector('#nav button[data-view="library"]').click());
         // (the tabs are drawn at every width; from 1024 points the sidebar shows them instead)
         await page.waitForFunction((n) => document.querySelectorAll("#view-library .lib-tabs .opt").length === n, TABS.length - 2);
         const ids = await page.evaluate(() => [...document.querySelectorAll("#view-library .lib-tabs .opt")].map((b) => b.dataset.seg));
-        assert.deepEqual(ids, TABS.filter((x) => x !== "hooks" && x !== "env"), where);
-        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").getAttribute("data-seg"), "instructions", where);
+        assert.deepEqual(ids, TABS.filter((x) => x !== "memory" && x !== "mcp"), where);
+        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").getAttribute("data-seg"), "skills", where);
         if (width >= 1024) {
-          await page.waitForFunction((n) => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length === n, TABS.length - 2);
+          // one tab left: the sidebar lists no sub-rows, only the page's own row
+          await page.waitForFunction(() => !document.querySelector(".nav-sub:not(.leaving) .nav-s"));
           const side = await sideTabs(page);
-          assert.ok(!side.some((n) => n.startsWith(w.hooks) || n.startsWith(w.env)), `${where}: the sidebar lists a hidden tab: ${side}`);
+          assert.deepEqual(side, [], `${where}: the sidebar lists a hidden tab: ${side}`);
         }
         assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth <= 1), true, `${where}: the page scrolls sideways`);
 
         // back on the row: the last tab shown can't be hidden
-        config.hide = TABS.filter((x) => x !== "instructions").join(",");
+        config.hide = TABS.filter((x) => x !== "skills").join(",");
         await page.goto("http://magpie.test/?view=plugins");
         await builtinTab();
         await page.locator('#builtinList .feat-row[data-id="library"] .lib-sections').click();
         await menu.waitFor();
         assert.equal(await menu.locator('[aria-checked="true"]').count(), 1, `${where}: one ticked`);
         const before = posts.length;
-        await menu.locator('[role="menuitemcheckbox"]').filter({ hasText: w.instructions }).first().click();
+        await menu.locator('[role="menuitemcheckbox"]').filter({ hasText: w.lastTab }).first().click();
         await menu.waitFor({ state: "detached" });
         assert.equal(await page.locator("#status").textContent(), w.last, where);
         assert.equal(posts.length, before, `${where}: hiding the last tab was saved`);

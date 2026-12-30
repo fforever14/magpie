@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/access"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/access"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A key unticked in a provider's editor keeps only the routing groups

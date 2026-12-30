@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // The Providers page shows each model's window and reply limit as the

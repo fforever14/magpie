@@ -4,14 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/mcpauth"
+	"net/url"
+	"slices"
+	"strings"
 )
 
 // A remote server that asks for an OAuth sign-in is signed in to once, in
@@ -49,15 +48,6 @@ func relaysAny() bool {
 // names the address to post to, which would have to be rewritten.
 func through(s *Server, base string) *Server {
 	s = s.live()
-	if s.Plugin != "" {
-		// a plugin's tools, which the gateway serves itself
-		c := *s
-		c.URL = pluginURL(base, s.Plugin)
-		if k := agent.KeyAt(base); k != gateway.Token {
-			c.Headers = map[string]string{"Authorization": "Bearer " + k}
-		}
-		return &c
-	}
 	if s.Transport != "http" || !mcpauth.SignedIn(s.Name, s.URL) {
 		return s
 	}

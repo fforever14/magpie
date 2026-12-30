@@ -10,6 +10,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/testenv"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -24,9 +26,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // standNPM stands in for an npm registry, on 127.0.0.1: "name@version" of

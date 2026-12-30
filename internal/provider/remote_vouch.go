@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/netproxy"
+	"net"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Remote magpie with other addresses (Addresses, netproxy.WithFailover)
 // is one reached from more than one network: at home at its LAN address,
 // from outside through Tailscale or EasyTier (evjohnicu on X). Away from
@@ -18,20 +31,6 @@ package provider
 // is, and a Tailscale address (100.64.0.0/10) is the peer WireGuard says
 // it is: neither is asked to prove. A verdict is kept for the networks
 // this computer is on (vouchPrint) for a while.
-
-import (
-	"context"
-	"net"
-	"net/http"
-	"net/url"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/netproxy"
-)
 
 // vouchHost says host is on a network another network can't tell apart
 // from its own: a private or link-local IP, a .local name. Swapped in

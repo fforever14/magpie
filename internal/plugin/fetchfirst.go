@@ -5,6 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/update"
 	"log"
 	"os"
 	"path/filepath"
@@ -14,11 +18,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // An install asks its registry before it takes installMu. Bun fetches and

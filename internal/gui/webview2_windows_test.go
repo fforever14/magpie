@@ -4,12 +4,11 @@ package gui
 
 import (
 	"errors"
+	"github.com/wailsapp/wails/v3/pkg/application"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // application.New is one per process, so each case runs in a child of this

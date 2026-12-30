@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/mtls"
 	"io"
 	"log"
 	"net"
@@ -13,8 +14,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/mtls"
 )
 
 // mtlsPeer is a magpie behind mTLS that answers what magpie asks of a

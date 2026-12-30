@@ -61,14 +61,14 @@ func TestChatItemIsWrittenAsItsMap(t *testing.T) {
 			t.Fatal(err)
 		}
 		got, err := appendJSONValue(nil, &m)
-		if err != nil || !bytes.Equal(got, want) {
+		if err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 			t.Fatalf("written %s (%v), want %s", got, err, want)
 		}
-		if n, ok := jsonSize(&m); !ok || n != len(want) {
-			t.Fatalf("size %d (%v), want %d of %s", n, ok, len(want), want)
+		if n, ok := jsonSize(&m); !ok || n != len(got) {
+			t.Fatalf("size %d (%v), want %d of %s", n, ok, len(got), got)
 		}
 		// and where json.Marshal writes the body
-		if got, err = json.Marshal([]any{&m}); err != nil || !bytes.Equal(got[1:len(got)-1], want) {
+		if got, err = json.Marshal([]any{&m}); err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got[1:len(got)-1]), jsonWithInvalidUTF8Normalized(want)) {
 			t.Fatalf("marshalled %s (%v), want %s", got, err, want)
 		}
 	}

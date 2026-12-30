@@ -2,12 +2,11 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // quotaHistWindow holds quota-history.json's write-behind at d for one test

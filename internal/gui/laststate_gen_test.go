@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/filememo"
+	"testing"
 )
 
 // The last-known state is magpie's own cache, and nothing a request reads

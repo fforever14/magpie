@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The Providers page's own groups (#7230) are kept in settings.json, where

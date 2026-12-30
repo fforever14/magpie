@@ -4,6 +4,7 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,8 +13,6 @@ import (
 	"syscall"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // openWatch turns each path into a FIFO and records every open of one for
@@ -256,7 +255,7 @@ func TestAccountDiscoverySetting(t *testing.T) {
 	if !restored.NoAccountDiscovery {
 		t.Error("a restored backup turned discovery back on")
 	}
-	if err := SwitchLogin("codex", "x@example.com"); err == nil || !strings.Contains(err.Error(), "magpie accounts discovery on") {
+	if err := SwitchLogin("codex", "x@example.com"); err == nil || !strings.Contains(err.Error(), "Privacy & Security") {
 		t.Errorf("the refusal says how to turn it back on: %v", err)
 	}
 }

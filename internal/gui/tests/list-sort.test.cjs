@@ -45,6 +45,7 @@ function server(lang) {
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light" } });
     if (url.pathname === "/api/library") return json(lib());
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     // the page asks for the market in parts (#488)
     if (url.pathname === "/api/plugins/market" || url.pathname === "/api/plugins" || url.pathname === "/api/plugins/listings") { const m = { listings, state: { bun: true, bunVersion: "1.3.0", plugins, picker: false } }; return json(url.pathname === "/api/plugins" ? m.state : url.pathname === "/api/plugins/listings" ? { listings: m.listings } : m); }
     if (url.pathname === "/api/plugins/search") return json({ hits: [] });
@@ -111,7 +112,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual(await serverNames(), ["gamma", "beta", "Alpha"]);
 
         // the skills: by source at first, then one flat list by name
-        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(3).click();
+        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(2).click();
         await page.locator("#view-library .lib-group").first().waitFor();
         const skillBox = page.locator('.segs.sortby[data-sort="libSkills"]');
         assert.deepEqual(await skillBox.locator(".opt").allTextContents(), [w.source, "A→Z", "Z→A"]);
@@ -127,10 +128,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // each list keeps its own pick through a reload
         await openLib();
         assert.deepEqual(await skillNames(), ["pear", "mango", "kiwi", "cherry", "apple"]);
-        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(2).click();
+        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(1).click();
         await page.locator("#view-library .lib-body:not(.lib-skel) .lib-list .lib-row").first().waitFor();
         assert.deepEqual(await serverNames(), ["gamma", "beta", "Alpha"]);
-        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(3).click();
+        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(2).click();
         await pick("libSkills", 0);
         await page.locator("#view-library .lib-group").first().waitFor();
 

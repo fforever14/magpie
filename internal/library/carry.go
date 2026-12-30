@@ -23,50 +23,21 @@ import (
 // same way every time — no times, everything in order — so two computers
 // with the same library carry the same bundle.
 type Bundle struct {
-	Instructions Instructions      `json:"instructions"`
-	Texts        map[string]string `json:"texts,omitempty"` // set → its text
-	// Subs are the sets' sub-rules' texts: set → path in it → text
-	// (instr_pack.go). A magpie from before them leaves them out.
-	Subs   map[string]map[string]string `json:"subs,omitempty"`
-	Extra  map[string]string            `json:"extra,omitempty"` // agent → what it gets besides
-	MCP    []*Server                    `json:"mcp"`
-	Skills []*CarriedSkill              `json:"skills"`
-	Icons  map[string]string            `json:"icons,omitempty"`
-	// Subagents are nil in a bundle from a magpie before they were
-	// carried, which knew nothing of this computer's: Put keeps them. Collect
-	// always sets it, empty too, so taking the last one out is carried.
-	Subagents *[]*Subagent `json:"subagents,omitempty"`
-	// Commands are nil in a bundle from a magpie before slash commands,
-	// as Subagents are: Put keeps this computer's.
-	Commands *[]*Command `json:"commands,omitempty"`
-	// Rules are nil in a bundle from a magpie before rules, as Subagents
-	// are: Put keeps this computer's.
-	Rules *[]*Rule `json:"rules,omitempty"`
-	// Hooks are nil in a bundle from a magpie before they were carried,
-	// as Subagents are: Put keeps this computer's. Applied.Hooks, the
-	// entries magpie wrote into each agent here, stays out.
-	Hooks *[]*Hook `json:"hooks,omitempty"`
-	// Env is nil in a bundle from a magpie before variables were carried:
-	// Put keeps this computer's. Applied.Env stays out. A backup made
-	// without keys carries the names with empty values (WithoutSecrets).
-	Env *[]*EnvVar `json:"env,omitempty"`
-	// Bili is billion-context's own billion-context.json, with magpie's
-	// recipe at the default gateway address (carriedBili). It is nil when
-	// this computer has none or it can't be read, and in a bundle from a
-	// magpie before it was carried: Put keeps this computer's then.
-	Bili *string `json:"bili,omitempty"`
-	// ClaudePlugins are the marketplaces and plugins installed in Claude
-	// Code itself (claude_plugins.go). nil when there are none, or they
-	// can't be read, and in a bundle from a magpie before them: Put adds
-	// nothing then. Put only adds, so one computer's never takes away
-	// another's.
-	ClaudePlugins *ClaudePlugins `json:"claudePlugins,omitempty"`
-	// Plugins are the library's own Claude plugins (plugin.go), each as a
-	// whole: its parts aren't among the skills, servers, hooks and
-	// subagents above, and each computer makes them again from it
-	// (plugin_carry.go). nil in a bundle from a magpie before they were
-	// carried: Put keeps this computer's then.
-	Plugins *[]*CarriedPlugin `json:"plugins,omitempty"`
+	// V is the bundle format's version. Collect always sets it; a bundle
+	// without it is from a magpie of the older, wider Library (it had
+	// instructions, hooks, subagents and the rest), and Put refuses it:
+	// mixed with a slim Library in one sync folder, its missing parts
+	// would be taken for deletions (SLIMMING #4, 修订 D).
+	V int `json:"v,omitempty"`
+	// Memory is the digest selection the source machine keeps (memory.go):
+	// which agents get the digest, or that none does (NoMemory). Collect
+	// always sets it, so a field that is missing is an older bundle's, and
+	// one that is present but empty is an explicit nothing — Put tells
+	// them apart, and applies what is there (M2/修订).
+	Memory *MemorySettings   `json:"memory,omitempty"`
+	MCP    []*Server         `json:"mcp"`
+	Skills []*CarriedSkill   `json:"skills"`
+	Icons  map[string]string `json:"icons,omitempty"`
 	// SkillGroups are the groups the user made of the skills (#791), in
 	// the order the page shows them. nil in a bundle from a magpie before
 	// they were carried (#8410): Put keeps this computer's then. Collect
@@ -129,6 +100,7 @@ const (
 
 // Collect is the library as it is now; nil when there is none yet.
 func Collect() (*Bundle, error) {
+	b := &Bundle{V: bundleV}
 	mu.Lock()
 	defer mu.Unlock()
 	if _, err := os.Stat(path()); errors.Is(err, fs.ErrNotExist) {
@@ -140,46 +112,15 @@ func Collect() (*Bundle, error) {
 	if err != nil {
 		return nil, err
 	}
-	b := &Bundle{Instructions: l.Instructions, Texts: map[string]string{}, Extra: extras(), MCP: []*Server{}, Skills: []*CarriedSkill{}, Icons: l.Icons}
-	b.Instructions.Agents = orNone(b.Instructions.Agents)
-	b.Instructions.Active = l.firstOn()
-	// a set's own file is this computer's: its text goes, where it is
-	// doesn't
-	b.Instructions.Sets = slices.Clone(b.Instructions.Sets)
-	for i := range b.Instructions.Sets {
-		b.Instructions.Sets[i].File = ""
-		b.Instructions.Sets[i].Agents = slices.Clone(b.Instructions.Sets[i].Agents)
-		b.Instructions.Sets[i].Subs = slices.Clone(b.Instructions.Sets[i].Subs)
-		b.Instructions.Sets[i].SubLocked = slices.Clone(b.Instructions.Sets[i].SubLocked)
-	}
-	for _, s := range l.sets() {
-		if text := setText(l.textPath(s.ID)); text != "" {
-			b.Texts[s.ID] = text
-		}
-		for _, n := range s.Subs {
-			if text := readText(subPath(s.ID, n)); text != "" {
-				if b.Subs == nil {
-					b.Subs = map[string]map[string]string{}
-				}
-				if b.Subs[s.ID] == nil {
-					b.Subs[s.ID] = map[string]string{}
-				}
-				b.Subs[s.ID][n] = text
-			}
-		}
-	}
-	if len(b.Texts) == 0 {
-		b.Texts = nil
-	}
-	if len(b.Extra) == 0 {
-		b.Extra = nil
-	}
+	b.MCP, b.Skills, b.Icons = []*Server{}, []*CarriedSkill{}, l.Icons
+	// the digest selection rides along, always named: a target machine
+	// that collects none is told apart from one that ticked none (memory.go)
+	mem := l.Memory
+	mem.Agents = orNone(slices.Sorted(slices.Values(mem.Agents)))
+	b.Memory = &mem
 	// a server kept to this computer stays out; another computer's by its
 	// name, which a sync brought, goes on as it came (mcp_local.go)
 	for _, s := range sorted(l.carriedServers(), func(s *Server) string { return s.Name }) {
-		if l.ownedPart(s.Bundle) { // with its plugin (plugin_carry.go)
-			continue
-		}
 		// magpie's own by name, each computer's own binary; a server
 		// started its own way here goes with the synced start (mcp_here.go)
 		c := *carried(carriedStart(s))
@@ -187,8 +128,7 @@ func Collect() (*Bundle, error) {
 		c.Agents = orNone(slices.Sorted(slices.Values(s.Agents)))
 		b.MCP = append(b.MCP, &c)
 	}
-	skills := sorted(slices.DeleteFunc(slices.Clone(l.Skills), func(s *Skill) bool { return l.ownedPart(s.Bundle) }),
-		func(s *Skill) string { return s.Name })
+	skills := sorted(slices.Clone(l.Skills), func(s *Skill) string { return s.Name })
 	// a skill carried as its source (skill_carry.go) takes only the room
 	// the ones carried as their files leave
 	var asFiles, asSource []*Skill
@@ -200,28 +140,14 @@ func Collect() (*Bundle, error) {
 			asFiles, dirs = append(asFiles, s), append(dirs, realDir(skillDir(s.Name)))
 		}
 	}
-	// a plugin's files from a folder are read with the skills', in one
-	// budget
-	plugins, pdirs, at := l.carriedPlugins()
-	read := readSkills(append(dirs, pdirs...))
-	for i, f := range read[len(asFiles):] {
-		c := plugins[at[i]]
-		c.Files, c.Exec, c.Left = f.Files, f.Exec, f.Left
-	}
-	b.Plugins = &plugins
-	used := int64(0)
-	for _, c := range read {
-		for _, f := range c.Files {
-			used += int64(len(f))
-		}
-	}
+	read := readSkills(dirs)
 	carried := map[string]*CarriedSkill{}
-	for i, c := range readSkillsMax(sdirs, maxCarried, max(maxCarriedAll-used, 0)) {
+	for i, c := range readSkillsMax(sdirs, maxCarried, maxCarriedAll) {
 		s := asSource[i]
 		c.Fetch, c.Hash, c.Commit = true, s.Hash, s.Commit
 		carried[s.Name] = c
 	}
-	for i, c := range read[:len(asFiles)] {
+	for i, c := range read {
 		carried[asFiles[i].Name] = c
 	}
 	for _, s := range skills {
@@ -237,58 +163,10 @@ func Collect() (*Bundle, error) {
 		c.Calls = s.Calls
 		b.Skills = append(b.Skills, c)
 	}
-	subs := []*Subagent{}
-	for _, s := range sorted(l.Subagents, func(s *Subagent) string { return s.Name }) {
-		if l.ownedPart(s.Bundle) {
-			continue
-		}
-		c := *s
-		c.Skills, c.MCP = slices.Sorted(slices.Values(s.Skills)), slices.Sorted(slices.Values(s.MCP))
-		c.Agents = orNone(slices.Sorted(slices.Values(s.Agents)))
-		c.From = s.From.clone()
-		c.File, c.FileHash = "", "" // this computer's
-		subs = append(subs, &c)
-	}
-	b.Subagents = &subs
-	cmds := []*Command{}
-	for _, c := range sorted(l.Commands, func(c *Command) string { return c.Name }) {
-		x := *c
-		x.Agents = orNone(slices.Sorted(slices.Values(c.Agents)))
-		x.Taken = nil // files here, this computer's own
-		cmds = append(cmds, &x)
-	}
-	b.Commands = &cmds
-	rules := []*Rule{}
-	for _, r := range sorted(l.Rules, func(r *Rule) string { return r.Name }) {
-		x := *r
-		x.Paths = slices.Clone(r.Paths)
-		x.Agents = orNone(slices.Sorted(slices.Values(r.Agents)))
-		rules = append(rules, &x)
-	}
-	b.Rules = &rules
-	hooks := []*Hook{}
-	for _, h := range sorted(l.Hooks, func(h *Hook) string { return h.Name }) {
-		if l.ownedPart(h.Bundle) {
-			continue
-		}
-		c := *h
-		c.Agents = orNone(slices.Sorted(slices.Values(h.Agents)))
-		hooks = append(hooks, &c)
-	}
-	b.Hooks = &hooks
-	envs := []*EnvVar{}
-	for _, e := range sorted(l.Env, func(e *EnvVar) string { return e.Name }) {
-		c := *e
-		c.Agents = orNone(slices.Sorted(slices.Values(e.Agents)))
-		envs = append(envs, &c)
-	}
-	b.Env = &envs
 	// in the library's own order, the page's: the same library carries
 	// the same list
 	groups := l.skillGroups()
 	b.SkillGroups = &groups
-	b.Bili = carriedBili()
-	b.ClaudePlugins = carriedClaudePlugins()
 	return b, nil
 }
 
@@ -390,46 +268,27 @@ func readSkillsMax(dirs []string, perFile, all int64) []*CarriedSkill {
 
 // check refuses a bundle that would write outside the library: a name
 // that isn't one, a file's path that climbs out of its skill.
+// bundleV is the bundle format this build collects.
+const bundleV = 2
+
+// CheckVersion is check's version gate alone, for a caller that applies
+// other parts of a backup before the library: it refuses an old or newer
+// bundle before anything of the backup is put in.
+func (b *Bundle) CheckVersion() error {
+	switch {
+	case b.V == 0:
+		return errors.New("the library in this backup is from a magpie of the older format: since the Library was slimmed it is refused whole, so nothing of the backup is applied — set the library up anew, or copy its skills and MCP servers over by hand")
+	case b.V < 0:
+		return fmt.Errorf("the library in this backup names a bundle format that isn't one (%d, this one reads %d): it is refused whole", b.V, bundleV)
+	case b.V > bundleV:
+		return fmt.Errorf("the library in this backup is from a newer magpie (format %d, this one reads %d): update magpie first", b.V, bundleV)
+	}
+	return nil
+}
+
 func (b *Bundle) check() error {
-	for _, s := range b.Instructions.Sets {
-		if err := checkSet(s.ID); err != nil {
-			return err
-		}
-	}
-	for id := range b.Texts {
-		if id != defaultSet && !slices.ContainsFunc(b.Instructions.Sets, func(s InstrSet) bool { return s.ID == id }) {
-			return fmt.Errorf("a text for no set, %q", id)
-		}
-	}
-	// a sub-rule's path is a path in its set's folder: one that climbs out
-	// would write outside the library
-	for _, s := range b.Instructions.Sets {
-		for _, n := range s.Subs {
-			if c, err := checkSubName(n); err != nil || c != n {
-				return fmt.Errorf("set %q: sub-rule %q isn't one", s.ID, n)
-			}
-		}
-		for _, n := range s.SubLocked {
-			if !slices.Contains(s.Subs, n) {
-				return fmt.Errorf("set %q: locked sub-rule %q isn't in subs", s.ID, n)
-			}
-		}
-	}
-	for id, subs := range b.Subs {
-		i := slices.IndexFunc(b.Instructions.Sets, func(s InstrSet) bool { return s.ID == id })
-		if i < 0 {
-			return fmt.Errorf("a sub-rule for no set, %q", id)
-		}
-		for n := range subs {
-			if !slices.Contains(b.Instructions.Sets[i].Subs, n) {
-				return fmt.Errorf("set %q: a text for no sub-rule, %q", id, n)
-			}
-		}
-	}
-	for id := range b.Extra {
-		if err := checkAgent(id); err != nil {
-			return err
-		}
+	if err := b.CheckVersion(); err != nil {
+		return err
 	}
 	for _, s := range b.MCP {
 		if s == nil {
@@ -457,113 +316,6 @@ func (b *Bundle) check() error {
 			}
 		}
 	}
-	if b.Subagents != nil {
-		seen := map[string]bool{}
-		for _, s := range *b.Subagents {
-			if s == nil {
-				return fmt.Errorf("an empty subagent")
-			}
-			// the name is the file's in every agent's folder; the agents
-			// are left as they come, as a skill's are: one a newer magpie
-			// gives subagents to is no target here and gets nothing
-			if !subagentNameRe.MatchString(s.Name) || slices.Contains(reservedSubagents, s.Name) {
-				return fmt.Errorf("the subagent name %q", s.Name)
-			}
-			if seen[s.Name] {
-				return fmt.Errorf("the subagent %s twice", s.Name)
-			}
-			seen[s.Name] = true
-		}
-	}
-	if b.Commands != nil {
-		seen := map[string]bool{}
-		for _, c := range *b.Commands {
-			if c == nil {
-				return fmt.Errorf("an empty slash command")
-			}
-			// the agents are left as they come, as a subagent's are
-			if !commandNameRe.MatchString(c.Name) {
-				return fmt.Errorf("the slash command name %q", c.Name)
-			}
-			if seen[c.Name] {
-				return fmt.Errorf("the slash command %s twice", c.Name)
-			}
-			seen[c.Name] = true
-		}
-	}
-	if b.Rules != nil {
-		seen := map[string]bool{}
-		for _, r := range *b.Rules {
-			if r == nil {
-				return fmt.Errorf("an empty rule")
-			}
-			// the agents are left as they come, as a subagent's are
-			if !commandNameRe.MatchString(r.Name) {
-				return fmt.Errorf("the rule name %q", r.Name)
-			}
-			if seen[r.Name] {
-				return fmt.Errorf("the rule %s twice", r.Name)
-			}
-			seen[r.Name] = true
-		}
-	}
-	if b.Env != nil {
-		seen := map[string]bool{}
-		for _, e := range *b.Env {
-			if e == nil {
-				return fmt.Errorf("an empty variable")
-			}
-			if err := e.check(); err != nil {
-				return err
-			}
-			if seen[e.Name] {
-				return fmt.Errorf("the variable %s twice", e.Name)
-			}
-			seen[e.Name] = true
-		}
-	}
-	if b.Plugins != nil {
-		seen := map[string]bool{}
-		for _, p := range *b.Plugins {
-			if p == nil {
-				return fmt.Errorf("an empty plugin")
-			}
-			// its folder's name in the library
-			if p.Name == "" || pluginSlug(p.Name) != p.Name {
-				return fmt.Errorf("the plugin name %q", p.Name)
-			}
-			if seen[p.Name] {
-				return fmt.Errorf("the plugin %s twice", p.Name)
-			}
-			seen[p.Name] = true
-			for _, rel := range slices.Concat(slices.Collect(maps.Keys(p.Files)), p.Left) {
-				if !localFile(rel) {
-					return fmt.Errorf("plugin %s: %q is not a file in its folder", p.Name, rel)
-				}
-			}
-		}
-	}
-	if b.Hooks != nil {
-		seen := map[string]bool{}
-		for _, h := range *b.Hooks {
-			if h == nil {
-				return fmt.Errorf("an empty hook")
-			}
-			// the event and agents are left as they come: one a newer
-			// magpie knows and this one doesn't is a problem on the
-			// agent it is given to (syncHooks), not a refused library
-			if err := checkName("hook", h.Name); err != nil {
-				return err
-			}
-			if strings.TrimSpace(h.Command) == "" {
-				return fmt.Errorf("the hook %s has no command", h.Name)
-			}
-			if seen[h.Name] {
-				return fmt.Errorf("the hook %s twice", h.Name)
-			}
-			seen[h.Name] = true
-		}
-	}
 	return nil
 }
 
@@ -581,20 +333,6 @@ func (b *Bundle) WithoutSecrets(secret func(string) bool) {
 	// billion-context.json holds no keys (bili takes a key's variable or
 	// its own store's name), except a storage DSN's password: a file
 	// naming one stays out, kept on each computer as it is
-	if b.Bili != nil && strings.Contains(strings.ToLower(*b.Bili), "dsn") {
-		b.Bili = nil
-	}
-	// a variable's name says nothing of what its value is: every value
-	// goes, the names stay
-	if b.Env != nil {
-		envs := []*EnvVar{}
-		for _, e := range *b.Env {
-			c := *e
-			c.Value = ""
-			envs = append(envs, &c)
-		}
-		b.Env = &envs
-	}
 	for i, s := range b.MCP {
 		c := *s
 		c.Env, c.Headers = blank(s.Env, secret), blank(s.Headers, secret)
@@ -637,17 +375,6 @@ func (b *Bundle) WithSecrets(have *Bundle, secret func(string) bool) *Bundle {
 	}
 	out := *b
 	out.MCP = nil
-	if b.Env != nil && have.Env != nil {
-		envs := []*EnvVar{}
-		for _, e := range *b.Env {
-			c := *e
-			if i := slices.IndexFunc(*have.Env, func(h *EnvVar) bool { return h.Name == e.Name }); i >= 0 && c.Value == "" {
-				c.Value = (*have.Env)[i].Value
-			}
-			envs = append(envs, &c)
-		}
-		out.Env = &envs
-	}
 	for _, s := range b.MCP {
 		c := *s
 		i := slices.IndexFunc(have.MCP, func(h *Server) bool { return h.Name == s.Name })
@@ -697,16 +424,13 @@ func filled(m, have map[string]string, secret func(string) bool) map[string]stri
 // replace the ones here too, unless b is from a magpie that didn't carry
 // them.
 func Put(b *Bundle) (*Result, error) {
-	b = b.withSetIDs()
 	if err := b.check(); err != nil {
 		return nil, err
 	}
-	biliWrote := false
-	var fetch []*CarriedPlugin
-	var gone, fetchS []string
-	var plProblems, skProblems []Problem
+	var fetchS []string
+	var skProblems []Problem
 	res, err := change(func(l *Library) error {
-		fetch, gone, fetchS, plProblems, skProblems = nil, nil, nil, nil, nil
+		fetchS, skProblems = nil, nil
 		if err := os.MkdirAll(skillsDir(), 0o755); err != nil {
 			return err
 		}
@@ -715,17 +439,6 @@ func Put(b *Bundle) (*Result, error) {
 			return err
 		}
 		defer os.RemoveAll(stage)
-		// this computer's plugins' parts stand aside while the items are
-		// replaced, the bundle carrying none of them, and the plugins
-		// are put after (plugin_carry.go). A bundle from a magpie before
-		// plugins were carried has their parts as its own items, naming
-		// the other computer's folder: this computer's stay instead
-		held := l.holdPluginParts()
-		b := b
-		if b.Plugins == nil {
-			b = held.without(b)
-		}
-
 		// a bundle that leaves the skills out keeps this computer's
 		// (Leaving, carry_parts.go)
 		if !b.Leaves(PartSkills) {
@@ -865,190 +578,28 @@ func Put(b *Bundle) (*Result, error) {
 			l.Skills = skills
 		}
 
-		// the instructions: every text here that b hasn't goes, kept first
-		kept := newBackups()
-		l.kept = kept
-		texts := map[string]string{}
-		// a set linked here to a file of the user's keeps it: the file is
-		// given the text b has for the set, and never emptied for a text
-		// b hasn't
-		files := map[string]string{}
-		for _, s := range l.sets() {
-			if s.File != "" {
-				files[s.ID] = s.File
-			} else {
-				texts[setPath(s.ID)] = ""
-			}
-		}
-		for id := range extras() {
-			texts[extraPath(id)] = ""
-		}
-		for id, text := range b.Texts {
-			if files[id] == "" {
-				texts[setPath(id)] = text
-			}
-		}
-		for id, text := range b.Extra {
-			texts[extraPath(id)] = text
-		}
-		// the sets' sub-rules, those here b hasn't taken out
-		subDirs := map[string]bool{}
-		for _, s := range l.sets() {
-			for _, n := range s.Subs {
-				texts[subPath(s.ID, n)] = ""
-				subDirs[s.ID] = true
-			}
-		}
-		for _, s := range b.Instructions.Sets {
-			for _, n := range s.Subs {
-				texts[subPath(s.ID, n)] = b.Subs[s.ID][n]
-			}
-		}
-		for _, p := range slices.Sorted(maps.Keys(texts)) {
-			if readText(p) == strings.TrimSpace(texts[p]) {
-				continue
-			}
-			if err := kept.keep("library", p); err != nil {
-				return err
-			}
-			if err := writeText(p, texts[p]); err != nil {
-				return err
-			}
-		}
-		for id := range subDirs {
-			// a set's folder of sub-rules left empty goes
-			pruneEmpty(subDir(id))
-		}
-		l.Instructions = Instructions{Agents: slices.Sorted(slices.Values(orNone(b.Instructions.Agents))),
-			Sets: slices.Clone(b.Instructions.Sets), Active: b.Instructions.Active, Each: b.Instructions.Each}
-		for i := range l.Instructions.Sets {
-			l.Instructions.Sets[i].Agents = slices.Clone(l.Instructions.Sets[i].Agents)
-			l.Instructions.Sets[i].Subs = slices.Clone(l.Instructions.Sets[i].Subs)
-			l.Instructions.Sets[i].SubLocked = slices.Clone(l.Instructions.Sets[i].SubLocked)
-		}
-		// a bundle from a magpie before each set had a switch: its Active
-		// set is the one on, for every agent, as it was there
-		l.Instructions.each()
-		for i := range l.Instructions.Sets {
-			s := &l.Instructions.Sets[i]
-			s.File = files[s.ID]
-			if text := strings.TrimSpace(b.Texts[s.ID]); s.File != "" && text != "" {
-				if err := l.putText(s.File, text); err != nil {
-					return err
-				}
-			}
-		}
-
 		if !b.Leaves(PartMCP) {
 			l.putServers(b.MCP)
 			l.Icons = maps.Clone(b.Icons)
 		}
-		// the agents are written on the sync change runs: what magpie
-		// wrote here (Applied) decides, file by file, what is its own
-		if b.Subagents != nil {
-			subs := []*Subagent{}
-			for _, s := range *b.Subagents {
-				c := *s
-				c.Skills, c.MCP, c.Agents = slices.Clone(s.Skills), slices.Clone(s.MCP), slices.Clone(orNone(s.Agents))
-				c.From = s.From.clone()
-				// the file it is kept in here stays this computer's
-				c.File, c.FileHash = "", ""
-				if here := l.subagent(s.Name); here != nil {
-					c.File, c.FileHash = here.File, here.FileHash
-				}
-				subs = append(subs, &c)
-			}
-			for _, s := range l.Subagents {
-				if !slices.ContainsFunc(subs, func(c *Subagent) bool { return c.Name == s.Name }) {
-					dropSubagentFile(s)
-				}
-			}
-			l.Subagents = subs
-		}
-		// slash commands the same way: Applied.Commands decides
-		if b.Commands != nil {
-			cmds := []*Command{}
-			for _, c := range *b.Commands {
-				x := *c
-				x.Agents = slices.Clone(orNone(c.Agents))
-				// the files this computer's was imported from stay its
-				// own: written as they were while it says the same
-				x.Taken = nil
-				if have := l.command(c.Name); have != nil {
-					x.Taken = have.Taken
-				}
-				cmds = append(cmds, &x)
-			}
-			l.Commands = cmds
-		}
-		// rules the same way: Applied.Rules decides
-		if b.Rules != nil {
-			rules := []*Rule{}
-			for _, r := range *b.Rules {
-				x := *r
-				x.Paths, x.Agents = slices.Clone(r.Paths), slices.Clone(orNone(r.Agents))
-				rules = append(rules, &x)
-			}
-			l.Rules = rules
-		}
-		// the same for hooks: Applied.Hooks decides, entry by entry,
-		// what magpie takes out of each agent's file here
-		if b.Hooks != nil {
-			hooks := []*Hook{}
-			for _, h := range *b.Hooks {
-				c := *h
-				c.Agents = slices.Clone(orNone(h.Agents))
-				hooks = append(hooks, &c)
-			}
-			l.Hooks = hooks
-		}
-		// variables the same way: Applied.Env decides what is taken out
-		if b.Env != nil {
-			envs := []*EnvVar{}
-			for _, e := range *b.Env {
-				c := *e
-				c.Agents = slices.Clone(orNone(e.Agents))
-				envs = append(envs, &c)
-			}
-			l.Env = envs
-		}
-		l.putBack(held)
-		if b.Plugins != nil {
-			fetch, gone, plProblems = l.putPlugins(*b.Plugins, stage)
-		}
-		// after the skills and plugins are in: a group keeps only the
+		// after the skills are in: a group keeps only the
 		// skills there are here
 		if b.SkillGroups != nil {
 			l.putSkillGroups(*b.SkillGroups)
 		}
-		if b.Bili != nil {
-			wrote, err := putBili(*b.Bili, kept)
-			if err != nil {
-				return err
-			}
-			biliWrote = wrote
-		}
-		if b.ClaudePlugins != nil {
-			if err := putClaudePlugins(b.ClaudePlugins, kept); err != nil {
-				return err
-			}
+		// the digest selection of the source machine, when it came: an
+		// empty one is an explicit none, not an older bundle's missing
+		// field (Memory is a pointer). The digest blocks follow right
+		// after, from the sync that runs once the library is saved.
+		if b.Memory != nil {
+			l.Memory = *b.Memory
 		}
 		return nil
 	})
-	if err == nil && biliWrote {
-		// the running bilis read their settings again (best effort: one
-		// started later reads the file anyway)
-		biliReload()
-	}
 	if err == nil {
-		removePluginDirs(gone)
-		res.Problems = append(res.Problems, plProblems...)
 		res.Problems = append(res.Problems, skProblems...)
-		fetchPlugins(fetch, res)
 		fetchSkills(fetchS, res)
-		// a plugin fetched from its source brings its skills only now,
-		// and installing it kept the groups as they were without them
-		if b.SkillGroups != nil && len(fetch) > 0 {
+		if b.SkillGroups != nil && len(fetchS) > 0 {
 			if err := regroupFetched(*b.SkillGroups); err != nil {
 				res.Problems = append(res.Problems, Problem{What: "skill groups", Error: err.Error()})
 			}
@@ -1143,12 +694,6 @@ func Changed() time.Time {
 	var t time.Time
 	if fi, err := os.Stat(path()); err == nil {
 		t = fi.ModTime()
-	}
-	if b := biliChanged(); b.After(t) {
-		t = b
-	}
-	if c := claudePluginsChanged(); c.After(t) {
-		t = c
 	}
 	filepath.WalkDir(Dir(), func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

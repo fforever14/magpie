@@ -2,12 +2,11 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 func mustTime(t *testing.T, s string) time.Time {

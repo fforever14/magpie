@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -14,8 +15,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-
-	_ "golang.org/x/image/webp"
 )
 
 // Pure-Go desktop window geometry, color, icon, and accelerator helpers shared

@@ -1,19 +1,18 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/termsafe"
+	"strings"
+	"time"
+)
+
 // The line Claude Code's status line shows (#1997, kensenzhao): the model a
 // session's latest turn went to, then each subscription and plan with the
 // windows magpie last read. `magpie statusline` and the gateway's
 // GET /v1/magpie/statusline (for a Claude Code on another computer than
 // the gateway, steven_4422 running magpie in Docker) both print it from
 // here, so the two never differ.
-
-import (
-	"fmt"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/termsafe"
-)
 
 // StatuslineText is the whole line: "→ model" when the session has one,
 // then the cards of qs that only (or the lately served) keeps.

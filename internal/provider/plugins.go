@@ -6,6 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/probelog"
 	"io"
 	"net"
 	"net/http"
@@ -13,12 +18,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/probelog"
 )
 
 // A plugin's provider (see internal/plugin) is a subscription like the
@@ -185,30 +184,6 @@ func subscriptionID(id string) bool {
 
 // IsPlugin is whether the provider is a plugin's.
 func (p *Provider) IsPlugin() bool { return p.Account != nil && p.Account.plugin != nil }
-
-// PluginForTest is the provider id served by the plugin's provider
-// pluginID, for a test to build a candidate of.
-func PluginForTest(id, pluginID string) Provider {
-	pp := plugin.Provider{ID: pluginID}
-	return Provider{ID: id, Account: &Account{Agent: "plugin", User: id, plugin: &pp}}
-}
-
-// PluginAccountForTest is PluginForTest for the plugin's account key
-// (provider or provider#slot), as a candidate of one account is.
-func PluginAccountForTest(id, pluginID, key string) Provider {
-	p := PluginForTest(id, pluginID)
-	p.Account.pluginKey = key
-	return p
-}
-
-// PluginAtForTest is PluginForTest for a plugin whose provider says its
-// requests go to api and whose models speak Code Assist.
-func PluginAtForTest(id, pluginID, api string) Provider {
-	p := PluginForTest(id, pluginID)
-	p.Account.plugin.API = api
-	p.Account.codeAssist = pluginBase + pluginID
-	return p
-}
 
 // PluginTakesDeferred is whether p is a plugin's provider whose config
 // hook says its upstream takes Claude Code's deferred tools on its
@@ -1439,4 +1414,22 @@ func pluginsOff() []string {
 		}
 	}
 	return out
+}
+
+func PluginForTest(id, pluginID string) Provider {
+	pp := plugin.Provider{ID: pluginID}
+	return Provider{ID: id, Account: &Account{Agent: "plugin", User: id, plugin: &pp}}
+}
+
+func PluginAccountForTest(id, pluginID, key string) Provider {
+	p := PluginForTest(id, pluginID)
+	p.Account.pluginKey = key
+	return p
+}
+
+func PluginAtForTest(id, pluginID, api string) Provider {
+	p := PluginForTest(id, pluginID)
+	p.Account.plugin.API = api
+	p.Account.codeAssist = pluginBase + pluginID
+	return p
 }

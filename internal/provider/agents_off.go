@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
 )
 
 // EveryAgent is the key settings' HiddenModels keeps the models turned

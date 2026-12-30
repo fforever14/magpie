@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider on this computer's loopback shows Only on this device ticked

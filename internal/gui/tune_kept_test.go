@@ -1,13 +1,12 @@
 package gui
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/sessions"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // linkaww on Discord (11-06): Usage › Context put Claude Code's cache at

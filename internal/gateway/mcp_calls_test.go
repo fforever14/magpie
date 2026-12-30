@@ -82,10 +82,10 @@ func TestMCPToolCallIsARequestRow(t *testing.T) {
 		t.Fatalf("the prompt was kept: %s", text)
 	}
 	// the drawing is a model row of its own, the one Load lists
-	if len(all) < 2 || len(usage.Load(r.Time.Add(-1))) == 0 {
+	if len(all) < 2 || len(usageLoad(r.Time.Add(-1))) == 0 {
 		t.Fatalf("no model row beside it: %+v", all)
 	}
-	for _, x := range usage.Load(r.Time.Add(-1)) {
+	for _, x := range usageLoad(r.Time.Add(-1)) {
 		if x.Source == usage.SourceMCP {
 			t.Fatalf("Load lists the MCP row %+v", x)
 		}

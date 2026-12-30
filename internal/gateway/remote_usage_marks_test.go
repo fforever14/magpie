@@ -167,7 +167,7 @@ func (m *magpies) ask(t *testing.T, path, body string, want int) (string, []usag
 	}
 	var rows []usage.Record
 	for until := time.Now().Add(20 * time.Second); ; time.Sleep(5 * time.Millisecond) {
-		if rows = usage.Load(time.Time{}); len(rows) >= m.seen+want || time.Now().After(until) {
+		if rows = usageLoad(time.Time{}); len(rows) >= m.seen+want || time.Now().After(until) {
 			break
 		}
 	}
@@ -244,7 +244,7 @@ func TestNoEstimateBetweenMagpies(t *testing.T) {
 	m.cut.Store(true)
 	rec := httptest.NewRecorder()
 	m.h.ServeHTTP(rec, httptest.NewRequest("POST", messages.path, strings.NewReader(fmt.Sprintf(messages.body, "office/group/pool", true))))
-	for _, r := range usage.Load(time.Time{})[m.seen:] {
+	for _, r := range usageLoad(time.Time{})[m.seen:] {
 		if r.Input+r.CacheRead+r.CacheWrite+r.Output != 0 {
 			t.Errorf("a cut reply booked %+v", r)
 		}

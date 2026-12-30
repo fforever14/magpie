@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
-	"strconv"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/codexcat"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/sessions"
+	"strconv"
+	"testing"
 )
 
 // hoobnn on Discord (11-01): under Usage › Context, over 7 or 30 days,

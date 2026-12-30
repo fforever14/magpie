@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -8,8 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // adminProviderFree lets a field of a saved provider change through the

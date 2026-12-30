@@ -3,6 +3,8 @@ package gui
 import (
 	"encoding/base64"
 	"errors"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -11,9 +13,6 @@ import (
 	"testing"
 	"time"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // installed stubs look: the programs named are found at /bin/<name>.

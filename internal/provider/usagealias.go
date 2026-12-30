@@ -4,13 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A model alias is a name the user counts a model's usage under, so that
@@ -20,94 +19,6 @@ import (
 // lists written into agents, routing and prices never read it. A call is
 // still priced by the id it was made under, and only then counted under
 // the alias.
-
-// SetUsageAlias counts usage of the model from under the name to, or, with
-// to "", under its own id again. Both are model ids as any vendor spells
-// them, matched as the groups magpie finds match them (sameModel: a
-// vendor's prefix, case, "_" or a snapshot date make no difference). It
-// refuses an alias of a model to itself and one that would loop back to
-// from through the others. changed is false when there was nothing to
-// change.
-func SetUsageAlias(from, to string) (changed bool, err error) {
-	from, to = strings.TrimSpace(from), strings.TrimSpace(to)
-	if err := checkAliasName(from); err != nil {
-		return false, err
-	}
-	if to != "" {
-		if err := checkAliasName(to); err != nil {
-			return false, err
-		}
-		if sameModel(from) == sameModel(to) {
-			return false, fmt.Errorf("%s is %s already: an alias names another model id", from, to)
-		}
-	}
-	err = settings.EditUsageAliases(func(m map[string]string) (map[string]string, error) {
-		before := maps.Clone(m)
-		// one entry per model however it was spelt: the new one takes the
-		// place of an older spelling
-		for k := range m {
-			if sameModel(k) == sameModel(from) {
-				delete(m, k)
-			}
-		}
-		if to != "" {
-			if m == nil {
-				m = map[string]string{}
-			}
-			m[from] = to
-			if loop := aliasLoop(m, from); loop != nil {
-				return nil, fmt.Errorf("%s would come back to itself: %s", from, strings.Join(loop, " → "))
-			}
-		}
-		changed = !maps.Equal(before, m)
-		return m, nil
-	})
-	if err != nil {
-		return false, err
-	}
-	return changed, nil
-}
-
-// checkAliasName is whether s can be a side of an alias: a model's id.
-func checkAliasName(s string) error {
-	if s == "" {
-		return errors.New("name a model id, as deepseek-v4.1-flash")
-	}
-	if strings.HasPrefix(s, "-") {
-		return fmt.Errorf("%q is a flag, not a model id", s)
-	}
-	if len([]rune(s)) > 80 {
-		return errors.New("a model id is at most 80 characters")
-	}
-	if Slug(sameModel(s)) == "" {
-		return fmt.Errorf("%q names no model: give a model's id, as deepseek-v4.1-flash", s)
-	}
-	return nil
-}
-
-// aliasLoop is the ids from comes back to itself through when m is
-// followed from it, from first and last; nil when it doesn't.
-func aliasLoop(m map[string]string, from string) []string {
-	by := aliasIndex(m)
-	path := []string{from}
-	seen := map[string]bool{sameModel(from): true}
-	k := sameModel(from)
-	for {
-		e, ok := by[k]
-		if !ok {
-			return nil
-		}
-		path = append(path, e.to)
-		k = sameModel(e.to)
-		if seen[k] {
-			if k == sameModel(from) {
-				return path
-			}
-			return nil // a loop further on, not through from
-		}
-		seen[k] = true
-	}
-}
 
 type aliasEntry struct{ from, to string }
 
@@ -127,25 +38,6 @@ func aliasIndex(m map[string]string) map[string]aliasEntry {
 	}
 	return by
 }
-
-// UsageAliasFor is the alias the user set for the model id, as
-// settings.json has it (from as written there), and where usage of it is
-// counted in the end, through any alias of that. ok is false when it has
-// none. err is settings.json not read: unknown, not "none".
-func UsageAliasFor(id string) (from, to, counted string, ok bool, err error) {
-	s, err := settings.LoadChecked()
-	if err != nil {
-		return "", "", "", false, err
-	}
-	e, ok := aliasIndex(s.UsageAliases)[sameModel(strings.TrimSpace(id))]
-	if !ok {
-		return "", "", "", false, nil
-	}
-	return e.from, e.to, usageAliasOf(s.UsageAliases)(e.from), true, nil
-}
-
-// UsageAliases are the aliases the user set, as settings.json has them.
-func UsageAliases() map[string]string { return maps.Clone(usageAliasesNow()) }
 
 // lastAliases is the last UsageAliases read, for when settings.json can't
 // be read: a failed read is not "no aliases", and usage would otherwise be
@@ -171,13 +63,6 @@ func usageAliasesNow() map[string]string {
 // reads no settings or providers. It is nil when no names need mapping.
 func UsageAlias() func(string) string {
 	return usageAliasFrom(usageAliasesNow(), usageGroupNames())
-}
-
-// UsageAliasKeyed is UsageAlias and the UsageNamesKey of the names it was
-// made from, from one read of them.
-func UsageAliasKeyed() (func(string) string, string) {
-	aliases, groups := usageAliasesNow(), usageGroupNames()
-	return usageAliasFrom(aliases, groups), usageNamesKey(aliases, groups)
 }
 
 func usageAliasFrom(aliases, groups map[string]string) func(string) string {
@@ -235,9 +120,6 @@ func usageNamesKey(aliases, groups map[string]string) string {
 	return string(b)
 }
 
-// UsageAliasIn maps only the user aliases m, without the current group catalog.
-func UsageAliasIn(m map[string]string) func(string) string { return usageAliasOf(m) }
-
 func usageAliasOf(m map[string]string) func(string) string {
 	by := aliasIndex(m)
 	if len(by) == 0 {
@@ -278,5 +160,97 @@ func usageAliasOf(m map[string]string) func(string) string {
 		}
 		memo.Store(model, out)
 		return out
+	}
+}
+
+func SetUsageAlias(from, to string) (changed bool, err error) {
+	from, to = strings.TrimSpace(from), strings.TrimSpace(to)
+	if err := checkAliasName(from); err != nil {
+		return false, err
+	}
+	if to != "" {
+		if err := checkAliasName(to); err != nil {
+			return false, err
+		}
+		if sameModel(from) == sameModel(to) {
+			return false, fmt.Errorf("%s is %s already: an alias names another model id", from, to)
+		}
+	}
+	err = settings.EditUsageAliases(func(m map[string]string) (map[string]string, error) {
+		before := maps.Clone(m)
+		// one entry per model however it was spelt: the new one takes the
+		// place of an older spelling
+		for k := range m {
+			if sameModel(k) == sameModel(from) {
+				delete(m, k)
+			}
+		}
+		if to != "" {
+			if m == nil {
+				m = map[string]string{}
+			}
+			m[from] = to
+			if loop := aliasLoop(m, from); loop != nil {
+				return nil, fmt.Errorf("%s would come back to itself: %s", from, strings.Join(loop, " → "))
+			}
+		}
+		changed = !maps.Equal(before, m)
+		return m, nil
+	})
+	if err != nil {
+		return false, err
+	}
+	return changed, nil
+}
+
+func UsageAliasFor(id string) (from, to, counted string, ok bool, err error) {
+	s, err := settings.LoadChecked()
+	if err != nil {
+		return "", "", "", false, err
+	}
+	e, ok := aliasIndex(s.UsageAliases)[sameModel(strings.TrimSpace(id))]
+	if !ok {
+		return "", "", "", false, nil
+	}
+	return e.from, e.to, usageAliasOf(s.UsageAliases)(e.from), true, nil
+}
+
+func UsageAliasIn(m map[string]string) func(string) string { return usageAliasOf(m) }
+
+func checkAliasName(s string) error {
+	if s == "" {
+		return errors.New("name a model id, as deepseek-v4.1-flash")
+	}
+	if strings.HasPrefix(s, "-") {
+		return fmt.Errorf("%q is a flag, not a model id", s)
+	}
+	if len([]rune(s)) > 80 {
+		return errors.New("a model id is at most 80 characters")
+	}
+	if Slug(sameModel(s)) == "" {
+		return fmt.Errorf("%q names no model: give a model's id, as deepseek-v4.1-flash", s)
+	}
+	return nil
+}
+
+func aliasLoop(m map[string]string, from string) []string {
+	by := aliasIndex(m)
+	path := []string{from}
+	seen := map[string]bool{sameModel(from): true}
+	k := sameModel(from)
+	for {
+		e, ok := by[k]
+		if !ok {
+			return nil
+		}
+		path = append(path, e.to)
+		k = sameModel(e.to)
+		if seen[k] {
+			if k == sameModel(from) {
+				return path
+			}
+			return nil // a loop further on, not through from
+		}
+		seen[k] = true
 	}
 }

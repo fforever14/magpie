@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
 // A spare handed to Claude Code comes back from the switch with the
 // sign-in it was last refreshed to (#6391, Crosery): the account's config
 // directory, made again behind the hand-over (#4750), keeps the sign-in
@@ -7,12 +13,6 @@ package provider
 // directory's older sign-in must not be taken over the saved one, or the
 // spent copy replaces the fresh one in logins.json and the next refresh in
 // the directory empties it, the account signed out.
-
-import (
-	"strings"
-	"testing"
-	"time"
-)
 
 func TestClaudeDirOlderSignInKeepsTheSavedOne(t *testing.T) {
 	claudeThree(t)

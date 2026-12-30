@@ -1,11 +1,7 @@
 package provider
 
-// A Claude sign-in read from the keychain is kept while the files it comes
-// from are unchanged: each read spawns `security`, which every 10s was
-// more CPU than an idle magpie's own. A write to a keychain or to
-// .credentials.json, and the backstop's age, have it read again.
-
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,9 +9,12 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
+
+// A Claude sign-in read from the keychain is kept while the files it comes
+// from are unchanged: each read spawns `security`, which every 10s was
+// more CPU than an idle magpie's own. A write to a keychain or to
+// .credentials.json, and the backstop's age, have it read again.
 
 func TestClaudeReadKeptWhileItsFilesAreUnchanged(t *testing.T) {
 	if runtime.GOOS == "windows" {

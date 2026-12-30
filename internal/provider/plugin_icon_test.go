@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"encoding/base64"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // Lemon on Discord: can a plugin give its provider its own icon? The auth

@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"os/exec"
+	"strings"
+	"sync"
+	"time"
+)
+
 // macOS' `security` can wait without end: with the screen or the login
 // keychain locked, in the user's Aqua session, it puts SecurityAgent's
 // window up on the locked screen and waits for an answer nobody can give
@@ -10,20 +23,6 @@ package provider
 // after a bound (securityRun), and a read of an item that may be asked
 // by a request is run apart from its caller (keychainHeld): the caller
 // waits a moment for it, and is told it is still going after that.
-
-import (
-	"bytes"
-	"context"
-	"errors"
-	"fmt"
-	"os/exec"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // errKeychainOff is a keychain item left alone because MAGPIE_NO_KEYCHAIN
 // is set (settings.KeychainOff): neither read nor written, so what it

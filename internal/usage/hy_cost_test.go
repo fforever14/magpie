@@ -1,13 +1,12 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Calls on Tencent Hy's free models are counted at $0 on the Usage page's

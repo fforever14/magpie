@@ -3,11 +3,10 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"os/exec"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Both of a git plugin's asks of its repository, and Bun's clone of it

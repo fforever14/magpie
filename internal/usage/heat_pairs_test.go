@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"path/filepath"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The heatmap's year and the whole history's page pair the same chunks

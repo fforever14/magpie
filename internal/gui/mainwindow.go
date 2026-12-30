@@ -4,11 +4,9 @@ package gui
 
 import (
 	"fmt"
-	"time"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"github.com/yetone/magpie/internal/settings"
+	"time"
 )
 
 // mainMacWindow: the main window's Mac options. A window belongs to the

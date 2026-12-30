@@ -53,8 +53,16 @@ func (p Provider) WithLimitRests(to string) (Provider, error) {
 	return p, nil
 }
 
-// SetLimitRests sets what the provider's keys and accounts rest for, one
-// its editor offers the choice for (TakesLimitRestOff).
+// LimitRestMost is the most one of p's keys or accounts sits out for a
+// limit (LimitRestCap), 0 for no cap of the user's: the vendor's time and
+// magpie's own guesses stand.
+func (p *Provider) LimitRestMost() time.Duration {
+	if c := min(max(p.LimitRestCap, 0), MaxQuotaRest); c > 0 {
+		return time.Duration(c) * time.Minute
+	}
+	return 0
+}
+
 func SetLimitRests(id, to string) error {
 	p, err := Find(id)
 	if err != nil {
@@ -68,28 +76,4 @@ func SetLimitRests(id, to string) error {
 		return err
 	}
 	return Save(q)
-}
-
-// LimitRestMost is the most one of p's keys or accounts sits out for a
-// limit (LimitRestCap), 0 for no cap of the user's: the vendor's time and
-// magpie's own guesses stand.
-func (p *Provider) LimitRestMost() time.Duration {
-	if c := min(max(p.LimitRestCap, 0), MaxQuotaRest); c > 0 {
-		return time.Duration(c) * time.Minute
-	}
-	return 0
-}
-
-// SetLimitRestCap sets the most, in minutes, the provider's keys and
-// accounts sit out for a limit (LimitRestCap), 0 for the vendor's time.
-func SetLimitRestCap(id string, minutes int) error {
-	if minutes < 0 || minutes > MaxQuotaRest {
-		return fmt.Errorf("the longest rest for a limit is from 0 (the vendor's time) to %d minutes (8 days), not %d", MaxQuotaRest, minutes)
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.LimitRestCap = minutes
-	return Save(*p)
 }

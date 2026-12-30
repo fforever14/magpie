@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // pickMatchHome is a sandbox with a provider of keys "oc" whose list is

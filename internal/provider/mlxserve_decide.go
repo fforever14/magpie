@@ -3,10 +3,9 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // MLXServePreset is the MLX-Serve preset's id.

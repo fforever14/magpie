@@ -1,13 +1,13 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // The strips of choices on Settings' rows, on magpie web's phone page. Held to
-// 60% of its row, 检查更新间隔 (About) left 24 小时 alone on a second line, with
+// 60% of its row, a long choice strip left an option alone on a second line, with
 // an empty half of the strip beside it (rigentei on X), and so did longer
 // strips that had the whole line. Every tab of Settings, its folds open, in
 // all six languages at 320, 360, 375, 390 and 430px: a strip that fits its
 // row's line is on one line, a longer one fills each of its lines, every label
 // is read whole, the highlight sits on the picked choice, and neither a strip
-// nor what is typed beside it runs past the row. About's four choices, the
-// text sizes and the day's hours are on one line at every width. The page is
+// nor what is typed beside it runs past the row. The text sizes and the
+// day's hours are on one line at every width. The page is
 // turned from width to width, as a phone is. Chromium and WebKit; the API is
 // faked. MAGPIE_ASSETS selects older assets to see it fail.
 const assert = require("node:assert/strict");
@@ -21,7 +21,7 @@ const assets = path.resolve(process.env.MAGPIE_ASSETS || path.join(__dirname, ".
 const LANGS = (process.env.LANGS || "en,zh,zh-TW,ja,de,ko").split(",");
 const WIDTHS = [390, 320, 375, 430, 360];
 // how many strips a tab has at least, so one that didn't draw is no pass
-const TABS = { general: 10, usage: 3, network: 3, models: 6, privacy: 5, otel: 1, sync: 5, about: 1 };
+const TABS = { general: 10, usage: 3, network: 3, models: 6, privacy: 5, sync: 5 };
 // split evenly on purpose where they don't fit in most languages
 const EVEN = { busyLoadRow: "3+3", "sync-auto-row": "4+3" };
 const minAgo = new Date(Date.now() - 60000).toISOString();
@@ -30,11 +30,11 @@ function serve(lang) {
   const model = { id: "codex/gpt-5", name: "GPT-5", provider: "codex", providerName: "Codex" };
   const settings = {
     theme: "light", lang, tray: "panel", currency: "usd", textSize: 100, version: "test", dir: "/tmp/magpie", gateway: "http://127.0.0.1:3425",
-    proxy: "socks5://127.0.0.1:7890", proxyNow: "none", proxySource: "none", pluginProxy: "socks5://127.0.0.1:7890", updateEvery: 360,
+    proxy: "socks5://127.0.0.1:7890", proxyNow: "none", proxySource: "none", pluginProxy: "socks5://127.0.0.1:7890",
     redact: true, redactPersonal: true, redactWords: ["acme"], redactRules: [{ name: "key", prefix: "oc_sk_" }],
     usageAlert: 80, balanceAlert: 5, resetReminder: 24, turnDoneAlert: 60, lanURLs: [], searchVendors: [], searchAPIs: [],
     visionModels: [model], imageGenModels: [{ id: "codex/gpt-image-2", name: "GPT Image", provider: "codex", providerName: "Codex", vendorPicks: true }],
-    fx: { rate: 7.2, at: minAgo, stale: false }, otel: { on: true, endpoint: "https://otel.example.invalid", sessions: true },
+    fx: { rate: 7.2, at: minAgo, stale: false },
   };
   const sync = { on: true, kind: "s3", url: "s3://backups/magpie", endpoint: "https://s3.example.invalid", region: "us-east-1", user: "AK", passwordSet: true, passphraseSet: true,
     keys: true, agents: true, library: true, memory: true, drive: true, auto: 3, last: minAgo };
@@ -85,7 +85,7 @@ const measure = ({ tab, EVEN }) => {
     const even = Object.entries(EVEN).find(([k]) => row.id === k || row.classList.contains(k))?.[1];
     if (lines.size > 1 && shape !== even && need <= right - left - 1) say(`on ${lines.size} lines (${shape}) with room for one`);
     if (even && lines.size > 1 && innerWidth <= 390 && shape !== even) say(`split ${shape}, not ${even}`);
-    if (lines.size > 1 && (row.classList.contains("update-every-row") || /^(textSize|dayStart)Segs$/.test(s.parentElement.id))) say(`on ${lines.size} lines (${shape})`);
+    if (lines.size > 1 && /^(textSize|dayStart)Segs$/.test(s.parentElement.id)) say(`on ${lines.size} lines (${shape})`);
     for (const l of lines.values()) if (b.right - l.right > 3 || l.left - b.left > 3) say(`a line ends ${Math.round(Math.max(b.right - l.right, l.left - b.left))}px short (${shape})`);
     if (b.left < left - 0.5 || b.right > right + 0.5) say("runs past its row");
     for (const f of row.querySelectorAll("input, button")) {

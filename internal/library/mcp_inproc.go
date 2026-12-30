@@ -5,12 +5,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/browsermcp"
 	"io"
 	"os"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/browsermcp"
 )
 
 // ownServe is how the hub serves one of magpie's own servers in its own

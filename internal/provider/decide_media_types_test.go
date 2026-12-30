@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A decision provider's list that names media types ("image/png") rather
 // than models.dev's words says its model sees, as OpenCode Go's does

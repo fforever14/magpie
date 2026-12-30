@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A model its vendor has said the last day of. OpenAI ends every model of
@@ -68,13 +67,6 @@ const SpeechEndsOn = "2027-01-06"
 // endClock is the time a model's last day is judged at.
 var endClock = time.Now
 
-// EndClockForTest holds endClock at the time now gives, until restore.
-func EndClockForTest(now func() time.Time) (restore func()) {
-	was := endClock
-	endClock = now
-	return func() { endClock = was }
-}
-
 // EndToday is the day a model's end is judged by: today in UTC, wherever
 // the user is, as a vendor's day is no local one.
 func EndToday() string { return endClock().UTC().Format(time.DateOnly) }
@@ -118,3 +110,9 @@ func (p *Provider) ModelEndedBy(model, day string) bool {
 
 // ModelEnded is ModelEndedBy today.
 func (p *Provider) ModelEnded(model string) bool { return p.ModelEndedBy(model, EndToday()) }
+
+func EndClockForTest(now func() time.Time) (restore func()) {
+	was := endClock
+	endClock = now
+	return func() { endClock = was }
+}

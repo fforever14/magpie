@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
 // A group in the group ("group/<id>") follows that group's reasoning: its
 // models reason as the nested group, its members and its rules say. The
 // user may instead set the member at one level of its own (tmr11235 on
@@ -16,12 +22,6 @@ package provider
 // kept as the member and its level here (SaveGroup). Several levels
 // ("group/fast:low+high") are refused: the nested group says which
 // levels its models take.
-
-import (
-	"fmt"
-	"slices"
-	"strings"
-)
 
 // GroupEffort is the level the group's member id, a group in it, is set at
 // (Group.GroupEfforts): "" when it follows that group.

@@ -3,20 +3,19 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The plugin check before a plugin is installed (gandli on X): Install
 // of a new plugin whose package warns answers with what the check found,
 // and nothing is listed; Install again with the warnings seen installs
-// it. GET /api/plugins/scan then has its summary, and its findings by spec.
+// it.
 func TestPluginInstallHeldOnCheck(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -72,10 +71,5 @@ func TestPluginInstallHeldOnCheck(t *testing.T) {
 	if l := plugin.Load().Plugins; len(l) != 1 {
 		t.Fatalf("not installed: %+v", l)
 	}
-	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/plugins/scan", nil))
-	var sums map[string]struct{ Warns int }
-	if err := json.Unmarshal(rec.Body.Bytes(), &sums); err != nil || sums[plugin.Load().Plugins[0].Spec].Warns != warns {
-		t.Fatalf("summary: %s", rec.Body)
-	}
+
 }

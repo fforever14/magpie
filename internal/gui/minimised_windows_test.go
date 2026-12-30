@@ -5,19 +5,17 @@ package gui
 import (
 	"context"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/sys/windows"
 	"net/http"
 	"os"
 	"os/exec"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // #3495 (Lemonawa): a restart by itself (Settings' AutoRestart) an older

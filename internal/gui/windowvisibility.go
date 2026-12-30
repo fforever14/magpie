@@ -3,10 +3,9 @@
 package gui
 
 import (
-	"runtime"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"runtime"
 )
 
 // A macOS window hidden with orderOut keeps its WKWebView's page visible, so

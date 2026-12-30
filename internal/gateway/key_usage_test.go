@@ -74,7 +74,7 @@ func TestUsageNamesTheKeyThatAnswered(t *testing.T) {
 			if code, _ := sendTo(s, path, body); code != 200 {
 				t.Fatal(code)
 			}
-			recs, handedOn := answersOf(usage.Load(time.Time{}))
+			recs, handedOn := answersOf(usageLoad(time.Time{}))
 			if len(handedOn) != 1 || handedOn[0].ProviderKeyName != "Personal" || handedOn[0].Status != 429 {
 				t.Fatalf("the limited key's try: %+v", handedOn)
 			}

@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+	"unicode"
+)
+
 // The id agents are given for a group magpie found (ZeroClover on X): "auto/<model>",
 // the model's own id as a vendor spells it (auto/claude-opus-5.5), so that a
 // client reading the part after the slash as a model id — as models.dev keys
@@ -21,15 +29,6 @@ package provider
 // own saved as "auto" before keeps its models: while it is there, auto/<x>
 // is its model x, and found groups are listed as group/auto-<slug> as before
 // (autoRefsOn).
-
-import (
-	"errors"
-	"slices"
-	"strings"
-	"unicode"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // AutoPrefix starts the id agents are given for a group magpie found:
 // "auto/<model>".

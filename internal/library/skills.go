@@ -8,6 +8,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/skillscan"
+	"github.com/yetone/magpie/internal/source"
+	yaml "gopkg.in/yaml.v3"
 	"io"
 	"io/fs"
 	"maps"
@@ -24,12 +29,6 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/skillscan"
-	"github.com/yetone/magpie/internal/source"
-	"gopkg.in/yaml.v3"
 )
 
 // Skill is a folder with a SKILL.md, kept in the library and linked into
@@ -1437,21 +1436,6 @@ func fetchPart(ctx context.Context, src Source, name string) (dir string, part b
 	return dir, tooBig.has(src) && (src.Path != "" || name != ""), stopped(ctx, err)
 }
 
-// fetchFolder is fetch for a caller that needs the folder path of the
-// repository whole, more than the skills in it: a plugin's, or the
-// subagents' a link points to. A git repository too big to fetch whole
-// is fetched only for that folder (fetchGit). One on GitHub is fetch's:
-// skillsOnly says only its skills' folders were (fetchSkillFiles).
-func fetchFolder(src Source, path string) (dir string, skillsOnly bool, err error) {
-	if src.Kind == "git" {
-		src.Path = path
-		dir, err = fetchGit(context.Background(), src, gitKeep{folder: true})
-		return dir, false, err
-	}
-	dir, err = fetch(src)
-	return dir, err == nil && tooBig.has(src), err
-}
-
 // wholeTimeout is how long a repository's whole download may take; a
 // variable for tests.
 var wholeTimeout = 2 * time.Minute
@@ -1792,17 +1776,6 @@ func skillsCommand(input string) string {
 	return input
 }
 
-// ProbeSkills looks for skills at what the user typed: a GitHub repository
-// (or a folder in one), any other git repository (GitLab, one on a
-// company's own server; fetched with the user's git), a folder on this
-// machine, or a skills CLI command for one of them.
-//
-// Each skill offered carries its check, for the page's picks: the probe
-// kept for installing is left as it was.
-func ProbeSkills(input string) (*Probe, error) {
-	return ProbeSkillsCtx(context.Background(), input)
-}
-
 // as is p with its skills to be installed as the user's, or, for anon, as
 // the management API's (Source.Anonymous): what one of them fetched is
 // the other's to install too.
@@ -1938,9 +1911,7 @@ func cachedProbeFor(ctx context.Context, input, name string) (*Probe, error) {
 }
 
 // InstallSkills adds the skills at those paths of the source to the library
-// and gives them to the agents named. One the library has already, or
-// one whose name is taken, is left as it is and said in the result; the
-// others are installed all the same.
+// and gives them to the agents named.
 func InstallSkills(input string, paths, agents []string) (*Result, error) {
 	return InstallSkillsCtx(context.Background(), input, paths, agents)
 }
@@ -1949,14 +1920,6 @@ func InstallSkills(input string, paths, agents []string) (*Result, error) {
 // gone, ctx stops; once the library's change begins it goes on.
 func InstallSkillsCtx(ctx context.Context, input string, paths, agents []string) (*Result, error) {
 	return InstallSkillsSeen(ctx, input, paths, "", agents, "")
-}
-
-// InstallSkillsInProjectCtx is InstallSkillsCtx into one project
-// (Kxsg79bEYFP4 on X): the skills go into the library for no agent of
-// their own and into the project at dir for the agents named, in one
-// change (intoProject).
-func InstallSkillsInProjectCtx(ctx context.Context, input string, paths []string, dir string, agents []string) (*Result, error) {
-	return InstallSkillsSeen(ctx, input, paths, dir, agents, "")
 }
 
 // InstallSkillsSeen is InstallSkillsInProjectCtx, or InstallSkillsCtx with
@@ -2321,22 +2284,6 @@ func createSkill(name, description string, agents []string, body string, files m
 	})
 }
 
-// UpdateSkill fetches a skill from GitHub again, in place: the agents'
-// links go on pointing at it. One changed here since it was fetched is
-// an *EditedError unless replace is set, and then the changed version is
-// kept with the backups (#1449). One whose update has new warnings is a
-// *WarnedError (skill_update_check.go).
-func UpdateSkill(name string, replace bool) (*Result, error) {
-	return UpdateSkillSeen(name, replace, "")
-}
-
-// UpdateSkillSeen is UpdateSkill asked for with the new warnings seen:
-// seen is the Seen of the *WarnedError, or HeldUpdate, that showed them,
-// and the update is made as long as it brings those and no others.
-func UpdateSkillSeen(name string, replace bool, seen string) (*Result, error) {
-	return UpdateSkillSeenCtx(context.Background(), name, replace, seen)
-}
-
 // UpdateSkillSeenCtx is UpdateSkillSeen, fetched as anyone could for an
 // Anonymous ctx. The skill stays whose it was: one the user installed is
 // fetched with their sign-ins again by their own next update.
@@ -2395,27 +2342,11 @@ func UpdateSkillSeenCtx(ctx context.Context, name string, replace bool, seen str
 	return res, err
 }
 
-// UpdateSkills fetches again every skill that came from GitHub, each
-// repository once, and writes the agents once. A skill that couldn't be
-// fetched is said in Unupdated, as is one changed here since it was
-// fetched, which is left as it is; one whose update has new warnings is
-// left too, said in Warned; the others are updated all the same.
-// A skill added since to a folder the user took whole is taken in
-// (takesAll), said in Installed.
-func UpdateSkills() (*Result, error) { return UpdateSkillsCtx(context.Background()) }
-
 // UpdateSkillsCtx is UpdateSkills, each fetched as anyone could for an
 // Anonymous ctx: what only the user's sign-ins can read is said in
 // Unupdated.
 func UpdateSkillsCtx(ctx context.Context) (*Result, error) {
 	return updateSkills(ctx, nil, lookInWhole)
-}
-
-// UpdateSomeSkills is UpdateSkills for the skills named only: those a
-// check found GitHub to have changed. It adds nothing: a folder's new
-// skills come in with Update all, or by their IDs (UpdateSomeSkillsAdding).
-func UpdateSomeSkills(names []string) (*Result, error) {
-	return UpdateSomeSkillsAdding(names, nil)
 }
 
 // UpdateSomeSkillsAdding is UpdateSomeSkills that also takes in, in the
@@ -2669,25 +2600,6 @@ func askPublic(src Source) error {
 	return fmt.Errorf("GitHub answered %s", resp.Status)
 }
 
-// folder is fetch for the folder path of the repository, wanted whole
-// (fetchFolder): a plugin's.
-func (f *fetcher) folder(src Source, path string) (string, error) {
-	if src.Kind != "git" {
-		return f.fetch(src)
-	}
-	src.Path = path
-	key := "folder " + src.Repo + "@" + src.Ref
-	do := func(src Source) (string, bool, error) {
-		dir, _, err := fetchFolder(src, src.Path)
-		return dir, tooBig.has(src) && src.Path != "", err
-	}
-	g := f.get(key, src, do)
-	if g.part && !inRepoDir(path, g.under) {
-		g = f.get(key+"@"+path, src, do)
-	}
-	return g.dir, g.err
-}
-
 // get is the fetch kept under key, made from src by do the first time.
 func (f *fetcher) get(key string, src Source, do func(Source) (string, bool, error)) *fetched {
 	f.mu.Lock()
@@ -2922,20 +2834,6 @@ func skillsAgents(names, agents []string, on bool) (*Result, error) {
 	})
 }
 
-// RemoveSkill takes a skill out of the library and every agent; its folder
-// is kept aside with the backups, never just deleted.
-func RemoveSkill(name string) (*Result, error) {
-	return RemoveSkillsHow([]string{name}, true)
-}
-
-// RemoveSkills takes the skills named out of the library and every agent
-// in one write (#449), each as RemoveSkill does: the folders kept aside
-// together, in one backup, and a folder of the user's only unlinked. One
-// that can't be taken out stays, and is said in Unremoved.
-func RemoveSkills(names []string) (*Result, error) {
-	return RemoveSkillsHow(names, true)
-}
-
 // RemoveSkillsHow is RemoveSkills, with keep false deleting the library's
 // folders rather than moving them to the backups (Eternalfate__ on X: a
 // skill removed is to be gone, not kept somewhere on disk). Only the
@@ -3105,13 +3003,6 @@ func dropSkillFolder(p, name, stamp string) error {
 	return move(p, aside)
 }
 
-// UseLibrarySkill settles an agent's own skill that stands in the way of
-// the library's by that name for the library's: the agent's folder is kept
-// aside with the backups, and the library's linked in its place.
-func UseLibrarySkill(name, agentID string) (*Result, error) {
-	return UseLibrarySkills([]string{name}, agentID)
-}
-
 // UseLibrarySkills is UseLibrarySkill for several of one agent's skills at
 // once, as the Library's warning settles them together (#1896). Claude
 // Desktop's own skills (Anthropic's built in, or made there) aren't put
@@ -3166,13 +3057,6 @@ func takeLibrary(l *Library, ss []*Skill, t *Target) error {
 		}
 	}
 	return nil
-}
-
-// KeepAgentSkill settles it the other way: the agent keeps its own, and
-// the library no longer gives it that skill (nor any agent that reads the
-// very same folder).
-func KeepAgentSkill(name, agentID string) (*Result, error) {
-	return KeepAgentSkills([]string{name}, agentID)
 }
 
 // KeepAgentSkills is KeepAgentSkill for several of one agent's skills at
@@ -3730,27 +3614,6 @@ func putBack(s *Skill) (bool, error) {
 	return true, nil
 }
 
-// RemoveFoundSkill takes a skill the agents have of their own out of every
-// agent that has it (#1303), without bringing it into the library first:
-// each agent's folder, and its copies of the very same files, go to the
-// backups; its links are taken away. Its entry in the shared
-// ~/.agents/skills, or a folder of it left in the library's own, goes to
-// the backups too, as agents read those. A folder elsewhere that the
-// agents only linked to is left where it is, and so is another skill by
-// that name (Others): that is another skill.
-func RemoveFoundSkill(name string) (*Result, error) {
-	return RemoveFoundSkillsHow([]string{name}, true)
-}
-
-// RemoveFoundSkills takes the skills named, of those the agents have of
-// their own, out of every agent in one change, each exactly as
-// RemoveFoundSkill takes one (wongxy on Discord: 批量删除). One that can't
-// be taken out stays, and is said in Unremoved; the others go all the
-// same. Only when none went does the change fail, with the first reason.
-func RemoveFoundSkills(names []string) (*Result, error) {
-	return RemoveFoundSkillsHow(names, true)
-}
-
 // RemoveFoundSkillsHow is RemoveFoundSkills, with keep false deleting the
 // skills' folders rather than moving them to the backups. Links are only
 // taken away either way: a folder they lead to stays.
@@ -4144,3 +4007,62 @@ func sameFile(a, b string) (same, sure bool) {
 
 // SkillPath is where a library skill's folder is.
 func SkillPath(name string) string { return skillDir(name) }
+
+// memoScan is root's report, read again only when a file of it changed.
+func memoScan(key, root string, read func(string) *skillscan.Report) *skillscan.Report {
+	if !skillscan.On() {
+		return offReport()
+	}
+	return scanMemo.get(key, folderStamp(root), func() *skillscan.Report { return read(root) })
+}
+
+// showedAll notes, on the kept download at root, that its list was given
+// to the user with the check of each one in it; showedOne, that the check
+// of the one at path was. While the check is off nothing is shown.
+func showedAll(root string) { noteShown(root, func(e *probeEntry) { e.shown = true }) }
+
+func showedOne(root, path string) {
+	noteShown(root, func(e *probeEntry) {
+		if e.read == nil {
+			e.read = map[string]bool{}
+		}
+		e.read[path] = true
+	})
+}
+
+func noteShown(root string, note func(*probeEntry)) {
+	if !skillscan.On() {
+		return
+	}
+	probes.Lock()
+	defer probes.Unlock()
+	for _, e := range probes.m {
+		if e.p.root == root {
+			note(e)
+		}
+	}
+}
+
+func ProbeSkills(input string) (*Probe, error) {
+	return ProbeSkillsCtx(context.Background(), input)
+}
+
+func UpdateSkill(name string, replace bool) (*Result, error) {
+	return UpdateSkillSeen(name, replace, "")
+}
+
+func RemoveSkill(name string) (*Result, error) {
+	return RemoveSkillsHow([]string{name}, true)
+}
+
+func KeepAgentSkill(name, agentID string) (*Result, error) {
+	return KeepAgentSkills([]string{name}, agentID)
+}
+
+func UseLibrarySkill(name, agentID string) (*Result, error) {
+	return UseLibrarySkills([]string{name}, agentID)
+}
+
+func UpdateSkillSeen(name string, replace bool, seen string) (*Result, error) {
+	return UpdateSkillSeenCtx(context.Background(), name, replace, seen)
+}

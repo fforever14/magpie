@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"errors"
-	"net/http"
-	"path/filepath"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/mtls"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"path/filepath"
 )
 
 // httpsState is Settings → Network and sharing's HTTPS rows (zhangly1 on

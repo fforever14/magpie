@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
 // Keeping Codex or Claude Code signed in to an account of the user's
 // choosing (#524). Making an account first did two things at once: the
 // gateway tries it first, and the agent is signed in to it. Kept on the
@@ -8,12 +14,6 @@ package provider
 // not the one the user uses the agent as: KeepLoginAs keeps the agent
 // signed in to that one, wherever it stands in the order, and the order —
 // which a drag or Make first sets — is the gateway's alone.
-
-import (
-	"fmt"
-	"slices"
-	"strings"
-)
 
 // keptAs is the account agent is kept signed in to in place of the first
 // (Provider.KeepLoginAs), "" when there is none or it is no longer saved.

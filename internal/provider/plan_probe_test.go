@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // planChats are the models planRelay holds a conversation with. Every

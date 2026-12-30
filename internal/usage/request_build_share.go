@@ -1,6 +1,8 @@
 package usage
 
-import "sync"
+import (
+	"sync"
+)
 
 // chunkBuildKey is a session file as one query reads it: what prices and
 // names a call (requestState's root and meta, hashed), and the file's

@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"testing"
 )
 
 // decisionTest, what a list of a provider's models is asked with, answers

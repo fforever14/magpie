@@ -1,18 +1,5 @@
 package provider
 
-// A plan bought with an API key — Zhipu's GLM Coding Plan (and Z.ai's),
-// Kimi Code, OpenCode Go, a Command Code plan, MiniMax's Coding (Token)
-// Plan, Ollama Cloud's included allowance, a Le Chat plan's month of Mistral
-// Vibe, Synthetic's subscription plans, a Fireworks Nexus plan, StepFun's
-// Step Plan, Volcengine Ark's
-// Coding and Agent Plans, Tencent Cloud's Token Plan 企业版 and Xiaomi
-// MiMo's Token Plans — has windows of allowance like a subscription's,
-// which the vendor tells to the key (StepFun only to a sign-in,
-// stepfun_plan.go, as is the Qwen AI platform's Token Plan,
-// qianwen_plan.go; Volcengine and Tencent Cloud only to the
-// account's access key, volcengine_usage.go and tencent_usage.go): the
-// Usage page shows them beside the subscriptions'.
-
 import (
 	"context"
 	"encoding/json"
@@ -26,6 +13,19 @@ import (
 	"sync"
 	"time"
 )
+
+// A plan bought with an API key — Zhipu's GLM Coding Plan (and Z.ai's),
+// Kimi Code, OpenCode Go, a Command Code plan, MiniMax's Coding (Token)
+// Plan, Ollama Cloud's included allowance, a Le Chat plan's month of Mistral
+// Vibe, Synthetic's subscription plans, a Fireworks Nexus plan, StepFun's
+// Step Plan, Volcengine Ark's
+// Coding and Agent Plans, Tencent Cloud's Token Plan 企业版 and Xiaomi
+// MiMo's Token Plans — has windows of allowance like a subscription's,
+// which the vendor tells to the key (StepFun only to a sign-in,
+// stepfun_plan.go, as is the Qwen AI platform's Token Plan,
+// qianwen_plan.go; Volcengine and Tencent Cloud only to the
+// account's access key, volcengine_usage.go and tencent_usage.go): the
+// Usage page shows them beside the subscriptions'.
 
 // planQuotaSource is where a provider's key tells its plan's windows.
 type planQuotaSource struct {
@@ -355,16 +355,6 @@ func readOpenCodeGo(b []byte) (string, []QuotaWindow, error) {
 		return "", nil, fmt.Errorf("OpenCode Go's reply has no rolling, weekly or monthly window: %s", shapeOf(b))
 	}
 	return "", out, nil
-}
-
-// OpenCodeGoAllowanceForTest is the allowance an OpenCode Go key's usage
-// reply gives routing, for the gateway's tests.
-func OpenCodeGoAllowanceForTest(reply []byte, now time.Time) Allowance {
-	_, ws, err := readOpenCodeGo(reply)
-	if err != nil {
-		return nil
-	}
-	return allowanceOf(ws, now)
 }
 
 // readSyntheticPlan reads Synthetic's GET /v2/quotas
@@ -1384,4 +1374,12 @@ func camel(s string) string {
 		}
 	}
 	return strings.Join(parts, "")
+}
+
+func OpenCodeGoAllowanceForTest(reply []byte, now time.Time) Allowance {
+	_, ws, err := readOpenCodeGo(reply)
+	if err != nil {
+		return nil
+	}
+	return allowanceOf(ws, now)
 }

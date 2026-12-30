@@ -3,14 +3,11 @@ package sessions
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Deleting a gateway session (lc on Discord: a Claude Code session seen only
@@ -49,38 +46,6 @@ func readHidden() []hiddenGateway {
 	return out
 }
 
-func writeHidden(list []hiddenGateway) error {
-	if err := keepUnreadHidden(); err != nil {
-		return err
-	}
-	if len(list) == 0 {
-		if err := os.Remove(gatewayHiddenPath()); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
-		return nil
-	}
-	b, err := json.Marshal(list)
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
-		return err
-	}
-	tmp := gatewayHiddenPath() + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, gatewayHiddenPath())
-}
-
-// keepUnreadHidden copies a gateway-sessions-hidden.json that doesn't parse
-// aside before it is written over (or taken away): it holds the deletions
-// magpie made before, and a read that came back empty is unknown, not
-// nothing. A copy that can't be made stops the write.
-func keepUnreadHidden() error {
-	return lastgood.KeepUnparsed(gatewayHiddenPath(), lastgood.Into[[]hiddenGateway])
-}
-
 // GatewayHidden says whether a gateway session was deleted: true when it
 // was, and had no request after its last one then.
 func GatewayHidden() func(agent, id string, last time.Time) bool {
@@ -105,159 +70,6 @@ func hiddenIn(list []hiddenGateway) func(agent, id string, last time.Time) bool 
 		at, ok := m[string(append(append(append(room[:0], agent...), '|'), id...))]
 		return ok && !last.After(at)
 	}
-}
-
-// DeleteGateway deletes a gateway session as described above: last is its
-// last request as listed. One that had a request in the last minute may
-// still be going on, and is left (ErrActive).
-func DeleteGateway(agent, id string, title string, last time.Time) (Trashed, error) {
-	if agent == "" || id == "" {
-		return Trashed{}, errors.New("no such session")
-	}
-	now := time.Now()
-	if now.Sub(last) < ActiveWindow {
-		return Trashed{}, ErrActive
-	}
-	gatewayMu.Lock()
-	defer gatewayMu.Unlock()
-	hash := gatewayIdentity(agent, id)
-	buckets, _ := filepath.Glob(filepath.Join(gatewayDir(), "*", hash))
-	t := Trashed{Agent: agent, ID: id, Title: title, Last: last, Deleted: now, Gateway: true, Items: []moved{}}
-	name := now.UTC().Format("20060102T150405.000000000") + "-" + hash[:16]
-	dir := filepath.Join(TrashDir(), gatewayTrash, name)
-	t.Key = gatewayTrash + "/" + name
-	if err := os.MkdirAll(filepath.Join(dir, "files"), 0o700); err != nil {
-		return Trashed{}, err
-	}
-	for _, p := range buckets {
-		// named by its date, which its expiry is read from
-		m := moved{From: p, Name: filepath.Base(filepath.Dir(p))}
-		t.Size += sizeOf(p)
-		if err := move(p, filepath.Join(dir, "files", m.Name)); err != nil {
-			for _, back := range t.Items {
-				move(filepath.Join(dir, "files", back.Name), back.From)
-			}
-			os.RemoveAll(dir)
-			return Trashed{}, err
-		}
-		t.Items = append(t.Items, m)
-		writeManifest(dir, t)
-	}
-	if err := writeManifest(dir, t); err != nil {
-		return Trashed{}, err
-	}
-	hiddenMu.Lock()
-	defer hiddenMu.Unlock()
-	list := readHidden()
-	kept := list[:0]
-	for _, h := range list {
-		if h.Agent != agent || h.ID != id {
-			kept = append(kept, h)
-		}
-	}
-	if err := writeHidden(append(kept, hiddenGateway{Agent: agent, ID: id, Last: last})); err != nil {
-		// the text goes back, and the session stays as it was
-		for _, back := range t.Items {
-			move(filepath.Join(dir, "files", back.Name), back.From)
-		}
-		os.RemoveAll(dir)
-		return Trashed{}, err
-	}
-	return t, nil
-}
-
-// hideGateway hides the gateway sessions keys name ("<agent>|<id>", as
-// GatewayKeys gives them) up to at, for a native session Delete moved to
-// the trash: with its files gone, the gateway's record of the same session
-// was listed as one seen only through the gateway. It gives what it wrote,
-// for Restore to take out (unhideGateway).
-func hideGateway(keys []string, at time.Time) ([]hiddenGateway, error) {
-	var add []hiddenGateway
-	seen := map[string]bool{}
-	for _, k := range keys {
-		agent, id, ok := strings.Cut(k, "|")
-		if !ok || agent == "" || id == "" || seen[k] {
-			continue
-		}
-		seen[k] = true
-		add = append(add, hiddenGateway{Agent: agent, ID: id, Last: at})
-	}
-	if len(add) == 0 {
-		return nil, nil
-	}
-	hiddenMu.Lock()
-	defer hiddenMu.Unlock()
-	list := readHidden()
-	kept := list[:0]
-	for _, h := range list {
-		if !seen[h.Agent+"|"+h.ID] {
-			kept = append(kept, h)
-		}
-	}
-	if err := writeHidden(append(kept, add...)); err != nil {
-		return nil, err
-	}
-	return add, nil
-}
-
-// unhideGateway takes the entries hideGateway wrote out of the hidden list,
-// those not written over since.
-func unhideGateway(hid []hiddenGateway) error {
-	if len(hid) == 0 {
-		return nil
-	}
-	mine := map[string]time.Time{}
-	for _, h := range hid {
-		mine[h.Agent+"|"+h.ID] = h.Last
-	}
-	hiddenMu.Lock()
-	defer hiddenMu.Unlock()
-	list := readHidden()
-	kept := list[:0]
-	for _, h := range list {
-		if at, ok := mine[h.Agent+"|"+h.ID]; !ok || !at.Equal(h.Last) {
-			kept = append(kept, h)
-		}
-	}
-	if len(kept) == len(list) {
-		return nil
-	}
-	return writeHidden(kept)
-}
-
-// restoreGateway moves a deleted gateway session's text back, what of it
-// hasn't expired or been cleared since, and lists the session again.
-func restoreGateway(dir string, t Trashed) error {
-	gatewayMu.Lock()
-	defer gatewayMu.Unlock()
-	var back []moved
-	for _, m := range t.Items {
-		if _, err := os.Lstat(filepath.Join(dir, "files", m.Name)); err != nil {
-			continue
-		}
-		if _, err := os.Lstat(m.From); err == nil {
-			return errors.New("the session was recorded again that day; nothing was restored")
-		}
-		back = append(back, m)
-	}
-	for i, m := range back {
-		if err := move(filepath.Join(dir, "files", m.Name), m.From); err != nil {
-			for _, b := range back[:i] {
-				move(b.From, filepath.Join(dir, "files", b.Name))
-			}
-			return err
-		}
-	}
-	hiddenMu.Lock()
-	defer hiddenMu.Unlock()
-	list := readHidden()
-	kept := list[:0]
-	for _, h := range list {
-		if h.Agent != t.Agent || h.ID != t.ID {
-			kept = append(kept, h)
-		}
-	}
-	return writeHidden(kept)
 }
 
 // gatewayTrashFiles are the trashed gateway text folders, each with the
@@ -290,5 +102,3 @@ func clearGatewayTrash(expired func(date string) bool) error {
 	}
 	return errors.Join(errs...)
 }
-
-func isGatewayKey(key string) bool { return strings.HasPrefix(key, gatewayTrash+"/") }

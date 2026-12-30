@@ -2,16 +2,14 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/fx"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/testenv"
 	"net"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/fx"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // TestMain keeps the rate off the network: a state read with no rate cached
@@ -63,9 +61,6 @@ func TestMain(m *testing.M) {
 	containerKept = func() bool { return false }
 	// nor is Claude Code downloaded for a Claude account a test adds
 	fetchClaudeCode = func() (bool, error) { return false, nil }
-	// a test's Codex effort is built from a few files: its first answer
-	// waits for it, never going without it on a loaded machine
-	effortFirstWait = time.Hour
 	testenv.Main(m)
 }
 

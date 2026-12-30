@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 func keepSecretsHome(t *testing.T) {

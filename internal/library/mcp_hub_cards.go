@@ -1,5 +1,18 @@
 package library
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // What the router tells an agent of each server behind it
 // (packinggoodsllc_07668 on Discord runs magpies that only share MCP
 // servers, and an agent given several routers knew each by its name
@@ -8,20 +21,6 @@ package library
 // in a file of their own, so a router started again describes its servers
 // before it has run any of them; they are what the servers said, not
 // magpie's words, and no model writes them.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // hubCard is what the router last learnt of one server, for the server as
 // it was then (Key: an edit or a sign-in since is another server to it).

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"log"
 	"mime/multipart"
@@ -13,8 +14,6 @@ import (
 	"os"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // An update pushed to a Remote magpie (KaCli on Discord: "本机网络质量好

@@ -6,6 +6,8 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/redirect"
 	"io"
 	"net/http"
 	"net/url"
@@ -13,9 +15,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/redirect"
 )
 
 // folder and file are where the backup lives under the address given.

@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Volcengine Ark's Coding Plan and Agent Plan (#1427, yayoinoyume) have
 // 5-hour, weekly and monthly windows, which Ark tells only to the
 // account's control plane: GetCodingPlanUsage and GetAFPUsage on
@@ -15,24 +32,6 @@ package provider
 // request with the signed headers sorted, the scope
 // date/region/ark/request, and a key derived from the bare Secret.
 // TestVolcSignMatchesSDK pins a signature that SDK made.
-
-import (
-	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 const (
 	volcOpenAPIHost   = "open.volcengineapi.com"

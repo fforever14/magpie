@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/provider"
 	"image"
 	"image/png"
 	"net/http"
@@ -14,8 +15,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // dayPlugin is pagePlugins' page asking for usage:day too.

@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 // Qoder's CLI (1.1) keeps its settings in $QODER_CONFIG_DIR/settings.json,
 // ~/.qoder by default. A provider of one's own is an entry of "providers",
 // its models picked as "<provider>/<model>":
@@ -26,17 +36,6 @@ package agent
 // Qoder CN (qoderclicn, @qodercn-ai/qoderclicn) is the same CLI for the
 // China site, its own accounts and settings in $QODERCN_CONFIG_DIR,
 // ~/.qoder-cn by default.
-
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 func qoder(home string) *Agent {
 	return qoderSite(home, qoderGlobal)
@@ -224,26 +223,6 @@ func qoderOn(at place, b qoderBuild, dir, path string) *Agent {
 	return a
 }
 
-// QoderThrough puts magpie's provider (Qoder's BYOK one) in either Qoder
-// build behind a local proxy's prefix, or back on the gateway when prefix
-// is empty (#7884). A model pick and a sync keep it, after the gateway's
-// port moves too.
-func QoderThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "qoder" && a.ID != "qoder-cn" || a.through == nil {
-		return fmt.Errorf("not Qoder")
-	}
-	return a.through(prefix)
-}
-
-// QoderURL is the baseUrl of magpie's provider in either Qoder build.
-func QoderURL(a *Agent) string {
-	if a == nil {
-		return ""
-	}
-	u, _ := edit.GetJSON(a.Path, "providers."+magpieID+".baseUrl")
-	return u
-}
-
 // qoderEffort is the effort model's preference in prefs (model.preferences)
 // asks for, from its reasoning or an older generation.reasoning.
 func qoderEffort(prefs, model string) string {
@@ -346,12 +325,6 @@ func qoderKept(path, slot string, want map[string]any) any {
 // qoderLevels are the efforts Qoder can ask for.
 var qoderLevels = []string{"low", "medium", "high", "xhigh", "max"}
 
-// qoderProvider is magpie's entry in Qoder's providers, every magpie model
-// in it, model the one it starts on.
-func qoderProvider(agent, model string) map[string]any {
-	return qoderProviderAt(agent, model, gatewayV1())
-}
-
 // qoderProviderAt is qoderProvider for a Qoder reaching the gateway's /v1
 // at v1.
 func qoderProviderAt(agent, model, v1 string) map[string]any {
@@ -427,4 +400,11 @@ func qoderPluginOnly(path string) bool {
 		}
 	}
 	return true
+}
+
+// cutMagpie is v with magpie's prefix taken off, false when it names none
+// of magpie's refs.
+func cutMagpie(v string) (string, bool) {
+	ref, ok := strings.CutPrefix(v, magpieID+"/")
+	return ref, ok && isMagpie(ref)
 }

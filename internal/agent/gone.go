@@ -1,16 +1,15 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	syncatomic "sync/atomic"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // An agent uninstalled outside magpie leaves its folder behind (~/.dsh,

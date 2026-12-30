@@ -142,7 +142,7 @@ func TestMemberNamedInOnePass(t *testing.T) {
 			for _, body := range memberBodies {
 				b := []byte(body)
 				want := memberNamedAtMade(b, id, paths)
-				if got := memberNamedAt(b, id, paths); !bytes.Equal(got, want) {
+				if got := memberNamedAt(b, id, paths); !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 					t.Errorf("memberNamedAt(%s, %q, %q) = %s, was %s", body, id, paths, got, want)
 				}
 				if !bytes.Equal(want, b) {
@@ -150,7 +150,7 @@ func TestMemberNamedInOnePass(t *testing.T) {
 				}
 				for _, line := range []string{"data: " + body + "\n", "data:" + body + "\r\n", "data:   " + body, "data: " + body + "\n\n", "event: x\n", "data: [DONE]\n", body + "\n", "data:\n", "data: \n"} {
 					l := []byte(line)
-					if got, want := memberLineAt(l, id, paths), memberLineAtMade(l, id, paths); !bytes.Equal(got, want) {
+					if got, want := memberLineAt(l, id, paths), memberLineAtMade(l, id, paths); !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 						t.Errorf("memberLineAt(%q, %q, %q) = %q, was %q", line, id, paths, got, want)
 					}
 				}
@@ -159,7 +159,7 @@ func TestMemberNamedInOnePass(t *testing.T) {
 			}
 			for _, r := range [][]byte{run, all, run[:len(run)/2], run[:len(run)-1], []byte(strings.ReplaceAll(string(run), "\n", "\r\n"))} {
 				got, want := memberLines(r, id, paths), memberLinesMade(r, id, paths)
-				if !bytes.Equal(got, want) {
+				if !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 					t.Errorf("memberLines(%q, %q) = %q, was %q", id, paths, got, want)
 				}
 				if bytes.Equal(want, r) && len(r) > 0 && &got[0] != &r[0] {

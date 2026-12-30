@@ -3,12 +3,11 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // noVendor answers no request and keeps what was asked: OpenCode tells

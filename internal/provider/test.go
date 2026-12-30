@@ -9,6 +9,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/settings"
 	"html"
 	"io"
 	"net"
@@ -20,19 +24,7 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/settings"
 )
-
-// AccountModelsForTest is p as a signed-in agent whose model list is models,
-// so a test can count how often the list is read.
-func AccountModelsForTest(p Provider, models func() []catalog.Model) Provider {
-	p.Account = &Account{Agent: p.ID, models: models, magpieList: true}
-	return p
-}
 
 // Result is what a probe of one endpoint came back with.
 type Result struct {
@@ -2265,4 +2257,9 @@ func MarkupText(b []byte) string {
 		s = string(r[:300]) + "…"
 	}
 	return s
+}
+
+func AccountModelsForTest(p Provider, models func() []catalog.Model) Provider {
+	p.Account = &Account{Agent: p.ID, models: models, magpieList: true}
+	return p
 }

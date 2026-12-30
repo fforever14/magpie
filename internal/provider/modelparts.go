@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"context"
+	"strings"
+)
+
 // A model's name split at its provider (bestforestdz on X): a gateway that
 // lists its models as "<provider>/<model>" but asks its Gemini API for one
 // at /models/<model>, with the provider in a header of its own
@@ -23,11 +28,6 @@ package provider
 //     and Factory's Gemini routes, the model goes out as it did. The
 //     headers are a key's provider's alone, as Headers are, so a signed-in
 //     account or a plugin is asked as before.
-
-import (
-	"context"
-	"strings"
-)
 
 // ModelProviderPlaceholder is what a header writes for the provider part
 // of the model's name; ModelNamePlaceholder for the rest of it.

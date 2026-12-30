@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"os"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
 // One vendor's keys, each saved as a provider of its own (yuluo_yx on X:
 // "NVIDIA #001" to "NVIDIA #600" at integrate.api.nvidia.com, "Mistral
 // #0001"… at api.mistral.ai, brought in from another app that keeps an
@@ -16,23 +32,6 @@ package provider
 // still set to a model by the old id reaches it; its name is its key's
 // name; one that was off is a key that is off; the keys follow the order
 // the providers were in.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"maps"
-	"os"
-	"reflect"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // numbered is a name with a number after it that tells copies apart:
 // "NVIDIA #595", "Mistral #0001", or "NVIDIA NIM 2" as freeName names a

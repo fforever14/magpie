@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // relayAsks is a Chat request relayed to a provider that speaks Chat itself
@@ -94,7 +93,7 @@ func TestRelayStreamErrorFrameSaysItsStatus(t *testing.T) {
 		if len(state.Routes) != 1 || state.Routes[0].Status != 504 {
 			t.Fatalf("route: %+v", state.Routes)
 		}
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if u.Status != 504 || !u.Failed() {
 				t.Fatalf("usage: %+v", u)
 			}
@@ -160,7 +159,7 @@ func TestRelayStreamErrorFrameNamesItsStatusInWords(t *testing.T) {
 		if route.Status != 503 {
 			t.Fatalf("route booked at %d, want 503", route.Status)
 		}
-		rows := usage.Load(time.Time{})
+		rows := usageLoad(time.Time{})
 		if len(rows) != 1 || rows[0].Status != 503 || !rows[0].Failed() {
 			t.Fatalf("usage %+v, want one failed row at 503", rows)
 		}
@@ -230,7 +229,7 @@ func TestRelayStreamErrorFrameReadByItsCode(t *testing.T) {
 			if c.rests && last.Rest == nil {
 				t.Fatalf("the last try, %d %q, rested nobody", last.Status, last.Fail)
 			}
-			rows := usage.Load(time.Time{})
+			rows := usageLoad(time.Time{})
 			if len(rows) != 1 || rows[0].Status != c.want {
 				t.Fatalf("usage %+v, want one row at %d", rows, c.want)
 			}

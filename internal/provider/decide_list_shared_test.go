@@ -2,13 +2,12 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // decideListHome saves OpenRouter's lists as large as a real account's

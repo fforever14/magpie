@@ -3,6 +3,10 @@ package davsync
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -10,11 +14,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // localsDAV is a server the computers of a test sync their plugins added

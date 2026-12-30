@@ -117,6 +117,9 @@ func proxied() http.RoundTripper {
 type updateProxy struct{ http.RoundTripper }
 
 func (u updateProxy) RoundTrip(req *http.Request) (*http.Response, error) {
+	if OfficialOff() && official(req.URL.String()) {
+		return nil, ErrOfficialOff
+	}
 	if c := strings.TrimSpace(settings.Shared().UpdateProxy); c != "" && netproxy.Choice(req.Context()) == "" {
 		req = req.WithContext(netproxy.With(req.Context(), c))
 	}

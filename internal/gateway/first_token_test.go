@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // slowStart streams the role chunk at once and its text only after wait,
@@ -70,7 +69,7 @@ func TestGroupFirstTokenFailsOver(t *testing.T) {
 	if len(r.Tries) != 2 || r.Tries[0].Fail != failSlow || r.Tries[0].Rest != nil || r.Tries[1].Status != 200 {
 		t.Fatalf("tries: %+v", r.Tries)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 {
 		t.Fatal("no record")
 	}

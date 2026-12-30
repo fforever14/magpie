@@ -3,11 +3,10 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The editor calls a plugin provider's accounts Keys only when the plugin

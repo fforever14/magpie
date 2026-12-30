@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	rand "math/rand/v2"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Each key's own model list, for a provider of several keys (fetchPerKey).
 //
 // The keys were asked one after another: at 1.4 seconds a key, 50 of them
@@ -7,19 +19,6 @@ package provider
 // asked, on no fetch, and it said the list was fetched all the same
 // (haha2009, #9997: 487 keys at NVIDIA). Now a few are asked at once, the
 // ones not read yet before the others, and how many weren't read is told.
-
-import (
-	"cmp"
-	"context"
-	"errors"
-	"math/rand/v2"
-	"slices"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // KeysRead is how a fetch of a provider's list went key by key: how many
 // keys were to be asked, how many of their lists weren't read, and why

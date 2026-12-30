@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/maskrec"
+	"github.com/yetone/magpie/internal/redact"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/maskrec"
-	"github.com/yetone/magpie/internal/redact"
 )
 
 // fakeMaskAlerts is maskAlerts on a clock the test moves, its flush run

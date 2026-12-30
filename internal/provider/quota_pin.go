@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // A quota card's Pin is the account or key it is of, as GET
 // /v1/magpie/accounts lists it (pin, "<provider>/<id>") and

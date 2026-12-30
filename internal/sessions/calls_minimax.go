@@ -6,12 +6,11 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // MiniMax Code's calls (#1605, LukeZ1988: MiniMax Code was missing from

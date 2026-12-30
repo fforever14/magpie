@@ -3,10 +3,9 @@ package provider
 import (
 	"bytes"
 	"context"
+	"github.com/yetone/magpie/internal/shelf"
 	"io"
 	"net/http"
-
-	"github.com/yetone/magpie/internal/shelf"
 )
 
 type sentBodyKey struct{}

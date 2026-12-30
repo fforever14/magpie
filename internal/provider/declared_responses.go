@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A relay's one OpenAI URL (https://relay.example/v1) is where both of

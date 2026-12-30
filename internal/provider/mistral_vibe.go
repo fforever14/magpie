@@ -4,11 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"github.com/tidwall/gjson"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/tidwall/gjson"
 )
 
 // A Vibe key's request is billed to the organization's vibe_budget only
@@ -174,8 +173,6 @@ func insertAfter(body []byte, i int, member string) []byte {
 	return append(out, body[i+1:]...)
 }
 
-// MistralKeyKindForTest has whoami's answer for key known as kind ("chat",
-// "api"), and forgets it when restore is called.
 func MistralKeyKindForTest(key, kind string) (restore func()) {
 	h := sha256.Sum256([]byte(key))
 	mistralKeyKinds.Store(h, kind)

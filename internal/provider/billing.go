@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"strings"
 )
 
 // How a provider bills (EV_John_Liu on X: mark pay as you go apart from a

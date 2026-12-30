@@ -2,10 +2,9 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A provider whose id becomes another — renamed (Rename), or a copy folded

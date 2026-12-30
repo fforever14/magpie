@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 func TestQuickRelistAfterKeptOrFellBackList(t *testing.T) {

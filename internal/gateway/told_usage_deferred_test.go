@@ -217,7 +217,7 @@ func assertLedgerMatches(t *testing.T, label string, r usage.Record, want deferr
 
 func lastModelUsage(t *testing.T) usage.Record {
 	t.Helper()
-	rows := usage.Load(time.Time{})
+	rows := usageLoad(time.Time{})
 	for i := len(rows) - 1; i >= 0; i-- {
 		if rows[i].Source != usage.SourceSearch {
 			return rows[i]

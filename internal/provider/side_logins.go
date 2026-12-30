@@ -1,12 +1,5 @@
 package provider
 
-// Accounts magpie signs in beside an agent's own. Grok's CLI and Copilot's
-// editors and CLI each keep one account, which magpie only ever reads; a
-// further account is signed in by magpie and kept by magpie alone (a home
-// of its own for Grok, a token for Copilot). logins.json lists them, and
-// the agent's own account too, with nothing of its secrets, so it can go
-// behind another or be turned off like the rest.
-
 import (
 	"crypto/sha256"
 	"encoding/hex"
@@ -15,6 +8,13 @@ import (
 	"strings"
 	"time"
 )
+
+// Accounts magpie signs in beside an agent's own. Grok's CLI and Copilot's
+// editors and CLI each keep one account, which magpie only ever reads; a
+// further account is signed in by magpie and kept by magpie alone (a home
+// of its own for Grok, a token for Copilot). logins.json lists them, and
+// the agent's own account too, with nothing of its secrets, so it can go
+// behind another or be turned off like the rest.
 
 // sideLogin is one of those accounts, with what magpie saved of it.
 type sideLogin struct {

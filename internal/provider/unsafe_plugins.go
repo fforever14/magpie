@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"log"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // RaiseUnsafe updates each plugin whose installed version has a hole

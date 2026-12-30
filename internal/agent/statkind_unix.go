@@ -2,7 +2,9 @@
 
 package agent
 
-import "syscall"
+import (
+	"syscall"
+)
 
 // statKind is what is at p, following links, as os.Stat's IsDir would say,
 // without the os.FileInfo os.Stat makes on the heap: detection asks it of

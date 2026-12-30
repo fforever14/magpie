@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // agy signed in outside magpie (qq101251 on GitHub, #8429): agy's

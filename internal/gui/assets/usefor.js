@@ -10,7 +10,7 @@
 // core.
 
 const GOALS = [
-  { id: "own", title: "Your data is yours, not tied to an agent", say: "Memory, conversations, MCP and Skills, for every agent" },
+  { id: "own", title: "Your data is yours, not tied to an agent", say: "Memory, MCP servers and Skills, for every agent" },
   { id: "sub", title: "Use the subscriptions you already pay for", say: "Claude, ChatGPT and Copilot plans, for any agent" },
   { id: "pool", title: "Use several accounts together", say: "When one runs out, the next takes over" },
   { id: "route", title: "Give each task the right model", say: "Hard work to a strong model, easy work to a cheap one, another when one fails" },
@@ -54,7 +54,7 @@ async function inUse() {
   if (!s.builtins) s = await api("settings").catch(() => ({}));
   const b = (id) => (s.builtins || []).find((f) => f.id === id && f.on && f.inUse > 0);
   const use = (f) => f && t(f.use, { n: f.inUse });
-  why.own = use(b("library")) || use(b("sessions"));
+  why.own = use(b("library"));
   why.route = use(b("groups")) || use(b("routing"));
   why.mask = use(b("redact"));
   why.share = use(b("gateway"));
@@ -346,7 +346,7 @@ window.useForRowDraw = function () {
 // the steps the picks add after the first two; each opens where it is done
 const STEPS = {
   pool: ["Add another account", "When one runs out, the next takes over", "providers"],
-  own: ["Bring in what you already have", "Memory, instructions, MCP and Skills from your agents", "library"],
+  own: ["Bring in what you already have", "Memory, MCP servers and Skills from your agents", "library"],
   mask: ["Turn masking on", "Keys and passwords are swapped for stand-ins before a request leaves, and put back in the reply", "masking"],
 };
 // step 1's words: a subscription first when that is what the user came for

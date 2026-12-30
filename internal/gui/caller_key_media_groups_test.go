@@ -3,6 +3,11 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/access"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,12 +15,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/access"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // ati121 on GitHub (#10926, 7up6666 on X): a manual routing group,

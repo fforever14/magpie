@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // A routing group another magpie removed leaves this magpie's list for

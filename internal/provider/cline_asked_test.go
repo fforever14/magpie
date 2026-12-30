@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"testing"
 )
 
 // ClinePassAsked says what a ClinePass request asked the Cline API for

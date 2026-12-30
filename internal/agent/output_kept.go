@@ -2,12 +2,11 @@ package agent
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A reply limit typed by hand into an agent's file stays (sayagoodbyeplz

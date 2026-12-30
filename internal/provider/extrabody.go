@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
 // A provider's extraBody (Luc-xz, #1604): JSON fields the user adds to the
 // body of every request magpie sends the provider — a relay that turns a
 // Responses request away without a prompt_cache_key, say — as Headers adds
@@ -40,16 +50,6 @@ package provider
 // fields codexBody decides for the backend to answer at all — not stored,
 // a tool_choice (the client's, else auto), its reasoning carried — can't
 // be set either (codexOwned).
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"fmt"
-	"maps"
-	"slices"
-	"strings"
-)
 
 // ExtraBody is a provider's extra body fields, each value as the user
 // wrote it, a name that begins with "!" forced.

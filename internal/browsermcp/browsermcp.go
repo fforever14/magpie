@@ -91,15 +91,6 @@ func RunMemory(args []string) error {
 	return serveMemory(os.Stdin, os.Stdout, gatewayBase(), wd)
 }
 
-// RunSessions serves the sessions MCP server on stdin and stdout until
-// stdin ends.
-func RunSessions(args []string) error {
-	if len(args) > 0 {
-		return fmt.Errorf("magpie mcp sessions takes no arguments")
-	}
-	return serveSessions(os.Stdin, os.Stdout, gatewayBase())
-}
-
 // RunSettings serves the settings MCP server on stdin and stdout until
 // stdin ends.
 func RunSettings(args []string) error {
@@ -265,12 +256,6 @@ func wslFilePath(value string, toLocal func(string) string) string {
 		return local
 	}
 	return value
-}
-
-// serveSessions passes each line to the gateway's sessions server. A
-// search while the index is first made reads for a few seconds.
-func serveSessions(in io.Reader, out io.Writer, base string) error {
-	return relay(in, &bridge{base: base, path: gateway.SessionsMCPPath, title: "Magpie Sessions", client: &http.Client{Timeout: time.Minute}, out: out})
 }
 
 func gatewayBase() string {

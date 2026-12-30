@@ -1,8 +1,13 @@
 package library
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/skillscan"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -11,10 +16,6 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // The MCP server check (狮子座 on Discord: servers published on GitHub
@@ -522,4 +523,52 @@ func ScanMarketServer(id string, values map[string]string) (*skillscan.Report, e
 		return nil, err
 	}
 	return scanServer(&s), nil
+}
+
+// SummaryOf is what a row shows of a report.
+func SummaryOf(r *skillscan.Report) ScanSummary {
+	w := r.Warns()
+	return ScanSummary{Warns: w, Notes: len(r.Findings) - w, Kinds: r.Kinds()}
+}
+
+// scanPackageFolder checks an OpenCode plugin's package in root, or the
+// one file a plugin is (./alias.middleware.js).
+func scanPackageFolder(root string) *skillscan.Report {
+	r := newRead(skillscan.NewPlugin())
+	r.code = true
+	if fi, err := os.Stat(root); err == nil && fi.Mode().IsRegular() {
+		r.file(root, filepath.Base(root))
+	} else {
+		r.folder(root, "")
+	}
+	return r.report()
+}
+
+// ScanPackage is the check of the OpenCode plugin's package in dir (the
+// folder it was installed to, or the user's own folder or file). Of a
+// plugin that is one file, that file is read, and not what it imports from
+// beside it: the folder it is in may be the user's Downloads.
+func ScanPackage(dir string) (*skillscan.Report, error) {
+	root := realDir(dir)
+	if fi, err := os.Stat(root); err != nil || !fi.IsDir() && !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("no plugin package at %s", dir)
+	}
+	return memoScan("package\x00"+root, root, scanPackageFolder), nil
+}
+
+// HoldPackage has the add of a plugin package hold about the folder bun
+// fetched it to, the plugin check read over it with its install scripts
+// off and before anything loads it: held back (taken out again) when the
+// check warns of more than the seen the user installed past. Its report
+// goes in *held.
+func HoldPackage(ctx context.Context, seen int, held **skillscan.Report) context.Context {
+	return plugin.WithHold(ctx, func(target string) error {
+		rep, err := ScanPackage(target)
+		if err != nil || rep.Warns() <= seen {
+			// a package that can't be read is the add's to refuse
+			return nil
+		}
+		*held = rep
+		return fmt.Errorf("the plugin check found %d warnings", rep.Warns())
+	})
 }

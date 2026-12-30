@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"regexp"
 	"runtime/debug"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // onSmallStack says whether the test goes on here: false in the process it

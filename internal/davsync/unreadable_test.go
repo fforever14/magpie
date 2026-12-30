@@ -4,15 +4,14 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"net/http/httptest"
-	"os"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/lastgood"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"testing"
 )
 
 // A providers.json that can't be read is never pushed as no providers: a

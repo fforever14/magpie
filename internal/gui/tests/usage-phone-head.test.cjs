@@ -150,13 +150,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const seven = await page.locator("#period .opt").nth(2).textContent();
         await page.waitForFunction((s) => document.querySelector("#usageRangeMenu").textContent.trim() === s.trim(), seven);
 
-        // Sessions has its own range: the menu follows the tab
+        // Context has its own range: the menu follows the tab
         await page.locator("#usageTab .opt").nth(2).click();
-        await page.waitForFunction(() => !document.querySelector("#sessRange").hidden);
-        const sess = await page.evaluate(() => document.querySelector("#sessRange .opt.on")?.textContent.trim());
-        await page.waitForFunction((s) => document.querySelector("#usageRangeMenu").textContent.trim() === s, sess);
+        await page.waitForFunction(() => !document.querySelector("#ctxRange").hidden && document.querySelector("#ctxRange .opt.on"));
+        const ctx = await page.evaluate(() => document.querySelector("#ctxRange .opt.on").textContent.trim());
+        await page.waitForFunction((s) => document.querySelector("#usageRangeMenu").textContent.trim() === s, ctx);
         await page.locator("#usageRangeMenu").click();
-        assert.equal(await page.locator(".proto-menu .pm-item").count(), await page.locator("#sessRange .opt").count(), "Sessions' ranges are the menu's");
+        assert.equal(await page.locator(".proto-menu .pm-item").count(), await page.locator("#ctxRange .opt").count(), "Context's ranges are the menu's");
         await page.keyboard.press("Escape");
         assert.deepEqual(errors, []);
         await context.close();

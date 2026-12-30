@@ -26,7 +26,6 @@ const listings = [
   { package: WB, name: "WorkBuddy", providers: ["workbuddy"], community: true, summary: { en: "WorkBuddy.", zh: "WorkBuddy 插件。" } },
   { package: Z, name: "ZCode", providers: ["zcode"], community: true, summary: { en: "ZCode.", zh: "ZCode 插件。" } },
 ];
-const counts = { [WB]: { users: 100000, likes: 192 }, [Z]: { users: 55000, likes: 29 } };
 const state = { bun: true, bunVersion: "1.3.0", plugins: [] };
 const PIC = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#3a6bc9"/><circle cx="32" cy="32" r="22" fill="#e879b9"/></svg>`;
 
@@ -53,8 +52,7 @@ function serve({ theme, wall, contrast }) {
     if (url.pathname === "/api/plugins") return json(state);
     if (url.pathname === "/api/plugins/listings") return json({ listings });
     if (url.pathname === "/api/plugins/market") return json({ listings, state });
-    if (url.pathname === "/api/plugins/counts") return json({ plugins: counts, liked: [] });
-    if (url.pathname === "/api/plugins/npm") return json({ npm: {} });
+    if (url.pathname === "/api/plugins/npm") return json({ npm: { [WB]: { version: "0.2.0", weekly: 100 }, [Z]: { version: "0.1.87", weekly: 50 } } });
     if (url.pathname === "/api/plugins/github") return json({ repos: [], topic: "magpie-plugin" });
     if (url.pathname === "/api/plugins/search") return json({ hits: [] });
     if (url.pathname.startsWith("/api/")) return json({});

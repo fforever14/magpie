@@ -4,20 +4,18 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"slices"
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/groupshare"
 	"github.com/yetone/magpie/internal/lazy"
 	"github.com/yetone/magpie/internal/middleware"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
 )
 
 // groupsJSON is what the Routing view manages: the routing groups, the
@@ -75,13 +73,6 @@ type groupsJSON struct {
 	// Imported: import's answer, the group added and what of the text
 	// this magpie has none of (provider.ImportGroup)
 	Imported *provider.Imported `json:"imported,omitempty"`
-	// Published: publish's answer, the group's link on usemagpie.ai
-	// (groupshare.Publish)
-	Published *groupshare.Mine `json:"published,omitempty"`
-	// Links: the groups the user shared on usemagpie.ai, by id here; From:
-	// those imported from one there, the shared group's id and version
-	Links map[string]linkJSON        `json:"links"`
-	From  map[string]groupshare.From `json:"from"`
 	// Accounts: by provider id, the accounts and keys a group may be held
 	// to (Group.Accounts), as a gateway key's list has them (#905): each
 	// provider with more than one, or one a group names already
@@ -140,12 +131,6 @@ type skippableJSON struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	Icon string `json:"icon,omitempty"` // the provider's logo, for its row and chip
-}
-
-// linkJSON is a shared group, and what its share sheet opens with.
-type linkJSON struct {
-	groupshare.Mine
-	Opens groupshare.Meta `json:"opens"`
 }
 
 type groupJSON struct {
@@ -547,8 +532,6 @@ func groupsState() groupsJSON {
 		Clock: clockJSON{Zone: provider.LocalZone(), Offset: offset}}
 	out.JSRoutings = middleware.Routings()
 	out.Names = provider.NamesListed("")
-	out.Links, out.From = map[string]linkJSON{}, groupshare.Sources()
-	links := groupshare.Shared()
 	def := settings.Load()
 	out.Defaults = groupDefaultsJSON{Sink: def.GroupSink, FirstToken: def.GroupFirstToken, Patience: def.GroupPatience, Redact: def.RedactNewGroups}
 	for i := range out.Templates {
@@ -853,9 +836,6 @@ func groupsState() groupsJSON {
 			i := slices.IndexFunc(gj.Info, func(m memberJSON) bool { return m.ID == gj.Picked })
 			gj.Ready = i >= 0 && gj.Info[i].Ready
 		}
-		if m, ok := links[g.ID]; ok {
-			out.Links[g.ID] = linkJSON{m, m.Opens(g)}
-		}
 		out.Groups = append(out.Groups, gj)
 	}
 	out.Skip = provider.AutoGroupSkip()
@@ -914,10 +894,7 @@ func groupRoutes(mux *http.ServeMux) {
 			// save: the group was pinned (Group.First) after the order it
 			// is saved with was made, in its open editor
 			PinnedSince bool `json:"pinnedSince"`
-			// save: the version of its share the group was at as its
-			// editor opened (groupshare.Behind)
-			SharedAt int  `json:"sharedAt"`
-			On       bool `json:"on"` // found: magpie finds groups on its own; ofone: of one provider too; pin: held at the top
+			On          bool `json:"on"` // found: magpie finds groups on its own; ofone: of one provider too; pin: held at the top
 			// skip: the providers kept out of found groups
 			// (provider.SetAutoGroupSkip)
 			Skip []string `json:"skip"`
@@ -934,9 +911,11 @@ func groupRoutes(mux *http.ServeMux) {
 			// Replace: the text's id, when it is a group of the user's,
 			// replaces that group (provider.ImportGroupOver)
 			Replace bool `json:"replace"`
-			// sharing on usemagpie.ai (groups_share.go), and Version, which
-			// restore reads too: a field of that name here would leave the
-			// sharing actions' own at 0
+			// restore: the version of the group's history it goes back to
+			// (provider.RestoreGroup); importing over it (groups_share.go)
+			// says so in Into, never here
+			Version int `json:"version"`
+			// importing as pasted text (groups_share.go)
 			groupShareBody
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -944,7 +923,7 @@ func groupRoutes(mux *http.ServeMux) {
 			return
 		}
 		in := body.Group
-		if groupShareAction(rw, r, r.PathValue("action"), in.ID, body.Text, body.Replace, body.On, body.groupShareBody) {
+		if groupShareAction(rw, r, r.PathValue("action"), body.Text, body.Replace, body.groupShareBody) {
 			return
 		}
 		if r.PathValue("action") == "history" {
@@ -1046,9 +1025,6 @@ func groupRoutes(mux *http.ServeMux) {
 		default:
 			http.NotFound(rw, r)
 			return
-		}
-		if err == nil && r.PathValue("action") == "save" {
-			err = groupshare.Behind(strings.ToLower(strings.TrimSpace(body.Group.ID)), body.SharedAt)
 		}
 		if err != nil {
 			fail(rw, err)

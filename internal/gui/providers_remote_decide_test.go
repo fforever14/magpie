@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
+	"testing"
 )
 
 // The editor receives an authoritative list, even empty, so a Jev Router

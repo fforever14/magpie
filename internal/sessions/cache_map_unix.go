@@ -3,9 +3,8 @@
 package sessions
 
 import (
-	"os"
-
 	"golang.org/x/sys/unix"
+	"os"
 )
 
 // readCacheFile is the kept parses' file, mapped read-only rather than

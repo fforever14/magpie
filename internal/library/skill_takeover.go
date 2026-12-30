@@ -1,5 +1,11 @@
 package library
 
+import (
+	"errors"
+	"fmt"
+	"slices"
+)
+
 // Skills that turn up in the agents after the user brought theirs into
 // the library (qingnianxiaozhe on X): installed with `npx skills`, a
 // company's own CLI, or made by an agent's skill-creator in
@@ -10,12 +16,6 @@ package library
 // without that click. There is no setting that takes them over by
 // itself: a folder skill-creator or the skills CLI is still writing, or
 // that the CLI's lock still names, would be moved out from under it.
-
-import (
-	"errors"
-	"fmt"
-	"slices"
-)
 
 // newFound are the skills found in the agents (FoundSkills) that the
 // page offers to take over: once the library has skills of its own, each
@@ -171,16 +171,4 @@ func SetFoundSkip(agents []string) error {
 	}
 	l.FoundSkip = slices.Compact(slices.Sorted(slices.Values(agents)))
 	return l.save()
-}
-
-// NewFoundSkills are the skills the page offers to take over (newFound),
-// for magpie library skill take-over --new.
-func NewFoundSkills() ([]string, error) {
-	mu.Lock()
-	defer mu.Unlock()
-	l, err := load()
-	if err != nil {
-		return nil, err
-	}
-	return l.newFound(foundSkills(l)), nil
 }

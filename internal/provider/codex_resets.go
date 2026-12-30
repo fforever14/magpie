@@ -1,11 +1,5 @@
 package provider
 
-// Codex rate-limit resets: credits a ChatGPT account is granted that each
-// start its current usage windows again at once. The usage reading says
-// how many the account holds; the credits' own endpoint says when they run
-// out, and spends one. They are shown on the account's card so they aren't
-// forgotten, and spent only when the user says so.
-
 import (
 	"bytes"
 	"context"
@@ -20,6 +14,12 @@ import (
 	"strings"
 	"time"
 )
+
+// Codex rate-limit resets: credits a ChatGPT account is granted that each
+// start its current usage windows again at once. The usage reading says
+// how many the account holds; the credits' own endpoint says when they run
+// out, and spends one. They are shown on the account's card so they aren't
+// forgotten, and spent only when the user says so.
 
 // ResetCredits is how many rate-limit resets an account holds and the
 // soonest one of them runs out; Until is nil when none does, or when that
@@ -269,16 +269,6 @@ func (o ResetOutcome) Text() string {
 	return o.Code
 }
 
-// UseCodexReset spends one of the rate-limit resets of the Codex account
-// user (the one Codex is signed in to when ""), starting its current
-// usage windows again: the one that runs out first, so none that would
-// last longer goes before it. It can't be undone: callers ask first. The
-// account's usage is read afresh after, and the use is kept as one made by
-// hand (ResetsUsed).
-func UseCodexReset(ctx context.Context, user string) (ResetOutcome, error) {
-	return useCodexReset(ctx, user, ResetUsedByHand)
-}
-
 // UseCodexResetCard is UseCodexReset spending the reset credit the user
 // chose, of those ResetCredits.Each lists (01huadalang on Discord: one
 // that lasts longer, kept for later, may be the one they want gone
@@ -307,11 +297,6 @@ func SpendCodexReset(ctx context.Context, user, credit string) (ResetOutcome, er
 	AwaitAllowance(wait, "codex", who)
 	done()
 	return out, nil
-}
-
-// useCodexReset is UseCodexReset, the use kept as made for why.
-func useCodexReset(ctx context.Context, user, why string) (ResetOutcome, error) {
-	return spendCodexReset(ctx, user, "", why)
 }
 
 // spendCodexReset spends user's reset credit, the one that runs out first
@@ -478,4 +463,12 @@ func newRedeemID() string {
 	b[6] = b[6]&0x0f | 0x40
 	b[8] = b[8]&0x3f | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
+}
+
+func UseCodexReset(ctx context.Context, user string) (ResetOutcome, error) {
+	return useCodexReset(ctx, user, ResetUsedByHand)
+}
+
+func useCodexReset(ctx context.Context, user, why string) (ResetOutcome, error) {
+	return spendCodexReset(ctx, user, "", why)
 }

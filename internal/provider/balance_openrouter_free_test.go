@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"crypto/tls"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // OpenRouter's free models are held to so many requests a UTC day, 50

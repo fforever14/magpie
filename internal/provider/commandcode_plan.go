@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Command Code's plan ("commandcode-plan")
 // is a retired built-in subscription, served by its plugin alone,
 // @magpie-community/opencode-commandcode-auth (provider.BuiltinRetired).
@@ -19,16 +29,6 @@ package provider
 //
 // Its id is commandcode-plan: "commandcode" is the keyed preset's, which a
 // provider added with a key from Studio may already have.
-
-import (
-	"context"
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-)
 
 // CommandCodePlanID is the subscription's id, and its sign-in's.
 const CommandCodePlanID = "commandcode-plan"

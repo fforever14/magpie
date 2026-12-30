@@ -173,11 +173,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await note(page, cardOf("github:someone/seatly").locator(".badge.risk"), touch), await page.evaluate((s) => t(s), GENERIC));
         assert.equal(await cardOf(PLAIN).locator(".badge.risk").count(), 0, "a plugin that declares nothing is marked");
 
-        // the week's ranks say it too
-        const ranked = page.locator(`#view-plugins .pm-recs .pm-rrow[data-pkg="${TELE}"] .badge.risk`).first();
+        // the week's rank says it too
+        const ranked = page.locator(`#view-plugins .pm-recs .pm-rrow[data-pkg="${GEMINI}"] .badge.risk`).first();
         await ranked.waitFor();
         assert.ok(await whole(ranked), "the rank's mark is cut");
-        assert.equal(await note(page, ranked, touch, tag + "-week"), tele);
+        assert.equal(await note(page, ranked, touch, tag + "-week"), GEMINI_NOTE);
 
         // its page, beside its name, before Install
         const card = cardOf(TELE);

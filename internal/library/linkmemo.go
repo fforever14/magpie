@@ -1,5 +1,14 @@
 package library
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/agent"
+	"io/fs"
+	"os"
+	"sync"
+	"sync/atomic"
+)
+
 // Reading the Library page follows the links on the way to a few hundred
 // paths: each agent's instructions, MCP file and skills folder, each skill
 // and where it came from, CC Switch's folder, the shared skills folder,
@@ -11,16 +20,6 @@ package library
 // what each part was found to be is kept for the rest of that read, so
 // each folder is looked at once. Nothing is kept past the read: the next
 // visit looks again, so a link made or changed on disk in between shows.
-
-import (
-	"errors"
-	"io/fs"
-	"os"
-	"sync"
-	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/agent"
-)
 
 // part is what one entry on the way to a path is: there or not, and
 // where it points when it is a link (a symlink, or on Windows a junction).

@@ -3,11 +3,10 @@ package agent
 import (
 	"encoding/json"
 	"errors"
-	"maps"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
+	"maps"
+	"strings"
 )
 
 // OpenCode 2 reads OpenCode 1's config and turns it into its own words as
@@ -400,4 +399,31 @@ func openCodeFromV1(raw []byte) (orderedJSON, bool) {
 		out = append(out, jsonPair{"models", ms})
 	}
 	return out, true
+}
+
+// openCodeListOf is the client whose models an OpenCode that OpenChamber
+// serves lists, "openchamber" or "opencode".
+func openCodeListOf(client string) string {
+	if !openChamberOnMagpie() {
+		return "opencode"
+	}
+	if client == "openchamber" || !openCodeOnMagpie() {
+		return "openchamber"
+	}
+	return "opencode"
+}
+
+// openChamberOnMagpie says OpenChamber's own provider is on magpie: its
+// config file names one of magpie's models. False when there is no
+// OpenChamber here.
+func openChamberOnMagpie() bool { return false }
+
+// openCodeOnMagpie says this machine's OpenCode config sends one of
+// magpie's models itself: its model, or its small model in either
+// OpenCode's words.
+func openCodeOnMagpie() bool {
+	home, cfg := homes()
+	path := opencode(home, cfg).Path
+	m, _ := edit.GetJSON(path, "model")
+	return usesMagpie(m, ocFile{path: path}.small(), ocFile{path: path, two: true}.small())
 }

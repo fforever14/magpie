@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The web pages that may call the gateway (#1051) are saved as origins,

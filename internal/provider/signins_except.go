@@ -2,11 +2,10 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // Subscriptions whose sign-ins a sync leaves out on one computer

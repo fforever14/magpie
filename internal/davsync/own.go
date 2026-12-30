@@ -2,15 +2,14 @@ package davsync
 
 import (
 	"context"
-	"maps"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/profile"
 	"github.com/yetone/magpie/internal/provider"
+	"maps"
+	"slices"
+	"strings"
 )
 
 // An agent's field that sync wrote over a value picked on this computer,

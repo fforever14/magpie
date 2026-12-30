@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // setResetLead saves the user's lead, in minutes, in a sandbox HOME.

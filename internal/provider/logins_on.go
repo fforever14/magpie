@@ -1,23 +1,22 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filelock"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Several subscriptions in use at once. The agent is signed in to one
 // account; any other saved account that's on stands behind it, and the
 // gateway sends a request there when the first is out of quota or rate
 // limited. Such an account is never put into the agent's own store: its
 // tokens stay in logins.json, refreshed there, so each refresh token still
 // has exactly one holder.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-)
 
 // savedTokenMu keeps two requests from refreshing one saved account at
 // once: the second would spend a refresh token the first just rotated. It

@@ -3,11 +3,10 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"testing"
 )
 
 func infoSetsHome(t *testing.T) {

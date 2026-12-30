@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"testing"
 )
 
 func ids(es []Entry) []string {

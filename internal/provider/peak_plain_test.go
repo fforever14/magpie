@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/filememo"
+	"testing"
 )
 
 // The Providers page asks PeakOf of every model of every list: a model no

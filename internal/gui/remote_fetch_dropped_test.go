@@ -3,6 +3,7 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // CryptoSarom on X: a remote magpie's editor, open while the other

@@ -53,7 +53,7 @@ func TestDshMarksSessionAndCompaction(t *testing.T) {
 		t.Helper()
 		for range 200 {
 			var rs []usage.Record
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == "fake" {
 					rs = append(rs, r)
 				}
@@ -154,7 +154,7 @@ func TestDshMarksOnEveryRoute(t *testing.T) {
 		t.Helper()
 		for range 200 {
 			var rs []usage.Record
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == id {
 					rs = append(rs, r)
 				}

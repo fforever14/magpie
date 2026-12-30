@@ -3,6 +3,7 @@ package provider
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -12,8 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // foobra12 on Discord: "magpie会自动使用codex重置卡吗 我发现刚才好像不小心

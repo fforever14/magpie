@@ -2,12 +2,11 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // withtee on X: with WorkBuddy's "Free models only" saved on, the editor's

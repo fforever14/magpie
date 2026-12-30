@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+)
+
 // A model's reasoning picked per turn (GoldenLoaf12h on X): the decision
 // model the user had rate how hard each turn is for one model, in its
 // Model settings, kept in settings' ModelEffortDeciders by "<provider
@@ -9,13 +15,6 @@ package provider
 // begins, where the agent asked for reasoning, and the turn's requests
 // ask the model for the level it picked. The model is never changed. A
 // request that names a routing group goes by the group's own effort.
-
-import (
-	"fmt"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // ModelEffortBy is the decision model ("provider/model") or routing group
 // ("group/<id>") that picks provider pid's model's reasoning for each
@@ -40,14 +39,6 @@ func EffortGroup(p Provider, model, by string) (Group, []Member) {
 	ref := p.ID + "/" + model
 	g := Group{ID: effortGroupPrefix + ref, Name: ref, Members: []string{ref}, Effort: EffortAuto, Classifier: by}
 	return g, []Member{{ID: ref, Path: []string{ref}, Provider: p, Model: model}}
-}
-
-// SetModelEffortBy has by pick provider/model's reasoning for each turn: a
-// decision model ("provider/model") or a routing group ("group/<id>"),
-// as a routing group's classifier is named; "" leaves it to the agent.
-func SetModelEffortBy(ref, by string) error {
-	_, err := setModelEffortBy(ref, by)
-	return err
 }
 
 // mapEffortDeciders names each model's decision model by what to gives
@@ -92,4 +83,9 @@ func setModelEffortBy(ref, by string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func SetModelEffortBy(ref, by string) error {
+	_, err := setModelEffortBy(ref, by)
+	return err
 }

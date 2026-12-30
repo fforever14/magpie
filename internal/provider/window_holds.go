@@ -1,15 +1,15 @@
 package provider
 
+import (
+	"strings"
+	"time"
+)
+
 // What a whole subscription window holds, as the Usage page's account
 // cards say beside its share used: what magpie routed through the account
 // since the window began, over the share the vendor says is used. Package
 // usage reckons it (WithWindowHolds), from its log; here are the figures and
 // the window's bounds.
-
-import (
-	"strings"
-	"time"
-)
 
 // WindowHolds is a window's whole allowance reckoned from magpie's own
 // calls: Tokens of input and output (cache traffic aside, as the Usage

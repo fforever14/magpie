@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A Gemini model at a relay of the user's with Anthropic's and Gemini's URLs
 // (TJHHHH's Tokenflow on Discord: omp asked gemini-4 on Messages, and each

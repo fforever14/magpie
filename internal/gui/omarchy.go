@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/omarchy"
 	"log"
 	"net/http"
 	"os"
-
-	"github.com/yetone/magpie/internal/omarchy"
 )
 
 // onOmarchy is whether magpie runs on Omarchy, asked once: its windows then

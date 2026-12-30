@@ -2,6 +2,8 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"io/fs"
 	"net/http"
@@ -11,9 +13,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // #1545 (thedavidweng): Detect APIs and Each picked model ask with the

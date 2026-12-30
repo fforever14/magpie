@@ -3,9 +3,8 @@ package gui
 import (
 	"errors"
 	"fmt"
-	"testing"
-
 	"github.com/yetone/magpie/internal/library"
+	"testing"
 )
 
 // A market search one source of which didn't answer tells the page which

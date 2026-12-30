@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A routing group is asked on Responses when one member is best there and

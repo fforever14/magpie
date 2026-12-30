@@ -2,13 +2,12 @@ package usage
 
 import (
 	"crypto/sha256"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // SourceProbe is Record.Source for a request magpie sent a provider on its

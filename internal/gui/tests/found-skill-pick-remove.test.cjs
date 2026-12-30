@@ -163,6 +163,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const shown = async () => (await v.locator(".lib-found .who > .name").allTextContents()).sort();
         await row("stuck").waitFor();
         const select = v.locator(".lib-foundhead .lib-foundselect");
+        await select.waitFor();
         const bar = v.locator(".lib-foundbar"), rm = bar.locator(".lib-pickrm");
         const sheet = page.locator("#modal .lib-editor");
         const lines = () => sheet.locator(".lib-confirm").allTextContents();

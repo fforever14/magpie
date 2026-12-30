@@ -2,11 +2,10 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // checkinAtSet saves at as the check-in's time of day.

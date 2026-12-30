@@ -2,7 +2,9 @@
 
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // GTK makes the program name the window's Wayland app_id and X11 WM_CLASS.
 // Left unset, both were the executable's name (magpie-linux-amd64 run as

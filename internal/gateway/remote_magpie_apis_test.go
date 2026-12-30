@@ -15,7 +15,6 @@ import (
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Discover decision models through a real gateway, including names that
@@ -131,7 +130,7 @@ func TestRemoteMagpieSystemOne(t *testing.T) {
 		}
 	}
 	var recorded int
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Provider == "judge" {
 			recorded++
 			if r.Agent != "pi" || r.Via != hostName() {
@@ -228,7 +227,7 @@ func TestRemoteMagpieRetrieval(t *testing.T) {
 		}
 	}
 	var recorded int
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Provider == "lib" {
 			recorded++
 			if r.Agent != "pi" || r.Via != hostName() {

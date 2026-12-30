@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Google's native Decisions API names no model in its answer. Magpie still
@@ -29,7 +28,7 @@ func TestGoogleSystemOneNamesTheModel(t *testing.T) {
 	if answer.Model != provider.GoogleDecision {
 		t.Fatalf("model %q, want %q: %s", answer.Model, provider.GoogleDecision, out)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 1 || recs[0].Served != provider.GoogleDecision {
 		t.Fatalf("usage served %+v", recs)
 	}

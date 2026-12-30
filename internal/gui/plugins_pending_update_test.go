@@ -3,11 +3,10 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The last update look survives a restart in plugin-updates.json, but the

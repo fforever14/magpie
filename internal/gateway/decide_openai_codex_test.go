@@ -226,7 +226,7 @@ func TestCodexLunaDecisionsRefusedRecorded(t *testing.T) {
 		t.Fatalf("went to %q (luna served %d), not the group's next, flash", got, served)
 	}
 	var own []usage.Record
-	for _, x := range usage.Load(time.Time{}) {
+	for _, x := range usageLoad(time.Time{}) {
 		if x.Provider == "openai" && x.Kind == "routing" {
 			own = append(own, x)
 		}
@@ -436,7 +436,7 @@ func TestCodexLunaDecisionsUnservedAskedByChat(t *testing.T) {
 				t.Fatalf("Decisions asked %d times, chat %d", decisions, chats)
 			}
 			var failed int
-			for _, x := range usage.Load(time.Time{}) {
+			for _, x := range usageLoad(time.Time{}) {
 				if x.Provider == "openai" && x.Kind == "routing" && x.Status == tt.status && x.Error != "" {
 					failed++
 				}

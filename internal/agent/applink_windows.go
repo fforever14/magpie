@@ -4,7 +4,6 @@ package agent
 
 import (
 	"errors"
-
 	"golang.org/x/sys/windows/registry"
 )
 

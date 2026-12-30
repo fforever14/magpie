@@ -1,6 +1,8 @@
 package provider
 
-import "time"
+import (
+	"time"
+)
 
 // Pace is how far w's use, read at readAt, is from an even pace through
 // the window at now, in points of the window (fflake33 on Discord): what

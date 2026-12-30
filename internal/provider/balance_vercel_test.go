@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"github.com/yetone/magpie/internal/agentenv"
 	"math"
 	"net"
 	"net/http"
@@ -12,8 +13,6 @@ import (
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // Vercel AI Gateway tells a key its team's credits left at /v1/credits,

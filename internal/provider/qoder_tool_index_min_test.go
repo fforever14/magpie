@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // Qoder's plugin before 0.2.65 joined two tool calls Qoder streams at one

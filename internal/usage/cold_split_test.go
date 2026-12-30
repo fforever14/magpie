@@ -3,13 +3,12 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // pairAtOnce has a first build pair every chunk at once, for the tests

@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+)
+
 // Antigravity lists some models once for each thinking level it serves
 // them at ("gemini-3.7-flash-low", "-medium", "-high", named "Gemini 3.7
 // Flash (Low)" …), so a client that also picks an effort had two to pick.
@@ -13,13 +19,6 @@ package provider
 // with no sibling. Which level a variant is at is what Antigravity's name
 // for it says, where the names say one each: gemini-3.5-flash-extra-low is
 // "(Low)" and gemini-3.5-flash-low "(Medium)"; else its id's word.
-
-import (
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // antigravityEffortWords are the effort words of Antigravity's ids and the
 // level each is, longest first.

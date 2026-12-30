@@ -5,16 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gitaddr"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/steady"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gitaddr"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // WithoutUser is spec as plugins.json and bun keep it: a git+https:// (or

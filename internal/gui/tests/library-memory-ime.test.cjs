@@ -180,7 +180,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const requested = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/memory/rank" && r.postDataJSON().q === "stale ranking");
         await q.fill("stale ranking");
         await requested;
-        for (const tab of ["skills", "mcp", "instructions"]) {
+        for (const tab of ["skills", "mcp"]) {
           // Narrow windows use sidebar tabs and hide this header; exercise
           // the same tab handler without scrolling the hidden header into view
           await page.locator(`#view-library .lib-tabs [data-seg="${tab}"]`).evaluate((b) => b.click());
@@ -190,7 +190,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const answered = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/memory/rank" && r.request().postDataJSON().q === "stale ranking");
         release();
         await answered;
-        assert.equal(await page.locator('#view-library .lib-tabs [data-seg="instructions"].on').count(), 1);
+        assert.equal(await page.locator('#view-library .lib-tabs [data-seg="mcp"].on').count(), 1);
         await page.locator('#view-library .lib-tabs [data-seg="memory"]').evaluate((b) => b.click());
         assert.equal(await q.inputValue(), "stale ranking");
         await watch(page);

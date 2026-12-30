@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A provider switched off, or whose account was removed from magpie, gets

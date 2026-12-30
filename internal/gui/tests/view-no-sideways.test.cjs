@@ -41,6 +41,7 @@ function server(lang, web) {
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light" } });
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
     if (url.pathname === "/api/library") return json(lib);
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     if (url.pathname === "/api/library/rtk") return json(rtk);
     if (url.pathname === "/api/groups") return json({ groups: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], gateway: { running: true } });
@@ -74,7 +75,7 @@ const sideways = () => {
   };
 };
 
-const VIEWS = ["agents", "providers", "gateway", "routing", "usage", "sessions", "library", "plugins", "settings"];
+const VIEWS = ["agents", "providers", "gateway", "routing", "usage", "library", "plugins", "settings"];
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   test(engine + ": no page scrolls sideways (#1236)", async (t) => {
@@ -91,7 +92,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         for (const width of web ? [360, 440, 1000] : [560, 1000]) {
           await t.test(`${lang} ${web ? "browser" : "window"} ${width}px`, async () => {
             const ctx = await browser.newContext({ viewport: { width, height: 720 } });
-            await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "rtk"); } catch {} });
+            await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "memory"); } catch {} });
             const page = await ctx.newPage();
             page.setDefaultTimeout(5000);
             page.setDefaultNavigationTimeout(60000);

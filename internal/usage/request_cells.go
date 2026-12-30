@@ -3,14 +3,13 @@ package usage
 import (
 	"cmp"
 	"container/heap"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash/maphash"
 	"reflect"
 	"slices"
 	"sync/atomic"
 	"time"
 	"unique"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A page's sums are made of each chunk's own: its rows told apart by all a

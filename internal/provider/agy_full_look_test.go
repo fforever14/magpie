@@ -2,11 +2,10 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/proc"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // The loop's full look, every loginSwitchEvery, lists no processes when

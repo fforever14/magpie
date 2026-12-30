@@ -2,15 +2,14 @@ package agent
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/beat"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/provider"
 	"log"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/beat"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Codex's background app-server (the daemon codex sessions attach to)

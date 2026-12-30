@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"maps"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
 // An account's usage cap: the share of its usage windows a subscription
 // account is used to at most (a Discord ask: a new Claude account kept to
 // 70% of its five hours and its week, so it isn't run hard). Once a window
@@ -66,18 +77,6 @@ package provider
 // that didn't know it, and is not read (capFrom). A whole share is kept
 // as it always was, with no per-mille entry.
 
-import (
-	"fmt"
-	"maps"
-	"math"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
-
 // TakesUsageCap says whether p has usage windows a cap can hold it at: a
 // subscription's accounts, or the keys of a vendor whose keys tell their
 // plan's windows (an OpenCode Go key's 5 hours, week and month, a sub2api
@@ -141,15 +140,6 @@ func (p *Provider) AccountCap(user string) float64 {
 	}
 	k := accountKey(user)
 	return capFrom(caps[k], pm[k])
-}
-
-// AccountCapOf is AccountCap of the provider id, 0 when there is none.
-func AccountCapOf(id, user string) float64 {
-	if s, ok := storedPicks(id); ok {
-		k := accountKey(user)
-		return capFrom(s.AccountCaps[k], s.AccountCapsPermille[k])
-	}
-	return 0
 }
 
 // CapShares are p's account caps and windows' own caps as shares, by
@@ -387,13 +377,6 @@ func AccountCapsOf(id, user string) WindowCaps {
 	return WindowCaps{}
 }
 
-// SetWindowCap sets the share of the window named window of the account ref
-// of the subscription id: 0.1–99.9, 100 for no cap on that window whatever
-// the account's cap, or 0 to have it follow the account's cap again.
-func SetWindowCap(id, ref, window string, cap float64) error {
-	return SetWindowCaps(id, ref, []string{window}, cap)
-}
-
 // SetWindowCaps is SetWindowCap of several windows at once: a family's
 // models' own (Antigravity's Gemini 3.1 Pro (High) and (Low)), which the
 // GUI shows as one meter.
@@ -578,25 +561,6 @@ func SetAccountCap(id, ref string, cap float64) error {
 // capTyped is a share as typed: digits, with one decimal place at most,
 // "." or "," before it.
 var capTyped = lazyre.New(`^(\d+([.,]\d)?|[.,]\d)$`)
-
-// ParseCap reads a cap as the CLI takes it: "70", "70%", "99.9", or off
-// (none, 0, -) for no cap.
-func ParseCap(s string) (float64, error) {
-	s = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(s), "%"))
-	switch strings.ToLower(s) {
-	case "off", "none", "no", "-", "0", "100":
-		return 0, nil
-	}
-	bad := fmt.Errorf("a cap is a share from %s to %s (percent), with one decimal place at most, or off, not %q", FormatCap(MinCap), FormatCap(MaxCap), s)
-	if !capTyped.MatchString(s) {
-		return 0, bad
-	}
-	n, err := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
-	if err != nil || !CapOK(n) {
-		return 0, bad
-	}
-	return math.Round(n*10) / 10, nil
-}
 
 // normalAccountCaps is m as it is kept: keys in lower case, caps' whole
 // percents within 1–99, accounts without one left out; nil for none.
@@ -937,4 +901,33 @@ func WithCappedList(qs []SubscriptionQuota) []SubscriptionQuota {
 		out[i] = q
 	}
 	return out
+}
+
+func AccountCapOf(id, user string) float64 {
+	if s, ok := storedPicks(id); ok {
+		k := accountKey(user)
+		return capFrom(s.AccountCaps[k], s.AccountCapsPermille[k])
+	}
+	return 0
+}
+
+func SetWindowCap(id, ref, window string, cap float64) error {
+	return SetWindowCaps(id, ref, []string{window}, cap)
+}
+
+func ParseCap(s string) (float64, error) {
+	s = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(s), "%"))
+	switch strings.ToLower(s) {
+	case "off", "none", "no", "-", "0", "100":
+		return 0, nil
+	}
+	bad := fmt.Errorf("a cap is a share from %s to %s (percent), with one decimal place at most, or off, not %q", FormatCap(MinCap), FormatCap(MaxCap), s)
+	if !capTyped.MatchString(s) {
+		return 0, bad
+	}
+	n, err := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
+	if err != nil || !CapOK(n) {
+		return 0, bad
+	}
+	return math.Round(n*10) / 10, nil
 }

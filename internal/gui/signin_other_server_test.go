@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
 )
 
 // A server that names another one's sign-in as its own is refused in the

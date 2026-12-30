@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"errors"
-	"io"
-	"net/http"
-	"os"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/update"
+	"io"
+	"net/http"
+	"os"
 )
 
 // Settings › Sync's Data folder (CHENGJIAHEGOXIS on X: magpie's files on

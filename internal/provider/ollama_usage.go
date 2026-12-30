@@ -1,16 +1,16 @@
 package provider
 
-// Ollama Cloud tells a key its account's money at ollama.com/api/balance
-// (#1888): what is left of the plan's included allowance this period, and
-// the credits bought on top of it. The allowance is a plan card with one
-// window (PlanQuotas), the bought credits a balance card (KeyBalances).
-
 import (
 	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 )
+
+// Ollama Cloud tells a key its account's money at ollama.com/api/balance
+// (#1888): what is left of the plan's included allowance this period, and
+// the credits bought on top of it. The allowance is a plan card with one
+// window (PlanQuotas), the bought credits a balance card (KeyBalances).
 
 // ollamaBalanceURL is a var for tests to point at a server of their own.
 var ollamaBalanceURL = "https://ollama.com/api/balance"

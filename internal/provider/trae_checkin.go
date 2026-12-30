@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Trae CN's daily check-in (每日签到, #694: 100 credits a day): Trae CN is
 // served only by its community plugin, @magpie-community/opencode-trae-auth
 // (provider "trae-cn"; no built-in, no mover). While the setting is on,
@@ -27,24 +44,6 @@ package provider
 // keeps its own, and magpie never makes up or rotates one (#1705). An
 // account refused 9074 is told that Trae CN refused it, and to check in
 // in the Trae CN app.
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"path/filepath"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // TraeRefusedWords is what an account Trae CN refused a claim 9074 is
 // told, in the TUI and CLI (the GUI says it in each language): what Trae

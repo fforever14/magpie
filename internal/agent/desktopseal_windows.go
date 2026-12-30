@@ -1,9 +1,8 @@
 package agent
 
 import (
-	"unsafe"
-
 	"golang.org/x/sys/windows"
+	"unsafe"
 )
 
 // desktopEntropy is the entropy Claude Desktop's native userDpapiProtect

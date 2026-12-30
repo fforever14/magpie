@@ -119,11 +119,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     run("Back goes to the page before, and leaves on the first", async (start) => {
       const p = await start();
       await go(p, "providers");
-      await go(p, "sessions");
+      await go(p, "masking");
       await go(p, "settings");
       await back(p);
-      await on(p, "sessions");
-      assert.equal(new URL(p.url()).searchParams.get("view"), "sessions", "the address is the open page's");
+      await on(p, "masking");
+      assert.equal(new URL(p.url()).searchParams.get("view"), "masking", "the address is the open page's");
       await back(p);
       await on(p, "providers");
       // Forward opens nothing, and Back still has its step
@@ -140,25 +140,17 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.deepEqual(p.errors, []);
     });
 
-    run("a menu, a session and a request close first", async (start) => {
+    run("a menu and a request close first", async (start) => {
       const p = await start("?view=providers");
-      await go(p, "sessions");
-      const v = p.locator("#view-sessions");
-      await v.locator('.row.sm-sess[data-id="p-1"] .who').click();
-      await v.locator(".sess-detail .sess-talk-btn").click();
-      await p.locator(".sess-sheet .sess-ask").first().waitFor();
-      await back(p);
-      await p.locator(".sess-sheet").waitFor({ state: "detached" });
-      await on(p, "sessions");
       // a menu over the page
       if (size === "phone") await p.locator("#nav .nav-more").click();
-      else await v.locator(".row.sm-folder").first().click({ button: "right" });
+      else await p.locator("#providers .row").first().click({ button: "right" });
       const menu = p.locator(".proto-menu, .row-menu");
       await menu.waitFor();
       await rests(p, 1);
       await back(p);
       await menu.waitFor({ state: "detached" });
-      await on(p, "sessions");
+      await on(p, "providers");
       // a request's page, under the Usage page's Requests
       await go(p, "usage");
       await p.locator(":is(#usageTab .opt, .nav-s):visible").nth(1).click();
@@ -173,8 +165,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await p.locator("#ledReqPane").waitFor({ state: "hidden" });
       await p.waitForFunction((left) => Math.abs(document.querySelector("#view-usage").scrollTop - left) <= 1, left);
       await on(p, "usage");
-      await back(p);
-      await on(p, "sessions");
       await back(p);
       await on(p, "providers");
       await leaves(p);
@@ -238,9 +228,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     run("a reload keeps the page and the way back", async (start) => {
       const p = await start();
       await go(p, "providers");
-      await go(p, "sessions");
+      await go(p, "masking");
       await p.reload();
-      await on(p, "sessions");
+      await on(p, "masking");
       await p.waitForFunction(() => typeof document.querySelector("#navBack")?.forward == "function");
       await rests(p, 1);
       await back(p);
@@ -267,32 +257,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.deepEqual(p.errors, []);
     });
 
-    run("one step a press where the browser passes over entries, and no page scrolls", async (start) => {
-      const p = await start();
-      await go(p, "providers");
-      const top = () => p.locator("#view-providers").evaluate((e) => e.scrollTop);
-      await reader.reach(p, p.locator("#providers .row").nth(20));
-      const left = await top();
-      assert(left > 0, "the list is scrolled");
-      await go(p, "sessions");
-      await p.locator('#view-sessions .row.sm-sess[data-id="p-1"] .who').click();
-      await p.locator("#view-sessions .sess-detail .sess-talk-btn").click();
-      await p.locator(".sess-sheet .sess-ask").first().waitFor();
-      await p.waitForFunction(() => history.state.mp >= 3);
-      // all of them passed over but the first: the sheet closes, no more
-      await p.evaluate(() => history.go(-history.state.mp));
-      await p.locator(".sess-sheet").waitFor({ state: "detached" });
-      await on(p, "sessions");
-      await rests(p, 1);
-      await p.evaluate(() => history.go(-history.state.mp));
-      await on(p, "providers");
-      await p.waitForFunction((left) => Math.abs(document.querySelector("#view-providers").scrollTop - left) <= 1, left);
-      await rests(p, 1);
-      await back(p);
-      await on(p, "agents");
-      await leaves(p);
-      assert.deepEqual(p.errors, []);
-    });
   }
 
   test(engine + ": the app's window keeps no history", async (t) => {

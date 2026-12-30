@@ -2,7 +2,7 @@
 // ZeroRay_1995 on X: with magpie as a gateway server (Docker, the WebUI in
 // a browser) and Magpie Memory in the Library, the Library's list had no
 // Memory, where the desktop app has it. With no agent shown the page drew
-// only Instructions, MCP servers and Skills (AGENTLESS_TABS). Agents on
+// only Memory, MCP servers and Skills (AGENTLESS_TABS). Agents on
 // other computers save to memory through the MCP router with a gateway key
 // let use it, and the routes are /api, the web page's key alone, so the
 // owner reads and tidies it here: the tab is there, in gateway mode and
@@ -137,7 +137,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await v.locator(".lib-hub").waitFor();
 
         // Memory is a tab beside the other three, where the desktop has it
-        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map(clean), [w("Instructions"), w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
+        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map(clean), [w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
         if (!web) {
           await tabs(page).first().waitFor();
           const side = (await tabs(page).allTextContents()).map(clean);
@@ -153,7 +153,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // nothing here reads the summary: no switch for it, nor its reasons
         assert.equal(await v.locator(".lib-memdigest, .lib-memwhy").count(), 0, `${where}: the summary's rows`);
         const text = await v.textContent();
-        for (const gone of [w("In the agents' instructions"), w("No agent is switched on under Instructions"), w("Include reasons in summary"), "Claude Code"]) assert.ok(!text.includes(gone), `${where}: ${gone} is shown`);
+        for (const gone of [w("In the agents' instructions"), w("Include reasons in summary"), "Claude Code"]) assert.ok(!text.includes(gone), `${where}: ${gone} is shown`);
         // the server is in the library: not offered again
         assert.equal(await v.locator(".lib-memtools").count(), 0, `${where}: Magpie Memory offered again`);
         // and no empty card where the summary's row was

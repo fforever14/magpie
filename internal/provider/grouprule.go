@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A group's rules: which member a request goes to first, by what can be
 // seen in the request itself — how long it is, whether it carries an
 // image, how hard the agent asked the model to think, which agent sent it.
@@ -28,16 +38,6 @@ package provider
 // paid nothing in its hours, so a turn on it moves when they begin. One
 // with an amount (Rule.After, pauseafter.go) holds only once the model has
 // used that many tokens in its hours.
-
-import (
-	"fmt"
-	"os"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-)
 
 // Efforts are the reasoning levels a rule can ask for, lowest first.
 var Efforts = []string{"low", "medium", "high", "xhigh", "max"}

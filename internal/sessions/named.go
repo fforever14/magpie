@@ -4,13 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"github.com/tidwall/gjson"
 	"iter"
 	"slices"
 	"strings"
 	"unique"
 	"unsafe"
-
-	"github.com/tidwall/gjson"
 )
 
 // named holds a few values by name, in the names' order, and is written as

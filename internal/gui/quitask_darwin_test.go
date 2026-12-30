@@ -4,12 +4,11 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
 	"os"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // Command-Q on the Mac is the app menu's Quit, which AppKit sends to

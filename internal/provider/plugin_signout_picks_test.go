@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A plugin whose keys list different models, as a new-api relay's plugin

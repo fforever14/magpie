@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestCheckinRoundKeepsBuiltinTwoMinuteDeadline(t *testing.T) {

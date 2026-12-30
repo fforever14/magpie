@@ -472,7 +472,7 @@ func TestDeepSeekImageFilesSavedInRow(t *testing.T) {
 		deadline := time.Now().Add(10 * time.Second)
 		for {
 			rows = rows[:0]
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == "deepseek" && !r.HandedOn {
 					rows = append(rows, r)
 				}
@@ -520,7 +520,7 @@ func TestDeepSeekImageFilesCountedInRow(t *testing.T) {
 		deadline := time.Now().Add(10 * time.Second)
 		for {
 			rows = rows[:0]
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == "deepseek" && !r.HandedOn {
 					rows = append(rows, r)
 				}

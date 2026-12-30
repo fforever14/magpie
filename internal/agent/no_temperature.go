@@ -1,11 +1,10 @@
 package agent
 
 import (
-	"slices"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
 )
 
 // noTemperatureIn is the ids of those of ms known to take no temperature:

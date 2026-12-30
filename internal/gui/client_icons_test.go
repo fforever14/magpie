@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/memdistill"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/memdistill"
 )
 
 // genericIcon are the clients magpie has no logo for yet, drawn with the

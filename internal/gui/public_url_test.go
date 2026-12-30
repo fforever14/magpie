@@ -2,16 +2,15 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/fx"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/fx"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Settings shows the local address agents use; the Gateway page advertises

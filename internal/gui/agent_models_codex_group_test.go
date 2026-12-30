@@ -3,16 +3,15 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Codex's own models, a ChatGPT account's, stay in its model picker with a
@@ -245,7 +244,7 @@ func TestGroupAloneKeepsSubscriptionModelsOutOfEveryAgentsList(t *testing.T) {
 			t.Errorf("the group alone: %s's picker offers a member: %v", a.ID, p)
 		}
 	}
-	for _, id := range []string{"hermes", "workbuddy", "claude"} {
+	for _, id := range []string{"opencode", "workbuddy", "claude"} {
 		a, err := agent.Find(id)
 		if err != nil {
 			t.Fatal(err)
@@ -274,7 +273,7 @@ func TestGroupAloneKeepsSubscriptionModelsOutOfEveryAgentsList(t *testing.T) {
 	if err := provider.SaveGroup(g); err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"hermes", "workbuddy", "claude", "codex"} {
+	for _, id := range []string{"opencode", "workbuddy", "claude", "codex"} {
 		a, _ := agent.Find(id)
 		got := listed(a)
 		for _, ref := range refs {

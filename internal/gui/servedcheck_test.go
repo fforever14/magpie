@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // The account rows' marks and the chip's check are offered for the

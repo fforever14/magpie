@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+)
+
 // Each key's own models, again on every fetch (young02036 on Discord): a
 // provider of several keys, each at a group of a relay's that serves some
 // of its models, had each key's list read only when it was added
@@ -27,13 +33,6 @@ package provider
 // reach it. A key with no marks now (one key on, one switched off, a
 // list that failed with nothing kept) is unknown, and its models stay as
 // they are.
-
-import (
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // keyMarks are, by key fingerprint, the provider's own ids of the models
 // its fetched list marks each key as seeing (catalog.Model.Keys).

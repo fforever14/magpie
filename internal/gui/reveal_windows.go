@@ -4,11 +4,10 @@ package gui
 
 import (
 	"fmt"
-	"os"
-	"syscall"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"syscall"
 )
 
 // revealFolder shows the folder selected in its parent's Explorer window,

@@ -1,5 +1,19 @@
 package agent
 
+import (
+	"bytes"
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+)
+
 // A version manager's shim (mise's, asdf's) stands where PATH finds an
 // agent's CLI, and runs the program of the Node version it picks. The shim
 // itself says nothing of how that program was installed: on a Mac or Linux
@@ -10,21 +24,6 @@ package agent
 // asked of the manager, `mise which <cmd>` / `asdf which <cmd>`, and how it
 // was installed read from that: npm's own, of that Node version, with its
 // prefix.
-
-import (
-	"bytes"
-	"context"
-	"errors"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // shim is a version manager's shim an agent's CLI was found as.
 type shim struct {

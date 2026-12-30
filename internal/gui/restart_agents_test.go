@@ -2,13 +2,12 @@ package gui
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // TestRestartKeepsConnectedAgents: a restart that arranged its replacement

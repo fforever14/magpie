@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // How many of its credits an account used each day (#568, #3321). A
 // vendor's meter tells only what the cycle has used so far against what it
 // grants ("500.52 / 5600"), so each reading of it is kept beside the one
@@ -35,23 +51,6 @@ package provider
 // readings and the days' sums only — no token, nothing of the vendor's but
 // the two figures. WorkBuddy's, kept by provider and account alone before
 // #3321, are its Credits window's.
-
-import (
-	"encoding/json"
-	"math"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // DailyCredits is what one of an account's credits windows went to day
 // by day.

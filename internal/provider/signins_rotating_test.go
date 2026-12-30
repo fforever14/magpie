@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Before the plugin host's list is read, a sync still knows which
 // plugins' sign-ins rotate: every plugin whose hook says rotating

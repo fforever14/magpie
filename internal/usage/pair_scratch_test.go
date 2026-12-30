@@ -2,12 +2,11 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The matcher keeps its maps and slices from one call for the next

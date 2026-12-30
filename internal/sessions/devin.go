@@ -4,12 +4,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Devin CLI's sessions on the Sessions page, in its search and in the

@@ -2,7 +2,9 @@
 
 package plugin
 
-import "os"
+import (
+	"os"
+)
 
 // systemCABundle is the distribution's CA bundle, where an installed root
 // ends up (update-ca-certificates, update-ca-trust): Bun reads it as it is.

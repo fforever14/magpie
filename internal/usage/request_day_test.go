@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"math"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 func TestRequestPageDay(t *testing.T) {

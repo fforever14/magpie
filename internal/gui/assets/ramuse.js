@@ -13,7 +13,7 @@ let ramAsking = null;
 // magpie's packages, by the page or feature they are known as; the
 // others go by their own name
 const RAM_PKG = {
-  sessions: "Sessions", usage: "Usage", usageapi: "Usage", gateway: "Gateway", plugin: "Plugins", pluginrt: "Plugins",
+  usage: "Usage", usageapi: "Usage", gateway: "Gateway", plugin: "Plugins", pluginrt: "Plugins",
   catalog: "Models", provider: "Providers", agent: "Agents", redact: "Privacy", pii: "Privacy", masking: "Privacy",
   maskrec: "Privacy", library: "Library", memory: "Library", memdistill: "Library", memembed: "Library",
 };

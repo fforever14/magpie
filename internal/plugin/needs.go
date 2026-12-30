@@ -3,9 +3,8 @@ package plugin
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/update"
+	"strings"
 )
 
 // MagpieVersion is this magpie's own version, set at start (cli.Main);

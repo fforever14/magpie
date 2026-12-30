@@ -1,24 +1,23 @@
 package usage
 
-// The rows of the request log: packed records, the chunks that hold them and
-// how a session's calls become them. requests-v1.bin keeps these chunks and is
-// keyed by this file (rowSource, request_disk.go): an edit here has every
-// user's next start read all their sessions again. What only asks the chunks,
-// the pages, sums and pairings, is request_query.go, which can be edited freely.
-
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
 	"math"
 	"os"
 	"sync"
 	"sync/atomic"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// The rows of the request log: packed records, the chunks that hold them and
+// how a session's calls become them. requests-v1.bin keeps these chunks and is
+// keyed by this file (rowSource, request_disk.go): an edit here has every
+// user's next start read all their sessions again. What only asks the chunks,
+// the pages, sums and pairings, is request_query.go, which can be edited freely.
 
 type packedRow struct {
 	// at is the row's time in unix ns, and zone its zone in rowZones

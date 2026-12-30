@@ -8,6 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/klauspost/compress/gzhttp"
+	"github.com/klauspost/compress/gzip"
+	"github.com/yetone/magpie/internal/duplex"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/update"
 	"html"
 	"io/fs"
 	"log"
@@ -20,15 +27,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/klauspost/compress/gzhttp"
-	"github.com/klauspost/compress/gzip"
-
-	"github.com/yetone/magpie/internal/duplex"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // `magpie web` serves the window's page to a browser, for a computer that
@@ -450,13 +448,6 @@ func localPath(back string) string {
 		return "/"
 	}
 	return back
-}
-
-// webTurnedAway is the 401 page a browser opening the page without the key
-// sees: why, where the key is, and a field for it that signs it in and
-// comes back to back. The key itself is never on it.
-func webTurnedAway(rw http.ResponseWriter, r *http.Request, back, why, where string) {
-	webTurnedAwayAt(rw, r, back, why, where, nil)
 }
 
 // webTurnedAwayAt is webTurnedAway with "Sign in with passkey" under the
@@ -881,4 +872,8 @@ func loopbackPeer(addr string) bool {
 	h, _, err := net.SplitHostPort(addr)
 	ip := net.ParseIP(h)
 	return err == nil && ip != nil && ip.IsLoopback()
+}
+
+func webTurnedAway(rw http.ResponseWriter, r *http.Request, back, why, where string) {
+	webTurnedAwayAt(rw, r, back, why, where, nil)
 }

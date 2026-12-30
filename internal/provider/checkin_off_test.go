@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // leaveOut saves keys as the accounts left out of their daily check-in.

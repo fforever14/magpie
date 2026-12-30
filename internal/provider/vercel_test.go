@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Vercel AI Gateway is a preset (Archie627 on X): Chat Completions and

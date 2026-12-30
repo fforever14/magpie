@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // The plan and access SKU are distinct: education can share the individual
 // plan without granting the model choices of a paid Pro subscription.

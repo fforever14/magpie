@@ -62,15 +62,6 @@ func RangeOf(from, to string) (Period, bool) {
 // would give a whole calendar day or week instead.
 const lastSep = "last:"
 
-// LastOf is the rolling window of d ending now; ok is false when d is
-// not positive.
-func LastOf(d time.Duration) (Period, bool) {
-	if d <= 0 {
-		return "", false
-	}
-	return Period(lastSep + d.String()), true
-}
-
 // Last is the length of a rolling window ("last:24h"), 0 when p is not
 // one.
 func (p Period) Last() time.Duration {
@@ -170,4 +161,11 @@ func (p Period) shown() Period {
 		return p
 	}
 	return All
+}
+
+func LastOf(d time.Duration) (Period, bool) {
+	if d <= 0 {
+		return "", false
+	}
+	return Period(lastSep + d.String()), true
 }

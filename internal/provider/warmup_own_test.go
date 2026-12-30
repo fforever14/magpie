@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // #957 (Evan26Ma): two Plus accounts started at one daily time run out

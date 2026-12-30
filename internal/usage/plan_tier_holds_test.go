@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // mu33410 on X: on ChatGPT Pro the Codex week's whole read about $600 with

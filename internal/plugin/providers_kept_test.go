@@ -1,13 +1,12 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestKeepListedMarksTheListItKept(t *testing.T) {

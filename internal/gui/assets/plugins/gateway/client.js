@@ -244,7 +244,7 @@ function gatewaySkewLine(list) {
   } else if (o.older) {
     head = t("The gateway is served by magpie {v}, older than this app ({mine})", p);
     why = o.serves === "serve"
-      ? t("It runs as magpie serve, in a terminal or as the service. Agents' requests go through it without this version's fixes, and models set up here may not reach them. Update that magpie and start it again (magpie daemon restart, for the service), or quit it here and this app serves the gateway.", p)
+      ? t("It runs as magpie daemon, in a terminal or as the service. Agents' requests go through it without this version's fixes, and models set up here may not reach them. Update that magpie and start it again (magpie stop, then magpie daemon), or quit it here and this app serves the gateway.", p)
       : t("Agents' requests go through it without this version's fixes, and models set up here may not reach them. Quit it here and this app serves the gateway at once.", p);
     quit = true;
   } else if (o.newer) {
@@ -327,7 +327,7 @@ function renderGateway() {
     who.append(name, el("div", "sub old err", gatewayFixSays({ reason: "taken", ...state.gatewayHeld })));
   } else who.append(name, el("div", "sub", g.running
     ? [t(g.models === 1 ? "{n} model" : "{n} models", { n: g.models }), n ? t(n === 1 ? "{n} agent routed through it" : "{n} agents routed through it", { n }) : t("no agent routed through it yet"), t("five APIs, one URL")].join(" · ")
-    : t("start it with magpie serve, or open magpie at login")));
+    : t("start it with magpie daemon, or open magpie at login")));
   if (gatewayFix.err && gatewayFix.when === gatewayFixWhen(g)) who.append(el("div", "sub old err", gatewayFix.err));
   box.append(mark, who);
   // DeepSeek's chat page, served by the gateway with its models, search

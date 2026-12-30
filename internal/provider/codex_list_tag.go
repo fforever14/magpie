@@ -1,13 +1,12 @@
 package provider
 
 import (
-	"path/filepath"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/settings"
+	"path/filepath"
+	"sync"
+	"time"
 )
 
 // Codex's list's tag is asked for on every GET of its models and every

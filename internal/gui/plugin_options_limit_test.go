@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // optionsBodyOf is a request that sets spec's options to {"data": value}.

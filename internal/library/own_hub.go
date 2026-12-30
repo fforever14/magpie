@@ -2,7 +2,6 @@ package library
 
 import (
 	"context"
-
 	"github.com/yetone/magpie/internal/provider"
 )
 

@@ -3,13 +3,12 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Toby5080 on X, Maxxxxx-Wang in #7107: Qoder CN's calls through magpie were

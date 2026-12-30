@@ -3,11 +3,10 @@ package davsync
 import (
 	"context"
 	"errors"
-	"os"
-	"time"
-
 	"github.com/yetone/magpie/internal/filelock"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"time"
 )
 
 // ErrBusy is a wait for another magpie's sync that ran out of time.

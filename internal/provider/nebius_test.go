@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Nebius Token Factory is a preset (pinmmis on X): its OpenAI-compatible
 // endpoint at api.tokenfactory.nebius.com/v1, a key, models.dev's nebius

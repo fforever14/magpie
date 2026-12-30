@@ -67,7 +67,6 @@ func TestPluginCallsToTheGatewayCarryTheKeyHere(t *testing.T) {
 		// as magpie-chat's server and agent-console's daemon call the
 		// gateway: by MAGPIE_ADDR, with no key or with the bare token
 		"index.mjs": `import { writeFileSync } from "node:fs"
-import http from "node:http"
 const gw = "http://" + process.env.MAGPIE_ADDR
 const errs = []
 const go = async (what, p) => { try { await p } catch (e) { errs.push(what + ": " + e) } }

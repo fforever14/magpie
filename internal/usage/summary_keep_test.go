@@ -3,14 +3,13 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // keepRecord is the i-th call of a log whose every block has much text no

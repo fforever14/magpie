@@ -8,13 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/daemon"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/gui"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/stats"
 	fmt "github.com/yetone/magpie/internal/termsafe/termfmt"
 )
 
@@ -219,59 +217,11 @@ func proxyLink(key string) string {
 	return ""
 }
 
-// serveCmd: magpie serve [--web[=host:port]] — the gateway, and with
-// --web magpie web's page from the same process: what the service runs
-// (`magpie daemon install --web`), so the page shows the gateway that
-// serves the agents, its routing included (HuanCheng on Discord).
-func serveCmd(args []string) error {
-	args, err := tlsFlags(args)
-	if err != nil {
-		return err
+
+// openInBrowser opens url in the user's browser, printing it beside, to
+// open by hand when this fails (#2043).
+var openInBrowser = func(url string) {
+	if err := proc.OpenBrowser(url); err != nil {
+		fmt.Fprintln(os.Stderr, "magpie couldn't open the browser:", err)
 	}
-	web := ""
-	for _, a := range args {
-		switch {
-		case a == "--web":
-			web = webAddr
-		case strings.HasPrefix(a, "--web="):
-			web = strings.TrimPrefix(a, "--web=")
-			if _, _, err := net.SplitHostPort(web); err != nil {
-				return fmt.Errorf("magpie serve: --web=%s isn't host:port", web)
-			}
-		default:
-			return fmt.Errorf("magpie serve: unknown %q · magpie serve [--web[=host:port]] [--tls-cert <file> --tls-key <file>]", a)
-		}
-	}
-	proc.UserPath() // as magpie web's (#3803)
-	proc.KeepReaping(context.Background())
-	softMemoryLimit() // as magpie web's
-	if web == "" {
-		return serve()
-	}
-	go stats.Run(version, "serve")
-	// the models a Remote magpie's agents are on, as the app follows them
-	go agent.KeepFollowingRemote(context.Background(), 30*time.Second)
-	// and a Remote magpie's skills and prompts (frankittee)
-	go library.KeepBorrowing(context.Background(), 30*time.Second)
-	w, err := gui.StartWeb(web, version)
-	if err != nil {
-		return err
-	}
-	// a SIGTERM drains, as serve's (serve_drain.go)
-	defer stopGatewayOnSignalAs(func(sig os.Signal) {
-		drainOnSignal(gui.ServedGateway(), sig)
-		w.Close()
-	})()
-	public := advertisedURL()
-	fmt.Println(green.Render("●"), "magpie gateway on", bold.Render(gateway.URL()))
-	fmt.Println(muted.Render("  OpenAI  "), public+"/v1/chat/completions", muted.Render("·"), public+"/v1/responses")
-	fmt.Println(muted.Render("  Anthropic"), public+"/v1/messages")
-	if l := tlsLine(); l != "" {
-		fmt.Println(l)
-	}
-	if !w.ServesGateway() {
-		fmt.Println(amber.Render("!"), "another magpie serves the gateway there: this one serves it once that one stops")
-	}
-	printWeb(w)
-	return w.Wait()
 }

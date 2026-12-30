@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A request turned away by a key's or account's queue answers 429 (that part
@@ -72,7 +71,7 @@ func recent429s(s *Server) int {
 // ledger429s is how many rejected 429 rows the ledger holds.
 func ledger429s() int {
 	n := 0
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		if rec.Status == 429 && rec.Rejected {
 			n++
 		}
@@ -98,7 +97,7 @@ func TestUnknownModelRefusalIsInTheUsageLedger(t *testing.T) {
 	}
 	time.Sleep(500 * time.Millisecond)
 
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		if rec.Rejected {
 			return // an unknown model is logged as the failure it was
 		}

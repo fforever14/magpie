@@ -1,14 +1,5 @@
 package provider
 
-// The ChatGPT account the user signed Pi in to themselves (/login in Pi)
-// joins magpie's list of accounts, as Codex's own does (ErEbus on Discord:
-// with Pi signed in to its own, magpie listed only the ones it had saved,
-// and "Use in Pi" was refused until that account was added by hand). It is
-// Pi's sign-in still, marked as one magpie gave it is (savedLogin.Pi):
-// renewed in Pi's auth.json under Pi's lock (piRenew), never by a second
-// holder of its refresh token. Nothing is asked of OpenAI to list it, and
-// Pi's file isn't written.
-
 import (
 	"bytes"
 	"cmp"
@@ -22,6 +13,15 @@ import (
 	"strings"
 	"time"
 )
+
+// The ChatGPT account the user signed Pi in to themselves (/login in Pi)
+// joins magpie's list of accounts, as Codex's own does (ErEbus on Discord:
+// with Pi signed in to its own, magpie listed only the ones it had saved,
+// and "Use in Pi" was refused until that account was added by hand). It is
+// Pi's sign-in still, marked as one magpie gave it is (savedLogin.Pi):
+// renewed in Pi's auth.json under Pi's lock (piRenew), never by a second
+// holder of its refresh token. Nothing is asked of OpenAI to list it, and
+// Pi's file isn't written.
 
 // piProfileEmail is the email an OpenAI access token names.
 func piProfileEmail(claims map[string]any) string {

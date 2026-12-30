@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"encoding/json"
+	"github.com/tidwall/gjson"
 	"runtime"
 	"slices"
 	"strings"
@@ -9,8 +10,6 @@ import (
 	"sync/atomic"
 	"unique"
 	"unsafe"
-
-	"github.com/tidwall/gjson"
 )
 
 // decodeCache is the kept file b, in the binary form (cache_binary.go) or

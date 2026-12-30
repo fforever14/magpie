@@ -3,6 +3,8 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,9 +12,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // pickAndQuit is the app's windows with the picker answering dir, and Quit

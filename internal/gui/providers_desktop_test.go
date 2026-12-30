@@ -1,13 +1,12 @@
 package gui
 
 import (
-	"os"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"strings"
+	"testing"
 )
 
 // The number Claude Desktop's menu says beside a Claude model it names

@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Whose limits magpie knows nothing of: a provider the user added and a
 // relay's or partner's key, not a vendor's own API, though given as a

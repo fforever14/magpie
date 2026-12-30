@@ -1,6 +1,8 @@
 package gui
 
-import "github.com/yetone/magpie/internal/pii"
+import (
+	"github.com/yetone/magpie/internal/pii"
+)
 
 // privacyGroupJSON is one rule pack's group under Settings › Privacy & Security.
 type privacyGroupJSON struct {

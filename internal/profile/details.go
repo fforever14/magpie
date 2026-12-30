@@ -100,12 +100,6 @@ func DetailsIn(p Profile, all []*agent.Agent) []Group {
 				}
 			}
 		}
-		for _, id := range l.Instructions.Agents {
-			take(id)
-		}
-		for id := range l.Instructions.Extra {
-			take(id)
-		}
 	}
 	// a list nobody picked for is told only beside the agent's model: an
 	// agent of no fields and no list of its own is no line of the details
@@ -167,13 +161,11 @@ func DetailsIn(p Profile, all []*agent.Agent) []Group {
 		if l := p.Library; l != nil {
 			g.Servers = givenTo(l.MCP, id)
 			g.Skills = givenTo(l.Skills, id)
-			i := l.Instructions
-			g.Instructions = i.Extra[id] != "" || i.Shared != "" && slices.Contains(i.Agents, id)
 		}
 		if ml, ok := p.Models[id]; ok && (!ml.Default() || len(g.Fields) > 0) {
 			g.Models = &Models{Hidden: len(ml.Hidden), Only: ml.Only, Picked: len(ml.Picked)}
 		}
-		if len(g.Fields) == 0 && len(g.Servers) == 0 && len(g.Skills) == 0 && !g.Instructions && g.Models == nil {
+		if len(g.Fields) == 0 && len(g.Servers) == 0 && len(g.Skills) == 0 && g.Models == nil {
 			continue
 		}
 		out = append(out, g)

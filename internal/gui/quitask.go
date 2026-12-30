@@ -1,10 +1,9 @@
 package gui
 
 import (
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/settings"
+	"time"
 )
 
 // Quitting magpie ends the gateway, and every agent connected to it fails

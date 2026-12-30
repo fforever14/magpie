@@ -2,10 +2,9 @@ package gui
 
 import (
 	"context"
-	"log"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/provider"
+	"log"
 )
 
 // replaceKey puts a new value in place of one of a provider's keys

@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider's list schedule and auto-include rules (#2135) are set from

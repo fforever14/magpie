@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/lastgood"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Why an account's curve has a stretch with no readings (shangyuan0818 on
 // Discord: two hours of a ChatGPT window, eight of a Claude one, missing
 // with the refresh at 5 s, and nothing said why). The history keeps
@@ -12,18 +23,6 @@ package provider
 // Kept in quota-misses.json, by the history's account key, this
 // computer's own (the usage sync doesn't carry it): the words of a failed
 // read are this computer's to show.
-
-import (
-	"encoding/json"
-	"maps"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 const (
 	// a reading older than this, handed back as a new one, is one kept

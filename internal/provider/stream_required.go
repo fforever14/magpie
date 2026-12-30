@@ -2,7 +2,6 @@ package provider
 
 import (
 	"encoding/json"
-
 	"github.com/yetone/magpie/internal/lazyre"
 )
 

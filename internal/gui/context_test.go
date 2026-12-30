@@ -3,22 +3,16 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
-	"maps"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // ctxRoute is a done request of agent in session whose prompt holds base
@@ -58,8 +52,8 @@ func TestContextOfALeanAgent(t *testing.T) {
 	routes = append(routes, title)
 
 	out := contextOf(routes, 7)
-	if len(out.Agents) != 1 || len(out.Sessions) != 1 {
-		t.Fatalf("agents %d sessions %d", len(out.Agents), len(out.Sessions))
+	if len(out.Agents) != 1 {
+		t.Fatalf("agents %d", len(out.Agents))
 	}
 	a := out.Agents[0]
 	if a.Requests != 4 || a.Baseline != 12000 || a.Window != 272000 {
@@ -72,10 +66,6 @@ func TestContextOfALeanAgent(t *testing.T) {
 		if !slices.Contains(tagKeys(a), want) {
 			t.Fatalf("tags %v, want %s", tagKeys(a), want)
 		}
-	}
-	s := out.Sessions[0]
-	if s.Requests != 4 || s.Peak != 20000 || s.LatestID != 4 || len(s.Points) != 4 || s.Points[0].Tokens != 13000 {
-		t.Fatalf("session %+v", s)
 	}
 }
 
@@ -126,24 +116,17 @@ func TestContextSideCallsAreNoCompaction(t *testing.T) {
 	turn(9000)
 	side(6000, 12000)
 	turn(14000)
-	last := id
-
 	out := contextOf(routes, 7)
-	if len(out.Agents) != 1 || len(out.Sessions) != 1 {
-		t.Fatalf("agents %d sessions %d", len(out.Agents), len(out.Sessions))
+	if len(out.Agents) != 1 {
+		t.Fatalf("agents %d", len(out.Agents))
 	}
-	s, a := out.Sessions[0], out.Agents[0]
-	if s.Compacts != 1 || a.Compacts != 1 {
-		t.Fatalf("compactions: session %d agent %d, want the one real one", s.Compacts, a.Compacts)
+	a := out.Agents[0]
+	if a.Compacts != 1 {
+		t.Fatalf("compactions: agent %d, want the one real one", a.Compacts)
 	}
-	if want := len(chats) + 3; s.Requests != want || len(s.Points) != want {
-		t.Fatalf("session requests %d points %d, want its %d turns", s.Requests, len(s.Points), want)
-	}
-	if s.LatestID != last || s.Latest.Tokens != 24000+14000 {
-		t.Fatalf("latest %d (%d tokens), want turn %d", s.LatestID, s.Latest.Tokens, last)
-	}
-	if s.Peak != 24000+96000 {
-		t.Fatalf("peak %d", s.Peak)
+	// its own turns and the subagent's, not the side calls
+	if want := len(chats) + 3 + 2; a.Requests != want {
+		t.Fatalf("agent requests %d, want its %d turns", a.Requests, want)
 	}
 	if a.Baseline != 24000 {
 		t.Fatalf("baseline %d: side calls are no part of what its turns start with", a.Baseline)
@@ -158,9 +141,9 @@ func TestContextToollessAgentKeepsItsTurns(t *testing.T) {
 		r.Prompt.Parts = []gateway.PromptPart{{Kind: gateway.PartChat, Tokens: chat}}
 		routes = append(routes, r)
 	}
-	s := contextOf(routes, 7).Sessions[0]
-	if s.Requests != 4 || s.Compacts != 1 {
-		t.Fatalf("requests %d compacts %d", s.Requests, s.Compacts)
+	a := contextOf(routes, 7).Agents[0]
+	if a.Requests != 4 || a.Compacts != 1 {
+		t.Fatalf("requests %d compacts %d", a.Requests, a.Compacts)
 	}
 }
 
@@ -205,98 +188,6 @@ func TestContextCacheNotKnown(t *testing.T) {
 	for _, k := range tagKeys(a) {
 		if k == "cache-friendly" || k == "cache-misses" {
 			t.Fatalf("tags %v", tagKeys(a))
-		}
-	}
-}
-
-// A session goes by the name the Sessions page shows for it: here the one
-// a Claude Code session was renamed to.
-func TestContextSessionTitles(t *testing.T) {
-	h := sandboxHome(t)
-	claude := filepath.Join(h, ".claude")
-	proj := filepath.Join(claude, "projects", "-work")
-	if err := os.MkdirAll(proj, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	const id = "11111111-2222-3333-4444-555555555555"
-	body := `{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"hi"},"uuid":"u","timestamp":"2026-09-20T10:00:00.000Z","cwd":"/work","sessionId":"` + id + `"}` + "\n" +
-		`{"parentUuid":"u","isSidechain":false,"message":{"model":"claude-sonnet-5","id":"msg_1","type":"message","role":"assistant","content":[{"type":"text","text":"done"}],"usage":{"input_tokens":10,"output_tokens":2}},"requestId":"req_1","type":"assistant","uuid":"a","timestamp":"2026-09-20T10:00:01.000Z","cwd":"/work","sessionId":"` + id + `"}` + "\n" +
-		`{"type":"custom-title","customTitle":"Port the parser","sessionId":"` + id + `"}` + "\n"
-	if err := os.WriteFile(filepath.Join(proj, id+".jsonl"), []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("CLAUDE_CONFIG_DIR", claude)
-	sessions.Reset()
-	t.Cleanup(sessions.Reset)
-
-	out := contextOf([]gateway.Route{
-		ctxRoute(1, "claude", id, 20000, 1000, 200000, 0),
-		ctxRoute(2, "claude", "not-a-session", 20000, 1000, 200000, 0),
-	}, 7)
-	titles := map[string]string{}
-	for _, s := range out.Sessions {
-		titles[s.Key] = s.Title
-	}
-	if titles[id] != "Port the parser" || titles["not-a-session"] != "" {
-		t.Fatalf("titles %v", titles)
-	}
-}
-
-// Kumo31 on Discord: dsh sends no session id on its chat-completions and
-// messages routes, so its requests reach the page keyed by the gateway's
-// hash of their first prompt, and its sessions were listed as "magpie-a…".
-// They go under the session that prompt was read from, by the title the
-// Sessions page shows; its title call, with no tools, is no turn of it.
-// The ids are the real requests' beside the fixture
-// (gateway's TestDshSessionConvsAreTheGatewayIDs).
-func TestContextDshSessionTitles(t *testing.T) {
-	sandboxHome(t)
-	home := t.TempDir()
-	fixture := filepath.Join("..", "sessions", "testdata", "dsh-gateway", "sessions")
-	if err := os.CopyFS(filepath.Join(home, "sessions"), os.DirFS(fixture)); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("DSH_HOME", home)
-	sessions.Reset()
-	t.Cleanup(sessions.Reset)
-	const chat, msgs = "session-508e7b0a-37c0-41f7-ac62-e48ab3146111", "session-8d93476d-ca34-461c-9e8e-7031c1dedfff"
-	listed := map[string]string{}
-	for _, s := range sessions.List(0) {
-		listed[s.Agent+" "+s.ID] = s.Title
-	}
-	if listed["dsh "+chat] == "" || listed["dsh "+msgs] == "" {
-		t.Fatalf("listed %v", listed)
-	}
-	// the gateway names the agent by dsh's User-Agent, as it sent it
-	if a := usage.AgentOf("deepseek-harness/0.2.0-rc.2 (+https://github.com/deepseek-ai/deepseek-harness)"); a != "dsh" {
-		t.Fatalf("dsh's requests go as %q", a)
-	}
-	conv := func(id int64, c string, tools bool) gateway.Route {
-		r := ctxRoute(id, "dsh", "", 20000, 1000*int(id), 128000, 0)
-		r.Conv = c
-		if !tools {
-			r.Prompt.Parts = r.Prompt.Parts[2:]
-		}
-		return r
-	}
-	out := contextOf([]gateway.Route{
-		conv(1, "magpie-950998433c3e70e50dc32994", true),  // chat-completions turn
-		conv(2, "magpie-3dc58631c53e0df2e657ee2c", false), // its title call
-		conv(3, "magpie-be31a0561e12cf603d3e79d9", true),  // messages turn
-		conv(4, "magpie-a2ca3891cf83d335f4a635fa", false), // its title call
-		conv(5, "magpie-000000000000000000000000", true),  // no file's
-	}, 7)
-	titles := map[string]string{}
-	for _, s := range out.Sessions {
-		titles[s.Key] = s.Title
-	}
-	want := map[string]string{chat: listed["dsh "+chat], msgs: listed["dsh "+msgs], "magpie-000000000000000000000000": ""}
-	if !maps.Equal(titles, want) {
-		t.Fatalf("titles %v, want %v", titles, want)
-	}
-	for _, s := range out.Sessions {
-		if s.Key != "magpie-000000000000000000000000" && s.Requests != 1 {
-			t.Fatalf("%s: %d requests, its title call counted as a turn", s.Key, s.Requests)
 		}
 	}
 }

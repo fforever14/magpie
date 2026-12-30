@@ -3,6 +3,7 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The Plugins page is drawn in parts (#488): the plugins suggested come at

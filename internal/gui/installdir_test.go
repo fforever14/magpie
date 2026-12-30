@@ -5,11 +5,10 @@ package gui
 import (
 	"errors"
 	"fmt"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/update"
+	"strings"
+	"testing"
 )
 
 // TestInstallWordsEveryLanguage: each language the dialog speaks has every

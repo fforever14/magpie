@@ -5,16 +5,14 @@ package gui
 import (
 	"context"
 	"fmt"
+	dbus "github.com/godbus/dbus/v5"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 	"unsafe"
-
-	"github.com/godbus/dbus/v5"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // GTK has no see-through page here: the whole window is a little.

@@ -4,14 +4,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"github.com/yetone/magpie/internal/skillscan"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // folderRead is one check's reading of the files it covers. It has caps,

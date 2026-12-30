@@ -1,6 +1,8 @@
 package usage
 
-import "github.com/yetone/magpie/internal/catalog"
+import (
+	"github.com/yetone/magpie/internal/catalog"
+)
 
 // A call to a model that draws, films, speaks or transcribes is priced by
 // what it made or heard, which the gateway costs as it records the call

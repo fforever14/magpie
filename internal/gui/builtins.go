@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"log"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/pluginrt"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"net/http"
 )
 
 // Plugins › Built-in (Lxxyx on X: "功能太多了"): magpie's built-in plugins

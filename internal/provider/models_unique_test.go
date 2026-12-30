@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // #6582: an API whose model list names a model twice. A provider asked at

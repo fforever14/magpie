@@ -3,12 +3,11 @@ package davsync
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // GitHub credited every sync commit to the token's owner, sent with no

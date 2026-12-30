@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // GitHub's 403 on the trade for a session token, "Resource not accessible
 // by integration. For more on scraping GitHub and how it may affect your
 // rights, please review our Terms of Service (…)" (yidasanqian on X), is
@@ -17,17 +27,6 @@ package provider
 // marked signed out (an earlier mark goes); and the error ends in
 // CopilotToSHint, which the gateway reads as the account restricted
 // (failRestricted): it rests, and is not asked again in place.
-
-import (
-	"errors"
-	"net/http"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // CopilotToSHint is what magpie adds to GitHub's refusal of a Copilot
 // account under its terms. The gateway reads it as the account restricted

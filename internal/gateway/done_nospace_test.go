@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // An agent that hangs up the moment a stream's last event reaches it had the
@@ -66,7 +65,7 @@ func TestHangUpAfterStreamEndIsNotCanceled(t *testing.T) {
 			if !agent.hungUp {
 				t.Fatalf("the stream's end never reached the agent:\n%s", agent.Body.String())
 			}
-			records := usage.Load(time.Time{})
+			records := usageLoad(time.Time{})
 			if len(records) != 1 {
 				t.Fatalf("ledger has %d records, want 1", len(records))
 			}

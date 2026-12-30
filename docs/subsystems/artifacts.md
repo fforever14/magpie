@@ -1390,7 +1390,7 @@ hidden (`panelArtBack`, drawn with Get started's row by navpages.js;
 `panel-artifacts-hide.test.cjs`).
 
 `magpie artifacts` does the same in a terminal
-([internal/cli/artifacts_cli.go](../../internal/cli/artifacts_cli.go)):
+([internal/cli/artifacts_cli.go`artifacts_cli.go`):
 the list (`--json` with every version's address, and `shared`),
 `open <id>[@<n>]`, `share <id>`, `unshare <id>` (each with `--lan` for the
 local network), and `delete <id>`, which
@@ -1435,7 +1435,7 @@ magpie itself listens on loopback (#7665,
   `open_artifact` opens this computer's browser, so it keeps this
   computer's address (`ArtifactLocalURL`), as Work › Artifacts' list does
   (artifacts.js chooses the page's address as described above). It holds
-  only when the gateway runs in `magpie web`'s process (`magpie serve`, the
+  only when the gateway runs in `magpie web`'s process (`magpie daemon`, the
   Docker image); a gateway another magpie serves gives this computer's
   addresses. `magpie artifacts` lists them at `ArtifactsAt` itself
   (above).
@@ -1459,7 +1459,7 @@ magpie itself listens on loopback (#7665,
   navigation with one (a tab from before a restart) goes back to
   `/a/<ref>/`, through the sign-in.
 - **What is served.** With the gateway in the page's process (`served`:
-  `magpie serve`, the Docker image), `gateway.ServeArtifactSignedIn`:
+  `magpie daemon`, the Docker image), `gateway.ServeArtifactSignedIn`:
   what this computer's browser gets. The viewer shell in a tab (no app
   to install), the page in its frame with its runtime and token, and
   each `_api/` call through the gateway's own handlers

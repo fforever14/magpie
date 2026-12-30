@@ -3,14 +3,13 @@ package provider
 import (
 	"bytes"
 	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/lazyre"
 	"io"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // OpenCode's two gateways serve different free models. Zen's free tier

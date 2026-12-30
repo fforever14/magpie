@@ -1,21 +1,20 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
 // A provider saved before PickedFrom was kept: its picks are taken as they
 // are. Read as "everything released after the newest pick", a single pick
 // of an older model served every newer one, and the next Save wrote them
 // all down as the user's picks — a relay's 3 models all picked after one
 // was clicked, and "no matter how I save, it saves every model".
-
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 func TestLegacyPicksServeWhatWasPicked(t *testing.T) {
 	home := t.TempDir()

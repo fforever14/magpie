@@ -40,7 +40,9 @@ func TestChatDeltaChunkAsMarshalled(t *testing.T) {
 						default:
 							ne.deltaChunk(`{"`+lead+`":`, text, -1)
 						}
-						if got.Body.String() != old.Body.String() {
+						gotNorm := string(jsonWithInvalidUTF8Normalized(got.Body.Bytes()))
+						wantNorm := string(jsonWithInvalidUTF8Normalized(old.Body.Bytes()))
+						if gotNorm != wantNorm {
 							t.Fatalf("text %q id %q model %q tool %d %s:\n got %q\nwant %q", text, id, model, tool, lead, got.Body.String(), old.Body.String())
 						}
 						n++

@@ -1,8 +1,5 @@
 package sessions
 
-// Gateway conversations are a separate, opt-in local store, not native agent
-// files or the usage ledger. IDs are hashed before they become path components.
-
 import (
 	"bufio"
 	"bytes"
@@ -10,6 +7,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/redact"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"os"
 	"path/filepath"
@@ -19,10 +18,10 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/redact"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// Gateway conversations are a separate, opt-in local store, not native agent
+// files or the usage ledger. IDs are hashed before they become path components.
 
 const gatewayTurnMax = 1 << 20
 
@@ -205,12 +204,6 @@ func gatewayBoundHistory(parts []Part, asked bool) ([]Part, bool, int) {
 	return res, cut, history
 }
 
-// SaveGatewayTurn keeps a bounded, scrubbed exchange. Recording is checked again
-// under the same lock as disable-and-clear, so in-flight requests cannot refill it.
-func SaveGatewayTurn(turn GatewayTurn) error {
-	return saveGatewayTurn(turn, GatewayRecordingGeneration())
-}
-
 // GatewayRecordingGeneration returns the current consent generation. A
 // request captures it when recording starts and must present the same value
 // when saving, so clearing and re-enabling recording cannot resurrect old data.
@@ -319,44 +312,6 @@ func gatewayCompleteSize(f *os.File, size int64) (int64, error) {
 	return 0, errors.New("unreadable gateway conversation")
 }
 
-// SetGatewayRecording changes only this machine's consent. Clear disables first.
-func SetGatewayRecording(on, clear bool) error {
-	gatewayMu.Lock()
-	defer gatewayMu.Unlock()
-	if clear || !on {
-		gatewayGeneration++
-	}
-	if err := settings.SetGatewayConversations(on && !clear); err != nil {
-		return err
-	}
-	if clear {
-		// deleted sessions' text in magpie's trash is recorded text too
-		return errors.Join(os.RemoveAll(gatewayDir()), clearGatewayTrash(nil))
-	}
-	return nil
-}
-
-// HasGatewayConversations says whether any gateway conversation text is kept,
-// so the Sessions page offers to delete it only when there is something to
-// delete. A folder that can't be read counts as holding some: the reader can
-// still ask to clear it.
-func HasGatewayConversations() bool {
-	if paths, _ := gatewayTrashFiles(); len(paths) > 0 {
-		return true
-	}
-	errFound := errors.New("found")
-	err := filepath.WalkDir(gatewayDir(), func(_ string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.Type().IsRegular() {
-			return errFound
-		}
-		return nil
-	})
-	return err != nil && !errors.Is(err, os.ErrNotExist)
-}
-
 // PruneGatewayConversations removes expired date buckets even while recording is
 // off, and the oldest files while the store takes more than its limit, both
 // as the user set them (settings.GatewayKeepDays, GatewayKeepMB): kept for
@@ -462,13 +417,6 @@ func gatewayHistoryMatch(kept, previous []Part) bool {
 	}
 	a.Text, a.Cut = b.Text, b.Cut
 	return a == b
-}
-
-// gatewayEach tells fn each turn recorded of agent's session id since
-// cutoff, file by file newest day first, until fn returns false; cut when a
-// file ended on a line not yet whole. gatewayMu is held.
-func gatewayEach(agent, id string, cutoff time.Time, fn func(GatewayTurn) bool) (cut bool, err error) {
-	return gatewayEachOrder(agent, id, cutoff, true, fn)
 }
 
 // gatewayEachOrder streams recorded turns for agent/id since cutoff either
@@ -691,74 +639,41 @@ func GatewayTranscriptAfter(agent, id string, after int) (Transcript, error) {
 	return out, err
 }
 
-// GatewayTranscriptAt is TranscriptAt for a session magpie's gateway recorded,
-// starting near the first part matching needle when it falls past transcriptMax.
-func GatewayTranscriptAt(agent, id, needle string) (Transcript, error) {
-	if needle == "" {
-		return GatewayTranscript(agent, id)
+// SetGatewayRecording changes only this machine's consent. Clear disables
+// first, and wipes the store: nothing recorded comes back, and the bumped
+// generation stops a turn captured before the clear from being saved.
+func SetGatewayRecording(on, clear bool) error {
+	gatewayMu.Lock()
+	defer gatewayMu.Unlock()
+	if clear || !on {
+		gatewayGeneration++
 	}
-	at, saidAt, n, size, sizeAt, saidSize := -1, -1, 0, 0, 0, 0
-	if _, _, err := readGatewayParts(agent, id, func(_ bool, p Part) bool {
-		p, ok := keep(p)
-		if !ok {
-			return true
-		}
-		if searched(p) {
-			if _, hit := hitIn(p, needle); hit {
-				if at < 0 {
-					at, sizeAt = n, size
-				}
-				if said(p) && saidAt < 0 {
-					saidAt, saidSize = n, size
-				}
-			}
-		}
-		n++
-		size += len(p.Text)
-		return saidAt < 0
-	}); err != nil {
-		return Transcript{Parts: []Part{}, Source: "gateway"}, err
+	if err := settings.SetGatewayConversations(on && !clear); err != nil {
+		return err
 	}
-	if saidAt >= 0 {
-		at, sizeAt = saidAt, saidSize
+	if clear {
+		// deleted sessions' text in magpie's trash is recorded text too
+		return errors.Join(os.RemoveAll(gatewayDir()), clearGatewayTrash(nil))
 	}
-	if at < 0 || sizeAt < transcriptMax {
-		return GatewayTranscript(agent, id)
-	}
-	return GatewayTranscriptAfter(agent, id, max(0, at-transcriptLead))
+	return nil
 }
 
-// GatewayTurnsOf counts user turns across the whole recorded gateway session,
-// and those among the first before parts kept (mirroring TurnsOf).
-func GatewayTurnsOf(agent, id string, before int) (all, inBefore int, err error) {
-	i := 0
-	_, _, err = readGatewayParts(agent, id, func(_ bool, p Part) bool {
-		p, ok := keep(p)
-		if !ok {
-			return true
-		}
-		if turn(p) {
-			all++
-			if i < before {
-				inBefore++
-			}
-		}
-		i++
+// HasGatewayConversations says whether any gateway conversation text is
+// kept, so a page offers to clear it only when there is something to
+// clear. A folder that can't be read counts as holding some.
+func HasGatewayConversations() bool {
+	if paths, _ := gatewayTrashFiles(); len(paths) > 0 {
 		return true
+	}
+	errFound := errors.New("found")
+	err := filepath.WalkDir(gatewayDir(), func(_ string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.Type().IsRegular() {
+			return errFound
+		}
+		return nil
 	})
-	return all, inBefore, err
-}
-
-// GatewayCounted fills Turns and TurnsBefore when t holds only part of a
-// recorded gateway session (it stopped at Tail or starts past From).
-func GatewayCounted(agent, id string, t Transcript) (Transcript, error) {
-	if !t.Tail && t.From <= 0 {
-		return t, nil
-	}
-	all, before, err := GatewayTurnsOf(agent, id, t.From)
-	if err != nil {
-		return t, err
-	}
-	t.Turns, t.TurnsBefore = all, before
-	return t, nil
+	return err != nil && !errors.Is(err, os.ErrNotExist)
 }

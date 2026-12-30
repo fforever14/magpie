@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/dayzone"
+	"github.com/yetone/magpie/internal/settings"
+	"math"
+	"strings"
+	"time"
+)
+
 // A key's spend cap: how much an API key may spend, in USD, as magpie's
 // own usage prices its calls (sparkling_lemur_62868 on Discord: a team's
 // OpenAI key, credits granted to it, that other services spend from too,
@@ -15,16 +24,6 @@ package provider
 // (usage.KeySpent), not the vendor's bill: a price magpie doesn't know
 // counts nothing, and requests already under way when the cap is reached
 // still finish, so the key can go a little past it.
-
-import (
-	"fmt"
-	"github.com/yetone/magpie/internal/dayzone"
-	"github.com/yetone/magpie/internal/settings"
-	"math"
-	"strconv"
-	"strings"
-	"time"
-)
 
 // SpendMonthlyReset is a monthly spend cap's own reset time: day of the
 // month, local time, and IANA zone. Day 29-31 uses the month's last day
@@ -289,30 +288,6 @@ func checkSpendCap(c SpendCap) error {
 	return checkSpendCapReset(c)
 }
 
-// checkSpendCapAmount says what is wrong with the period and the amount c
-// types, before a cap in yuan is worked out in USD.
-func checkSpendCapAmount(c SpendCap) error {
-	switch c.Period {
-	case SpendDay, SpendMonth, SpendTotal:
-	default:
-		return fmt.Errorf("a spend cap is per %s, per %s or in all (%s), not %q", SpendDay, SpendMonth, SpendTotal, c.Period)
-	}
-	if c.CNY != nil {
-		if c.USD != 0 {
-			return fmt.Errorf("a spend cap is in USD or in yuan, not both")
-		}
-		v := *c.CNY
-		if !(v > 0 && v <= MaxSpendCap) || math.IsNaN(v) {
-			return fmt.Errorf("a spend cap is an amount in yuan above 0 and up to %d, not %v", MaxSpendCap, v)
-		}
-		return checkSpendCapReset(c)
-	}
-	if !(c.USD > 0 && c.USD <= MaxSpendCap) || math.IsNaN(c.USD) {
-		return fmt.Errorf("a spend cap is an amount in USD above 0 and up to %d, not %v", MaxSpendCap, c.USD)
-	}
-	return checkSpendCapReset(c)
-}
-
 // checkSpendCapReset says what is wrong with a custom monthly reset, nil
 // when none is set or every part is in range for a monthly cap.
 func checkSpendCapReset(c SpendCap) error {
@@ -323,54 +298,6 @@ func checkSpendCapReset(c SpendCap) error {
 		return fmt.Errorf("a custom reset is for a monthly spend cap, not %s", c.Period)
 	}
 	return c.Monthly.Check("a monthly spend cap")
-}
-
-// ParseSpendCap reads a spend cap as the CLI takes it: an amount in USD
-// ("20", "$20", "12.5") or in yuan ("¥140", "140cny", "140 rmb", "140元")
-// and its period (day, month or total, per day by default); off for none
-// (nil). A cap in yuan is worked out in USD when it is saved, at the rate
-// magpie last learned.
-func ParseSpendCap(amount, period string) (*SpendCap, error) {
-	a := strings.ToLower(strings.TrimSpace(amount))
-	switch a {
-	case "off", "none", "no", "-":
-		return nil, nil
-	}
-	cny := false
-	for _, s := range []string{"¥", "￥", "cny", "rmb"} {
-		if strings.HasPrefix(a, s) {
-			a, cny = strings.TrimPrefix(a, s), true
-		}
-	}
-	for _, s := range []string{"元", "cny", "rmb", "yuan"} {
-		if strings.HasSuffix(a, s) {
-			a, cny = strings.TrimSuffix(a, s), true
-		}
-	}
-	if !cny {
-		a = strings.TrimSuffix(strings.TrimPrefix(a, "$"), "usd")
-	}
-	v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(a), ",", ""), 64)
-	if err != nil {
-		return nil, fmt.Errorf("a spend cap is an amount in USD (20, 12.5), in yuan (¥140) or off, not %q", amount)
-	}
-	per := strings.ToLower(strings.TrimSpace(period))
-	switch per {
-	case "", "daily", "a-day", "per-day":
-		per = SpendDay
-	case "monthly", "a-month", "per-month":
-		per = SpendMonth
-	case "all", "in-all", "ever":
-		per = SpendTotal
-	}
-	c := SpendCap{USD: v, Period: per}
-	if cny {
-		c = SpendCap{CNY: &v, Period: per}
-	}
-	if err := checkSpendCapAmount(c); err != nil {
-		return nil, err
-	}
-	return &c, nil
 }
 
 // normalKeySpendCaps is m as it is kept: key ids in lower case, caps that

@@ -5,11 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
 	"slices"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A call through the router whose agent asked to be told its progress, or

@@ -3,6 +3,9 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/gitrepo/repotest"
+	"github.com/yetone/magpie/internal/labels"
+	"github.com/yetone/magpie/internal/usage"
 	"maps"
 	"net/http/httptest"
 	"os"
@@ -11,10 +14,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo/repotest"
-	"github.com/yetone/magpie/internal/labels"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // The labels put on sessions go with shared usage (cheez_ai on X), sealed,

@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A group's member the user unchecked in its provider's model list is

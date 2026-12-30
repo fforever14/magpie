@@ -3,18 +3,16 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"golang.org/x/sys/windows"
 	"log"
 	"sync"
 	"sync/atomic"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // On battery or with Windows Energy Saver on, magpie and its background

@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"os/exec"
 	"runtime"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // presetsAnswer is the Providers page's answer as a user with a few

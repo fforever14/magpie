@@ -2,15 +2,14 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestEntryForUsesImageSettingsSnapshot(t *testing.T) {

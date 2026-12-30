@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // zaizai on Discord (12-18): with 400+ ChatGPT accounts, a refresh of

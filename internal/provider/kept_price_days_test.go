@@ -3,14 +3,13 @@ package provider_test
 import (
 	"bytes"
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"reflect"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // The catalog of the machine's home while DeepSeek's V4.1 Flash is

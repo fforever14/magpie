@@ -7,6 +7,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/klauspost/compress/zstd"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/capre"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"io"
 	"io/fs"
 	"net/url"
@@ -16,17 +25,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/capre"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // Codex lists, in its history and its resume picker, only the sessions made
@@ -162,55 +160,6 @@ func codexStateDBs(home string) []string {
 	return out
 }
 
-// codexProviders fills in each Codex session's provider, and the one its
-// Codex uses now: read from the file once, then kept in the cache. files
-// gives a session's files by its key.
-func codexProviders(out []Managed, files func(key string) []file) {
-	homes := map[string]string{}
-	paged := map[string]map[string]string{}
-	filled := false
-	for i := range out {
-		m := &out[i]
-		if m.Agent != "codex" || m.ReadOnly {
-			continue
-		}
-		fs := files("codex:" + m.ID)
-		var main *file
-		for j := range fs {
-			if fs[j].main && (main == nil || fs[j].path == m.Path) {
-				main = &fs[j]
-			}
-		}
-		if main == nil {
-			continue
-		}
-		st := cache[main.path]
-		if st != nil && st.Provider == "" {
-			st.Provider = codexMetaProvider(main.path)
-			filled = filled || st.Provider != ""
-		}
-		if st != nil {
-			m.Provider = st.Provider
-		} else {
-			m.Provider = codexMetaProvider(main.path)
-		}
-		home := codexHomeOf(main.path)
-		if _, ok := homes[home]; !ok {
-			homes[home] = CodexProviderIn(home)
-			paged[home] = codexPagedProviders(home)
-		}
-		// a paginated thread is on the provider its row names, which
-		// RetagPagedCodexThreads moves without its files
-		if p := paged[home][m.ID]; p != "" {
-			m.Provider = p
-		}
-		m.UsesProvider = homes[home]
-	}
-	if filled {
-		saveCache()
-	}
-}
-
 // pagedMemo keeps each state database's paginated threads' providers
 // while the database and its write-ahead log are as they were: Sessions
 // asks on every poll, and a history is thousands of rows.
@@ -224,116 +173,11 @@ type pagedRead struct {
 	ids   map[string]string
 }
 
-// codexPagedProviders are the providers a Codex folder's state databases
-// keep for its paginated threads, by id. A database without history_mode
-// (an older Codex), or one that can't be read, says nothing.
-func codexPagedProviders(home string) map[string]string {
-	out := map[string]string{}
-	for _, p := range codexStateDBs(home) {
-		stamp := ""
-		for _, f := range []string{p, p + "-wal"} {
-			if fi, err := os.Stat(f); err == nil {
-				stamp += fmt.Sprintf("%d.%d;", fi.ModTime().UnixNano(), fi.Size())
-			}
-		}
-		pagedMemo.Lock()
-		r, ok := pagedMemo.m[p]
-		pagedMemo.Unlock()
-		if !ok || r.stamp != stamp {
-			r = pagedRead{stamp: stamp, ids: readPagedProviders(p)}
-			pagedMemo.Lock()
-			pagedMemo.m[p] = r
-			pagedMemo.Unlock()
-		}
-		for id, prov := range r.ids {
-			out[id] = prov
-		}
-	}
-	return out
-}
-
 // forgetPaged drops what codexPagedProviders read: magpie wrote a row
 func forgetPaged() {
 	pagedMemo.Lock()
 	clear(pagedMemo.m)
 	pagedMemo.Unlock()
-}
-
-func readPagedProviders(path string) map[string]string {
-	ids := map[string]string{}
-	u := url.URL{Scheme: "file", Path: filepath.ToSlash(path), RawQuery: "mode=ro&_pragma=busy_timeout(2000)"}
-	if len(u.Path) >= 2 && u.Path[1] == ':' {
-		u.Path = "/" + u.Path
-	}
-	db, err := sql.Open("sqlite", u.String())
-	if err != nil {
-		return ids
-	}
-	defer db.Close()
-	rows, err := db.Query(`SELECT id, model_provider FROM threads WHERE history_mode = 'paginated'`)
-	if err != nil {
-		return ids
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var id string
-		var prov sql.NullString
-		if rows.Scan(&id, &prov) == nil && codexProviderRe.MatchString(prov.String) {
-			ids[id] = prov.String
-		}
-	}
-	return ids
-}
-
-// MoveCodexProvider moves a Codex session to the provider to: the
-// model_provider of each session_meta in its files, and of its row in
-// Codex's state database. A session written to in the last minute is left
-// as it is (ErrActive), as Codex may be running it, and so is one a Codex
-// has open (holdCodexThread). Each file is copied to
-// <magpie dir>/trash/codex-provider/ before it is changed, and rewritten
-// whole into a file beside it that then takes its place, keeping its time.
-func MoveCodexProvider(id, to string) (CodexMove, error) {
-	if !safeID.MatchString(id) {
-		return CodexMove{}, errors.New("no such session")
-	}
-	if !codexProviderRe.MatchString(to) {
-		return CodexMove{}, fmt.Errorf("%q isn't a provider id", to)
-	}
-	storeMu.Lock()
-	defer storeMu.Unlock()
-	mu.Lock()
-	defer mu.Unlock()
-	loadCache()
-	defer useDBs()()
-	all := allFiles()
-	groups := byKey(all, func(f *file) bool { return f.agent == "codex" })
-	var mine []file
-	for _, f := range all {
-		if f.agent == "codex" {
-			mine = append(mine, f)
-		}
-	}
-	refresh(mine, all)
-	var fs []file
-	price, titles, orca := pricer(), codexTitleOf(), orcaTitleOf()
-	for _, g := range groups {
-		if one, _ := assembleListed(g, price, titles, orca); one.ID == id && !one.ReadOnly {
-			fs = g
-			break
-		}
-	}
-	var paths []string
-	for _, f := range fs {
-		for _, p := range []string{f.path, rolloutTwin(f.path)} {
-			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() && !contains(paths, p) {
-				paths = append(paths, p)
-			}
-		}
-	}
-	if len(paths) == 0 {
-		return CodexMove{}, errors.New("no such session")
-	}
-	return moveCodexPaths(id, to, paths, time.Now(), false)
 }
 
 // moveCodexPaths moves one Codex thread, whose files are paths, to the
@@ -1483,26 +1327,6 @@ func retagRows(db *sql.DB, ids []string, from, to string) ([]string, error) {
 		return nil, err
 	}
 	return done, nil
-}
-
-// RetagLoadedCodexThreads moves the threads a Codex has open (their writer
-// lock held, as the Codex app holds the lock of every thread it has
-// loaded, the chat on screen among them) from the provider from to the
-// provider to, which every other move leaves for later because Codex
-// would write its provider back. It is called as the Codex app's
-// app-server is about to be ended for a change of provider: Codex puts
-// nothing back at a clean exit (tried with codex-cli 0.167.1, SIGTERM),
-// and the app-server that starts in its place resumes the chat on its
-// row's provider, where it would otherwise be refused ("This chat uses
-// openai, but your current provider is magpie", modelProviderMismatch).
-// A paginated thread moves by its row alone; a legacy one that Codex
-// keeps as plain lines goes in place, its first line written over at one
-// length (openai and magpie) with the row following. A packed rollout or
-// one of another length is left to the next sync. Recency is not looked
-// at: the end waits for no turn to be open. It says the ids it moved and
-// the first error it met, having gone on past it.
-func RetagLoadedCodexThreads(home, from, to string) ([]string, error) {
-	return RetagLoadedCodexThreadsBut(home, from, to, nil)
 }
 
 // RetagLoadedCodexThreadsBut is RetagLoadedCodexThreads leaving the

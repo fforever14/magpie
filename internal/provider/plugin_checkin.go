@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"path/filepath"
+	"slices"
+	"sort"
+	"sync"
+	"time"
+)
+
 // A plugin's own daily check-in (Lemon on Discord: provider 每日签到的方法能
 // 放到插件里面去做吗): a plugin whose auth hook has checkin presses its
 // vendor's 签到 itself, and magpie runs it as it runs its own check-ins
@@ -11,20 +24,6 @@ package provider
 //
 // What came of it is kept in plugin-checkin.json by provider and sign-in
 // (pluginCheckinKey).
-
-import (
-	"context"
-	"encoding/json"
-	"log"
-	"path/filepath"
-	"slices"
-	"sort"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // pluginCheckinBy is the WorkBuddyCheckin.By of a plugin's check-in.
 func pluginCheckinBy(id string) string { return "plugin:" + id }
@@ -384,9 +383,6 @@ func PluginCheckins() []PluginCheckin {
 	return out
 }
 
-// HasPluginCheckin says whether a plugin that checks in is signed in.
-func HasPluginCheckin() bool { return len(pluginCheckinProviders()) > 0 }
-
 // pluginCheckinMarks is qs with the cards of the plugins' accounts that
 // check in marked, as WithCheckins marks the built-ins'.
 func pluginCheckinMarks(qs []SubscriptionQuota) []SubscriptionQuota {
@@ -414,3 +410,5 @@ func KeepPluginsCheckedIn(ctx context.Context) {
 	c := pluginCheckiner{now: time.Now, only: func(id string) bool { return PluginCheckinOn(settings.Load(), id) }}
 	keepCheckedIn(ctx, "plugin", c, func() bool { return true })
 }
+
+func HasPluginCheckin() bool { return len(pluginCheckinProviders()) > 0 }

@@ -2,12 +2,11 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Each of a provider's models is asked whether it decides, and each ask

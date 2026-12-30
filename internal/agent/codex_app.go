@@ -3,14 +3,13 @@ package agent
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
 	"regexp"
 	"runtime"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The Codex app on macOS keeps running, its app-server with it, when its

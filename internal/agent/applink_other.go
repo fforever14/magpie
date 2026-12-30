@@ -5,12 +5,11 @@ package agent
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/proc"
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // systemLinkHandler asks xdg-mime which desktop entry opens scheme's

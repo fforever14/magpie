@@ -2,13 +2,12 @@ package agent
 
 import (
 	"encoding/json"
-	"path"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
+	"path"
+	"slices"
+	"strings"
 )
 
 // Pi's enabledModels (settings.json) is its Ctrl+P cycle and /scoped-models
@@ -110,18 +109,6 @@ func piStartup(settings, def string) string {
 	return first
 }
 
-// piOffered are the thinking levels Pi offers for model, a provider/model
-// as the model field shows it, when it is one of magpie's: what Pi's
-// /thinking lists for the entry magpie writes for it in models.json. nil
-// for any other model, whose levels are Pi's own business.
-//
-// Kept per agent and model as the model lists are (stampedLists): Pi's
-// Values asked it on every Drift of the window's poll, each walking the
-// list and building the model's whole models.json entry, settings read
-// again under it, 23 MB of what three minutes with the window up
-// allocated with real accounts.
-func piOffered(agentID, model string) []string { return piOfferedIx(agentID, model, false) }
-
 // piOfferedIx is piOffered where ix says the model may be on
 // google-interactions (place.piInteractions), whose levels aren't Chat's.
 func piOfferedIx(agentID, model string, ix bool) []string {
@@ -137,14 +124,6 @@ func piOfferedIx(agentID, model string, ix bool) []string {
 }
 
 var builtOffered stampedLists[string]
-
-// piOfferedNow is piOffered built afresh, for ref, the model's id without
-// magpie's provider: from its own entry alone, with the levels, APIs and
-// whether it thinks that its entry in the agent's list has (buildModels),
-// which is all piSupported reads. The whole list it was found in was built
-// for it, every model's name, price and Vision's ranking: 74 MB of the 452
-// MB a live magpie allocated in five minutes of the window's polls.
-func piOfferedNow(agentID, ref string) []string { return piOfferedOn(agentID, ref, false) }
 
 // piOfferedOn is piOfferedNow, the model on google-interactions where ix
 // and its provider serve it there.

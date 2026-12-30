@@ -1,13 +1,12 @@
 package library
 
 import (
-	"path/filepath"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/mcpauth/mcpauthtest"
+	"path/filepath"
+	"strings"
+	"testing"
 )
 
 // A WSL agent under NAT reaches the gateway at Windows' address, where a

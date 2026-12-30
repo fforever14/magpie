@@ -5,9 +5,8 @@ package library
 import (
 	"bytes"
 	"compress/gzip"
-	"io"
-
 	_ "embed"
+	"io"
 )
 
 // A release build embeds the market lists gzipped (build/datapack, run by

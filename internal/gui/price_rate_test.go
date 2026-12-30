@@ -3,6 +3,7 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A save's priceRate (#819): left out keeps the rate, null clears it, a

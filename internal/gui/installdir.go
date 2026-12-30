@@ -5,10 +5,9 @@ package gui
 import (
 	"errors"
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/update"
+	"strings"
 )
 
 // The Windows app opened from Downloads installs itself (update.Settle),

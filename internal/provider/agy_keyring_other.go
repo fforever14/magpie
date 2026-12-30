@@ -2,7 +2,9 @@
 
 package provider
 
-import "errors"
+import (
+	"errors"
+)
 
 func agyCredRead(string) ([]byte, error) {
 	return nil, errors.New("Credential Manager is Windows'")

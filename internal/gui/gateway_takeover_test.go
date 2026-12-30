@@ -2,6 +2,7 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"net"
 	"net/http"
@@ -13,8 +14,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // fakeOlderGateway is the test binary run as another process holding the

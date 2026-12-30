@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/update"
+	"runtime"
+	"strings"
+)
+
 // Claude Code's status line, magpie's (steven_4422 on Discord: "show 5h
 // and 7d account usage in claude code"). `magpie statusline` (#1997)
 // prints the session's model and each account's windows as the gateway
@@ -17,15 +25,6 @@ package agent
 // stdin, after each change of its messages; so nothing needs a restart.
 // Only on this computer: a WSL distro's Claude Code would run a Windows
 // binary through interop, which isn't tried.
-
-import (
-	"fmt"
-	"runtime"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // claudeStatusExe is the magpie a status line written now runs; a var for
 // tests.

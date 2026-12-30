@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A cache keepalive ping the Devin plugin sent on its own (plugins#592) is

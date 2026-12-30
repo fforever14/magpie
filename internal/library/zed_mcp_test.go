@@ -2,13 +2,12 @@ package library
 
 import (
 	"encoding/json"
+	"github.com/tidwall/jsonc"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/tidwall/jsonc"
 )
 
 // lc on Discord: Zed wasn't among the agents an MCP server could be given

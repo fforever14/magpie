@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The Gateway view's routing groups say what agents are told of them, as

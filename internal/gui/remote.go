@@ -6,6 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"net"
 	"net/http"
 	"net/url"
@@ -14,11 +18,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The app opens another magpie's page in a window of its own: a magpie on

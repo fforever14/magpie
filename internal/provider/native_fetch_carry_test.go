@@ -2,11 +2,10 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Settings' "Fetch pages in search turns" was what turned DeepSeek's

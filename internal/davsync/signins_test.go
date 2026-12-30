@@ -3,15 +3,14 @@ package davsync
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Sign-ins in sync (qianxunji and curtinp118 on Discord): with the switch

@@ -1,14 +1,13 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // An account whose list couldn't be had is asked again a minute on, and

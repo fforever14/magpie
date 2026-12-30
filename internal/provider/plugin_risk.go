@@ -2,9 +2,8 @@ package provider
 
 import (
 	"cmp"
-	"strings"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"strings"
 )
 
 // TeleAgentRisk is what magpie says itself of a plugin that signs in to
@@ -51,16 +50,6 @@ var riskyPackages = map[string]string{
 	"magpie-plugin-xin-om":    xingchi,
 }
 
-// riskyPackage is the provider of pluginRisks that the package name, or the
-// repository of one not installed yet, is for; "" for none. New plugins for
-// Xingchi keep coming, and nearly all say so in their name.
-func riskyPackage(name string) string {
-	if strings.Contains(strings.ToLower(name), xingchi) {
-		return xingchi
-	}
-	return riskyPackages[name]
-}
-
 // PluginProviderRisk is whether an account of the installed plugin spec's
 // provider id may be banned, and the plugin's own words on it: "" for
 // magpie's (pluginRisks, else PluginRiskNote).
@@ -71,9 +60,12 @@ func PluginProviderRisk(spec, id string) (risk bool, note string) {
 	return plugin.ProviderRisk(spec, id)
 }
 
-// PluginAddRisk is what is said once the plugin spec is added, and the
-// provider it is of: magpie's words when it has some, else what its
-// package declares; "" for none.
+// PluginRiskNote is what magpie says before a first account of a plugin's
+// provider is signed in, when the plugin's package.json declares that its
+// vendor may ban one (magpie.providers.<id>.risk: true, #9171) with no
+// note of its own. The window says it too (PLUGIN_RISK in riskmark.js).
+const PluginRiskNote = "This plugin's author warns that its vendor may suspend or ban an account it sees used outside the vendor's own apps. Use an account you can afford to lose."
+
 func PluginAddRisk(spec string) (id, note string) {
 	if id = riskyPackage(plugin.Name(spec)); id != "" {
 		return id, pluginRisks[id]
@@ -88,25 +80,9 @@ func PluginAddRisk(spec string) (id, note string) {
 	return r.RiskOf, cmp.Or(r.RiskNote, PluginRiskNote)
 }
 
-// PluginRiskNote is what magpie says before a first account of a plugin's
-// provider is signed in, when the plugin's package.json declares that its
-// vendor may ban one (magpie.providers.<id>.risk: true, #9171) with no
-// note of its own. The window says it too (PLUGIN_RISK in riskmark.js).
-const PluginRiskNote = "This plugin's author warns that its vendor may suspend or ban an account it sees used outside the vendor's own apps. Use an account you can afford to lose."
-
-// PluginSignInRisk is what is said before signing in to the plugin
-// provider magpie calls id: magpie's own words when it has some
-// (pluginRisks), else the note its package.json gives in
-// magpie.providers.<id>.risk, PluginRiskNote for a plain true, "" when it
-// declares no risk or id is no plugin's provider (PluginProviderRisk).
-func PluginSignInRisk(id string) string {
-	pp, ok := PluginOf(id)
-	if !ok {
-		return ""
+func riskyPackage(name string) string {
+	if strings.Contains(strings.ToLower(name), xingchi) {
+		return xingchi
 	}
-	risk, note := PluginProviderRisk(pp.Spec, pp.ID)
-	if !risk {
-		return ""
-	}
-	return cmp.Or(note, pluginRiskOf(pp.ID), PluginRiskNote)
+	return riskyPackages[name]
 }

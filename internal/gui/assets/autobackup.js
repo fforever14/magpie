@@ -184,7 +184,7 @@ function dataFolderRows(d) {
   r.append(who, val);
   const said = [];
   if (d.pending) said.push([d.pending === "home" ? t("Moves back to this computer when magpie starts again") : t("Moves to {dir} when magpie starts again", { dir: d.pending })]);
-  if (d.pending && d.other) said.push([t("Another magpie serves the gateway (magpie serve): stop it, then open magpie again to move them")]);
+  if (d.pending && d.other) said.push([t("Another magpie serves the gateway (magpie daemon): stop it with magpie stop, then open magpie again to move them")]);
   if (d.error) said.push([t("The last move wasn't made: {error}", { error: d.error }), "bad"]);
   sub.after(...said.map(([s, bad]) => el("div", "sub wraps data-folder-said" + (bad ? " bad" : ""), s)));
   return [r];

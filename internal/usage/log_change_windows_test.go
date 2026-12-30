@@ -4,14 +4,13 @@ package usage
 
 import (
 	"bytes"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // Probe the API independently: an implementation returning an empty stamp on

@@ -1,13 +1,12 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/agent"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 func setOmpVersion(t *testing.T, v string) {
@@ -44,30 +43,24 @@ func TestPiReadsSharedSkillsFromItsVersion(t *testing.T) {
 	os.Remove(filepath.Join(h, "bin/goose.exe"))
 	write(t, filepath.Join(h, ".omp/agent/mcp.json"), "{}")
 	holdCLI(t, h, "omp")
-	write(t, filepath.Join(h, ".omo/agent/settings.json"), "{}")
-	holdCLI(t, h, "omo")
 	shared := filepath.Join(h, ".agents/skills")
 	skill(t, filepath.Join(shared, "orch"), "orch", "Orchestrate")
 	own := map[string]string{
 		"pi":  filepath.Join(h, ".pi/agent/skills/orch"),
 		"omp": filepath.Join(h, ".omp/agent/skills/orch"),
-		"omo": filepath.Join(h, ".omo/agent/skills/orch"),
 	}
 
 	setPiVersion(t, "0.53.0")
 	setOmpVersion(t, "10.6.2")
 	ok(t)(ImportSkill("orch"))
-	ok(t)(SkillAgents("orch", []string{"claude", "pi", "omp", "omo"}))
+	ok(t)(SkillAgents("orch", []string{"claude", "pi", "omp"}))
 	for _, id := range []string{"pi", "omp"} {
 		if !ours(own[id], "orch") {
 			t.Errorf("%s before it read ~/.agents/skills hasn't its own link", id)
 		}
 	}
-	if _, err := os.Lstat(own["omo"]); !os.IsNotExist(err) {
-		t.Errorf("omo reads ~/.agents/skills, yet got a second link: %v", err)
-	}
 	a := alwaysOf(t, "orch")
-	if slices.Contains(a, "pi") || slices.Contains(a, "omp") || !slices.Contains(a, "omo") || !slices.Contains(a, "codex") {
+	if slices.Contains(a, "pi") || slices.Contains(a, "omp") || !slices.Contains(a, "codex") {
 		t.Errorf("always before: %v", a)
 	}
 
@@ -80,7 +73,7 @@ func TestPiReadsSharedSkillsFromItsVersion(t *testing.T) {
 		}
 	}
 	a = alwaysOf(t, "orch")
-	for _, id := range []string{"pi", "omp", "omo", "codex"} {
+	for _, id := range []string{"pi", "omp", "codex"} {
 		if !slices.Contains(a, id) {
 			t.Errorf("%s isn't said to have it always: %v", id, a)
 		}

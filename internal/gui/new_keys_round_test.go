@@ -2,14 +2,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // #9997's other half: keys added, or a provider saved with a new one, read

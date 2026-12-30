@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"context"
+	"crypto/rand"
+	"maps"
+	"strings"
+)
+
 // The conversation a request is part of, for ${sessionId} and ${threadId}
 // in a provider's Headers and ExtraBody (Axel Burks on Discord: a gateway
 // in front of several Azure accounts routes a conversation to one account
@@ -20,13 +27,6 @@ package provider
 //     its headers and body). A literal "${sessionId}" is never sent.
 //   - In a header the ids go without control characters (CR, LF, tab…):
 //     an id is the agent's, and a header can't carry them.
-
-import (
-	"context"
-	"crypto/rand"
-	"maps"
-	"strings"
-)
 
 // ThreadPlaceholder is what a header or an extraBody string writes for the
 // thread's id.

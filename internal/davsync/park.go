@@ -1,21 +1,20 @@
 package davsync
 
+import (
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
+	"maps"
+	"slices"
+	"time"
+)
+
 // Parked sign-ins (Config.SignInsPark; provider/signins_park.go says the
 // rules): the sign-ins that work on one computer at a time, kept in the
 // server's file for the computer that has them, and taken on another only
 // when asked (TakeParked).
-
-import (
-	"context"
-	"errors"
-	"maps"
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 // Parked is a set of sign-ins another computer keeps in the server's
 // file, as the Settings page and the CLI show it: never a token.

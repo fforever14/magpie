@@ -1,6 +1,8 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"os"
 	"reflect"
@@ -9,9 +11,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // ledgerSpy is an Observer that only counts the rows Append hands it.

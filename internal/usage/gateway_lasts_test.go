@@ -2,11 +2,10 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // What finds the gateway's sessions reads the same ones, last used at the

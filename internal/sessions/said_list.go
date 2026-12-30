@@ -3,11 +3,8 @@ package sessions
 import (
 	"context"
 	"database/sql"
-	"slices"
-	"strconv"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"time"
 )
 
 // A search first brings the index up to date with the sessions there are.
@@ -34,30 +31,6 @@ type saidSession struct {
 	held   bool
 	files  []file   // read under mu
 	branch *Session // where it branched off (setBranch), nil for none
-}
-
-// sig is what a session whose file isn't only added to is told changed by.
-func (ss *saidSession) sig() string {
-	s := strconv.FormatInt(ss.total, 10) + "/" + strconv.FormatInt(int64(ss.mod), 10)
-	if ss.agent == "kirocrew" {
-		s += "/" + ss.rev()
-	}
-	return s
-}
-
-func (ss *saidSession) rev() string {
-	if ss.agent != "kirocrew" || len(ss.files) == 0 {
-		return ""
-	}
-	return ss.files[0].m().rev
-}
-
-// as says whether ss is as was, listed before it, is.
-func (ss *saidSession) as(was *saidSession) bool {
-	if ss.path != was.path || ss.size != was.size || ss.grow != was.grow {
-		return false
-	}
-	return ss.grow || ss.total == was.total && ss.mod == was.mod && ss.rev() == was.rev()
 }
 
 // saidSessions are every session whose conversation can be read, of the
@@ -206,97 +179,6 @@ type saidTodo struct {
 // saidRowsMost is how many sessions' rows are asked for one at a time;
 // for more than that the whole table is read.
 const saidRowsMost = 200
-
-// saidUnheld marks those of list the index holds as they are, and returns the
-// rest, and the keys the index holds of no session listed. was is the last
-// list it was asked of, nil when what the index holds may have changed
-// since: only the sessions that did since are looked up.
-func saidUnheld(q saidConn, list, was []saidSession) (todo []saidTodo, gone []string) {
-	next := 0                 // in was: the lists are in one order, but for what came and went
-	var left map[string]int32 // was's not met yet, once they part
-	for i := range list {
-		ss := &list[i]
-		var w *saidSession
-		if left == nil && next < len(was) && was[next].key == ss.key {
-			w = &was[next]
-			next++
-		} else if len(was) > 0 {
-			if left == nil {
-				left = make(map[string]int32, len(was)-next)
-				for k := next; k < len(was); k++ {
-					left[was[k].key] = int32(k)
-				}
-				next = len(was)
-			}
-			if k, ok := left[ss.key]; ok {
-				w = &was[k]
-				delete(left, ss.key)
-			}
-		}
-		if ss.held = w != nil && w.held && ss.as(w); !ss.held {
-			todo = append(todo, saidTodo{ss: ss})
-		}
-	}
-	for k := range left {
-		gone = append(gone, k)
-	}
-	for ; next < len(was); next++ {
-		gone = append(gone, was[next].key)
-	}
-	ctx := context.Background()
-	if was == nil || len(todo) > saidRowsMost {
-		rows := map[string]saidRow{}
-		if rs, err := q.QueryContext(ctx, `SELECT key, path, sig, upto FROM files`); err == nil {
-			for rs.Next() {
-				var k string
-				var r saidRow
-				if rs.Scan(&k, &r.path, &r.sig, &r.upto) == nil {
-					rows[k] = r
-				}
-			}
-			rs.Close()
-		}
-		for i := range todo {
-			t := &todo[i]
-			t.row, t.had = rows[t.ss.key]
-		}
-		if was == nil {
-			for i := range list {
-				delete(rows, list[i].key)
-			}
-			for k := range rows {
-				gone = append(gone, k)
-			}
-		}
-	} else if len(todo) > 0 {
-		if st, err := q.PrepareContext(ctx, `SELECT path, sig, upto FROM files WHERE key = ?`); err == nil {
-			for i := range todo {
-				t := &todo[i]
-				t.had = st.QueryRowContext(ctx, t.ss.key).Scan(&t.row.path, &t.row.sig, &t.row.upto) == nil
-			}
-			st.Close()
-		}
-	}
-	todo = slices.DeleteFunc(todo, func(t saidTodo) bool {
-		t.ss.held = t.had && saidSame(t.ss, t.row)
-		return t.ss.held
-	})
-	// the newest first, so a search while the index is first made finds
-	// the latest
-	slices.SortStableFunc(todo, func(a, b saidTodo) int { return b.ss.last.Compare(a.ss.last) })
-	return todo, gone
-}
-
-// saidSame says whether the index holds a session as it is now.
-func saidSame(ss *saidSession, r saidRow) bool {
-	if r.path != ss.path {
-		return false
-	}
-	if ss.grow {
-		return r.upto == ss.size || r.upto == lineEnd(ss.path, ss.size)
-	}
-	return r.sig == ss.sig()
-}
 
 // saidConn is the database, or the one connection to it a refresh asks
 // and writes by.

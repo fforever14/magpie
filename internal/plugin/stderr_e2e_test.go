@@ -3,12 +3,11 @@ package plugin
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // TestHostStartsPastAnOverlongStderrLine runs the real host with the real Bun

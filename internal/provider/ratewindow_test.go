@@ -2,10 +2,9 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A rate window (#2463) holds a time of day, and a window that crosses

@@ -1,6 +1,8 @@
 package provider
 
-import "sync"
+import (
+	"sync"
+)
 
 // inFlight is work under way that other goroutines wait for. A waiter
 // waits on a lock, not on a channel the work made: a channel made inside

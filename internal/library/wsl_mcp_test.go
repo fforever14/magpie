@@ -1,13 +1,12 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/agent"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // A Pi in a WSL distro is offered MCP servers, written where the Pi there
@@ -96,9 +95,8 @@ func TestWSLMCPSiblings(t *testing.T) {
 	root := t.TempDir()
 	h := filepath.Join(root, "home", "me")
 	for _, f := range []string{
-		".gemini/settings.json", ".gemini/antigravity-cli/settings.json", ".config/crush/crush.json",
-		".cline/data/settings/providers.json", ".codebuddy/models.json", ".kimi-code/config.toml", ".config/goose/config.yaml",
-		".config/alma/mcp.json",
+		".gemini/settings.json", ".gemini/antigravity-cli/settings.json", ".codebuddy/models.json",
+		".kimi-code/config.toml", ".config/alma/mcp.json",
 	} {
 		content := "{}\n"
 		if strings.HasSuffix(f, ".toml") || strings.HasSuffix(f, ".yaml") {
@@ -108,19 +106,15 @@ func TestWSLMCPSiblings(t *testing.T) {
 	}
 	t.Cleanup(agent.FakeWSL(map[string]string{
 		"Ubuntu": "home:/home/me\nbin:gemini /usr/bin/gemini\ndir:.gemini/antigravity-cli\nbin:agy /usr/bin/agy\n" +
-			"dir:.config/crush\nbin:crush /usr/bin/crush\ndir:.cline\nbin:cline /usr/bin/cline\n" +
-			"dir:.codebuddy\nbin:codebuddy /usr/bin/codebuddy\ndir:.kimi-code\nbin:kimi /usr/bin/kimi\ndir:.config/goose\n" +
+			"dir:.codebuddy\nbin:codebuddy /usr/bin/codebuddy\ndir:.kimi-code\nbin:kimi /usr/bin/kimi\n" +
 			"dir:.config/alma\n",
 	}, map[string]string{"Ubuntu": root}))
 
 	want := map[string]string{
 		"gemini@wsl:Ubuntu":    ".gemini/settings.json",
 		"agy@wsl:Ubuntu":       ".gemini/config/mcp_config.json",
-		"crush@wsl:Ubuntu":     ".config/crush/crush.json",
-		"cline@wsl:Ubuntu":     ".cline/data/settings/cline_mcp_settings.json",
 		"codebuddy@wsl:Ubuntu": ".codebuddy/.mcp.json",
 		"kimi@wsl:Ubuntu":      ".kimi-code/mcp.json",
-		"goose@wsl:Ubuntu":     ".config/goose/config.yaml",
 		"alma@wsl:Ubuntu":      ".config/alma/mcp.json",
 	}
 	var all []string
@@ -140,9 +134,6 @@ func TestWSLMCPSiblings(t *testing.T) {
 				t.Errorf("%s: %s isn't in the distro", id, p)
 			}
 		}
-	}
-	if tg := targetByID("crush@wsl:Ubuntu"); tg != nil && (len(tg.SkillsAlso) != 1 || tg.SkillsAlso[0] != "claude@wsl:Ubuntu") {
-		t.Errorf("crush@wsl reads skills of %v", tg.SkillsAlso)
 	}
 	if tg := targetByID("alma@wsl:Ubuntu"); tg != nil && (!tg.Profile || tg.Instructions != filepath.Join(h, ".config/alma/USER.md") ||
 		tg.Skills != filepath.Join(h, ".config/alma/skills") || !slices.Equal(tg.SkillsAlso, []string{"claude@wsl:Ubuntu", "codex@wsl:Ubuntu"})) {

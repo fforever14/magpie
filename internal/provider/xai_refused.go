@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"bytes"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+)
+
 // xAI answers 403 {"code":"permission-denied","error":"<sentence>"} both
 // for what a conversation says and for an account it turns away, and only
 // the sentence tells them apart. An account it has suspended is named by
@@ -11,13 +17,6 @@ package provider
 // Two of its answers are about the account whatever was asked, and end in
 // a hint of magpie's (RefusalHint), which the gateway reads as the account
 // restricted (failRestricted), another computer's magpie included.
-
-import (
-	"bytes"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // XAIDeniedHint is what magpie adds to xAI's refusal of an account at its
 // chat endpoint (XAIDenied).

@@ -3,14 +3,13 @@ package sessions
 import (
 	"database/sql"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // MiniMax Code's sessions, its desktop app's and its CLI's (zyh6036 on X:

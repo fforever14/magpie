@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"time"
-
 	"github.com/yetone/magpie/internal/sessions"
+	"time"
 )
 
 // sessionsSaved is sessions.Saved, and quitSave how long a quit waits for

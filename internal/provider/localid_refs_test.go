@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"reflect"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestModelIDMovesJobReferences(t *testing.T) {

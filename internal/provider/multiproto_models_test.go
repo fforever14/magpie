@@ -2,6 +2,8 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -9,9 +11,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A provider whose protocols are served at bases of their own is asked

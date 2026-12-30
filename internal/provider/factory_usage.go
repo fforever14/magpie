@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Factory ("factory") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-factory-auth (provider.BuiltinRetired). What
@@ -11,13 +18,6 @@ package provider
 // and monthly windows, each a percent used and when it ends; Droid Core, the
 // open models Factory hosts, has windows of its own; extra usage is a
 // balance in cents.
-
-import (
-	"encoding/json"
-	"fmt"
-	"strconv"
-	"time"
-)
 
 type factoryWindow struct {
 	Used float64         `json:"usedPercent"`
@@ -39,32 +39,6 @@ type factoryLimits struct {
 	ExtraAllowed bool     `json:"extraUsageAllowed"`
 }
 
-// factoryWhen reads a window's end: an ISO time or epoch milliseconds, as
-// droid hands either to new Date.
-func factoryWhen(raw json.RawMessage) *time.Time {
-	var s string
-	if json.Unmarshal(raw, &s) == nil && s != "" {
-		if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
-			return &t
-		}
-		if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 {
-			t := time.UnixMilli(n).UTC()
-			return &t
-		}
-		return nil
-	}
-	var n float64
-	if json.Unmarshal(raw, &n) == nil && n > 0 {
-		t := time.UnixMilli(int64(n)).UTC()
-		return &t
-	}
-	return nil
-}
-
-// factoryQuota turns the limits into windows: standard's by their span,
-// then Droid Core's, then the extra usage left. For routing, standard counts
-// the vendors' models and Core the open ones Factory hosts; with extra usage
-// to spend, a window used up stops neither.
 func factoryQuota(l factoryLimits) []QuotaWindow {
 	var out []QuotaWindow
 	extra := l.ExtraAllowed && l.Extra != nil && *l.Extra > 0
@@ -100,8 +74,26 @@ func factoryQuota(l factoryLimits) []QuotaWindow {
 	return out
 }
 
-// FactoryAllowanceForTest is the allowance an account's /api/billing/limits
-// answer gives routing, for the gateway's tests.
+func factoryWhen(raw json.RawMessage) *time.Time {
+	var s string
+	if json.Unmarshal(raw, &s) == nil && s != "" {
+		if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
+			return &t
+		}
+		if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 {
+			t := time.UnixMilli(n).UTC()
+			return &t
+		}
+		return nil
+	}
+	var n float64
+	if json.Unmarshal(raw, &n) == nil && n > 0 {
+		t := time.UnixMilli(int64(n)).UTC()
+		return &t
+	}
+	return nil
+}
+
 func FactoryAllowanceForTest(limits []byte, now time.Time) Allowance {
 	var l factoryLimits
 	if json.Unmarshal(limits, &l) != nil {

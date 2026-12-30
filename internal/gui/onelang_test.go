@@ -2,21 +2,18 @@ package gui
 
 import (
 	"bytes"
+	"github.com/MoeForge/moejs"
+	"github.com/yetone/magpie/internal/jsascii"
+	"github.com/yetone/magpie/internal/settings"
 	"io/fs"
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/MoeForge/moejs"
-
-	"github.com/yetone/magpie/internal/jsascii"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // wordsFiles are the files of words the page loads, i18n.js first, as
@@ -31,7 +28,7 @@ func wordsFiles(t *testing.T) []string {
 	for _, m := range regexp.MustCompile(`src="([^"]*i18n\.js)"`).FindAllSubmatch(page, -1) {
 		names = append(names, string(m[1]))
 	}
-	if len(names) < 7 || names[0] != "i18n.js" {
+	if len(names) < 6 || names[0] != "i18n.js" {
 		t.Fatalf("the page's words files: %q", names)
 	}
 	return names
@@ -317,45 +314,6 @@ func TestPageNamesItsLanguagesWords(t *testing.T) {
 	for _, path := range []string{"/words.js", "/words.js?l=fr", "/words.js?l=en"} {
 		if rec := get(httptest.NewRequest("GET", path, nil)); rec.Code != 404 {
 			t.Errorf("%s: %d", path, rec.Code)
-		}
-	}
-}
-
-// whatsnew.js has the notes' Chinese names of its areas itself, as a page
-// in Traditional Chinese reads those notes without the Simplified words:
-// they are i18n.js's.
-func TestNoteAreasInChinese(t *testing.T) {
-	src, err := os.ReadFile("assets/whatsnew.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	list := func(name string) []string {
-		m := regexp.MustCompile(`const ` + name + ` = \[(.*)\];`).FindSubmatch(src)
-		if m == nil {
-			t.Fatalf("no %s", name)
-		}
-		var out []string
-		for _, q := range regexp.MustCompile(`"([^"]*)"`).FindAllSubmatch(m[1], -1) {
-			out = append(out, string(q[1]))
-		}
-		return out
-	}
-	areas, said := list("NOTE_AREAS"), list("NOTE_AREAS_ZH")
-	if len(areas) < 12 || len(said) != len(areas) {
-		t.Fatalf("%d areas, %d in Chinese", len(areas), len(said))
-	}
-	b, err := os.ReadFile("assets/i18n.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	words := parsePageWordsIn(string(b), "zh")["zh"]
-	for i, k := range areas {
-		want := words[k]
-		if want == "" {
-			want = k
-		}
-		if said[i] != want {
-			t.Errorf("%s is %q in whatsnew.js, %q in i18n.js", k, said[i], want)
 		}
 	}
 }

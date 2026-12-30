@@ -4,10 +4,9 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"strings"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/lazyre"
+	"strings"
 )
 
 // SetupPrefix begins a sync setup copied as text (WJaunita45604 on X: one

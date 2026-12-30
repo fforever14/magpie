@@ -4,9 +4,8 @@ package agent
 
 import (
 	"context"
-	"strings"
-
 	"github.com/yetone/magpie/internal/proc"
+	"strings"
 )
 
 // listRunningNow lists the processes a pgrep -f pattern matches, with how

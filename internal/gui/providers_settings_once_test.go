@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // lml on Discord (Windows, about ten providers): the Providers page took

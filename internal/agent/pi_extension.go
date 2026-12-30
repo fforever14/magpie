@@ -6,14 +6,13 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Pi's codemode calls classifier and image models (models.classify,

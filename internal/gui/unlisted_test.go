@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"net/url"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider set to "Only through routing groups" keeps its models out of

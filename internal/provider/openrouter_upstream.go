@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
 // A model's upstream at OpenRouter (weir2009 on X: "with OpenRouter as the
 // provider, how do I make some models use a specific provider?"). OpenRouter
 // serves most models from several providers of its own (DeepInfra,
@@ -20,21 +34,6 @@ package provider
 // request that only counts tokens. The provider's extraBody comes after:
 // its own provider field fills in only for a model with no pick, while a
 // forced "!provider" still goes over it.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // OpenRouterHost is the host whose provider routing field a model's
 // upstream is sent as.
@@ -82,14 +81,6 @@ func CleanUpstream(v string) (string, error) {
 		return "", fmt.Errorf("%q is no provider of OpenRouter's: give its slug, as deepinfra or deepinfra/fp4", v)
 	}
 	return v, nil
-}
-
-// SetModelUpstream sends a provider's model, spelt "provider/model", to the
-// upstream slug at OpenRouter; "" gives it OpenRouter's own choice back.
-// Only an OpenRouter provider's model takes one (PicksUpstream).
-func SetModelUpstream(ref, slug string) error {
-	_, err := setModelUpstream(ref, slug)
-	return err
 }
 
 func setModelUpstream(ref, slug string) (bool, error) {
@@ -224,4 +215,9 @@ func (p *Provider) OpenRouterEndpoints(ctx context.Context, model string) ([]Ups
 		out = append(out, Upstream{Slug: slug, Name: name, Quant: e.Quant, Context: e.Context, Input: perM(e.Pricing.Prompt), Output: perM(e.Pricing.Completion)})
 	}
 	return out, nil
+}
+
+func SetModelUpstream(ref, slug string) error {
+	_, err := setModelUpstream(ref, slug)
+	return err
 }

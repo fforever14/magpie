@@ -2,12 +2,11 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // will930128 on X: in an Opus 5.5 routing group the agy-cli account's

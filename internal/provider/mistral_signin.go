@@ -1,5 +1,24 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/redact"
+	"io"
+	"net/http"
+	"net/url"
+	"path"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Mistral Vibe plan (Pro, Student, Team: the plans that come with a
 // month of Vibe) is used through a key of the plan's, which spends the
 // plan's Vibe month before any pay as you go (mistral_plan.go). Mistral
@@ -23,26 +42,6 @@ package provider
 //
 // The key is handed to the editor once, and is the provider's when the
 // user saves it: from there it is a Mistral key like any pasted one.
-
-import (
-	"bytes"
-	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"path"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/redact"
-)
 
 // mistralConsoleAPI is where the sign-in is asked; a test's fake console
 // stands in for it.

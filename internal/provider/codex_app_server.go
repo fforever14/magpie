@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/dirent"
+	"github.com/yetone/magpie/internal/proc"
 	"io"
 	"io/fs"
 	"log"
@@ -16,9 +18,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/dirent"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // The Codex app greys its Send for every model, magpie's too, while the
@@ -120,14 +119,6 @@ var codexAppAsked atomic.Int64
 // (a vendor's list fetched anew, an account refreshed): a list for the
 // Codex app named for it reaches the app now (codexAppAskWindow).
 func UserAsked() { codexAppAsked.Store(time.Now().UnixNano()) }
-
-// LastAsked is when UserAsked was last called, zero for never.
-func LastAsked() time.Time {
-	if n := codexAppAsked.Load(); n > 0 {
-		return time.Unix(0, n)
-	}
-	return time.Time{}
-}
 
 // codexAppDeskWhy is what the log line says of an end for a list named.
 const codexAppDeskWhy = "magpie's model list was named for the Codex app after its app-server started"
@@ -502,30 +493,6 @@ func CodexAppStuck() bool {
 	defer c.Unlock()
 	return c.stuck
 }
-
-// codexAppAccountSwitched has the Codex app's own app-servers, left on the
-// ChatGPT account Codex was switched away from (noteCodexSwitch), ended
-// as a route change's are, once no Codex turn runs: the app starts
-// another, which reads auth.json and the new account afresh, so the app
-// shows that account's limits and sends on it with no quit and reopen
-// (zhibukaixinyao on Discord: Windows has no Restart button). One
-// switched away and back before then is restarted all the same, which
-// costs the app nothing it shows.
-//
-// They are listed at codexAppStep's next look, as a route change's are:
-// every one on Codex's home, by the test a route change uses, and listed
-// again at the look after when the listing fails. The pid the switch
-// itself saw was the first app-server-looking process in a five-second
-// listing, which was another program's (Miyi Helper's `--listen stdio://`
-// one, listed ahead of the app's on the owner's Mac) or none when ps was
-// slow, and then nothing was ended and the app stayed grey on the used-up
-// account till the user restarted it (danzi002 on Discord).
-func codexAppAccountSwitched() { codexAppSwitched(false, false) }
-
-// codexAppSpentSwitch is codexAppAccountSwitched for a switch off an
-// account that was used up: a turn the app-server left open is restarted
-// past too once it has gone quiet (codexTurnStuckAfter).
-func codexAppSpentSwitch() { codexAppSwitched(true, false) }
 
 // codexAppSwitched notes a switch of Codex's account: spent, off one used
 // up; byMagpie, made by magpie itself (SwitchWhenSpent). magpie's switch
@@ -1426,4 +1393,15 @@ func RestartSwitchedCodexApp(ctx context.Context) error {
 	codexApp.back = nil // the new one reads the account (CodexAppBack)
 	codexApp.Unlock()
 	return nil
+}
+
+func codexAppSpentSwitch() { codexAppSwitched(true, false) }
+
+func codexAppAccountSwitched() { codexAppSwitched(false, false) }
+
+func LastAsked() time.Time {
+	if n := codexAppAsked.Load(); n > 0 {
+		return time.Unix(0, n)
+	}
+	return time.Time{}
 }

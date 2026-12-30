@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/update"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // The other magpies an update is asked of are the Remote magpies switched

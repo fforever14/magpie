@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http/httptest"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestReadOnlyLANMigrationDoesNotBlockSettingsOrKeys(t *testing.T) {

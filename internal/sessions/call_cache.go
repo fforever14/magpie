@@ -1,9 +1,5 @@
 package sessions
 
-// Request metadata uses checksummed append-only frames. A growing session saves
-// only new/changed calls and its parser continuation. Corrupt shards rebuild
-// from source. Sessions summaries never load these files.
-
 import (
 	"bytes"
 	"crypto/sha256"
@@ -11,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
 	"hash/crc32"
 	"hash/fnv"
 	"io"
@@ -22,9 +19,11 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
+
+// Request metadata uses checksummed append-only frames. A growing session saves
+// only new/changed calls and its parser continuation. Corrupt shards rebuild
+// from source. Sessions summaries never load these files.
 
 // v3 persists Codex cumulative counters explicitly; v2 shards can contain
 // inflated deltas after a reload, so rebuild their derived rows from source.

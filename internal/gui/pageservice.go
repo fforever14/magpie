@@ -2,6 +2,8 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/duplex"
+	"github.com/yetone/magpie/internal/gateway"
 	"log"
 	"net"
 	"net/http"
@@ -10,9 +12,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/duplex"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A plugin's page can be the way into a local service its host part runs

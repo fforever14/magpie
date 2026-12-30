@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // showQuietly shows w without taking focus from the app the user is in,
 // and behind it; on the main thread. makeKeyAndOrderFront (Wails' Show)

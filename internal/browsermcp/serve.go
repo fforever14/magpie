@@ -29,8 +29,6 @@ func Serve(name string) func(in io.Reader, out io.Writer, wd string) error {
 		}
 	case "memory":
 		return func(in io.Reader, out io.Writer, wd string) error { return serveMemory(in, out, gatewayBase(), wd) }
-	case "sessions":
-		return func(in io.Reader, out io.Writer, _ string) error { return serveSessions(in, out, gatewayBase()) }
 	case "settings":
 		return func(in io.Reader, out io.Writer, _ string) error { return serveSettings(in, out, gatewayBase()) }
 	case "mailbox":

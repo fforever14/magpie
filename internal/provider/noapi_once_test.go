@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Which models a provider can't be asked for (#2094) is weighed for each

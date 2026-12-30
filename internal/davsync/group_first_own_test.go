@@ -2,10 +2,9 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A routing group's manual stage pin (Group.First — an account or folded

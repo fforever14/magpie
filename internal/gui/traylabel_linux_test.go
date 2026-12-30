@@ -4,10 +4,9 @@ package gui
 
 import (
 	"fmt"
-	"os"
-
-	"github.com/godbus/dbus/v5"
+	dbus "github.com/godbus/dbus/v5"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"os"
 )
 
 // The tray's menu is a dbusmenu on the session bus, and the app needs a

@@ -2,13 +2,12 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/qoder"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/qoder"
 )
 
 // roundTrip moves id's saved accounts out as the plugin keeps them and back

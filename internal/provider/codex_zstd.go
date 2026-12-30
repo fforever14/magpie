@@ -1,14 +1,13 @@
 package provider
 
 import (
+	"github.com/klauspost/compress/zstd"
+	"github.com/yetone/magpie/internal/zstdidle"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync/atomic"
 	"time"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/yetone/magpie/internal/zstdidle"
 )
 
 // Codex's own client sends a ChatGPT account's turns to the backend
@@ -58,13 +57,6 @@ func newCodexZstd() *zstd.Encoder {
 // tests of the compression clear it again.
 var codexZstdOff atomic.Bool
 
-// CodexZstdForTests sets whether turns to the ChatGPT backend go
-// compressed, for a test, and returns what puts it back.
-func CodexZstdForTests(on bool) (restore func()) {
-	was := codexZstdOff.Swap(!on)
-	return func() { codexZstdOff.Store(was) }
-}
-
 // CodexCompressed sends req's body, body, zstd-compressed as Codex's own
 // client sends it, when req is a turn to the ChatGPT backend
 // (CodexBase/responses), and as it is otherwise. It is called once the
@@ -93,3 +85,8 @@ func codexTurnURL(u *url.URL) bool {
 // CodexTurnURL says whether u is CodexBase's /responses, where Codex sends
 // a turn.
 func CodexTurnURL(u *url.URL) bool { return codexTurnURL(u) }
+
+func CodexZstdForTests(on bool) (restore func()) {
+	was := codexZstdOff.Swap(!on)
+	return func() { codexZstdOff.Store(was) }
+}

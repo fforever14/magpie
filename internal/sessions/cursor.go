@@ -5,18 +5,16 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
-
-	"net/url"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Cursor's CLI (cursor-agent) keeps a chat in a folder of its own under its
@@ -68,18 +66,6 @@ func cursorDataDir() string {
 }
 
 var cursorSlugBad = lazyre.New(`[^a-zA-Z0-9]+`)
-
-// cursorTranscripts are the transcripts Cursor writes of a chat, from its
-// store, under projects/<the cwd made a slug>/agent-transcripts/: <id>/
-// (its own and its subagents'), and <id>.jsonl and <id>.txt of older builds.
-func cursorTranscripts(cwd, id string) []string {
-	slug := strings.Trim(cursorSlugBad.ReplaceAllString(cwd, "-"), "-")
-	if slug == "" || !safeID.MatchString(id) {
-		return nil
-	}
-	dir := filepath.Join(cursorDataDir(), "projects", slug, "agent-transcripts")
-	return []string{filepath.Join(dir, id), filepath.Join(dir, id+".jsonl"), filepath.Join(dir, id+".txt")}
-}
 
 // cursorMetaFile is a chat's meta.json.
 type cursorMetaFile struct {

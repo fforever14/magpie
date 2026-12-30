@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // yi_time on Discord, magpie in Chinese on Windows (v0.1.2777): the tray

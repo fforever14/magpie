@@ -3,14 +3,13 @@ package gui
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/update"
 	"io/fs"
 	"net/http"
 	"os"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A folder on the way to magpie's own that this user can't write — most

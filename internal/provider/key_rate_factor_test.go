@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // @YIXIE233 on X: under one relay, groups whose upstreams cache 60% and

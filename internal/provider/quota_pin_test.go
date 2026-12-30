@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // #9883: a card names its account by the pin GET /v1/magpie/accounts
 // lists, only when exactly one account or key of this computer's is it.

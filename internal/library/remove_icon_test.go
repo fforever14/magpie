@@ -1,6 +1,8 @@
 package library
 
-import "testing"
+import (
+	"testing"
+)
 
 // A server taken out of the library takes the icon it was added with (#300),
 // unless another server in it runs the same thing.

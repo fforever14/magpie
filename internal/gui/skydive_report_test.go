@@ -2,6 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/skydive"
+	"github.com/yetone/magpie/internal/skydive/record"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -9,12 +14,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/skydive"
-	"github.com/yetone/magpie/internal/skydive/record"
 )
 
 func (h *skyHost) OpenFolder(p string) error { h.did("folder:" + p); return nil }

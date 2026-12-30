@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // TestPicksOfKeysAsSaved: a provider of keys without PickedFrom is served

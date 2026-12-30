@@ -26,6 +26,8 @@ let featAt = null, featAtEnd = 0;
 window.setFeatsFind = function (fq, dry) {
   const say = (s) => (s ? s + " " + t(s) : "");
   const found = ((fq?.key && prefs?.builtins) || []).filter((f) => {
+    if (f.id === "sessions") return false;
+    if (f.id === "library" && f.sub === "Instructions, MCP servers, skills and hooks, kept once and given to every agent") f = { ...f, sub: "Memory, MCP servers and skills, kept once and given to every agent" };
     const props = Object.values(f.schema?.properties || {});
     const text = [say(f.name), say(f.sub), ...props.map((p) => say(p.title) + " " + say(p.description))].join(" ").toLowerCase();
     return fq.test(text, [say(f.name), ...props.map((p) => say(p.title))].join(" ").toLowerCase());

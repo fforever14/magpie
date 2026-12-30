@@ -125,7 +125,7 @@ func TestSpeechGoesToTheModelsProvider(t *testing.T) {
 	}
 	var recs []usage.Record
 	for i := 0; i < 50; i++ {
-		if recs = usage.Load(time.Time{}); len(recs) >= 1 {
+		if recs = usageLoad(time.Time{}); len(recs) >= 1 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)
@@ -181,7 +181,7 @@ func TestSpeechStreamsAsItComes(t *testing.T) {
 	}
 	var recs []usage.Record
 	for i := 0; i < 100; i++ {
-		if recs = usage.Load(time.Time{}); len(recs) >= 1 {
+		if recs = usageLoad(time.Time{}); len(recs) >= 1 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)

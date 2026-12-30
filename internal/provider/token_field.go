@@ -3,11 +3,9 @@ package provider
 import (
 	"bytes"
 	"encoding/json"
-	"strings"
-
 	"github.com/tidwall/gjson"
-
 	"github.com/yetone/magpie/internal/lazyre"
+	"strings"
 )
 
 // Chat Completions has two names for a reply's length. OpenAI's own API

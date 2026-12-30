@@ -2,13 +2,12 @@ package sessions
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // Cline's CLI (3, on the Cline SDK) keeps a session in a folder of its own

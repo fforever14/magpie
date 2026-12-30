@@ -1,5 +1,12 @@
 package library
 
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+)
+
 // Where the library's skills go (usrname1833 on Discord): to the agents
 // each is ticked for, in each agent's own folder (the default), or also
 // into ~/.agents/skills, the folder many agents and tools read besides
@@ -16,13 +23,6 @@ package library
 // never written over.
 //
 // It is this computer's setting: Collect never carries it.
-
-import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-)
 
 // The places SetSkillsWhere takes.
 const (
@@ -167,16 +167,6 @@ func (l *Library) forProjectsOnly(s *Skill) bool {
 	for _, p := range l.Projects {
 		if len(p.Skills[s.Name]) > 0 {
 			return true
-		}
-		// a plugin's skill, as withPlugins adds it, without its copies:
-		// this is asked for each skill and agent of a sync
-		if s.Bundle == "" {
-			continue
-		}
-		if agents := p.Plugins[s.Bundle]; len(agents) > 0 {
-			if b := l.plugin(s.Bundle); b != nil && !b.Off && slices.Contains(b.Skills, s.Name) {
-				return true
-			}
 		}
 	}
 	return false

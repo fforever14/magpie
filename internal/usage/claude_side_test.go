@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The TUI's list, and a session the Sessions page opens in the terminal,

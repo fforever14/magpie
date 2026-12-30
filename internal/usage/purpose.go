@@ -1,6 +1,8 @@
 package usage
 
-import "maps"
+import (
+	"maps"
+)
 
 //go:generate go run ../gui/genpurposes -out ../gui/assets/plugins/routing/purposes.js
 

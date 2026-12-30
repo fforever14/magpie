@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // clientMap is the user's ClientAgents (#1958) as last read, and a key

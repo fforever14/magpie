@@ -9,20 +9,8 @@ import (
 	"embed"
 	"encoding/hex"
 	"errors"
-	"io/fs"
-	"log"
-	"net/http"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"sync"
-	"sync/atomic"
-	"time"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/applog"
 	"github.com/yetone/magpie/internal/autostart"
@@ -33,9 +21,18 @@ import (
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/shortcut"
-	"github.com/yetone/magpie/internal/stats"
 	"github.com/yetone/magpie/internal/update"
 	"github.com/yetone/magpie/internal/webview2env"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 //go:embed tray.png
@@ -189,13 +186,8 @@ func (h *host) MainShown() bool { return application.InvokeSyncWithResult(h.main
 
 // Import opens the window on an import link, for the user to confirm.
 func (h *host) Import(link string) {
-	view, ok := groupView(link, time.Now())
-	if !ok {
-		view, ok = libView(link, time.Now())
-	}
-	if !ok {
-		view, ok = pluginView(link, time.Now())
-	}
+	view, ok := pluginView(link, time.Now())
+
 	if ok {
 		if view != "" {
 			h.whenReady(func() { h.ShowMain(view) })
@@ -474,7 +466,6 @@ func Run(version string, showMain bool, link string) error {
 	// the app has started (applyZoom)
 	h.textSize.Store(int64(settings.Shared().TextSize))
 	zoom := h.zoom()
-	go stats.Run(version, "app")
 	handler := devShell(h)
 	ownPage := handler == nil
 	var gw *gateway.Server
@@ -697,10 +688,6 @@ func Run(version string, showMain bool, link string) error {
 				log.Println("library sync:", p.Agent, p.What, p.Error)
 			}
 		}
-		// a set kept in a file of the user's (~/.agents/AGENTS.md) is
-		// edited outside magpie: the agents get each change, until this
-		// one hands the gateway to the new version (#4938, reaching.go)
-		keepReaching(func(ctx context.Context) { library.KeepLinked(ctx, 30*time.Second) })
 	}()
 
 	// before the item is made, which starts as hidden as AppKit kept it

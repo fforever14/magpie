@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // orcaAcp is the command line Orca starts agy's ACP server with on

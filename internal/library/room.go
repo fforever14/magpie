@@ -3,12 +3,11 @@ package library
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"os"
 	"path/filepath"
 	"strconv"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // A repository is downloaded and unpacked in the library's own folder, on

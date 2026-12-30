@@ -1,11 +1,5 @@
 package agent
 
-// The version and the update of an agent's CLI inside a WSL distro
-// (cliupdate.go's, asked in the distro): where its binary is comes from the
-// distro's own probe, how it was installed from that Linux path, and the
-// update runs there, through wsl.exe, as the distro's user. A distro that
-// isn't running is never started to be asked: its agents show nothing.
-
 import (
 	"errors"
 	"fmt"
@@ -13,6 +7,12 @@ import (
 	"strings"
 	"time"
 )
+
+// The version and the update of an agent's CLI inside a WSL distro
+// (cliupdate.go's, asked in the distro): where its binary is comes from the
+// distro's own probe, how it was installed from that Linux path, and the
+// update runs there, through wsl.exe, as the distro's user. A distro that
+// isn't running is never started to be asked: its agents show nothing.
 
 // wslProbes keeps what a distro said of a CLI (wslCLIScript's output); a
 // rescan asks again.

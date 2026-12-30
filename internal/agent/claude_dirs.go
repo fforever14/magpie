@@ -1,26 +1,16 @@
 package agent
 
-// Claude Code kept in more than one config folder (CLAUDE_CONFIG_DIR, as in
-// `alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'`): the one
-// the variable (or ~/.claude) names is the claude row; every other folder
-// beside it under the home folder that is named .claude… and holds a
-// Claude Code's own files is a row of its own, claude#<name> (the way omp's
-// profiles are omp#<name>), with its own settings.json to connect, a model
-// to pick and Check. BieJian21872 on X: only the one at the default path
-// was found.
-
 import (
 	"errors"
-	"os"
-	"path/filepath"
-	"sort"
-	"strings"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/desktopiso"
 	"github.com/yetone/magpie/internal/dirent"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
 )
 
 // claudeDirName is the part of a folder's name after ".claude" as a row's
@@ -55,47 +45,6 @@ func claudeDirIsClaude(dir string) bool {
 	}
 	return isDir(filepath.Join(dir, "projects"))
 }
-
-// claudeDirAgents are the Claude Code config folders beside the claude
-// row's, each an agent of its own. None while the folder has no Claude
-// Code's files: a leftover is no agent.
-func claudeDirAgents(home string) []*Agent {
-	names, byName := claudeDirsIn(home)
-	var out []*Agent
-	for _, name := range names {
-		dir := byName[name]
-		id := "claude#" + name
-		a := claudeIn(place{home: home, id: id, dir: dir})
-		a.ID, a.Name = id, "Claude Code · "+name
-		// the isolated Claude Desktop's Code tab's (#6459), by its app's name
-		if dir == desktopIsolatedClaudeDir(home) {
-			a.Name = "Claude Code · " + desktopiso.Name
-		}
-		// the claude row keeps the command, the names and the requests
-		bin, not := a.Bin, a.binNot
-		a.Aliases, a.UA, a.Bin = nil, nil, ""
-		a.detect = func() bool { return claudeDirIsClaude(dir) }
-		// started as the claude row's program on this folder; the isolated
-		// Desktop's folder is its app's to run
-		if dir != desktopIsolatedClaudeDir(home) {
-			a.claudeFolder = func() (string, string) {
-				found := binPast(binAt(bin), bin, not)
-				if found == "" {
-					return "", ""
-				}
-				if p, err := proc.LookPath(bin); err == nil && p == found {
-					found = bin
-				}
-				return dir, found
-			}
-		}
-		out = append(out, a)
-	}
-	return out
-}
-
-// claudeDirsIn are the Claude Code config folders beside the claude row's
-// (claudeDirAgents), by name in order, and each one's folder by its name.
 func claudeDirsIn(home string) ([]string, map[string]string) {
 	es, err := os.ReadDir(home)
 	if err != nil {
@@ -125,30 +74,6 @@ func claudeDirsIn(home string) ([]string, map[string]string) {
 	return names, byName
 }
 
-// ClaudeFolder is how a Claude Code config folder's row (claude#<name>)
-// starts: its folder, for CLAUDE_CONFIG_DIR, and the claude program the
-// claude row runs, "claude" when that is the one PATH finds. Both "" for
-// every other row (the claude row, the isolated Claude Desktop's folder,
-// which its app runs) and with no claude found.
-func (a *Agent) ClaudeFolder() (dir, bin string) {
-	if a.claudeFolder == nil || a.WSL != "" {
-		return "", ""
-	}
-	return a.claudeFolder()
-}
-
-// The answers NewClaudeFolder refuses a name with, in words the window
-// translates.
-var (
-	ErrClaudeFolderName      = errors.New("Use lowercase letters, digits, - and _")
-	ErrClaudeFolderTaken     = errors.New("That name is taken")
-	ErrClaudeFolderNotClaude = errors.New("That folder is already there and isn't Claude Code's")
-)
-
-// claudeFolderName is a name NewClaudeFolder takes: what claudeDirName
-// reads back from ~/.claude-<name> unchanged.
-var claudeFolderName = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,31}$`)
-
 // NewClaudeFolder makes another Claude Code config folder, ~/.claude-<name>
 // (FremontDango on Discord: several Claude Code instances from magpie), so
 // its row, claude#<name>, is listed at once: the folder and an empty
@@ -166,7 +91,6 @@ func NewClaudeFolder(name string) (id string, created bool, err error) {
 	}
 	return newClaudeFolderIn(home, name)
 }
-
 func newClaudeFolderIn(home, name string) (string, bool, error) {
 	name = strings.ToLower(strings.TrimSpace(name))
 	base := ".claude-" + name
@@ -215,4 +139,66 @@ func newClaudeFolderIn(home, name string) (string, bool, error) {
 		return "", false, err
 	}
 	return "claude#" + name, true, nil
+}
+
+// The answers NewClaudeFolder refuses a name with, in words the window
+// translates.
+var (
+	ErrClaudeFolderName      = errors.New("Use lowercase letters, digits, - and _")
+	ErrClaudeFolderTaken     = errors.New("That name is taken")
+	ErrClaudeFolderNotClaude = errors.New("That folder is already there and isn't Claude Code's")
+)
+
+// claudeFolderName is a name NewClaudeFolder takes: what claudeDirName
+// reads back from ~/.claude-<name> unchanged.
+var claudeFolderName = lazyre.New(`^[a-z0-9][a-z0-9_-]{0,31}$`)
+
+// ClaudeFolder is how a Claude Code config folder's row (claude#<name>)
+// starts: its folder, for CLAUDE_CONFIG_DIR, and the claude program the
+// claude row runs, "claude" when that is the one PATH finds. Both "" for
+// every other row (the claude row, the isolated Claude Desktop's folder,
+// which its app runs) and with no claude found.
+func (a *Agent) ClaudeFolder() (dir, bin string) {
+	if a.claudeFolder == nil || a.WSL != "" {
+		return "", ""
+	}
+	return a.claudeFolder()
+}
+
+// claudeDirAgents are the Claude Code config folders beside the claude
+// row's, each an agent of its own. None while the folder has no Claude
+// Code's files: a leftover is no agent.
+func claudeDirAgents(home string) []*Agent {
+	names, byName := claudeDirsIn(home)
+	var out []*Agent
+	for _, name := range names {
+		dir := byName[name]
+		id := "claude#" + name
+		a := claudeIn(place{home: home, id: id, dir: dir})
+		a.ID, a.Name = id, "Claude Code · "+name
+		// the isolated Claude Desktop's Code tab's (#6459), by its app's name
+		if dir == desktopIsolatedClaudeDir(home) {
+			a.Name = "Claude Code · " + desktopiso.Name
+		}
+		// the claude row keeps the command, the names and the requests
+		bin, not := a.Bin, a.binNot
+		a.Aliases, a.UA, a.Bin = nil, nil, ""
+		a.detect = func() bool { return claudeDirIsClaude(dir) }
+		// started as the claude row's program on this folder; the isolated
+		// Desktop's folder is its app's to run
+		if dir != desktopIsolatedClaudeDir(home) {
+			a.claudeFolder = func() (string, string) {
+				found := binPast(binAt(bin), bin, not)
+				if found == "" {
+					return "", ""
+				}
+				if p, err := proc.LookPath(bin); err == nil && p == found {
+					found = bin
+				}
+				return dir, found
+			}
+		}
+		out = append(out, a)
+	}
+	return out
 }

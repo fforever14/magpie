@@ -4,29 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/netproxy"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"sync"
+	"time"
 )
-
-// StartPluginSignIn begins signing in to a plugin's provider (OpenCode's
-// id) with its OAuth method, the method's questions answered: the page to
-// open, then either the plugin notices on its own or the code the page
-// shows is pasted back (SubmitSignInCallback). SignInStatus follows it,
-// as it does a built-in sign-in; its Agent is the provider's magpie id.
-// The account goes beside those signed in already, or replaces the one it
-// is: the one it was started for (o.User, Sign in again on its row) first,
-// so a sign-in to that account renews its row and never adds it twice. A
-// built-in moved onto its plugin installs the CLI it runs through
-// first, as the built-in's sign-in did.
-func StartPluginSignIn(id string, method int, inputs map[string]string) (SignInState, error) {
-	return StartPluginSignInWith(id, method, inputs, SignInOptions{})
-}
 
 // StartPluginSignInWith is StartPluginSignIn through the proxy o picks,
 // else the one the provider's requests go through (#1663).
@@ -425,10 +410,6 @@ func PluginAccountKey(id, user string) string {
 	return ""
 }
 
-// PluginUser is the account a plugin saved a sign-in under, as the
-// accounts list names it: empty when it isn't listed.
-func PluginUser(saved plugin.Saved) string { return pluginUser(saved) }
-
 // pluginUser is the account signed in to, as the accounts list names it.
 func pluginUser(saved plugin.Saved) string {
 	for _, pp := range plugin.Cached() {
@@ -437,4 +418,8 @@ func pluginUser(saved plugin.Saved) string {
 		}
 	}
 	return ""
+}
+
+func StartPluginSignIn(id string, method int, inputs map[string]string) (SignInState, error) {
+	return StartPluginSignInWith(id, method, inputs, SignInOptions{})
 }

@@ -4,15 +4,6 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agentenv"
 	"github.com/yetone/magpie/internal/catalog"
@@ -22,6 +13,14 @@ import (
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
 )
 
 // Claude Code reads its endpoint from the `env` block of settings.json.
@@ -264,10 +263,6 @@ func claudeUnonboard(file string) {
 // subagent's "model: haiku", …), each of which can have a model of its own.
 // A tier that has none follows the main model.
 var claudeTiers = []string{"opus", "sonnet", "haiku", "fable"}
-
-// ClaudeTier reports whether v is one of Claude Code's aliases
-// (claudeTiers), as a subagent's file names its model.
-func ClaudeTier(v string) bool { return slices.Contains(claudeTiers, v) }
 
 // claudeEfforts are the levels Claude Code starts with: settings.json
 // keeps the first four, max is claudeEffortEnv.
@@ -4397,15 +4392,6 @@ func claudePickerMagpieRow(raw json.RawMessage) bool {
 		Description string `json:"description"`
 	}
 	return json.Unmarshal(raw, &option) == nil && option.Model != "" && strings.HasSuffix(option.Description, "via magpie")
-}
-
-// magpiesPicker says whether every row in settings.json's modelPicker is
-// one magpie wrote, as the mixed picker can contain both magpie and user rows.
-func magpiesPicker(path string) bool {
-	_, options, exists, err := claudePicker(path)
-	return err == nil && exists && len(options) > 0 && !slices.ContainsFunc(options, func(raw json.RawMessage) bool {
-		return !claudePickerMagpieRow(raw)
-	})
 }
 
 // claudePickerLists says whether model, as Claude Code asks for it, is a

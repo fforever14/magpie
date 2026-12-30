@@ -1,5 +1,14 @@
 package library
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/wslrun"
+	"os/exec"
+	"slices"
+	"strings"
+)
+
 // A command that an agent in WSL starts runs in its distro: `node
 // /home/me/tools/x.js` is a Linux program there, which on Windows is
 // another node or none at all (loong on Discord: a server his agents in
@@ -7,16 +16,6 @@ package library
 // check starts a command where the agents given it start it: on this
 // machine for its own agents, and through wsl.exe (wslrun, as magpie runs
 // a distro's Claude Code) in each distro whose agents have it.
-
-import (
-	"context"
-	"os/exec"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/wslrun"
-)
 
 // wslCommand starts a check's command in t's distro; a var for tests.
 var wslCommand = func(ctx context.Context, t wslrun.Tool, args ...string) *exec.Cmd {

@@ -2,9 +2,8 @@ package provider
 
 import (
 	"bytes"
-	"testing"
-
 	"github.com/tidwall/gjson"
+	"testing"
 )
 
 func TestWithStepFunReasoningFormat(t *testing.T) {

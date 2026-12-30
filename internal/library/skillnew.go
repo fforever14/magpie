@@ -5,17 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/skillscan"
 	"net/url"
 	"os"
-	slash "path" // a repository's paths, always with /
+	slash "path"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // ---- skills a repository has added since --------------------------------

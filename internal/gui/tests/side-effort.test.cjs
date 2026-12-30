@@ -154,7 +154,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         st.visionEffort = "high"; st.searcherEffort = "minimal";
         await page.evaluate(() => fetch("/api/settings").then((r) => r.json()).then((s) => { prefs = s; state.settings = s; renderSettings(); }));
         await page.waitForFunction(() => document.querySelector("#imagesList button.vision-effort")?.innerText !== "" && document.querySelector("#searchList button.searcher-effort"));
-        await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), noStats: true }));
+        await page.evaluate(() => savePrefs({ ...prefsKeep(prefs), colorblind: true }));
         assert.equal(posted.at(-1).visionEffort, "high");
         assert.equal(posted.at(-1).searcherEffort, "minimal");
         st.visionEffort = ""; st.searcherEffort = "";

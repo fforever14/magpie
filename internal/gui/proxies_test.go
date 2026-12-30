@@ -4,6 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/netproxy/sshtest"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -13,11 +17,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/netproxy/sshtest"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func proxiesRig(t *testing.T) (call func(path, body string) (int, string), state func() settingsJSON) {

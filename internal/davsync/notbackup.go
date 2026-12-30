@@ -8,16 +8,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/klauspost/compress/zstd"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/lazyre"
 	"html"
 	"io"
 	"mime"
 	"net/http"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // ServerFile is what the server held, or answered with, where the backup

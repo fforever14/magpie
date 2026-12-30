@@ -4,6 +4,11 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"net"
 	"net/url"
@@ -12,12 +17,6 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // ZCode (Zhipu's desktop app) keeps its model providers in

@@ -1,5 +1,13 @@
 package library
 
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+)
+
 // How an agent is given its skills (#896): a link to the library's folder,
 // which an update reaches at once, or a copy of its own, which a tool that
 // doesn't follow links (or a sync, a backup, an archive) takes as a folder
@@ -11,14 +19,6 @@ package library
 // says which copies differ until then (SkillView.Behind), with a button
 // that syncs. A copy edited since it was made goes to the library first,
 // when its edit is the newest (takeEdits).
-
-import (
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-)
 
 // The ways an agent can be given its skills.
 const (

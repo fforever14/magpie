@@ -2,12 +2,11 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // groupHeldFixture is a dozen providers serving the same models, so

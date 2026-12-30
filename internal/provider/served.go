@@ -1,13 +1,5 @@
 package provider
 
-// When each subscription account, plan and key last answered a request
-// through the gateway (#570): magpie quota --json and the gateway's GET
-// /v1/magpie/quotas tell it as each Quota's lastServedAt, and mark the
-// latest last, so a menu-bar widget can show the one in use — under
-// routing Smart nobody is first for good. It is kept on disk (served.json,
-// next to the providers), so the CLI, a process of its own, reads what the
-// gateway noted, and a restart doesn't forget it.
-
 import (
 	"encoding/json"
 	"os"
@@ -18,6 +10,14 @@ import (
 	"testing"
 	"time"
 )
+
+// When each subscription account, plan and key last answered a request
+// through the gateway (#570): magpie quota --json and the gateway's GET
+// /v1/magpie/quotas tell it as each Quota's lastServedAt, and mark the
+// latest last, so a menu-bar widget can show the one in use — under
+// routing Smart nobody is first for good. It is kept on disk (served.json,
+// next to the providers), so the CLI, a process of its own, reads what the
+// gateway noted, and a restart doesn't forget it.
 
 // servedKeep is how long an answer is remembered: a key or account gone
 // since is dropped from the file after it.

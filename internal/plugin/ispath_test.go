@@ -1,6 +1,8 @@
 package plugin
 
-import "testing"
+import (
+	"testing"
+)
 
 // #2229: plugins.json travels between machines in a backup or a sync, so
 // a folder plugin's path written on macOS or Linux is a path on Windows

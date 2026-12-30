@@ -45,6 +45,7 @@ function serve(lang, web, opened, held) {
     if (url.pathname === "/api/library/rtk") return json({ path: `${HOME}/.local/bin/rtk`, version: "0.51.0", url: "https://www.rtk-ai.app", agents: [{ id: "claude", name: "Claude Code", icon: "", on: true }] });
     if (url.pathname === "/api/library/reveal") { opened.push(req.postDataJSON()); return json({}); }
     if (url.pathname === "/api/library/market/servers" || url.pathname === "/api/library/market/skills") return json({ items: [] });
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     if (url.pathname === "/api/groups") return json({ groups: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], gateway: { running: true } });
     if (url.pathname.startsWith("/api/")) return json({});
@@ -62,7 +63,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
       t.after(() => browser.close());
       for (const [web, width] of [[true, 1000], [true, 420], [false, 1000], [false, 800], [false, 560]]) {
-        for (const tab of ["instructions", "mcp", "skills", "hooks", "rtk"]) {
+        for (const tab of ["memory", "mcp", "skills"]) {
           const where = `${web ? "browser" : "window"} ${width}px ${tab}`;
           const context = await browser.newContext({ viewport: { width, height: 700 }, reducedMotion: "reduce" });
           await context.addInitScript((tb) => { try { localStorage.setItem("magpie.libTab", tb); } catch {} }, tab);

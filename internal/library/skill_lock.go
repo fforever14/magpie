@@ -1,5 +1,19 @@
 package library
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // The skills CLI's lock, kept consistent with what magpie removes
 // (@Eternalfate__ on X). As the CLI itself has it (vercel-labs/skills
 // 1.9.1, src/skill-lock.ts, src/remove.ts, src/list.ts):
@@ -17,21 +31,6 @@ package library
 // So a skill magpie deletes from ~/.agents/skills takes its lock entry
 // with it (forgetSkillLock), and one `skills remove` took away is one
 // whose folder and entry are both gone (cliForgot, skill_dangling.go).
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // cliLockFile is the lock the skills CLI reads and writes (getSkillLockPath).
 func cliLockFile() string {

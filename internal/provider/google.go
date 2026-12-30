@@ -1,18 +1,5 @@
 package provider
 
-// Google's subscriptions: Gemini CLI's and Antigravity's Google sign-ins.
-// Both are served by Google's Code Assist backend (cloudcode-pa), which
-// speaks Gemini's API wrapped in an envelope of its own, under a Google
-// Cloud project Code Assist gives the account. magpie signs in with each
-// app's own OAuth client, keeps the tokens in logins.json and refreshes
-// them in memory; Gemini CLI's own sign-in (~/.gemini/oauth_creds.json) is
-// read, never written. The gateway speaks the envelope (gateway/codeassist.go).
-//
-// Google no longer serves Gemini CLI's sign-in to individuals: only a Code
-// Assist Standard or Enterprise account, with a Google Cloud project of
-// its own, gets an answer. Antigravity's serves individuals, but Google
-// may suspend an account it sees used outside Antigravity.
-
 import (
 	"bufio"
 	"bytes"
@@ -24,6 +11,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/probelog"
 	"io"
 	"log"
 	"math"
@@ -38,11 +28,20 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/probelog"
 )
+
+// Google's subscriptions: Gemini CLI's and Antigravity's Google sign-ins.
+// Both are served by Google's Code Assist backend (cloudcode-pa), which
+// speaks Gemini's API wrapped in an envelope of its own, under a Google
+// Cloud project Code Assist gives the account. magpie signs in with each
+// app's own OAuth client, keeps the tokens in logins.json and refreshes
+// them in memory; Gemini CLI's own sign-in (~/.gemini/oauth_creds.json) is
+// read, never written. The gateway speaks the envelope (gateway/codeassist.go).
+//
+// Google no longer serves Gemini CLI's sign-in to individuals: only a Code
+// Assist Standard or Enterprise account, with a Google Cloud project of
+// its own, gets an answer. Antigravity's serves individuals, but Google
+// may suspend an account it sees used outside Antigravity.
 
 // CodeAssist is Google's Code Assist API, which magpie only speaks
 // upstream, to a Gemini CLI or Antigravity account. Not in Protocols: no
@@ -298,35 +297,6 @@ func addGoogleLogin(agent, user, plan string, a googleAuth) error {
 		ownUser = own.user
 	}
 	return addSideLogin(savedLogin{Agent: agent, User: user, Plan: plan, Auth: auth, Project: a.Project}, ownUser, func(savedLogin) {})
-}
-
-// SetGoogleProject names the Google Cloud project an account's requests
-// go to, "" to let Code Assist pick; Code Assist Standard and Enterprise
-// need one.
-func SetGoogleProject(agent, user, project string) error {
-	if _, ok := googleAppOf(agent); !ok {
-		return fmt.Errorf("only Gemini CLI and Antigravity accounts have a Google Cloud project")
-	}
-	found := false
-	for _, l := range googleLogins(agent) {
-		if strings.EqualFold(l.User, user) {
-			found = true
-		}
-	}
-	if !found {
-		return fmt.Errorf("no %s account %q", agent, user)
-	}
-	googleState.Lock()
-	for k := range googleState.projects {
-		if strings.HasPrefix(k, agent+"\x00") {
-			delete(googleState.projects, k)
-		}
-	}
-	googleState.Unlock()
-	return editSideLogin(agent, user, func(ls []savedLogin, i int) ([]savedLogin, error) {
-		ls[i].Project = strings.TrimSpace(project)
-		return ls, nil
-	})
 }
 
 // googleState is what magpie learned of each sign-in while it runs: the
@@ -780,11 +750,11 @@ func (g googleAccount) geminiProject(ctx context.Context) (googleProject, error)
 // needsProject says a Code Assist Standard or Enterprise account needs a
 // Google Cloud project named, with Google's reason when it gave one.
 func (g googleAccount) needsProject(why string) error {
-	msg := "Google serves Gemini CLI's sign-in only to Gemini Code Assist Standard and Enterprise, which bill a Google Cloud project: name it with `magpie accounts project gemini " + g.user + " <project-id>`"
+	msg := "Google serves Gemini CLI's sign-in only to Gemini Code Assist Standard and Enterprise, which bill a Google Cloud project: name it on the web page, on the account's card (" + g.user + ")"
 	if g.own {
 		msg += " or GOOGLE_CLOUD_PROJECT in ~/.gemini/.env"
 	}
-	msg += ". A personal Google account is served to Antigravity instead: add it to " + AgyTUIName + ", from magpie's Plugins page or with `magpie accounts add antigravity`"
+	msg += ". A personal Google account is served to Antigravity instead: add it to " + AgyTUIName + ", from magpie's Plugins page"
 	if why != "" {
 		msg = why + " — " + msg
 	}
@@ -1849,4 +1819,30 @@ func googleWho(ctx context.Context, access string) (string, error) {
 		return "", errors.New("Google didn't say whose account this is")
 	}
 	return who.Email, nil
+}
+
+func SetGoogleProject(agent, user, project string) error {
+	if _, ok := googleAppOf(agent); !ok {
+		return fmt.Errorf("only Gemini CLI and Antigravity accounts have a Google Cloud project")
+	}
+	found := false
+	for _, l := range googleLogins(agent) {
+		if strings.EqualFold(l.User, user) {
+			found = true
+		}
+	}
+	if !found {
+		return fmt.Errorf("no %s account %q", agent, user)
+	}
+	googleState.Lock()
+	for k := range googleState.projects {
+		if strings.HasPrefix(k, agent+"\x00") {
+			delete(googleState.projects, k)
+		}
+	}
+	googleState.Unlock()
+	return editSideLogin(agent, user, func(ls []savedLogin, i int) ([]savedLogin, error) {
+		ls[i].Project = strings.TrimSpace(project)
+		return ls, nil
+	})
 }

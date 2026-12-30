@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A 400 whose message is only the status's text ("Bad Request", Codex on a
 // Team account, FjTxw0Mz8wxBuye on X) says what it refused in its type,

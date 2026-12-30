@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"bytes"
+	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/plugin"
+	"io/fs"
+	"maps"
+	"slices"
+	"sort"
+	"strings"
+	"time"
+)
+
 // Sign-ins a backup or a sync carries, when the user turned that on
 // ("Include sign-ins", off by default): the subscription accounts magpie
 // keeps in logins.json (Codex, Claude Code, Gemini CLI, Copilot, …) and
@@ -28,25 +46,6 @@ package provider
 //     backup or a sync made before the plugin said so is left out here.
 //     An export can move it instead (MoveSignIns, signins_move.go): the
 //     file takes it, and this computer lets it go.
-
-import (
-	"bytes"
-	"cmp"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"maps"
-	"slices"
-	"sort"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // SignIns are the sign-ins a backup carries.
 type SignIns struct {

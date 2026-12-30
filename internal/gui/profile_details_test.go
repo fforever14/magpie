@@ -2,10 +2,9 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/profile"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/profile"
 )
 
 // The state the page draws carries what each profile holds, by agent, for a

@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
 // Kimi Code's status line, magpie's (makaba on Discord: with Kimi Code on
 // magpie, /usage shows no quota). Kimi Code's /usage reads a plan's quota
 // only for its own sign-in (isManagedUsageProvider: the provider
@@ -17,15 +25,6 @@ package agent
 // tui.toml when it starts and on /reload; it writes the command back when
 // it rewrites the file. Only on this computer, and not for the old
 // kimi-cli (~/.kimi), which has no tui.toml.
-
-import (
-	"fmt"
-	"path/filepath"
-	"runtime"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // kimiStatusTable is tui.toml's table of the footer's first line.
 const kimiStatusTable = "status_line"

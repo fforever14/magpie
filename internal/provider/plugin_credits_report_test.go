@@ -2,11 +2,10 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A Kiro account whose month is used up while a bonus (a promotion's

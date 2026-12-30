@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // A provider's Edited is when the user last changed it: a change of

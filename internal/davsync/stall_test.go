@@ -9,6 +9,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net"
 	"net/http"
@@ -20,8 +21,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // shortStall makes the watchdogs short for a test.

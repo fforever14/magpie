@@ -1,20 +1,15 @@
 package library
 
-// A server run with `npx -y pkg` is given to an agent as node running the
-// package's own program, from a folder magpie installs the package in.
-// npx stays running as the server's parent for as long as the server
-// does: on Windows a cmd.exe, npx's node (76 MB) and a second cmd.exe
-// beside a 51 MB server, ~92 MB of wrapper a server for each instance an
-// agent starts; Codex starts one a thread, 200 of them in #3885. Until
-// the package is installed, and for any npx line not read here, the
-// agent is given npx as the library has it; the library itself, and a
-// server's check, keep npx.
-
 import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"maps"
 	"os"
@@ -26,13 +21,17 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// A server run with `npx -y pkg` is given to an agent as node running the
+// package's own program, from a folder magpie installs the package in.
+// npx stays running as the server's parent for as long as the server
+// does: on Windows a cmd.exe, npx's node (76 MB) and a second cmd.exe
+// beside a 51 MB server, ~92 MB of wrapper a server for each instance an
+// agent starts; Codex starts one a thread, 200 of them in #3885. Until
+// the package is installed, and for any npx line not read here, the
+// agent is given npx as the library has it; the library itself, and a
+// server's check, keep npx.
 
 // npxRun is an `npx -y <spec> args…` line: the package and its arguments.
 type npxRun struct {
@@ -334,35 +333,6 @@ func withVars(env []string, vars map[string]string) []string {
 		out = append(out, k+"="+vars[k])
 	}
 	return out
-}
-
-// npmOver is what an npm install run through runInstaller, which starts
-// from magpie's environment, is given over it: the npm registry in use
-// and plugin downloads' proxy, as installCmd's npm has them (#8233).
-// What base has and those take out is emptied first (npm passes over an
-// empty npm_config_*, and an empty proxy is none), then what they set, so
-// the last of a name wins where names are one in any case (Windows).
-func npmOver(base []string) []string {
-	want := plugin.NPMEnv(netproxy.EnvDownloads(base))
-	keys, kvs := map[string]bool{}, map[string]bool{}
-	for _, kv := range want {
-		k, _, _ := strings.Cut(kv, "=")
-		keys[k], kvs[kv] = true, true
-	}
-	var gone, set []string
-	had := map[string]bool{}
-	for _, kv := range base {
-		had[kv] = true
-		if k, _, _ := strings.Cut(kv, "="); k != "" && !keys[k] {
-			gone = append(gone, k+"=")
-		}
-	}
-	for _, kv := range want {
-		if !had[kv] {
-			set = append(set, kv)
-		}
-	}
-	return append(gone, set...)
 }
 
 type npmError struct {

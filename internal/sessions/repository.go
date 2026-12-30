@@ -4,13 +4,12 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/gitrepo"
 	"maps"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo"
 )
 
 // repositoriesFor is how long Repositories' answer is kept: Codex writes

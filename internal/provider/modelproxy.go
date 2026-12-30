@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+)
+
 // A model's own proxy (rigentei on X: "因为有些供应商的部分模型有地区限定，
 // 能否单独设置供应商的某个模型是否使用代理？"): a vendor that serves some of
 // its models only in some regions, while the rest of them work direct.
@@ -25,15 +33,6 @@ package provider
 // provider's behalf (its *_PROXY, from netproxy.Choice) — and the editor's
 // test of the model. A request that asks no model (a list, a balance, a
 // sign-in) goes the provider's way.
-
-import (
-	"context"
-	"errors"
-	"strings"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // ModelProxyGlobal is ModelProxies' word for the proxy in Settings.
 const ModelProxyGlobal = "global"
@@ -79,13 +78,6 @@ func CleanModelProxy(v string) (string, error) {
 		return "", err
 	}
 	return v, nil
-}
-
-// SetModelProxy gives the model ref ("<provider id>/<model id>") its own
-// proxy (CleanModelProxy); "" gives it the provider's back.
-func SetModelProxy(ref, v string) error {
-	_, err := setModelProxy(ref, v)
-	return err
 }
 
 func setModelProxy(ref, v string) (bool, error) {
@@ -137,4 +129,9 @@ func ViaSignedInFor(ctx context.Context, id, model string) context.Context {
 	default:
 		return netproxy.With(ctx, v)
 	}
+}
+
+func SetModelProxy(ref, v string) error {
+	_, err := setModelProxy(ref, v)
+	return err
 }

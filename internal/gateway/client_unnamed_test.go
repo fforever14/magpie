@@ -213,7 +213,7 @@ func TestAppTitleNamesItsRecord(t *testing.T) {
 			t.Fatalf("%v: %d %s", hdr, w.Code, w.Body)
 		}
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 2 || recs[0].Agent != "Local-Chat" || recs[1].Agent != "other" {
 		var got []string
 		for _, r := range recs {

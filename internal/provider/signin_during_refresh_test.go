@@ -1,11 +1,5 @@
 package provider
 
-// An account signed in to again, or removed, while a refresh of its old
-// sign-in is out: a sign-in doesn't wait for the refresh, so what the
-// refresh gives back, new tokens or a refusal, is the old sign-in's alone
-// and never goes over the new one. Every account here is made up and
-// every token endpoint a fake; nothing reaches OpenAI, Kiro or Google.
-
 import (
 	"context"
 	"encoding/json"
@@ -19,6 +13,12 @@ import (
 	"testing"
 	"time"
 )
+
+// An account signed in to again, or removed, while a refresh of its old
+// sign-in is out: a sign-in doesn't wait for the refresh, so what the
+// refresh gives back, new tokens or a refusal, is the old sign-in's alone
+// and never goes over the new one. Every account here is made up and
+// every token endpoint a fake; nothing reaches OpenAI, Kiro or Google.
 
 // refreshHeld is a fake token endpoint for ChatGPT's two sign-ins. The
 // first refresh asked of it runs during before it is answered, as one

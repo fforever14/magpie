@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/gitrepo"
+	"github.com/yetone/magpie/internal/sessions"
 	"slices"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The repository a shared call was made in (SharedCall.Repo; cheez_ai on

@@ -4,11 +4,10 @@ package gui
 
 import (
 	"errors"
-	"log"
-	"strings"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"strings"
 )
 
 // errPanelKeyFailed is a refusal that isn't another app's hold: a key

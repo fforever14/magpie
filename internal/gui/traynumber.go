@@ -4,18 +4,17 @@ package gui
 
 import (
 	"bytes"
+	xdraw "golang.org/x/image/draw"
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/gofont/gobold"
+	"golang.org/x/image/font/opentype"
+	"golang.org/x/image/math/fixed"
 	"image"
 	"image/color"
 	"image/png"
 	"math"
 	"strings"
 	"sync"
-
-	xdraw "golang.org/x/image/draw"
-	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/opentype"
-	"golang.org/x/image/math/fixed"
 )
 
 // Windows' notification area shows icons alone, never text beside them,

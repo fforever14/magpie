@@ -6,6 +6,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sigv4"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -16,10 +19,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sigv4"
 )
 
 // fakeS3 is an S3 server with one bucket and one access key, keeping

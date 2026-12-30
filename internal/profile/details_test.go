@@ -36,9 +36,6 @@ func TestDetails(t *testing.T) {
 		Library: &library.Setup{
 			MCP:    map[string][]string{"github": {"claude", "codex"}, "off": {}},
 			Skills: map[string][]string{"review": {"claude"}},
-			Instructions: library.SetupInstructions{
-				Shared: "be brief", Agents: []string{"codex"},
-			},
 		},
 	}
 	gs := Details(p)
@@ -99,10 +96,10 @@ func TestDetails(t *testing.T) {
 		}
 	}
 
-	if !slices.Equal(claude.Servers, []string{"github"}) || !slices.Equal(claude.Skills, []string{"review"}) || claude.Instructions {
+	if !slices.Equal(claude.Servers, []string{"github"}) || !slices.Equal(claude.Skills, []string{"review"}) {
 		t.Errorf("claude's library %+v", claude)
 	}
-	if !slices.Equal(codex.Servers, []string{"github"}) || len(codex.Skills) != 0 || !codex.Instructions {
+	if !slices.Equal(codex.Servers, []string{"github"}) || len(codex.Skills) != 0 {
 		t.Errorf("codex's library %+v", codex)
 	}
 

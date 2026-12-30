@@ -1,13 +1,12 @@
 package usage
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/testenv"
+	"testing"
+	"time"
 )
 
 // appendAndQueryAllocs is the allocations of one append and request page

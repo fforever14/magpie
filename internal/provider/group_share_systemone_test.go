@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // #10832: a smart group whose classifiers are a decision model asked on
 // System One, then a chat model, with its own intent sure, is shared

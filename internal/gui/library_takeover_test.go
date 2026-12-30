@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/library"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
 )
 
 // A Take over of a project's own skill turned down (jasonidae on X) says

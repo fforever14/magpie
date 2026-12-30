@@ -1,5 +1,14 @@
 package agent
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // Kimi Code, Moonshot's kimi CLI, keeps its settings in config.toml — the
 // new one's (TypeScript, 2.x) in ~/.kimi-code ($KIMI_CODE_HOME), the old
 // Python kimi-cli's in ~/.kimi ($KIMI_SHARE_DIR), in the same shape (see
@@ -12,16 +21,6 @@ package agent
 // picker. The default the user had is stashed and put back when magpie steps
 // out. Kimi refuses a config whose default_model or a model's provider is
 // missing, so all of a change is one write (edit.Once).
-
-import (
-	"encoding/json"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // kimiModelTable is the header prefix of every model table magpie writes.
 var kimiModelTable = `models."` + magpieID + "/"

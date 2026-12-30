@@ -4,6 +4,7 @@ package gui
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows"
 	"os"
 	"os/exec"
 	"runtime"
@@ -12,8 +13,6 @@ import (
 	"syscall"
 	"testing"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // elevatedChildEnv starts this test binary as the launch beside a magpie

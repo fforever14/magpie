@@ -194,19 +194,6 @@ var (
 	visitSum = visitWhole
 )
 
-// SpendReadsForTest has then run each time a read of the log for a sum has
-// the log's calls, before anyone is answered with them: a gateway's test
-// has a call written, or requests sent, right there.
-func SpendReadsForTest(then func()) (restore func()) {
-	visit := visitSum
-	visitSum = func(since time.Time, cur Cursor, reset func(), settled, tail func(Record)) (Cursor, error) {
-		next, err := visit(since, cur, reset, settled, tail)
-		then()
-		return next, err
-	}
-	return func() { visitSum = visit }
-}
-
 // tally is a read of the log's calls from start on into a T, which add adds
 // a call to and clone copies. Called again it goes on from the full blocks
 // it has counted: the last block, of 512 calls at most, and what was
@@ -259,4 +246,14 @@ func dropStale[V any](sums map[spendSlot]V, id string, at func(V) time.Time) {
 			delete(sums, s)
 		}
 	}
+}
+
+func SpendReadsForTest(then func()) (restore func()) {
+	visit := visitSum
+	visitSum = func(since time.Time, cur Cursor, reset func(), settled, tail func(Record)) (Cursor, error) {
+		next, err := visit(since, cur, reset, settled, tail)
+		then()
+		return next, err
+	}
+	return func() { visitSum = visit }
 }

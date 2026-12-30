@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The Routing view's Duplicate (lc on Discord) makes a group of the

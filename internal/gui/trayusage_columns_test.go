@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // antigravityPools is an Antigravity card whose two pools each have a

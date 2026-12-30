@@ -2,13 +2,12 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/netproxy"
 	"io"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // abcd___1 on Discord: magpie's proxy, or an account's own, reaches a

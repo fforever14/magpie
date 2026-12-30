@@ -4,11 +4,10 @@ package gui
 
 import (
 	"errors"
-	"reflect"
-	"unsafe"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"golang.org/x/sys/windows"
+	"reflect"
+	"unsafe"
 )
 
 // The popup is made whether or not the shell takes the icon, so the test

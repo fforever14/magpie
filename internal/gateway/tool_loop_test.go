@@ -180,7 +180,7 @@ func TestToolLoopIsStoppedOnEveryProtocol(t *testing.T) {
 			}
 			var rec usage.Record
 			for range 50 {
-				if recs := usage.Load(time.Time{}); len(recs) > 0 {
+				if recs := usageLoad(time.Time{}); len(recs) > 0 {
 					rec = recs[len(recs)-1]
 					break
 				}

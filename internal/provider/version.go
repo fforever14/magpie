@@ -3,11 +3,10 @@ package provider
 import (
 	"crypto/rand"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // claudeSemverRE finds a version (1.2.3) in a CLI's --version, and

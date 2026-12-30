@@ -38,7 +38,7 @@ func TestSwitchAntigravityRefusedWithoutSwitchOnly(t *testing.T) {
 	}
 	was := w.kr.value
 	err := SwitchLogin("antigravity", "b@x.com")
-	if err == nil || !strings.Contains(err.Error(), "switch-only agy-cli on") {
+	if err == nil || !strings.Contains(err.Error(), "Only switch agy's sign-in on") || !strings.Contains(err.Error(), "Subscriptions tab") {
 		t.Fatalf("switch antigravity with switch-only off: %v", err)
 	}
 	if w.kr.value != was || agyFirst(t) != "a@x.com" {

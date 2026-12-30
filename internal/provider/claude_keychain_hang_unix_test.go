@@ -2,23 +2,22 @@
 
 package provider
 
+import (
+	"bytes"
+	"github.com/yetone/magpie/internal/testenv"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
 // #9846 (comicchang): with the screen or the login keychain locked,
 // macOS' `security` waits on a prompt nobody can answer, for over an hour.
 // A read of Claude Code's sign-in ran so under logins.json.lock, which
 // every gateway request takes through Accounts, and every request stood
 // behind it until it was stopped with 504. A fake `security` on PATH,
 // never the real one: it waits until the test lets it go.
-
-import (
-	"bytes"
-	"os"
-	"path/filepath"
-	"strings"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
-)
 
 // fakeSecurity is a `security` that does what the file mode in its folder
 // says: ok prints item for a -w read, hang waits until release is made

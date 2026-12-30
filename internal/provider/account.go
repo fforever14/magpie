@@ -1,13 +1,5 @@
 package provider
 
-// Accounts: agents the user has signed in to, offered as providers.
-//
-// Claude Code, Codex CLI (ChatGPT), and Copilot logins are subscriptions with
-// models behind them. magpie reads the credentials the agent itself keeps on
-// disk or in the macOS Keychain, so every other agent can use those models
-// through the gateway. Nothing is stored twice: sign out of the agent and the
-// provider is gone.
-
 import (
 	"bytes"
 	"context"
@@ -16,6 +8,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"log"
 	"maps"
@@ -32,16 +32,15 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// Accounts: agents the user has signed in to, offered as providers.
+//
+// Claude Code, Codex CLI (ChatGPT), and Copilot logins are subscriptions with
+// models behind them. magpie reads the credentials the agent itself keeps on
+// disk or in the macOS Keychain, so every other agent can use those models
+// through the gateway. Nothing is stored twice: sign out of the agent and the
+// provider is gone.
 
 // Account is the signed-in agent behind a provider.
 type Account struct {
@@ -1112,14 +1111,6 @@ func writeClaudeCredential(loc claudeCredentialLocation, c claudeCredentials) er
 // (claudecode.Find); a var so tests can fake it.
 var claudeExecutable = claudecode.Find
 
-// ClaudeExecutableForTest has the account-status read use find until the
-// returned restore is called.
-func ClaudeExecutableForTest(find func() string) (restore func()) {
-	old := claudeExecutable
-	claudeExecutable = find
-	return func() { claudeExecutable = old }
-}
-
 // claudeIdentity asks Claude Code itself which account is active. Its credential
 // blob intentionally contains tokens and plan metadata but no display identity;
 // `claude auth status --json` is the authoritative, non-secret view shown by the
@@ -1427,14 +1418,6 @@ const codexClientID = "app_EMoamEEZ73f0CkXaXp7hrann" // Codex CLI's own OAuth cl
 // codexTokenURL is where ChatGPT's tokens are issued and refreshed; a var
 // so tests can point it elsewhere.
 var codexTokenURL = "https://auth.openai.com/oauth/token"
-
-// CodexTokenURLForTest points ChatGPT's token endpoint at a test server,
-// for the CLI's tests; the func it returns puts it back.
-func CodexTokenURLForTest(u string) func() {
-	old := codexTokenURL
-	codexTokenURL = u
-	return func() { codexTokenURL = old }
-}
 
 // CodexBase is where a ChatGPT account's Codex requests go; a var so tests
 // can point it elsewhere.
@@ -2505,4 +2488,16 @@ func (p *Provider) copilotListPrice(own string) (catalog.Price, bool) {
 		}
 	}
 	return catalog.Price{}, false
+}
+
+func CodexTokenURLForTest(u string) func() {
+	old := codexTokenURL
+	codexTokenURL = u
+	return func() { codexTokenURL = old }
+}
+
+func ClaudeExecutableForTest(find func() string) (restore func()) {
+	old := claudeExecutable
+	claudeExecutable = find
+	return func() { claudeExecutable = old }
 }

@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // magpie web's page port serves /v1 too, and a rolling update's old pod

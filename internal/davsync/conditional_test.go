@@ -3,6 +3,8 @@ package davsync
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,9 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A file unchanged on the server costs a request, not a download (Crispin

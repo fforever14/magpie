@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // unservedHome is a sandbox with DeepSeek-Agents (an API key) and xAI,

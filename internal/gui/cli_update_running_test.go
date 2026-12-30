@@ -3,10 +3,9 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // A failed update of an agent's CLI answers with what ran and what it

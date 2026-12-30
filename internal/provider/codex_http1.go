@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"net/url"
-
 	"github.com/yetone/magpie/internal/netproxy"
+	"net/url"
 )
 
 func init() { netproxy.HTTP1 = codexBackend }

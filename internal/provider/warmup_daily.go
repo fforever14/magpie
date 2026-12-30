@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"time"
+)
+
 // Starting the 5-hour windows at times of day (settings' CodexWarmAts and
 // ClaudeWarmAts, one or several, #1260), not only as the last one resets.
 // A 5-hour window starts at an account's first request, so a day that
@@ -24,13 +30,6 @@ package provider
 // request starts every window not running, the 5-hour one with it.
 // Started with the day's first, the weekly window resets at the time from
 // then on, clear of the wait.
-
-import (
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // dailySlack is how late a day's start is still sent: a machine that
 // wakes within it sends it then.

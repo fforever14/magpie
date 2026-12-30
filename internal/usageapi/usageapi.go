@@ -93,10 +93,6 @@ type Usage struct {
 	Providers []Group `json:"providers"`
 }
 
-// State is the Usage page's gateway summary of a period: what /api/usage
-// and the gateway's GET /v1/magpie/usage answer. Calls read from agents'
-// own session files are in the request ledger instead (LedgerPage).
-func State(p usage.Period) Usage { return stateOf(usage.Summarize(p)) }
 
 // StateWhere is State of the calls f keeps (usage.SummarizeWhere): the
 // gateway's summary of one agent's calls with one key, say (#10921).
@@ -106,11 +102,6 @@ func StateWhere(p usage.Period, f usage.Filter) Usage { return stateOf(usage.Sum
 // them, and SessionCount says how many there are.
 const PageSessions = 100
 
-// Page is State with the top PageSessions sessions only, which is what the
-// Usage page asks for: over a long history (Vantiboo1ean, ~750k requests)
-// State sent the page every one of ~84k sessions (22 MB) and worked the
-// summary out again for each refresh.
-func Page(p usage.Period) Usage { return PageIn(p, nil) }
 
 // PageIn is Page with the period's days and the chart's hours in zone, the
 // reader's (ZoneOf); nil is this computer's.

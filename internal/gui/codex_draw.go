@@ -2,10 +2,9 @@ package gui
 
 import (
 	"errors"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
+	"net/http"
 )
 
 // codexNoDraw is how Codex stands with Magpie Image while its sign-in is a

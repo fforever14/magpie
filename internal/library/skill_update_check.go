@@ -4,12 +4,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"github.com/yetone/magpie/internal/skillscan"
+	"github.com/yetone/magpie/internal/termsafe"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/skillscan"
-	"github.com/yetone/magpie/internal/termsafe"
 )
 
 // An update with new warnings waits for the user (Hexguu on X). The

@@ -1,23 +1,22 @@
 package provider
 
-// A saved Claude account whose keychain item can't be read (the login
-// keychain out of reach from an ssh session: `security` exits 36,
-// errSecInteractionNotAllowed) is unknown. The file Claude Code emptied
-// beside it once it kept the sign-in in the keychain is not read in its
-// place, so the account is not marked refused, and no file is written
-// with the saved sign-in to become a second holder of its refresh token.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
+
+// A saved Claude account whose keychain item can't be read (the login
+// keychain out of reach from an ssh session: `security` exits 36,
+// errSecInteractionNotAllowed) is unknown. The file Claude Code emptied
+// beside it once it kept the sign-in in the keychain is not read in its
+// place, so the account is not marked refused, and no file is written
+// with the saved sign-in to become a second holder of its refresh token.
 
 func fakeClaudeKeychain(t *testing.T, exit int, output string) {
 	t.Helper()

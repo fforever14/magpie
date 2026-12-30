@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// The week's ranks (Most used, Most liked): a row whose plugin shares its
+// The week's rank (Most downloaded): a row whose plugin shares its
 // name with another shows its package under the name, so rows run to
 // different heights. The owner, 12-20: 「Icon与文字靠上对齐会不会比较舒服？
 // 尤其是右边的文字折叠了这么多行，而且每一个行高都不一样」. A row's number,
@@ -21,7 +21,6 @@ const listings = () => [
   { package: Z, name: "ZCode", providers: ["zcode"], community: true, summary: { en: "ZCode." } },
 ];
 const npm = { [WB]: { version: "0.2.78", weekly: 10 }, [WB2]: { version: "0.1.0", weekly: 5 }, [Z]: { version: "0.1.87", weekly: 20 } };
-const counts = { [WB]: { users: 100000, likes: 192 }, [WB2]: { users: 40, likes: 3 }, [Z]: { users: 55000, likes: 29 } };
 const state = { bun: true, bunVersion: "1.3.0", plugins: [] };
 
 function server(lang) {
@@ -36,7 +35,6 @@ function server(lang) {
     if (url.pathname === "/api/plugins") return json(state);
     if (url.pathname === "/api/plugins/listings") return json({ listings: listings() });
     if (url.pathname === "/api/plugins/market") return json({ listings: listings(), state });
-    if (url.pathname === "/api/plugins/counts") return json({ plugins: counts, liked: [] });
     if (url.pathname === "/api/plugins/npm") {
       const out = {};
       for (const n of (url.searchParams.get("names") || "").split(",")) if (npm[n]) out[n] = npm[n];
@@ -82,7 +80,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             src: src && { h: src.getBoundingClientRect().height, line, title: src.title, text: src.textContent },
           };
         }));
-        assert.ok(rows.length >= 4, JSON.stringify(rows));
+        assert.ok(rows.length >= 3, JSON.stringify(rows));
         assert.ok(rows.some((r) => r.src), "a row shows its package");
         for (const r of rows) {
           assert.ok(Math.abs(r.logoVsName) <= 0.5, `${r.pkg}: logo ${r.logoVsName}px off its name's top`);

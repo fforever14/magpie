@@ -26,7 +26,8 @@ const LISTINGS = Object.entries(NAMES).map(([id, name]) => ({ package: own(id), 
 const COUNTS = Object.fromEntries(LISTINGS.map((l, i) => [l.package, { users: 100 - i }]));
 
 // counts: who uses what; sent gets what the page asks to change of plugins
-function serve(lang, counts = COUNTS, sent = []) {
+function serve(lang, counts = COUNTS, sent = [], only = null) {
+  const listings = only ? LISTINGS.filter((l) => l.package === only) : LISTINGS;
   return async (route) => {
     const url = new URL(route.request().url());
     const json = (data) => route.fulfill({ json: data });
@@ -38,8 +39,8 @@ function serve(lang, counts = COUNTS, sent = []) {
     if (url.pathname === "/api/groups") return json({ groups: [], pools: [] });
     if (url.pathname === "/api/gateway/trace") return json({ routes: [] });
     if (url.pathname === "/api/plugins") return json({ bun: true, bunVersion: "1.4.2", plugins: [], picker: false, movable: [] });
-    if (url.pathname === "/api/plugins/listings") return json({ listings: LISTINGS });
-    if (url.pathname === "/api/plugins/npm") return json({ npm: Object.fromEntries(LISTINGS.map((l) => [l.package, { version: "0.2.0", weekly: 40 }])) });
+    if (url.pathname === "/api/plugins/listings") return json({ listings });
+    if (url.pathname === "/api/plugins/npm") return json({ npm: Object.fromEntries(listings.map((l) => [l.package, { version: "0.2.0", weekly: 40 }])) });
     if (url.pathname === "/api/plugins/counts") return json({ plugins: counts, liked: [] });
     if (url.pathname === "/api/plugins/github") return json({ repos: [], topic: "magpie-plugin" });
     if (url.pathname === "/api/plugins/search") return json({ hits: [] });
@@ -141,7 +142,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         page.setDefaultTimeout(15000);
         page.setDefaultNavigationTimeout(60000);
         page.on("pageerror", (e) => errors.push(e.message));
-        await page.route("**/*", serve(lang, { [own("zcode")]: { users: 7 } }, sent));
+        await page.route("**/*", serve(lang, COUNTS, sent, own("zcode")));
         await page.addInitScript(() => { try { localStorage.setItem("magpie.pluginTab", "discover"); } catch {} });
         await page.goto("http://magpie.test/?view=plugins");
         const at = `[data-pkg="${own("zcode")}"]`, dlg = page.locator("#modal .pm-detail"), pop = page.locator(".pop.risk-note");

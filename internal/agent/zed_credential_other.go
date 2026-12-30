@@ -6,16 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	dbus "github.com/godbus/dbus/v5"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/godbus/dbus/v5"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 func saveZedCredential(url string) error {

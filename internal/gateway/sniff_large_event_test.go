@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // bigCompleted is a Responses stream's last event carrying n tool
@@ -111,7 +110,7 @@ func TestCodexTurnWithALongLastEventCountsItsTokens(t *testing.T) {
 	if rec.Code != 200 || rec.Body.Len() != len(stream) {
 		t.Fatalf("%d, %d of %d bytes", rec.Code, rec.Body.Len(), len(stream))
 	}
-	u := usage.Load(time.Time{})
+	u := usageLoad(time.Time{})
 	if len(u) != 1 || u[0].Input != 313185-7936 || u[0].CacheRead != 7936 || u[0].Output != 107 {
 		t.Fatalf("usage %+v", u)
 	}

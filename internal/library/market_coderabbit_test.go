@@ -1,6 +1,8 @@
 package library
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestCodeRabbitIsItsOwnRemote holds the featured CodeRabbit to the server
 // CodeRabbit's docs give (docs.coderabbit.ai/api/mcp, niuniu_8964 on X):

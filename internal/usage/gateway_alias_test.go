@@ -1,10 +1,9 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // CrazyJal on X: Claude Desktop's Code tab writes the id the gateway listed

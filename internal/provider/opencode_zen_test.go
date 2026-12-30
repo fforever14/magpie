@@ -5,6 +5,8 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net"
 	"net/http"
@@ -16,9 +18,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // OpenCode Zen's free models are listed: magpie asks them as OpenCode does

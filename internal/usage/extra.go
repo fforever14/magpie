@@ -1,5 +1,22 @@
 package usage
 
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
+	"hash/fnv"
+	"maps"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+)
+
 // A gateway row's line carries a few facts beside its Record (#6060,
 // LoneFireBlossom's dashboard): whether the vendor's 200 said no usage,
 // the effort the request asked before magpie translated it, the vendor's
@@ -15,24 +32,6 @@ package usage
 // that go:embed, nothing in it calls this, and the ledger's packed rows
 // don't carry these facts: the Usage API reads them from this file's own
 // index of the log (ExtraLookup), keyed by what a row already keeps.
-
-import (
-	"bufio"
-	"bytes"
-	"crypto/sha256"
-	"encoding/binary"
-	"encoding/json"
-	"hash/fnv"
-	"maps"
-	"math"
-	"os"
-	"path/filepath"
-	"slices"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
-)
 
 // Extra is what a line tells beside its Record. Every field is left out
 // of the line when it is zero.

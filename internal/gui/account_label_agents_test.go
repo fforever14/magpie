@@ -1,12 +1,11 @@
 package gui
 
 import (
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/provider"
+	"path/filepath"
+	"testing"
 )
 
 // Each account's row on the Providers page is named for its agent, and

@@ -3,14 +3,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // acezan on Discord: the service's `magpie serve` ran on from

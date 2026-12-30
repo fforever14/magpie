@@ -1,5 +1,27 @@
 package agent
 
+import (
+	"bytes"
+	"cmp"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // T3 Code (pingdotgg/t3code, a GUI that drives Claude Code, Codex, Cursor
 // and others; KevinXC on Discord) keeps its settings in
 // ~/.t3/userdata/settings.json ($T3CODE_HOME/userdata), a sparse JSON file
@@ -48,29 +70,6 @@ package agent
 // takes its requests there; one routed through magpie or not routed at all
 // asks the gateway. A provider switch on there (CLAUDE_CODE_USE_BEDROCK, …)
 // takes it to that cloud, which Check says.
-
-import (
-	"bytes"
-	"cmp"
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"maps"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // t3Instance is the key of magpie's provider instance in T3 Code's
 // settings.json, and t3CodexInstance that of its Codex one.
@@ -275,16 +274,6 @@ func t3App(home string) bool {
 	return false
 }
 
-// t3InstanceJSON is magpie's provider instance in T3 Code's settings.json
-// at path: a claudeAgent instance named magpie on the gateway at gw, with
-// every magpie model as a custom model, and the binary path and Claude
-// home of T3's own Claude when the user gave them one.
-func t3InstanceJSON(path, gw string) map[string]any {
-	home, _ := os.UserHomeDir()
-	v, _ := t3InstanceAt(home, path, gw)
-	return v
-}
-
 // t3InstanceAt is t3InstanceJSON for T3 Code under home, with the windows
 // of magpie's it holds (t3ClaudeArgsWindows), for t3WindowsKept once it
 // is written.
@@ -371,23 +360,6 @@ func t3EnvOf(path, k string) (string, bool) {
 		}
 	}
 	return "", false
-}
-
-// t3Merged is magpie's instance as t3InstanceJSON writes it, merged into
-// the one at path: what the user set on it in T3 Code's own settings
-// stays (#2030, Kanscape: its name and Auto-compact after were reset on
-// every start). Its name, whether it is on, and every key magpie doesn't
-// write (config.autoCompactWindow, accentColor) are theirs, as are the
-// environment variables besides magpie's own and the launch arguments
-// besides the gateway's in their --settings (t3ClaudeArgs). The custom
-// models and the gateway's variables are magpie's, and so is a binary
-// path or Claude home while T3's own Claude has one to carry over.
-// Only magpie's instance is read: another, such as T3's own Claude, lends
-// it nothing of the user's.
-func t3Merged(path, gw string) any {
-	home, _ := os.UserHomeDir()
-	v, _ := t3MergedAt(home, path, gw)
-	return v
 }
 
 // t3MergedAt is t3Merged for T3 Code under home, with the windows of
@@ -791,20 +763,6 @@ func t3SettingsOf(args string) t3Settings {
 		}
 	}
 	return s
-}
-
-// t3ClaudeArgs is launchArgs, the ones of magpie's Claude instance, with
-// magpie's gateway at gw and its key in the env of their --settings: so
-// Claude Code takes them as flag settings, which win over its own
-// settings files, where another router's ANTHROPIC_BASE_URL (CC Switch's,
-// Billion Context's) beat the instance env T3 adds, and the instance
-// stayed off magpie whatever Reconnect wrote (jimlee0824v2 on X). An
-// inline --settings of the user's keeps all the rest of it; one that
-// names a file is theirs, left as it is, and false says magpie's aren't
-// there.
-func t3ClaudeArgs(args, gw string) (string, bool) {
-	out, _ := t3ClaudeArgsWindows(args, gw, t3Window{}, t3Window{})
-	return out, out != args || t3SettingsOf(args).inline != nil
 }
 
 // t3ClaudeArgsWindows is t3ClaudeArgs with the windows of want in the

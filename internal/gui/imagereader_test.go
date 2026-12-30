@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/pii"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/pii"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // /api/image-reader is PP-OCR's state with the reader images are read by

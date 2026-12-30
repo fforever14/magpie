@@ -34,11 +34,11 @@ const native = [
   },
   {
     agent: "claude", agentName: "Claude Code", name: "fixture@fixmarket", version: "0.1.0", source: "fixmarket", scope: "project", project: `${HOME}/work/app`, enabled: true, loaded: "unknown",
-    parts: [{ kind: "skill", name: "fix-skill", detail: "A fixture skill" }, { kind: "hook", name: "SessionStart", detail: "/usr/bin/true" }, { kind: "subagent", name: "fix-agent", detail: "A fixture agent" }],
+    parts: [{ kind: "skill", name: "fix-skill", detail: "A fixture skill" }],
   },
   {
     agent: "claude", agentName: "Claude Code", name: "proj-kit", version: "9.0.0", source: "fixmarket", scope: "user", enabled: true, loaded: "unknown",
-    parts: [{ kind: "skill", name: "claude-review", detail: "Claude's own" }, { kind: "subagent", name: "kit-agent", detail: "Another agent" }],
+    parts: [{ kind: "skill", name: "claude-review", detail: "Claude's own" }],
   },
   {
     agent: "pi", agentName: "Pi", name: "proj-kit", version: "2.0.0", source: "npm:proj-kit", scope: "project", project: `${HOME}/work/app`, loaded: "unknown",
@@ -85,8 +85,6 @@ const TABS = [
   ["skills", ["chrome", "chrome-tabs", "fix-skill", "claude-review", "review", "review-deep"], "review", "proj-kit", ["review", "review-deep"]],
   ["skills", ["chrome", "chrome-tabs", "fix-skill", "claude-review", "review", "review-deep"], "chrome", "chrome", ["chrome", "chrome-tabs"]],
   ["mcp", ["chrome_mcp", "codex_app"], "codex_app", "codex-app-tools", ["codex_app"]],
-  ["hooks", ["Stop", "SessionStart"], "SessionStart", "fixture@fixmarket", ["SessionStart"]],
-  ["subagents", ["fix-agent", "kit-agent"], "kit-agent", "proj-kit", ["kit-agent"]],
 ];
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {

@@ -3,14 +3,13 @@ package davsync
 import (
 	"bytes"
 	"encoding/json"
-	"maps"
-	"slices"
-	"time"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"slices"
+	"time"
 )
 
 // The providers part changed on both sides is joined item by item, not

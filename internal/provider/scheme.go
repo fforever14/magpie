@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // WithScheme is a typed address with its scheme made certain: one that is
 // there already, http or https in any letter case, stays (its scheme in

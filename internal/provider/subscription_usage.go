@@ -6,10 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"maps"
 	"math"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -20,11 +24,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // QuotaWindow is one rolling allowance reported by a subscription provider.
@@ -1745,16 +1744,6 @@ func chatgptUntil(now time.Time, tokens ...string) *time.Time {
 	return nil
 }
 
-// codexWindows is the plan, allowance, rate-limit resets and credits of
-// the ChatGPT account token signs in to. credits is what is left of the
-// credits the account bought or was given (#571), which Codex spends once
-// a window is used up, "" when it holds none or they are unlimited. held
-// is whether the Codex app sends nothing for the account now (codexHeld).
-func codexWindows(ctx context.Context, token, accountID string) (plan string, out []QuotaWindow, resets *ResetCredits, credits string, held bool, err error) {
-	plan, out, resets, credits, _, held, err = codexWindowsLeft(ctx, token, accountID)
-	return
-}
-
 // codexWindowsLeft is codexWindows with the credits left as the backend
 // said them, in full (nil when not said, or unlimited): credits words
 // them rounded, too coarse to tell a few spent (noteWeekCredits).
@@ -2182,4 +2171,9 @@ func groupedNumber(n float64) string {
 		return whole + "." + frac
 	}
 	return whole
+}
+
+func codexWindows(ctx context.Context, token, accountID string) (plan string, out []QuotaWindow, resets *ResetCredits, credits string, held bool, err error) {
+	plan, out, resets, credits, _, held, err = codexWindowsLeft(ctx, token, accountID)
+	return
 }

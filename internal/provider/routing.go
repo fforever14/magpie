@@ -1,15 +1,11 @@
 package provider
 
-// Routing: how the gateway spreads requests over the keys or accounts a
-// provider has on (see Provider.Routing). Choosing by use needs to know the
-// use without waiting for it, so a subscription's allowance is read from
-// what was fetched last, and fetched again behind the request when it has
-// gone stale — or when an account says it has run out.
-
 import (
 	"cmp"
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
 	"maps"
 	"slices"
 	"sort"
@@ -17,10 +13,13 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
 )
+
+// Routing: how the gateway spreads requests over the keys or accounts a
+// provider has on (see Provider.Routing). Choosing by use needs to know the
+// use without waiting for it, so a subscription's allowance is read from
+// what was fetched last, and fetched again behind the request when it has
+// gone stale — or when an account says it has run out.
 
 // The routings besides the default, smart, in order.
 const (
@@ -178,18 +177,6 @@ func SetCapCareful(id string, on bool) error {
 		return err
 	}
 	p.CapCareful = on
-	return Save(*p)
-}
-
-// SetCountFree has every model of a provider count as free for the
-// routings that weigh it, or go by its vendor's word again
-// (Provider.CountFree).
-func SetCountFree(id string, on bool) error {
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.CountFree = on
 	return Save(*p)
 }
 
@@ -2181,4 +2168,13 @@ func knownAllowance(m map[string]Allowance, user string) (Allowance, bool) {
 		}
 	}
 	return nil, false
+}
+
+func SetCountFree(id string, on bool) error {
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	p.CountFree = on
+	return Save(*p)
 }

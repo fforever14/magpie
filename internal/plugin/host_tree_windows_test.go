@@ -2,7 +2,9 @@
 
 package plugin
 
-import "golang.org/x/sys/windows"
+import (
+	"golang.org/x/sys/windows"
+)
 
 // living says whether pid is still running.
 func living(pid int) bool {

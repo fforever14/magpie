@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Kiro ("kiro") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-kiro-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -15,16 +25,6 @@ package provider
 // token has one holder. logins.json names those homes; Kiro's own account is
 // remembered there too, with no home, so it can stand behind another or be
 // turned off.
-
-import (
-	"encoding/json"
-	"errors"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-)
 
 // kiroTokenFile is what an account's home holds, in the IDE's shape.
 const kiroTokenFile = "kiro-auth-token.json"

@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A call the Cursor plugin served on a model listed at a context size

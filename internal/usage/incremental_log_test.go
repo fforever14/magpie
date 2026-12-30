@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // historyLog writes n calls of 90 days ago, a second apart, and one at

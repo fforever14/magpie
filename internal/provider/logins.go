@@ -1,13 +1,5 @@
 package provider
 
-// Several subscriptions per agent. magpie keeps following each agent's own
-// sign-in; it also remembers every Codex and Claude Code account it has
-// seen signed in, so the user can switch back to one without signing in
-// again. A switch moves the saved credentials into the agent's own store
-// and saves the ones they replace, so each account's refresh token lives in
-// exactly one place: the vendor rotates it on every refresh, and two holders
-// of the same one would sign each other out.
-
 import (
 	"bytes"
 	"cmp"
@@ -17,6 +9,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"io"
 	"io/fs"
 	"log"
@@ -30,19 +33,15 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
+
+// Several subscriptions per agent. magpie keeps following each agent's own
+// sign-in; it also remembers every Codex and Claude Code account it has
+// seen signed in, so the user can switch back to one without signing in
+// again. A switch moves the saved credentials into the agent's own store
+// and saves the ones they replace, so each account's refresh token lives in
+// exactly one place: the vendor rotates it on every refresh, and two holders
+// of the same one would sign each other out.
 
 // Login is a remembered subscription account, without its secrets.
 type Login struct {

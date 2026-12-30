@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
-	"path/filepath"
-	"strings"
-
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/sessions"
+	"path/filepath"
+	"strings"
 )
 
 type desktopSessionInfo struct {

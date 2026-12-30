@@ -1,13 +1,12 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"math"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // mu33410 on X asked whether Fast and the other modes are priced as such.

@@ -1,5 +1,16 @@
 package library
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	stdhash "hash"
+	"io/fs"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
 // Reading the Library page compares skill folders whole: an agent's own
 // skill against the same name in another agent (foundSkills), and each
 // agent's copy against the library's skill (behind). Each compare read
@@ -12,17 +23,6 @@ package library
 // are the same, the answer is too. A folder that couldn't be walked or
 // read whole is unknown: it is read again next time, never taken as
 // unchanged.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-	stdhash "hash"
-	"io/fs"
-	"path/filepath"
-	"sync"
-	"time"
-)
 
 // settleFor is how long ago the newest file of a folder must have been
 // written for what was found of it to be kept: a file written again within

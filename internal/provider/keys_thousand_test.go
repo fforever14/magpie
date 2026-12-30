@@ -3,15 +3,14 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // @NetRozee on X: a custom endpoint given a thousand keys froze magpie.

@@ -45,7 +45,7 @@ func TestClaudeSubscriptionFailedTryKeepsItsTokens(t *testing.T) {
 				deadline := time.Now().Add(10 * time.Second)
 				for {
 					rows = rows[:0]
-					for _, u := range usage.Load(time.Time{}) {
+					for _, u := range usageLoad(time.Time{}) {
 						if u.RouteID == route {
 							rows = append(rows, u)
 						}

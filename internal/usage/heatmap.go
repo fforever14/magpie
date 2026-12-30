@@ -1,5 +1,14 @@
 package usage
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/sessions"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // The heatmap (#1369): the last 53 weeks a day each, as a calendar of
 // contributions lays them out, Monday on top. It is the request page's own
 // index read over that span — QueryPage's cached chunks, priced once — and
@@ -7,16 +16,6 @@ package usage
 // what changed. It counts what the Requests tab's chart counts: the rows its
 // filters keep, but for the day picked, and not the calls the gateway turned
 // away itself.
-
-import (
-	"context"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
-)
 
 // HeatmapWeeks is how many weeks the heatmap shows, this one the last.
 const HeatmapWeeks = 53
@@ -154,15 +153,6 @@ func heatmapFrom(since, now time.Time, days []Day) *Heatmap {
 		}
 	}
 	return out
-}
-
-// heatOf is heatmapOf of ps's rows f keeps, added up a chunk at a time:
-// cache's sums of a chunk paired as before are taken as they are. A call
-// through magpie changes the gateway's log, and the Requests tab's refresh
-// read every row of the year again for it, and paired them: ~4 GB a
-// minute and seconds of CPU a refresh while an agent worked (#2278).
-func (ps *pairedRows) heatOf(since, now time.Time, f Filter, cache *partCache, identities map[string]sessions.CodexIdentity) *Heatmap {
-	return heatmapFrom(since, now, ps.heatDaysOf(since, now, f, cache, identities, nil))
 }
 
 // heatDaysOf is heatOf's days, oldest first, each with a call, of the

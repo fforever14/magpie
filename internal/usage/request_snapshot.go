@@ -1,5 +1,16 @@
 package usage
 
+import (
+	"encoding/binary"
+	"github.com/klauspost/compress/s2"
+	"math"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+	"unsafe"
+)
+
 // Cache snapshots encode the fixed request fields without reflection. The
 // encoding is private to this process: no on-disk format or migration. Time
 // locations are retained separately so a round trip preserves displayed times.
@@ -8,17 +19,6 @@ package usage
 // history decodes every block, and flate's decoder was most of the 3 s a
 // filter over 750k calls took; S2 decodes at memory speed for a block a
 // little larger.
-import (
-	"encoding/binary"
-	"math"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-	"unsafe"
-
-	"github.com/klauspost/compress/s2"
-)
 
 // rowDecodes are the buffers blocks are decoded into before their rows are
 // read out of them; nothing keeps a reference to one after unpack.

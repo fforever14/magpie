@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 func TestParseTokensRejectsNonFinite(t *testing.T) {
 	for _, in := range []string{

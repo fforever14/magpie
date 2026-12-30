@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // A vendor that writes a version's dots as hyphens or underscores answered
 // with the model asked for (vincentzhang on Discord: Volcengine Ark's

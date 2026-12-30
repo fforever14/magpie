@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"slices"
@@ -8,8 +9,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // trayCards are three cards as the Usage page has them: Claude and Codex

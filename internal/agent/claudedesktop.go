@@ -1,5 +1,28 @@
 package agent
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/desktopiso"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"maps"
+	"net"
+	"net/url"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Claude Desktop runs on a third-party gateway in its "3p" deployment mode:
 // no Anthropic sign-in, and its Code and Cowork tabs work on any plan (a
 // Free account signed in sees only "Get Claude Code" there). The mode is
@@ -29,30 +52,6 @@ package agent
 // %LOCALAPPDATA%\Claude-3p (desktopdir.Sets). With no inferenceModels Desktop lists the
 // gateway's /v1/models, which the gateway gives it by ids it keeps (see
 // gateway/desktop.go). Desktop reads all this at start-up only.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"maps"
-	"net"
-	"net/url"
-	"os"
-	"path/filepath"
-	"reflect"
-	"runtime"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/desktopiso"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 // desktopProfileID is magpie's profile in Desktop's configLibrary: a
 // UUID like the ones Desktop makes, its last part "magpie" in hex.
@@ -88,13 +87,6 @@ func desktopPathsOf(dir, dir3p string) desktopPaths {
 		app: filepath.Join(dir, "config.json"), app3p: filepath.Join(dir3p, "config.json"),
 		mcpFrom: filepath.Join(dir, "claude_desktop_config.json"),
 	}
-}
-
-// desktopDirs are Desktop's Claude and Claude-3p folders on goos: the ones
-// magpie writes deploymentMode and its profile into (desktopdir.Find).
-func desktopDirs(goos, home string, getenv func(string) string) (string, string) {
-	d := desktopdir.Find(goos, home, getenv)
-	return d.Mode, d.ThreeP
 }
 
 // desktopSets are the sets of Desktop's folders magpie wires: the

@@ -1,6 +1,8 @@
 package provider
 
-import "slices"
+import (
+	"slices"
+)
 
 // endpointOf is the gateway path a protocol is asked at.
 var endpointOf = map[Protocol]string{Chat: "/v1/chat/completions", Responses: "/v1/responses", Anthropic: "/v1/messages"}

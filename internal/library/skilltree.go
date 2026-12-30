@@ -6,18 +6,17 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/source"
 	"io"
 	"net/http"
 	"net/url"
 	"os"
-	slash "path" // a repository's paths, always with /
+	slash "path"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/source"
 )
 
 // ---- fetching only a repository's skills ----------------------------------

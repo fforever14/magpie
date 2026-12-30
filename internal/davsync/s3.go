@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"github.com/yetone/magpie/internal/sigv4"
 	"io"
 	"net"
 	"net/http"
@@ -12,8 +13,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/sigv4"
 )
 
 // s3 keeps the backup in an S3-compatible bucket — AWS S3, Cloudflare R2,

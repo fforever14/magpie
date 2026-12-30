@@ -2,13 +2,12 @@ package davsync
 
 import (
 	"context"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
+	"testing"
 )
 
 // The remote never held C's token. A's keyed library upload therefore cannot
@@ -75,7 +74,7 @@ func TestKeyedLibraryUploadPreservesKeylessLocalSecrets(t *testing.T) {
 		t.Fatal("A must receive a redaction, not C's private token")
 	}
 	text := "Instructions edited by A."
-	if _, err := library.SaveInstructions(library.InstructionsChange{Shared: &text}); err != nil {
+	if err := setMemoryDigest(text, []string{"claude"}); err != nil {
 		t.Fatal(err)
 	}
 	now()
@@ -86,8 +85,8 @@ func TestKeyedLibraryUploadPreservesKeylessLocalSecrets(t *testing.T) {
 	use(c)
 	now()
 	got := collect()
-	if got.Texts["default"] != text || got.MCP[0].Env["GITHUB_TOKEN"] != "fixture-c-mcp" {
-		t.Fatalf("C must receive A's instructions and keep its own token: text=%q, token=%q", got.Texts["default"], got.MCP[0].Env["GITHUB_TOKEN"])
+	if len(got.Memory.Agents) != 1 || got.MCP[0].Env["GITHUB_TOKEN"] != "fixture-c-mcp" {
+		t.Fatalf("C must receive A's instructions and keep its own token: %+v, token=%q", got.Memory, got.MCP[0].Env["GITHUB_TOKEN"])
 	}
 	now()
 	if remote().Library.MCP[0].Env["GITHUB_TOKEN"] != "" {

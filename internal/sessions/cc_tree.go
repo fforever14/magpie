@@ -1,12 +1,11 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/dirent"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // ccMaxDepth is how many folders deep a Claude Code project folder, and a

@@ -1,20 +1,12 @@
 package plugin
 
-// A plugin from a git repository has no npm version to compare: what
-// tells it is out of date is its repository's commit. Bun records the
-// commit it installed (node_modules/<pkg>/.bun-tag, and bun.lock); the
-// repository is asked which commit its branch or tag is at now: GitHub's
-// API for a repository there (bun fetches those as GitHub's tarballs, so
-// no git is needed), git ls-remote for any other. An update is offered
-// only when the two differ (ARNO on Discord: a plugin added as
-// github:yuweihao17/codearts showed Update all the time, and still did
-// right after updating it).
-
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
 	"net/url"
 	"os"
 	"os/exec"
@@ -24,10 +16,17 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
 )
+
+// A plugin from a git repository has no npm version to compare: what
+// tells it is out of date is its repository's commit. Bun records the
+// commit it installed (node_modules/<pkg>/.bun-tag, and bun.lock); the
+// repository is asked which commit its branch or tag is at now: GitHub's
+// API for a repository there (bun fetches those as GitHub's tarballs, so
+// no git is needed), git ls-remote for any other. An update is offered
+// only when the two differ (ARNO on Discord: a plugin added as
+// github:yuweihao17/codearts showed Update all the time, and still did
+// right after updating it).
 
 // hexSHA is a commit, whole or abbreviated: 40 hex digits for a SHA-1
 // repository, 64 for a SHA-256 one (git init --object-format=sha256),

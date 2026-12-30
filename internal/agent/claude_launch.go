@@ -1,13 +1,12 @@
 package agent
 
 import (
-	"path/filepath"
-	"strings"
-
 	"github.com/yetone/magpie/internal/agentenv"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
+	"path/filepath"
+	"strings"
 )
 
 // claude-magpie (baranwang on X): Claude Code started through magpie while

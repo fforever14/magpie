@@ -4,11 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"net/http"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // claudeScreensFrom is the gateway the Claude editor's look at the hidden

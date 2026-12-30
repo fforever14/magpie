@@ -3,12 +3,11 @@ package library
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/gateway"
 	"os"
 	"path/filepath"
 	"slices"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // ServersConfig is what an agent's project file would hold with the

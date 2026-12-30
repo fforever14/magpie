@@ -3,14 +3,13 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
 	"log"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // Pi has no subagents of its own; the pi-subagents extension

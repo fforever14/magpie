@@ -3,10 +3,9 @@ package gui
 import (
 	"encoding/json"
 	"errors"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"net/http"
 )
 
 // handleServedStats is what the calls already made say of each of a

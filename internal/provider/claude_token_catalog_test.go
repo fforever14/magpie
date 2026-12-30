@@ -2,14 +2,13 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // DD on Discord: a setup-token account's Claude Code was offered Claude

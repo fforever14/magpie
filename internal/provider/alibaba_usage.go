@@ -1,5 +1,25 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net/http"
+	"net/url"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Alibaba Cloud's Token Plan (Bailian's, at token-plan.<region>.maas.
 // aliyuncs.com, sk-sp- keys) has a monthly window and, on some plans, 5-hour
 // and weekly ones, which Alibaba tells only to its console's gateway, never
@@ -38,27 +58,6 @@ package provider
 // personal plan's windows without that token: the Token Plan's own OpenAPI
 // (GetSubscriptionStats and the rest, which AliyunTokenPlanReadOnlyAccess
 // covers) tells only team seats and shared packages.
-
-import (
-	"bytes"
-	"context"
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"sort"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 const (
 	aliACSAction  = "GenerateCLIAccessToken"

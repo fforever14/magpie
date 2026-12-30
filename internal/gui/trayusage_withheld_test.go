@@ -2,13 +2,12 @@ package gui
 
 import (
 	"context"
-	"strings"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
+	"strings"
+	"testing"
+	"time"
 )
 
 // plugins#1761: Antigravity's card was ticked for the menu bar, and when

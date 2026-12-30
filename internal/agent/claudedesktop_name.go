@@ -2,12 +2,11 @@ package agent
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/edit"
 	"strings"
 	"unicode"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // Claude Desktop on a gateway shows, at the foot of its sidebar and atop

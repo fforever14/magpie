@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // Alex on Discord: an updater of another app's opens magpie again after

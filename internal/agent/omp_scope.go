@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
-	"gopkg.in/yaml.v3"
+	yaml "gopkg.in/yaml.v3"
+	"strings"
 )
 
 // omp's enabledModels (config.yml) is, as Pi's is (pi.go), the list a new

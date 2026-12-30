@@ -2,12 +2,11 @@ package usage
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // rdsaltbo on X (#6060): a plugin keeps its own ledger of magpie's requests

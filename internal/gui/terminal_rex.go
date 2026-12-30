@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -15,8 +16,6 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // Rex (superlogical.com/rex, a terminal multiplexer) claims no .command

@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"os"
 	"reflect"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // renamesTold swaps the OnRename hooks for one that records what it is

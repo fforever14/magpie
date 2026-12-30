@@ -2,15 +2,14 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/ghtoken"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/ghtoken"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The GitHub token is set and removed on its own, and the page is told it

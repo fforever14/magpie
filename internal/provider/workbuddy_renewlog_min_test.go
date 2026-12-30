@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // A WorkBuddy account that signs itself out can only be explained by what its

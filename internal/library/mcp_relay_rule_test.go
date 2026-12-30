@@ -1,6 +1,10 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/access"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/mcpauth/mcpauthtest"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -8,11 +12,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/access"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/mcpauth/mcpauthtest"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // What the Library holds a caller on another computer to at a server

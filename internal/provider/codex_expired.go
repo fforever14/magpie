@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"log"
+	"net/http"
+	"strings"
+	"time"
+)
+
 // A ChatGPT sign-in the backend calls expired while its access token has
 // time left by its own exp (willz on Discord, #2973: two saved Team
 // accounts, /wham/usage answering 401 "Provided authentication token is
@@ -7,18 +18,6 @@ package provider
 // magpie refreshes a token only as its exp nears, so it kept sending the
 // one turned away. Such an answer is mended by one refresh: forced here,
 // and the read made once more with the new token, never more.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"log"
-	"net/http"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // expiredWords: a 401 that says the access token has expired and asks
 // for a refresh. Not refresh_token_expired ("_" is a word character, so

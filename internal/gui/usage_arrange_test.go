@@ -2,6 +2,7 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -10,8 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The tray panel's Allowances tab leaves out the subscriptions set hidden

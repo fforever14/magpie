@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"net/http"
-
 	"github.com/yetone/magpie/internal/provider"
+	"net/http"
 )
 
 // openRouterUpstreamRoutes serves the providers OpenRouter serves a model

@@ -7,6 +7,9 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/provider"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -15,10 +18,6 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Dim alpha (arcships/dim, the `dima` command of npm's dimcode-alpha;

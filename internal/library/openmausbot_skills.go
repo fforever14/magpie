@@ -1,5 +1,25 @@
 package library
 
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"time"
+	"unicode/utf16"
+	"unicode/utf8"
+)
+
 // OpenMausBot offers every bot, at each turn and whatever its engine, the
 // skills in its imported-skills store: the one its "Bring what you already
 // use" fills (server/imported-skills.ts, OpenMausBot 0.1.188):
@@ -22,28 +42,6 @@ package library
 // own import does and leaves the others' bytes as they are. A copy is
 // magpie's by its mark (which the digest counts, as it counts every file):
 // only those, and their entries, are ever replaced or taken out.
-
-import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"time"
-	"unicode/utf16"
-	"unicode/utf8"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // ombNameRe is a skill name OpenMausBot takes (shared/skill-md.ts
 // isSkillName): an entry by any other name is left out of every turn.

@@ -4,14 +4,13 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
-	"golang.org/x/sys/windows"
 )
 
 type winFileBasicInfo struct {

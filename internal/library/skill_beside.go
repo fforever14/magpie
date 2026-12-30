@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	slash "path" // a repository's paths, always with /
+	slash "path"
 	"path/filepath"
 	"slices"
 	"strings"

@@ -56,8 +56,6 @@ func ownMCP() []OwnMCP {
 	}
 	// memory is always there: it needs no model
 	out = append(out, OwnMCP{memoryServerName, "Magpie Memory", MemoryMCPPath})
-	// and so are the sessions: it reads what Settings › Sessions allows
-	out = append(out, OwnMCP{sessionsServerName, "Magpie Sessions", SessionsMCPPath})
 	// and the settings, where this build has their tools
 	if SettingsMCP != nil {
 		out = append(out, OwnMCP{settingsServerName, "Magpie Settings", SettingsMCPPath})
@@ -146,8 +144,6 @@ func OwnMCPTools(ctx context.Context) []OwnMCPServer {
 			s.Tools = []string{GenerateImageTool, GenerateVideoTool, GenerationResultTool}
 		case memoryServerName:
 			s.Tools = []string{memorySearchTool, memorySaveTool, memoryForgetTool, memoryContextTool}
-		case sessionsServerName:
-			s.Tools = []string{sessionsSearchTool, sessionsReadTool}
 		case settingsServerName:
 			s.Tools = settingsToolNames()
 		case mailboxServerName:

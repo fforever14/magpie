@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Musikrv77852 on X: after the 7-day window resets and nothing is used

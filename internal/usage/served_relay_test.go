@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // A relay that sells a model under a name of its own, its own word in
 // front of the model's, is answered with the model's own name: that is the

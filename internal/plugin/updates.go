@@ -1,18 +1,15 @@
 package plugin
 
-// Plugin updates, as magpie keeps itself up to date: the community's
-// plugins (@magpie-community/*, the ones the built-in subscriptions move
-// onto) update by themselves, a little after magpie starts and every hour; anyone else's new version waits for the reader, who sees a dot
-// on Plugins and updates it with a click. Each plugin's own switch
-// turns that on or off (AutoUpdates). A plugin pinned to a version stays
-// on it. Updating never cuts a reply streaming through a plugin:
-// the host it runs on finishes it (see Restart).
-
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/ghtoken"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
+	"github.com/yetone/magpie/internal/update"
 	"log"
 	"net"
 	"net/http"
@@ -23,13 +20,15 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/ghtoken"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
-	"github.com/yetone/magpie/internal/update"
 )
+
+// Plugin updates, as magpie keeps itself up to date: the community's
+// plugins (@magpie-community/*, the ones the built-in subscriptions move
+// onto) update by themselves, a little after magpie starts and every hour; anyone else's new version waits for the reader, who sees a dot
+// on Plugins and updates it with a click. Each plugin's own switch
+// turns that on or off (AutoUpdates). A plugin pinned to a version stays
+// on it. Updating never cuts a reply streaming through a plugin:
+// the host it runs on finishes it (see Restart).
 
 // Updates is what magpie's last look at npm found for the plugins.
 type Updates struct {

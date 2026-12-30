@@ -2,6 +2,7 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // pan123DAV answers as 123pan's WebDAV plausibly does (#4993). The

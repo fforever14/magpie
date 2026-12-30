@@ -1,14 +1,13 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // webPageHandler is Handler for a test that serves magpie web's own page.

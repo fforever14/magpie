@@ -1,6 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
 	"math"
 	"net/http"
 	"slices"
@@ -8,10 +11,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // groupTokenDays is how many days a group's card draws its tokens over:

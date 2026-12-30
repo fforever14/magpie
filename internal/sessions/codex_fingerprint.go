@@ -6,13 +6,12 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/appdir"
 	"hash"
 	"os"
 	"path/filepath"
 	"sync"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 type pooledCodexHMAC struct {

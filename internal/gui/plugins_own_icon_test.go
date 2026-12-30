@@ -3,11 +3,10 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // #1775 (peterroe): a plugin of several providers gives each its own

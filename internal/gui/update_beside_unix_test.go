@@ -5,6 +5,7 @@ package gui
 import (
 	"bufio"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"net/http"
 	"os"
@@ -14,8 +15,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // gaubeebangeel on X: an agent magpie serves runs `magpie update` at 4am.

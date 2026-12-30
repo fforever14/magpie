@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // Kiro's plugin before 0.1.24 answered a too-long conversation that Kiro

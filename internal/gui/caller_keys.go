@@ -4,12 +4,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"net/http"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/budget"
 	"github.com/yetone/magpie/internal/catalog"
@@ -17,6 +11,11 @@ import (
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"time"
 )
 
 // keyRow is a gateway key as the Gateway page lists it, with what it has

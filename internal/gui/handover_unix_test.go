@@ -7,6 +7,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -17,10 +20,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // successorEnv has this test binary, started again, play the new magpie
@@ -354,6 +353,18 @@ func TestHandoverNotMadeRestartsAsBeforeOnceIdle(t *testing.T) {
 	}
 }
 
+// eventually waits at most 3s for ok, or fails.
+func eventually(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+		if ok() {
+			return
+		}
+	}
+	t.Error(what)
+}
+
+// eventually2 waits at most most for ok, or fails.
 func eventually2(t *testing.T, most time.Duration, what string, ok func() bool) {
 	t.Helper()
 	for deadline := time.Now().Add(most); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {

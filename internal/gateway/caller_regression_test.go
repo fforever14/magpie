@@ -174,7 +174,7 @@ func TestLegacyCallerWithReadOnlyConfiguration(t *testing.T) {
 			}
 		}
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 3 || recs[0].CallerKeyID == "" {
 		t.Fatal("fallback attribution missing", recs)
 	}
@@ -292,7 +292,7 @@ func TestConcurrentCallerAttribution(t *testing.T) {
 	}
 	wg.Wait()
 	counts := map[string]int{}
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		counts[rec.CallerKeyID]++
 		if rec.CallerKeyName != keys[0].Name && rec.CallerKeyName != keys[1].Name {
 			t.Error("lost caller name", rec)

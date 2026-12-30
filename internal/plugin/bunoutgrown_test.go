@@ -2,13 +2,12 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // oldBun puts a Bun older than BunVersion where magpie keeps its own, as

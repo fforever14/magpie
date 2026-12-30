@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // StringKe on Discord: the menu bar shows one account's use, picked in

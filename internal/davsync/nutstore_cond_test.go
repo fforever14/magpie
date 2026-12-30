@@ -3,13 +3,12 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // nutstoreCondDAV answers as crispinzhao measured 坚果云 (Nutstore) on a

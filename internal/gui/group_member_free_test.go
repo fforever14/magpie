@@ -2,13 +2,12 @@ package gui
 
 import (
 	"fmt"
-	"runtime"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/provider"
+	"runtime"
+	"slices"
+	"testing"
 )
 
 // A group's members say whether their model is free, and the Routing page

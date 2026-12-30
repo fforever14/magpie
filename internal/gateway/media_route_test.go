@@ -17,7 +17,7 @@ func usageRows(t *testing.T, op string, n int) []usage.Record {
 	var got []usage.Record
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
 		got = got[:0]
-		for _, r := range usage.Load(time.Time{}) {
+		for _, r := range usageLoad(time.Time{}) {
 			if r.Operation == op {
 				got = append(got, r)
 			}

@@ -11,7 +11,6 @@ import (
 
 	"github.com/tidwall/gjson"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // zhuzhuzacx on X: a client's stream:false request, translated to a Chat
@@ -96,7 +95,7 @@ func TestTranslatedWholeAskedWhole(t *testing.T) {
 					t.Fatalf("the relay was asked %v (stream per ask), not once for one body", asks)
 				}
 				// the whole reply's usage is the request's
-				if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].Input != 7 || recs[0].Output != 3 || recs[0].Status != 200 {
+				if recs := usageLoad(time.Time{}); len(recs) != 1 || recs[0].Input != 7 || recs[0].Output != 3 || recs[0].Status != 200 {
 					t.Fatalf("records %+v", recs)
 				}
 			})

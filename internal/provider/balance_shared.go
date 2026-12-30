@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"math"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+)
+
 // One account's balance read through several of its keys (mimi on
 // Discord: a site's three keys each showed its $8.39 and its own curve;
 // #4413: two keys of one relay account read $14.74 each and the head added
@@ -29,16 +39,6 @@ package provider
 // found to be one account are told by SharedBalance, the first one's
 // name, for the Usage page, `magpie quota` and the alerts to tell their
 // balance once (FoldShared).
-
-import (
-	"context"
-	"encoding/json"
-	"math"
-	"net/url"
-	"slices"
-	"strings"
-	"time"
-)
 
 const (
 	// balanceApartFor is how long two keys' balances must have been
@@ -537,16 +537,6 @@ func FoldShared(cards []SubscriptionQuota) (out []SubscriptionQuota, more []int)
 	})
 }
 
-// FoldSharedReport is FoldShared for the cards of QuotaReport.
-func FoldSharedReport(cards []Quota) (out []Quota, more []int) {
-	return foldShared(cards, func(q Quota) sharedCard {
-		return sharedCard{q.Provider, q.From, q.SharedBalance, q.AsOf, q.ReadAt}
-	}, func(first *Quota, q Quota) {
-		first.Balance, first.BalanceSplit = q.Balance, q.BalanceSplit
-		first.AsOf, first.ReadAt, first.ReadError, first.ReadDeferred, first.ReadWhenAsked = q.AsOf, q.ReadAt, q.ReadError, q.ReadDeferred, q.ReadWhenAsked
-	})
-}
-
 // sharedCard is what foldShared goes by: whose card it is, and when its
 // balance was read (asOf set for one kept from before).
 type sharedCard struct {
@@ -592,4 +582,13 @@ func foldShared[T any](cards []T, of func(T) sharedCard, take func(first *T, lat
 		out, more = append(out, q), append(more, 0)
 	}
 	return out, more
+}
+
+func FoldSharedReport(cards []Quota) (out []Quota, more []int) {
+	return foldShared(cards, func(q Quota) sharedCard {
+		return sharedCard{q.Provider, q.From, q.SharedBalance, q.AsOf, q.ReadAt}
+	}, func(first *Quota, q Quota) {
+		first.Balance, first.BalanceSplit = q.Balance, q.BalanceSplit
+		first.AsOf, first.ReadAt, first.ReadError, first.ReadDeferred, first.ReadWhenAsked = q.AsOf, q.ReadAt, q.ReadError, q.ReadDeferred, q.ReadWhenAsked
+	})
 }

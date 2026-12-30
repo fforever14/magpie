@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 func TestPlanModels(t *testing.T) {

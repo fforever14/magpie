@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Codex's Persistent is GPT-6.3 Astra's way of working on one task for up

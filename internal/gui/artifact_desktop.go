@@ -4,17 +4,15 @@ package gui
 
 import (
 	"context"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"runtime"
 	"strings"
 	"sync"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Native Wails v3 standalone window host & OS bridge for `claude.use("desktop")`.

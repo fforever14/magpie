@@ -2,12 +2,11 @@ package agent
 
 import (
 	"encoding/json"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/filememo"
-	"gopkg.in/yaml.v3"
+	yaml "gopkg.in/yaml.v3"
+	"slices"
+	"strings"
 )
 
 // An enabledModels list (Pi's and its forks', StepCode's, omp's) names

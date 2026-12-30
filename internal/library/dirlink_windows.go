@@ -4,11 +4,9 @@ package library
 
 import (
 	"errors"
-	"os"
-
-	"golang.org/x/sys/windows"
-
 	"github.com/yetone/magpie/internal/appdir"
+	"golang.org/x/sys/windows"
+	"os"
 )
 
 // dirLink makes link a link to the folder target. Windows lets a user make

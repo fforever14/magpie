@@ -3,12 +3,11 @@
 package gui
 
 import (
-	"sync"
-	"sync/atomic"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/w32"
 	"golang.org/x/sys/windows"
+	"sync"
+	"sync/atomic"
 )
 
 // A magpie window asks Windows for the foreground only when it is shown

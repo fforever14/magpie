@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // An unchanged save leaves logins.json alone (#6289): its mtime stays and

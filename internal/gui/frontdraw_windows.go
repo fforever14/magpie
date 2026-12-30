@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"time"
-
 	"github.com/wailsapp/wails/v3/pkg/w32"
+	"time"
 )
 
 // fronts is when each of the app's windows went behind another

@@ -3,11 +3,10 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/imgmask"
 	"github.com/yetone/magpie/internal/pii"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
 )
 
 // imageReaderJSON is Settings › Privacy & Security's "Read images with a local

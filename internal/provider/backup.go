@@ -1,17 +1,16 @@
 package provider
 
-// A backup carries providers.json's entries as they are stored, and puts
-// them back on another machine (see internal/backup).
-
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
+
+// A backup carries providers.json's entries as they are stored, and puts
+// them back on another machine (see internal/backup).
 
 // handOver is HandOver: a var so a test can see it asked.
 var handOver = HandOver

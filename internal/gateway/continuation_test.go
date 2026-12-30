@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // cutChat is a Chat upstream that severs the reply mid-stream on the calls
@@ -669,7 +668,7 @@ func TestStreamCutUsageTellsLastTry(t *testing.T) {
 	if u["prompt_tokens"] != 11.0 || u["completion_tokens"] != 4.0 {
 		t.Fatalf("usage = %v, want the last try's prompt 11, completion 4", u)
 	}
-	if r := usage.Load(time.Time{}); len(r) != 1 || r[0].Input != 18 {
+	if r := usageLoad(time.Time{}); len(r) != 1 || r[0].Input != 18 {
 		t.Fatalf("ledger %+v, want both tries billed: 7+11=18", r)
 	}
 }

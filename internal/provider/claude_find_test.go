@@ -1,12 +1,11 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Claude Code installed off magpie's PATH, in ~/.local/bin as its

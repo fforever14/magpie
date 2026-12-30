@@ -2,7 +2,9 @@
 
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestPageToldHiddenOnTheMacOnly: off the Mac the panel is shown again by
 // Wails' ToggleWindow, which never tells the page it is back, so a page told

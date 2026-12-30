@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // Gemini 4 on Devin names a tool " mcp__example__get_item" now and then. The

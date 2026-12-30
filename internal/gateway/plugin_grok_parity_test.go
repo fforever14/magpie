@@ -16,7 +16,6 @@ import (
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/testenv"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // besideFake installs the fake plugin as the plugin of the built-in id,
@@ -310,7 +309,7 @@ func TestGrokPluginNonStreamKeepsHostedTools(t *testing.T) {
 		t.Fatalf("usage details %v", res.Usage.Details)
 	}
 	// and the stream's usage is what the request is counted at
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 || recs[len(recs)-1].Input != 50 || recs[len(recs)-1].Output != 7 {
 		t.Fatalf("recorded %+v", recs)
 	}

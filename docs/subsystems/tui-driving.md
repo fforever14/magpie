@@ -1,5 +1,10 @@
 # TUI driving
 
+> Despite the name, nothing here is the user-facing TUI — that was removed
+> in the slim-down (SLIMMING #1). This is the internal bridge that drives
+> an agent's own interactive UI in a terminal of magpie's, for the Claude
+> subscription bridge; its users never see it.
+
 `internal/tuidrive` runs an agent's interactive terminal UI in a terminal
 of magpie's own and lets a driver read what it draws and type to it, as a
 person at a keyboard does. The agent is the real program in its real

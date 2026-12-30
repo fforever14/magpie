@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // setPageZoom zooms w's page to z, as a browser zooms (WebView2's zoom
 // factor, WebKitGTK's zoom level): the text size.

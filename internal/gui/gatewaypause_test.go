@@ -2,6 +2,7 @@ package gui
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/agent"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,8 +11,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // pauseSandbox gives a test its own HOME, a gateway port of its own and

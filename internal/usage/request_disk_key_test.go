@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // rowSourceKey is requestDiskBinary as of the last change that meant to
 // re-key requests-v1.bin. A byte changed in a rowSource file, or a new
@@ -20,7 +22,7 @@ import "testing"
 // their blocks (12-26) marked a chunk in request_page.go, and moved what
 // only asks the rows out of it to request_query.go: a page's sums and
 // pairings no longer move the key.
-const rowSourceKey = "source 665ff7eff0287aa42dbf8bcc2bc8646f9faf19286789a8176776b22c977b0777"
+const rowSourceKey = "source 1898c75dd71ee7df63d818518e416a75545694aa9a566f77b755c5ddaab60e38"
 
 // When this is red, the change touched a file in rowSource's go:embed.
 // Move the change out of it if it can live elsewhere (log_index.go and

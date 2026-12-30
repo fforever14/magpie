@@ -4,13 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/filememo"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // PrivacyLauncher is the command a plugin declares in magpie.privacyModels.

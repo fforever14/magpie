@@ -6,14 +6,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // dimPipe is the pipe of the daemon of Dim's native home, as dim-cli's

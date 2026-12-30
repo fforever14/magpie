@@ -8,10 +8,19 @@ import (
 	"time"
 )
 
-// A group shared at a link anyone opens (usemagpie.ai/g/…) names a
-// provider the user added themselves "custom", in every field that names
-// a member: what they called their relay is theirs. A preset keeps its
-// built-in id, the model ids stay, and so does a group member.
+// publicOf is group id as a shared page named it: what PublicGroup was,
+// kept for the tests of how a share names the user's providers.
+func publicOf(id string) (SharedGroup, error) {
+	s, err := sharedGroup(id)
+	s.Group.Note = ""
+	s.Group.mapRefs(publicMember)
+	return s, err
+}
+
+// A group shared as text names a provider the user added themselves
+// "custom", in every field that names a member: what they called their
+// relay is theirs. A preset keeps its built-in id, the model ids stay, and
+// so does a group member.
 func TestPublicGroupNamesOwnProvidersCustom(t *testing.T) {
 	shareHome(t,
 		Provider{ID: "myrelay", Name: "My Relay", Key: "sk-relay", Chat: "http://127.0.0.1:1/v1", Models: []string{"gpt-6", "small"}},
@@ -29,7 +38,7 @@ func TestPublicGroupNamesOwnProvidersCustom(t *testing.T) {
 	if err := SaveGroup(g); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicGroup("mixed")
+	s, err := publicOf("mixed")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,7 +141,7 @@ func TestPlanImportThenUse(t *testing.T) {
 	if plan.Members[0].Here != "" {
 		t.Errorf("a pick this magpie hasn't is %q, want left out", plan.Members[0].Here)
 	}
-	if here, of := SharedHere(SharedGroup{Group: Group{Members: []string{"a/x", "custom/y", "zz/none"}}}); here != 2 || of != 3 {
+	if here, of := sharedHereCount(SharedGroup{Group: Group{Members: []string{"a/x", "custom/y", "zz/none"}}}); here != 2 || of != 3 {
 		t.Errorf("SharedHere = %d of %d, want 2 of 3", here, of)
 	}
 }
@@ -175,7 +184,7 @@ func TestPublicGroupNamesPatternModelsCustom(t *testing.T) {
 		Rules: []Rule{{Use: "myrelay/a", More: []string{"myrelay/b"}, Tokens: 9}}}); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicGroup("all")
+	s, err := publicOf("all")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +211,7 @@ func TestPublicGroupNamesAwayProvidersCustom(t *testing.T) {
 		Weights: map[string]int{"myrelay/a": 3, "claude/x": 4}, Rules: []Rule{{Use: "myrelay/a", Tokens: 9}, {Use: "openrouter/b", Images: true}}}); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicGroup("all")
+	s, err := publicOf("all")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +247,7 @@ func TestSharedHereCountsWhatIsServed(t *testing.T) {
 		{nil, []string{"a/*"}, []string{"a/*", "x", "a/", "a/b c"}, 0, 0},                                                       // no models
 	} {
 		s := SharedGroup{Magpie: ShareMark, Version: ShareVersion, Group: Group{Name: "Shared", Members: c.members, Match: c.match}, Models: c.models}
-		if here, of := SharedHere(s); here != c.here || of != c.of {
+		if here, of := sharedHereCount(s); here != c.here || of != c.of {
 			t.Errorf("%v %v %v: %d of %d, want %d of %d", c.members, c.match, c.models, here, of, c.here, c.of)
 		}
 		// the group's page dots each model and counts them: the same count

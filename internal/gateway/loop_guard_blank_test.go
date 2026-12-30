@@ -241,7 +241,7 @@ func TestBlankArgumentsEndTheReply(t *testing.T) {
 			}
 			var rec usage.Record
 			for i := 0; i < 50; i++ {
-				if recs := usage.Load(time.Time{}); len(recs) > 0 {
+				if recs := usageLoad(time.Time{}); len(recs) > 0 {
 					rec = recs[len(recs)-1]
 					break
 				}

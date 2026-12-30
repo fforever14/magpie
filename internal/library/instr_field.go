@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"strings"
-
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/jsonc"
-
 	"github.com/yetone/magpie/internal/edit"
+	"strings"
 )
 
 // An agent whose instructions are a string inside a JSON settings file
@@ -47,12 +45,6 @@ func instrRead(t *Target) ([]byte, error) {
 		return nil, fmt.Errorf("%s in %s is not text: left as it is", t.Field, t.Instructions)
 	}
 	return []byte(r.String()), nil
-}
-
-// instrText is instrRead as the page reads it: trimmed, "" when unread.
-func instrText(t *Target) string {
-	b, _ := instrRead(t)
-	return strings.TrimSpace(strings.ReplaceAll(string(b), "\r\n", "\n"))
 }
 
 // instrSave writes next as what the agent reads at t.Instructions; "" takes

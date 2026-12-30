@@ -64,20 +64,6 @@ func (p *Provider) PluginAtOnce() int {
 	return min(max(p.Account.plugin.MaxAccounts, 0), MaxLimit)
 }
 
-// SetAtOnce sets how many of the provider's accounts or keys take requests
-// at the same time: 0 for no limit, nil for what its plugin says.
-func SetAtOnce(id string, n *int) error {
-	if n != nil && (*n < 0 || *n > MaxLimit) {
-		return fmt.Errorf("accounts at once is from 0 (no limit) to %d, not %d", MaxLimit, *n)
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.MaxAccounts = n
-	return Save(*p)
-}
-
 // One account's or key's own limit (#892: a Claude account kept to two
 // at once while the provider's others take more), the queue's bound and
 // how long a request waits in it. The limit is the lane's — the account
@@ -177,54 +163,6 @@ func CheckQueue(limit, wait int) error {
 		return fmt.Errorf("a request waits from 0 (as long as it takes) to %d seconds, not %d", MaxQueueWait, wait)
 	}
 	return nil
-}
-
-// SetQueue sets how many requests may wait for each of the provider's keys
-// or accounts, and how long one waits, in seconds; 0 is no bound. A queue
-// set is one requests wait in again: NoQueue goes off.
-func SetQueue(id string, limit, wait int) error {
-	if err := CheckQueue(limit, wait); err != nil {
-		return err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.QueueLimit, p.QueueWait, p.NoQueue = limit, wait, false
-	return Save(*p)
-}
-
-// SetNoQueue has a request that finds every slot of the provider's key
-// or account taken turned away at once, to the next one or with a 429,
-// instead of waiting (on), or wait again as its queue says (off). The
-// queue's length and wait are kept.
-func SetNoQueue(id string, on bool) error {
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	if p.NoQueue == on {
-		return nil
-	}
-	p.NoQueue = on
-	return Save(*p)
-}
-
-// ParseLimit reads a limit as the CLI takes it: a whole number, 0 or off
-// for no limit, default for the provider's (nil).
-func ParseLimit(s string) (*int, error) {
-	s = strings.ToLower(strings.TrimSpace(s))
-	switch s {
-	case "default", "provider", "inherit":
-		return nil, nil
-	case "off", "none", "no", "-", "unlimited":
-		return new(int), nil
-	}
-	n, err := strconv.Atoi(s)
-	if err != nil || n < 0 || n > MaxLimit {
-		return nil, fmt.Errorf("a limit is a whole number from 0 (none) to %d, off, or default, not %q", MaxLimit, s)
-	}
-	return &n, nil
 }
 
 // normalAccountConcurrency is m as it is kept: keys in lower case, limits
@@ -354,23 +292,6 @@ func (p *Provider) QuotaRestFor() time.Duration {
 	return time.Duration(min(max(p.QuotaRest, 0), MaxQuotaRest)) * time.Minute
 }
 
-// SetQuotaRest sets how many minutes the provider's keys sit out of quota
-// when the vendor doesn't say when they are back, 0 for the gateway's own.
-func SetQuotaRest(id string, minutes int) error {
-	if minutes < 0 || minutes > MaxQuotaRest {
-		return fmt.Errorf("a rest out of quota is from 0 (magpie's own) to %d minutes (8 days), not %d", MaxQuotaRest, minutes)
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.QuotaRest = minutes
-	if minutes > 0 {
-		p.QuotaResetAt = "" // the one set last is the one that counts
-	}
-	return Save(*p)
-}
-
 // OwnQuotaRest is how long, from now, one of p's keys sits out of quota
 // when the vendor doesn't say when it is back: until the next QuotaResetAt
 // when one is set, else QuotaRest; 0 for the gateway's own.
@@ -441,24 +362,6 @@ func NextResetAt(s string, now time.Time) (time.Time, bool) {
 	return t, true
 }
 
-// SetQuotaResetAt sets the time of day the provider's keys out of quota
-// are back, when the vendor doesn't say: "" for none. Setting one lets go
-// of QuotaRest, which it would stand over.
-func SetQuotaResetAt(id, at string) error {
-	if _, err := ParseResetAt(at); err != nil {
-		return err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.QuotaResetAt = strings.TrimSpace(at)
-	if p.QuotaResetAt != "" {
-		p.QuotaRest = 0
-	}
-	return Save(*p)
-}
-
 // RestCapOff is RestCap set to off (`magpie provider rest-cap <id> off`):
 // a key or account of the provider that fails without saying why — a
 // relay's or an account pool's 5xx, a dropped connection — doesn't rest at
@@ -483,9 +386,60 @@ func (p *Provider) RestCapOr(def time.Duration) time.Duration {
 	return def
 }
 
-// SetRestCap sets the most, in minutes, the provider's keys and accounts
-// sit out while they keep failing or being rate limited, 0 for the
-// gateway's own, RestCapOff for no rest after an unknown failure.
+func SetQuotaResetAt(id, at string) error {
+	if _, err := ParseResetAt(at); err != nil {
+		return err
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	p.QuotaResetAt = strings.TrimSpace(at)
+	if p.QuotaResetAt != "" {
+		p.QuotaRest = 0
+	}
+	return Save(*p)
+}
+
+func SetAtOnce(id string, n *int) error {
+	if n != nil && (*n < 0 || *n > MaxLimit) {
+		return fmt.Errorf("accounts at once is from 0 (no limit) to %d, not %d", MaxLimit, *n)
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	p.MaxAccounts = n
+	return Save(*p)
+}
+
+func SetQueue(id string, limit, wait int) error {
+	if err := CheckQueue(limit, wait); err != nil {
+		return err
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	p.QueueLimit, p.QueueWait, p.NoQueue = limit, wait, false
+	return Save(*p)
+}
+
+func SetQuotaRest(id string, minutes int) error {
+	if minutes < 0 || minutes > MaxQuotaRest {
+		return fmt.Errorf("a rest out of quota is from 0 (magpie's own) to %d minutes (8 days), not %d", MaxQuotaRest, minutes)
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	p.QuotaRest = minutes
+	if minutes > 0 {
+		p.QuotaResetAt = "" // the one set last is the one that counts
+	}
+	return Save(*p)
+}
+
 func SetRestCap(id string, minutes int) error {
 	if minutes != RestCapOff && (minutes < 0 || minutes > MaxQuotaRest) {
 		return fmt.Errorf("the longest rest is from 0 (magpie's own) to %d minutes (8 days), or off, not %d", MaxQuotaRest, minutes)
@@ -495,48 +449,5 @@ func SetRestCap(id string, minutes int) error {
 		return err
 	}
 	p.RestCap = minutes
-	return Save(*p)
-}
-
-// SetRPM sets how many requests a minute each of the provider's keys or
-// accounts may send, 0 for no limit.
-func SetRPM(id string, n int) error {
-	if err := CheckRPM(n); err != nil {
-		return err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.MaxRPM = n
-	return Save(*p)
-}
-
-// SetSessions sets how many conversations each of the provider's keys or
-// accounts may serve at once, 0 for no limit.
-func SetSessions(id string, n int) error {
-	if err := CheckSessions(n); err != nil {
-		return err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.MaxSessions = n
-	return Save(*p)
-}
-
-// SetFirstToken sets how many seconds each of a provider's streamed
-// replies may take to begin before its next key or account is asked, 0
-// for none of its own (GoForceX on X).
-func SetFirstToken(id string, n int) error {
-	if n < 0 || n > FirstTokenLongest {
-		return fmt.Errorf("a first token's wait is from 0 (none of its own) to %d seconds, not %d", FirstTokenLongest, n)
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	p.FirstToken = n
 	return Save(*p)
 }

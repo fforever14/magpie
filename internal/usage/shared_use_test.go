@@ -2,11 +2,10 @@ package usage
 
 import (
 	"fmt"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
+	"time"
 )
 
 // passOver waits for the pass under way.

@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // cheez_ai on X: a group magpie found, in a group of the user's, stays

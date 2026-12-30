@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
+	"slices"
+	"strings"
+	"time"
+)
+
 // agy's usage, read when the user asks for it. magpie reads none of
 // Antigravity's usage on its own (usageWithheld): no account row, routing,
 // warm-up or quota history asks agy for it, and agy-cli's card only the
@@ -14,19 +26,6 @@ package provider
 // in to, so one command never reads every account (#8908, Q呀 on Discord).
 // The reading is kept (keepLast) and shown, as of when it was read, until
 // the next.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // agyPrintOnlyMin is the first agy-cli that reads with `agy -p /usage`
 // alone when asked so (printOnly); an older one could start agy acp or

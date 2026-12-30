@@ -56,20 +56,6 @@ var (
 	errPasswordApp = errors.New("this server takes a password only from the app it was made for: put that app's name (for Zotero, Zotero/8.0) in User-Agent, under Advanced in the sync settings")
 )
 
-// AppRefused is the kind of server, "s3" or "webdav", whose refusal of the
-// app said is about, said being a sync's error as Status or the sync gives
-// it; "" for every other error. The command adds its own way to set the
-// app's name.
-func AppRefused(said string) string {
-	switch {
-	case strings.Contains(said, errKeyApp.Error()):
-		return "s3"
-	case strings.Contains(said, errPasswordApp.Error()):
-		return "webdav"
-	}
-	return ""
-}
-
 // appBound is whether host is one of cstcloud.cn's, whose keys are each
 // made for one app, reached with no User-Agent set: its 401 or 403 is
 // about the app, not the key. Every other server's is as it says.

@@ -5,16 +5,15 @@ package gui
 import (
 	"errors"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 	"log"
 	"math"
 	"reflect"
 	"syscall"
 	"time"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
 )
 
 // onProcessFailed has f called with the kind of each failure of w's

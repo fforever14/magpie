@@ -1,14 +1,13 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"math"
 	"os"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func forgetProviderSpend() {

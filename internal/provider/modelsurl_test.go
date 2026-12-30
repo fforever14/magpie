@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // A vendor that lists its models away from the base URL requests go to

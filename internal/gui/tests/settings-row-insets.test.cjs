@@ -17,7 +17,7 @@ const { chromium, webkit } = require("playwright");
 
 const assets = path.resolve(process.env.MAGPIE_ASSETS || path.join(__dirname, "../assets"));
 const LANGS = process.env.LANGS ? process.env.LANGS.split(",") : ["en", "zh", "zh-TW", "ja", "de"];
-const TABS = ["general", "models", "network", "privacy", "usage", "sync", "otel", "about"];
+const TABS = ["general", "models", "network", "privacy", "usage", "sync", "about"];
 const SIZES = [{ width: 1100, web: false }, { width: 640, web: false }];
 
 function serve(lang, web) {

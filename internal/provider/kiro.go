@@ -1,5 +1,27 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Kiro ("kiro") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-kiro-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -20,29 +42,6 @@ package provider
 // refresh its own first, and only when it can't is the token refreshed
 // here and written back where it came from, so the CLI and the IDE go on
 // with the one magpie now holds (a refresh may replace the refresh token).
-
-import (
-	"bytes"
-	"context"
-	"database/sql"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // KiroExecutable finds kiro-cli, which refreshes its own sign-in; a var so
 // tests can fake it. The installer puts it in ~/.local/bin, and on macOS

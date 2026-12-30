@@ -5,14 +5,13 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // TakesInsecureTLS is whether the provider may have its certificate left

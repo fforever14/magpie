@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The menu bar's Pace number (settings.TrayPace, fflake33 on Discord): off,

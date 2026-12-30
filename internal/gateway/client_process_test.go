@@ -18,7 +18,6 @@ import (
 	"github.com/yetone/magpie/internal/clientapp"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // processServer is the gateway served as magpie serves it, each
@@ -101,7 +100,7 @@ func nullDev() string {
 
 func agents(since int) []string {
 	var got []string
-	for _, r := range usage.Load(time.Time{})[since:] {
+	for _, r := range usageLoad(time.Time{})[since:] {
 		got = append(got, r.Agent)
 	}
 	return got

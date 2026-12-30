@@ -1,5 +1,9 @@
 package library
 
+import (
+	"slices"
+)
+
 // One client, one entry. A plugin can add an agent for a client magpie
 // already gives the Library to: magpie-agent-trae adds trae-local, whose
 // agent.library names ~/.trae-cn/skills and TRAE CN's mcp.json, and TRAE
@@ -19,12 +23,6 @@ package library
 // built-in's from the next sync (carryCovered). The plugin's agent is
 // still the Agents page's, with its models and its bridge: only the
 // Library lists it no more.
-
-import (
-	"errors"
-	"os"
-	"slices"
-)
 
 // onePlace is whether a and b are one file or folder, links followed,
 // either of them there yet or not (samePlace).
@@ -127,36 +125,10 @@ func (l *Library) carryAgent(from, to *Target) {
 	for _, s := range l.MCP {
 		s.Agents = swap(s.Agents)
 	}
-	for _, h := range l.Hooks {
-		h.Agents = swap(h.Agents)
-	}
-	for _, e := range l.Env {
-		e.Agents = swap(e.Agents)
-	}
-	for _, s := range l.Subagents {
-		s.Agents = swap(s.Agents)
-	}
-	for _, c := range l.Commands {
-		c.Agents = swap(c.Agents)
-	}
-	for _, r := range l.Rules {
-		r.Agents = swap(r.Agents)
-	}
-	for _, p := range l.Plugins {
-		p.Agents = swap(p.Agents)
-	}
-	l.Instructions.Agents = swap(l.Instructions.Agents)
-	for i := range l.Instructions.Sets {
-		l.Instructions.Sets[i].Agents = swap(l.Instructions.Sets[i].Agents)
-	}
 	var project func(p *Project)
 	project = func(p *Project) {
 		swapAll(p.Skills)
 		swapAll(p.Servers)
-		swapAll(p.Subagents)
-		swapAll(p.Hooks)
-		swapAll(p.Plugins)
-		p.InstrAgents = swap(p.InstrAgents)
 		for _, tr := range p.Trees {
 			project(tr)
 		}
@@ -169,13 +141,6 @@ func (l *Library) carryAgent(from, to *Target) {
 			l.SkillHow[t] = h
 		}
 		delete(l.SkillHow, f)
-	}
-	// the covered agent's own additions to the shared instructions, when
-	// the one entry has none
-	if x := extraPath(f); readText(x) != "" && readText(extraPath(t)) == "" {
-		if err := os.Rename(x, extraPath(t)); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return
-		}
 	}
 	l.carryApplied(from, to)
 }

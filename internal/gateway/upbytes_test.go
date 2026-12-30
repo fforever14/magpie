@@ -62,7 +62,7 @@ func TestLedgerKeepsUpBytes(t *testing.T) {
 	deadline := time.Now().Add(10 * time.Second)
 	for {
 		rows = rows[:0]
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if u.RouteID == route && !u.HandedOn {
 				rows = append(rows, u)
 			}
@@ -122,7 +122,7 @@ func TestCodexOwnTurnKeepsUpBytes(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
-	u := usage.Load(time.Time{})
+	u := usageLoad(time.Time{})
 	if len(u) != 1 {
 		t.Fatalf("usage %+v", u)
 	}
@@ -170,7 +170,7 @@ func TestLedgerCountsATrysSecondAsk(t *testing.T) {
 	var rows []usage.Record
 	deadline := time.Now().Add(10 * time.Second)
 	for len(rows) == 0 && time.Now().Before(deadline) {
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if u.Provider == "relay" && !u.HandedOn {
 				rows = append(rows, u)
 			}
@@ -194,7 +194,7 @@ func rowOf(t *testing.T, of func(usage.Record) bool) usage.Record {
 	deadline := time.Now().Add(10 * time.Second)
 	for {
 		var rows []usage.Record
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if of(u) && !u.HandedOn {
 				rows = append(rows, u)
 			}

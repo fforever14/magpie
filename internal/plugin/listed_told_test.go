@@ -1,12 +1,11 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A list the plugins answer with that is another than the one kept is

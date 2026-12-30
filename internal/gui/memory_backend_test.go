@@ -2,6 +2,8 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/memory"
+	"github.com/yetone/magpie/internal/testenv"
 	"net"
 	"os"
 	"os/exec"
@@ -9,9 +11,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/memory"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // webMemoryEnv starts the test binary again as a headless magpie web

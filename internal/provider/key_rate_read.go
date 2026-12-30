@@ -1,5 +1,26 @@
 package provider
 
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"io"
+	"math"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A key's group rate read from its relay (@YIXIE233 on X): a relay built on
 // sub2api tells each key the rate its group bills at against the official
 // price, at GET /v1/sub2api/billing, and relays sell their credit at
@@ -13,28 +34,6 @@ package provider
 // the user gave a key of its own (KeyPriceRates) stands. A key not read
 // yet, or whose read failed with nothing read before, is unknown and
 // bills at the provider's PriceRate as before, never at 1× for a guess.
-
-import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"math"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-)
 
 // sub2APIKeyBilling is sub2api's query for the rate a key's group bills at
 // (backend/internal/handler/gateway_key_billing.go): asked with the key,

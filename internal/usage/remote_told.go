@@ -1,18 +1,18 @@
 package usage
 
-// The words of a call that goes to another computer's magpie (RemoteCall):
-// an id can be made of something that isn't told. A client magpie doesn't
-// know is called by its gateway key's name (the gateway's unnamedClient),
-// a model a local server runs by the file it was loaded from, a model
-// asked for on one account by that account, and a provider added by its
-// address by that address (usageapi.RemoteDays asks SaysAddress of it).
-
 import (
 	"net/netip"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 )
+
+// The words of a call that goes to another computer's magpie (RemoteCall):
+// an id can be made of something that isn't told. A client magpie doesn't
+// know is called by its gateway key's name (the gateway's unnamedClient),
+// a model a local server runs by the file it was loaded from, a model
+// asked for on one account by that account, and a provider added by its
+// address by that address (usageapi.RemoteDays asks SaysAddress of it).
 
 // toldAgent is the agent r is told as: "other", as a client with no name
 // is, for one that goes by its key's name, by an address or by an e-mail

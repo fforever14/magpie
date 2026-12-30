@@ -1,5 +1,13 @@
 package library
 
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // How a registry entry's package is started. The registry says a package's
 // runtime (npx, uvx, docker), the runtime's own arguments
 // (runtimeArguments) and the program's (packageArguments). Publishers
@@ -14,14 +22,6 @@ package library
 // runtime's own options before the package, the rest after it, and the
 // executable checked against the ones the package has, where the market's
 // crawl knows them (Bins).
-
-import (
-	"encoding/json"
-	"fmt"
-	"slices"
-	"strings"
-	"sync"
-)
 
 type registryArg struct {
 	Type        string `json:"type"`

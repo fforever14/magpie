@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -144,7 +145,14 @@ func TestChatMessagesMisread(t *testing.T) {
 		`{"messages":[` + long + `{"role":"assistant","tool_calls":{"a":"b"}}]}`: "messages.tool_calls",
 	} {
 		r, err := readChat([]byte(body), false)
-		if err == nil || r != nil || !strings.HasPrefix(err.Error(), "invalid request: json: cannot unmarshal ") || !strings.Contains(err.Error(), where+" of type ") {
+		// Go 1.27's encoding/json names a field by its path with each
+		// element's index (messages.300.tool_call_id); the request is
+		// refused with that error, at the field asked for.
+		at := ""
+		if err != nil {
+			at = regexp.MustCompile(`\.\d+`).ReplaceAllString(err.Error(), "")
+		}
+		if err == nil || r != nil || !strings.HasPrefix(err.Error(), "invalid request: json: cannot unmarshal ") || !strings.Contains(at, where+" of type ") {
 			t.Errorf("%.60s: %v, want encoding/json's error at %s", body, err, where)
 		}
 		if newPromptBuilder().chatCompletions([]byte(body)) {

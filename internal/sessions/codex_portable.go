@@ -6,6 +6,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/klauspost/compress/zstd"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/claudeseal"
+	"github.com/yetone/magpie/internal/codexsummary"
+	"github.com/yetone/magpie/internal/dirent"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"io"
 	"io/fs"
 	"log"
@@ -17,17 +26,6 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode/utf8"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/claudeseal"
-	"github.com/yetone/magpie/internal/codexsummary"
-	"github.com/yetone/magpie/internal/dirent"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // A Codex conversation magpie compacted keeps magpie's compaction item in
@@ -907,16 +905,6 @@ func retireReasoning(line []byte) ([]byte, bool) {
 	}
 	out = append(out, line[done:]...)
 	return out, true
-}
-
-// portLine is a rollout line with each of magpie's compaction items in it
-// written as the message it stands for; any other line as it is, byte for
-// byte. One of magpie's items whose summary can't be read is left out of
-// a list (and its entry of replacement_history_metadata with it), as the
-// gateway leaves it out; a line that is one alone stays as it is, as
-// leaving a line out would move every line after it.
-func portLine(line []byte) ([]byte, bool) {
-	return portLineText(line, fullSummary)
 }
 
 // portLineText is portLine with each summary written as text makes it.

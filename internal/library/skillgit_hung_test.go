@@ -3,9 +3,8 @@
 package library
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/testenv"
+	"testing"
 )
 
 // A git given up on ends with what it started: the git-remote-http that

@@ -1,5 +1,26 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"log"
+	"maps"
+	rand "math/rand/v2"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Starting a ChatGPT account's next window as soon as the last one resets.
 // A Codex window starts at the account's first request after it resets, not
 // at the reset: an account that sits idle for a day after its week ends has
@@ -15,28 +36,6 @@ package provider
 // the read from before it, a request that didn't start it, or warm-ups
 // given up on — is sent another later, each wait twice the last, even if
 // the backend keeps reporting a full window's reset time for an idle one.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"log"
-	"maps"
-	"math/rand/v2"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 const (
 	// codexWarmEvery is how often the windows are looked at.
@@ -669,13 +668,6 @@ func ownWarmAts(of map[string]string) map[string]string {
 	return out
 }
 
-// CodexWarmAtOf is user's own time of day to start its 5-hour window at,
-// "off" for none; false when it follows settings' CodexWarmAts.
-func CodexWarmAtOf(user string) (string, bool) {
-	at, ok := settings.Ref().CodexWarmAtOf[strings.ToLower(strings.TrimSpace(user))]
-	return at, ok
-}
-
 // SetCodexWarmAt gives user a time of day of its own ("06:00"), set in
 // zone (the browser's, "" for this computer's), none ("off"), or, "", has
 // it follow settings' CodexWarmAts again.
@@ -916,4 +908,9 @@ func usageRead(agent string, usage map[string]SubscriptionQuota) {
 // known: nothing used and no reset.
 func notStarted(w QuotaWindow) bool {
 	return w.Span > 0 && !w.Aside && w.Model == "" && w.Used == 0 && w.ResetsAt == nil && w.ResetSecs <= 0
+}
+
+func CodexWarmAtOf(user string) (string, bool) {
+	at, ok := settings.Ref().CodexWarmAtOf[strings.ToLower(strings.TrimSpace(user))]
+	return at, ok
 }

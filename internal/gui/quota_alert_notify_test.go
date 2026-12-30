@@ -3,11 +3,10 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 	"strings"
 	"testing"
 	"unicode/utf8"
-
-	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
 // A Linux alert dismissed with its × opened the main window over the

@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // #10274: OpenAIBase falls back to Responses for an unrestricted key provider

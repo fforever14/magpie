@@ -395,21 +395,3 @@ func cursorTranscriptParts(m cursorMessage) []Part {
 	}
 	return parts
 }
-
-// cursorEditorPaths are what a delete moves of a loose editor transcript:
-// the transcripts Cursor wrote of the chat in its agent-transcripts folder,
-// <id>/ (its own and its subagents') and <id>.jsonl and <id>.txt. A chat
-// the editor keeps, or a file that isn't such a transcript, has none.
-func cursorEditorPaths(f file, id string) []string {
-	if !f.m().loose || !safeID.MatchString(id) || !strings.HasSuffix(f.path, ".jsonl") {
-		return nil
-	}
-	dir := filepath.Dir(f.path)
-	if filepath.Base(dir) == id {
-		dir = filepath.Dir(dir)
-	}
-	if filepath.Base(dir) != "agent-transcripts" {
-		return nil
-	}
-	return []string{filepath.Join(dir, id), filepath.Join(dir, id+".jsonl"), filepath.Join(dir, id+".txt")}
-}

@@ -2,9 +2,8 @@ package sessions
 
 import (
 	"encoding/json"
-	"strings"
-
 	"github.com/yetone/magpie/internal/jsonread"
+	"strings"
 )
 
 // cxItemLine is what codexContentOf reads of a response_item line.

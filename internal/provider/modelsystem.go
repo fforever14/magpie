@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+)
+
 // A model's own system prompt (liucl on X): text the user gives one model
 // of a provider, kept in settings' ModelSystemPrompts by "<provider
 // id>/<model id>", which the gateway adds after the agent's own system
@@ -7,13 +13,6 @@ package provider
 // only appends: the agent's prompt, and an identity it starts with, stay
 // first and as they were. A signed-in account's model and a plugin's take
 // it too, as the gateway adds it before a request is translated for them.
-
-import (
-	"fmt"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // ModelSystemPrompt is the system prompt the user gave provider pid's
 // model, "" for none. It reads the held settings, as it is asked on every
@@ -27,13 +26,6 @@ func ModelSystemPrompt(pid, model string) string {
 
 // maxModelSystemPrompt bounds one model's system prompt.
 const maxModelSystemPrompt = 64 << 10
-
-// SetModelSystemPrompt gives a provider's model, spelt "provider/model",
-// the system prompt text, in place of the one it had; "" takes it away.
-func SetModelSystemPrompt(ref, text string) error {
-	_, err := setModelSystemPrompt(ref, text)
-	return err
-}
 
 func setModelSystemPrompt(ref, text string) (bool, error) {
 	p, model, err := splitRef(ref)
@@ -69,4 +61,9 @@ func setModelSystemPrompt(ref, text string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func SetModelSystemPrompt(ref, text string) error {
+	_, err := setModelSystemPrompt(ref, text)
+	return err
 }

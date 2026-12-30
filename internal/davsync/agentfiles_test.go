@@ -3,13 +3,12 @@ package davsync
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/backup"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/backup"
 )
 
 // The agents' own settings in sync (@Elizabe38532427 on X): with the

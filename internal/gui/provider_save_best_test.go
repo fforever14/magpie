@@ -1,22 +1,21 @@
 package gui
 
-// Best in family (Steven on Discord): the editor's fourth option is saved
-// as bestInFamily with no model picked, kept by a save that doesn't name
-// it, and the card serves the newest of each family; each model says
-// whether it is one (best), so the editor draws them before a save.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// Best in family (Steven on Discord): the editor's fourth option is saved
+// as bestInFamily with no model picked, kept by a save that doesn't name
+// it, and the card serves the newest of each family; each model says
+// whether it is one (best), so the editor draws them before a save.
 
 func TestProviderSaveBestInFamily(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

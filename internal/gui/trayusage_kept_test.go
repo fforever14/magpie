@@ -2,11 +2,10 @@ package gui
 
 import (
 	"context"
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
+	"testing"
 )
 
 // A card ticked or unticked under Settings › Allowances in the menu bar

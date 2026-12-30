@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"math"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // tierCatalog is models.dev's bytes for gpt-6.1-sol, gpt-6.2-sol and

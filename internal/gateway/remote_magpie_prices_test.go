@@ -71,7 +71,7 @@ func TestRemoteMagpiePrices(t *testing.T) {
 	}
 	cost := usage.NewCoster()
 	costs := map[string]float64{}
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		c, ok := cost(rec)
 		if !ok {
 			t.Errorf("%s/%s is unpriced", rec.Provider, rec.Model)

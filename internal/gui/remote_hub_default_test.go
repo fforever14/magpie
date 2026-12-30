@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -8,9 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // starballl on X: a Remote magpie added from the editor with a key that

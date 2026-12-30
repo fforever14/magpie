@@ -2,14 +2,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider's info made in a poll's rows is the one made alone, whatever

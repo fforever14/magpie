@@ -2,11 +2,10 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A decision model's window and whether it takes images (ARNO on Discord):

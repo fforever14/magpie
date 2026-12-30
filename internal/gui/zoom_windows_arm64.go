@@ -5,14 +5,13 @@ package gui
 import (
 	"errors"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"golang.org/x/sys/windows"
 	"log"
 	"math"
 	"sync"
 	"syscall"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"golang.org/x/sys/windows"
 )
 
 // setPageZoom zooms w's page to z, the text size. On Windows on ARM,

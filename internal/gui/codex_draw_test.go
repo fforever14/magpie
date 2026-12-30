@@ -3,6 +3,8 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -10,9 +12,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // drawSandbox is a home with Codex and Claude Code in it.

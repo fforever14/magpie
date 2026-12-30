@@ -1,14 +1,13 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"strings"
 	"sync"
 	"time"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Which model answered: a vendor may serve a request with another model
@@ -219,15 +218,6 @@ var listedModels = func(prov string) map[string]string {
 	return out
 }
 
-// ListedForTest gives ListedAs these lists, provider by model id, and
-// forgets every list read before, until restore.
-func ListedForTest(lists map[string]map[string]string) (restore func()) {
-	old := listedModels
-	listedModels = func(prov string) map[string]string { return lists[prov] }
-	forgetListed()
-	return func() { listedModels = old; forgetListed() }
-}
-
 func forgetListed() {
 	listed.Lock()
 	listed.by = nil
@@ -392,4 +382,11 @@ func GroupRouted(sent, served string) bool {
 // gives it: group/<id>, or auto/<model> for a group it found.
 func remoteGroup(id string) bool {
 	return strings.HasPrefix(id, provider.GroupPrefix) || strings.HasPrefix(id, provider.AutoPrefix)
+}
+
+func ListedForTest(lists map[string]map[string]string) (restore func()) {
+	old := listedModels
+	listedModels = func(prov string) map[string]string { return lists[prov] }
+	forgetListed()
+	return func() { listedModels = old; forgetListed() }
 }

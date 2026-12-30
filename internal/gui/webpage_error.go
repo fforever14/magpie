@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"html"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 var (

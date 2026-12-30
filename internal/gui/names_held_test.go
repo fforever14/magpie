@@ -3,12 +3,11 @@ package gui
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/netguard"
 	"net"
 	"net/url"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netguard"
 )
 
 // The window's own lookups ask netguard.Hold.

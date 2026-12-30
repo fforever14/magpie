@@ -3,13 +3,12 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/browserext"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/browserext"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // The sheet says to reload the extension when the connected one is older

@@ -37,7 +37,7 @@ window.currencyPrefs = function currencyPrefs(s, keep) {
   modDraw("timeZonePref", () => import("./timezone.js"), () => timeZonePref(s, keep));
   const rate = s.fx?.rate, sub = $("#currencySub");
   const said = (id) => id === "provider" ? t("Each provider's costs in what it sells in: yuan for DeepSeek, Kimi, Zhipu and other Chinese vendors, dollars for the rest")
-    : t("What a cost — the Usage page's, the tray panel's, the TUI's and the CLI's — is shown as; a vendor's own balance, already in its own currency, is never converted");
+    : t("What a cost — the Usage page's and the tray panel's — is shown as; a vendor's own balance, already in its own currency, is never converted");
   sub.textContent = said(s.currency);
   // pointed at, each currency says its own (coldin04 on X)
   $("#currencySegs").replaceChildren(segsSay(pick, CURRENCIES.map(([id]) => said(id))));

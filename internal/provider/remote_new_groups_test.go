@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // A remote magpie whose picks leave one of its models out: a routing group

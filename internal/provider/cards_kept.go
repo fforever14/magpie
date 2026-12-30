@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/plugin"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The cards another magpie is told (CachedCards) as fresh as this magpie
 // knows them, not only as the Usage page last read them (jorben, #1313).
 // A magpie that serves only other magpies (`magpie serve` in a container)
@@ -11,14 +18,6 @@ package provider
 // card yet gets one from them, and after a restart, before anything is
 // read, the cards are the ones kept on disk (quotas.json, as of when they
 // were read). Nothing here asks a vendor.
-
-import (
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // cardFace is what a card is named and drawn with.
 type cardFace struct{ name, icon string }

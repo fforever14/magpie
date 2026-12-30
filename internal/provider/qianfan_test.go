@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 func TestQianfanTokenPlan(t *testing.T) {

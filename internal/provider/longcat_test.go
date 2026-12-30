@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // LongCat (hoobnn on Discord) is a vendor preset: Meituan's own models at

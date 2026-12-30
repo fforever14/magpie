@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // A group of one kind is the models of one API other than chat (an
 // embedding, rerank, speech, transcription or video model) that more than

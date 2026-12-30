@@ -2,11 +2,10 @@ package agent
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // oneWrite is the agent on makes for its config at paths, each change it

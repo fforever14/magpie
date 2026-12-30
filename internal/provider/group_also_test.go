@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A media group keeps a Select none provider's member when the route says
 // that model belongs there, while a chat group still drops the provider.

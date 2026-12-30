@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/url"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Azure OpenAI is reached at the user's own resource, never at one host

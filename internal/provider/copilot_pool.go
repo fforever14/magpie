@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/catalog"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Several Copilot accounts, each with its own plan's models (applemacssma
 // on X: "每个ghcp账号有的模型不一样"). Copilot's /models answers each
 // GitHub account with what its plan has: a Pro+ account lists models a Pro
@@ -11,16 +20,6 @@ package provider
 // is what they have together, and the gateway sends a model only to the
 // accounts whose list has it (Account.Lists), as Codex's ChatGPT accounts
 // are served (codexPoolModels).
-
-import (
-	"context"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // copilotSavedListAge is how old another account's list is before it is
 // asked for again, and copilotSavedAtOnce how many such lists one fetch of

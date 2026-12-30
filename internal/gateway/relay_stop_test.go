@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Anthropic-shaped relays in front of other vendors' models (Grok's, as
@@ -259,7 +258,7 @@ func TestNonStreamEndedShort(t *testing.T) {
 // that ended too soon to be told apart by: the relay's word, not magpie's.
 func TestRelayStopReasonRecorded(t *testing.T) {
 	relayAnthropic(t, anthStart("grok-4", 5), anthText("Done."), relayStop("end_turn"), relayEnd)
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 1 || recs[0].Stop != "end_turn" {
 		t.Fatalf("records %+v, want stop end_turn", recs)
 	}
@@ -279,7 +278,7 @@ func TestRelayStopReasonRecorded(t *testing.T) {
 	if code, body := post(t, "/v1/messages", `{"model":"up/grok-4","stream":true,"max_tokens":9,"messages":[{"role":"user","content":"hi"}]}`); code != 200 {
 		t.Fatalf("status %d: %s", code, body)
 	}
-	recs = usage.Load(time.Time{})
+	recs = usageLoad(time.Time{})
 	if len(recs) != 1 || recs[0].Stop != "tool_calls" {
 		t.Fatalf("records %+v, want stop tool_calls", recs)
 	}

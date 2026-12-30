@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/netproxy"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // #1938 (kensenzhao): two Claude accounts, each with its own proxy. magpie

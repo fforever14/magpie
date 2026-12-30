@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A balance a window already tells as its left is the same money twice
 // (FrankYa25198244 on X): a quota group's limit less its amount, or a

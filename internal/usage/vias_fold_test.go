@@ -2,11 +2,10 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The whole log's model lists, counted on from the full blocks counted

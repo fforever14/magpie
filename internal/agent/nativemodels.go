@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"path/filepath"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/proc"
+	"path/filepath"
+	"strings"
 )
 
 // A Pi-family agent's built-in providers are the ones its own model

@@ -3,14 +3,13 @@ package library
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // keepBackups is how many changes' backups are kept.

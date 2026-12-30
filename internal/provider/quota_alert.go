@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Usage alerts (#368): a notification when a subscription's or plan's window
 // has reached the share of it the user chose, or a balance has fallen to the
 // amount they chose (settings.UsageAlert, settings.BalanceAlert); and the
@@ -8,21 +22,6 @@ package provider
 // said once: a window once each time it runs, a balance once until it is
 // topped up past the amount again. What was said is kept in a file, so a
 // restart doesn't say it again.
-
-import (
-	"context"
-	"encoding/json"
-	"log"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // QuotaAlert is one thing to tell the user: a window used past the share
 // (Window set) or a balance at or under the amount (Balance set).

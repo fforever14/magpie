@@ -5,13 +5,12 @@ package provider
 import (
 	"encoding/hex"
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // securityKeychain reads `security` as macOS answers: exit 44 is no item,

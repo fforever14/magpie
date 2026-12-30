@@ -7,6 +7,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"log"
 	"os"
@@ -16,10 +19,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // This computer's agents, told to a Remote magpie (#8318, phase 2;
@@ -79,14 +78,6 @@ func SetReportAgents(id string, on bool) {
 			log.Printf("agent: telling %s to forget this computer: %v", id, err)
 		}
 	}()
-}
-
-// StopReportingAgents turns the switch of the Remote magpie id off and
-// waits for the remote to be told to forget this computer: the CLI's way,
-// which would end before a goroutine did.
-func StopReportingAgents(ctx context.Context, id string) error {
-	setReportSwitch(id, false)
-	return forgetReported(ctx, id)
 }
 
 func setReportSwitch(id string, on bool) {
@@ -221,16 +212,6 @@ func ReportAgents(ctx context.Context) {
 			log.Printf("agent: telling %s this computer's agents: %v", id, err)
 		}
 	}
-}
-
-// ReportAgentsNow tells the Remote magpie id this computer's agents now,
-// and says whether it took them.
-func ReportAgentsNow(ctx context.Context, id string) error {
-	secret, err := reportSecret(true)
-	if err != nil {
-		return err
-	}
-	return tellAgents(ctx, id, secret, DetectedIn(All()), true)
 }
 
 // tellAgents tells the remote id this computer's agents as as names them,

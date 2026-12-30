@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"strings"
@@ -57,8 +58,9 @@ func TestLongTurnCopiedFewTimes(t *testing.T) {
 }
 
 // appendJSONValue writes what json.Marshal writes, byte for byte: every
-// byte, invalid UTF-8, the HTML characters, U+2028 and U+2029, and the
-// values it leaves to json.Marshal.
+// byte, invalid UTF-8 (the hand writer escapes it as \ufffd; Go 1.27's
+// encoding/json writes a literal U+FFFD, which decodes the same), the HTML
+// characters, U+2028 and U+2029, and the values it leaves to json.Marshal.
 func TestJSONValueIsJSONMarshal(t *testing.T) {
 	var all []byte
 	for c := range 256 {
@@ -80,11 +82,12 @@ func TestJSONValueIsJSONMarshal(t *testing.T) {
 	for _, v := range values {
 		want, werr := json.Marshal(v)
 		got, gerr := appendJSONValue(nil, v)
-		if (werr == nil) != (gerr == nil) || string(got) != string(want) {
+		same := bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want))
+		if (werr == nil) != (gerr == nil) || !same {
 			t.Errorf("%#v: wrote %s (%v), json.Marshal %s (%v)", v, got, gerr, want, werr)
 		}
-		if n, ok := jsonSize(v); ok && n != len(want) {
-			t.Errorf("%#v: sized %d, json.Marshal wrote %d", v, n, len(want))
+		if n, ok := jsonSize(v); ok && n != len(got) {
+			t.Errorf("%#v: sized %d, wrote %d", v, n, len(got))
 		}
 	}
 	if _, ok := jsonSize(map[string]any{"bad": func() {}}); ok {

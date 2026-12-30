@@ -1,6 +1,8 @@
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // Joining the Dock to the front is activated by way of the Dock, so magpie
 // leads Command-Tab's order (#1381), whether NSApp says it is active yet or

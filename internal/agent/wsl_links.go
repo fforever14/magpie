@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"errors"
+	"path"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Links in a WSL distro, made, read and taken away from inside it.
 //
 // Through \\wsl.localhost Windows sees a link the distro has as an entry
@@ -9,14 +17,6 @@ package agent
 // empty folder in the distro, not a link at all. So magpie makes, reads
 // and removes a distro's links with wsl.exe, in the distro, where they are
 // read (tried on Windows 11 with WSL 2 and Ubuntu 24.04).
-
-import (
-	"errors"
-	"path"
-	"strings"
-	"sync"
-	"time"
-)
 
 // wslExec runs argv in the distro; a var for tests.
 var wslExec = func(distro string, argv ...string) ([]byte, error) {

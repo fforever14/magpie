@@ -1,10 +1,5 @@
 package provider
 
-// Signing in to a Copilot account from magpie: GitHub's device flow, with
-// the OAuth app Copilot's editors sign in with. magpie shows the code, the
-// user types it at github.com/login/device, and the token GitHub then
-// hands over is kept for magpie alone (see copilot_accounts.go).
-
 import (
 	"context"
 	"encoding/json"
@@ -16,6 +11,11 @@ import (
 	"strings"
 	"time"
 )
+
+// Signing in to a Copilot account from magpie: GitHub's device flow, with
+// the OAuth app Copilot's editors sign in with. magpie shows the code, the
+// user types it at github.com/login/device, and the token GitHub then
+// hands over is kept for magpie alone (see copilot_accounts.go).
 
 // copilotPollMisses is how many polls of GitHub's token endpoint in a row
 // may fail (no answer, an error status, a body that isn't JSON) before the

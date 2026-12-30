@@ -43,7 +43,7 @@ func TestCallerUsageVideos(t *testing.T) {
 				if rec.CallerKeyID != keys[0].ID || rec.CallerKeyName != "Video client" || rec.Provider != "grok" || rec.Model != "grok-imagine-video" || rec.Status != tc.status || rec.Session != "video-session" {
 					t.Fatalf("video caller attribution: %+v", rec)
 				}
-				rows, _, _ := usage.Ledger(usage.All, usage.Filter{CallerKey: keys[0].ID})
+				rows, _, _ := usageLedger(usage.All, usage.Filter{CallerKey: keys[0].ID})
 				if len(rows) != 1 {
 					t.Fatal("video missing from caller-key ledger", rows)
 				}

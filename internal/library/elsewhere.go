@@ -2,16 +2,15 @@ package library
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The agents on the other computers whose library is synced with this
@@ -81,9 +80,6 @@ func shapeFrom(t *Target) shape {
 		sh.NoEnvRefs = t.MCP.refsOf() == envSyntax{}
 		sh.ToolsOff = toolsOffOf(t) != toolsNone
 		sh.Startup = t.MCP.Format == fmtCodex
-	}
-	if sp, _ := subagentSpecOf(t); sp != nil {
-		sh.Subagents = sp.dir
 	}
 	return sh
 }
@@ -294,26 +290,6 @@ func twinsHere(listed, away []AgentView) {
 	}
 }
 
-// awayHere is, for each agent on another computer not listed here, the
-// agents listed here (here) that it shares its instructions file with on
-// that computer: its row there is theirs here (instructionsView).
-func awayHere(here func(string) bool) map[string][]string {
-	out := map[string][]string{}
-	for _, c := range elsewhere() {
-		for _, x := range c.Agents {
-			if x.Shape == nil || x.Shape.Instructions == "" || here(x.ID) {
-				continue
-			}
-			for _, y := range c.Agents {
-				if y.Shape != nil && here(y.ID) && y.Shape.Instructions == x.Shape.Instructions && !slices.Contains(out[x.ID], y.ID) {
-					out[x.ID] = append(out[x.ID], y.ID)
-				}
-			}
-		}
-	}
-	return out
-}
-
 // awayTwins fills SameSkills and SameMCP among the other computers'
 // agents, as sameWith does for this computer's: two there that read one
 // skills folder or MCP file (Antigravity's app and agy, ggbr on
@@ -339,42 +315,6 @@ func awayTwins(vs []AgentView) {
 	}
 }
 
-// elsewhereInstructions are the other computers' agents as the
-// Instructions page lists them: at the file their computer has them read,
-// switched on as the library has it; the file isn't read. here says
-// whether an agent is this computer's (listed as its own, or keeping no
-// instructions here).
-func (l *Library) elsewhereInstructions(here func(string) bool) []AgentInstructions {
-	var out []AgentInstructions
-	for _, a := range awayAgents(here) {
-		if a.Shape.Instructions == "" {
-			continue
-		}
-		out = append(out, AgentInstructions{Agent: a.ID, Name: a.Name, Icon: a.Icon, Path: a.Shape.Instructions,
-			On: slices.Contains(l.Instructions.Agents, a.ID), Extra: l.extraShown(a.ID), Elsewhere: a.on})
-	}
-	return out
-}
-
-// elsewhereSubagents are the other computers' agents as the Subagents
-// page lists them: at the folder their computer has, taking what their
-// kind's subagents take; here as for elsewhereInstructions.
-func elsewhereSubagents(here func(string) bool) []SubagentAgentView {
-	var out []SubagentAgentView
-	for _, a := range awayAgents(here) {
-		kind, _, _ := strings.Cut(a.ID, "@")
-		if a.Shape.Subagents == "" || !slices.Contains(SubagentAgents, kind) {
-			continue
-		}
-		av := SubagentAgentView{ID: a.ID, Dir: a.Shape.Subagents, Elsewhere: a.on}
-		if sp, _ := subagentSpecOf(&Target{Agent: &agent.Agent{ID: kind}}); sp != nil {
-			av.Skills, av.MCP, av.Model, av.Effort = sp.skills, sp.mcp, sp.model, sp.effort
-		}
-		out = append(out, av)
-	}
-	return out
-}
-
 // elsewhereTakes is whether id, an agent on another computer and not on
 // this one, can be given kind there.
 func elsewhereTakes(id, kind string) bool {
@@ -385,16 +325,4 @@ func elsewhereTakes(id, kind string) bool {
 		}
 	}
 	return false
-}
-
-// onHere is whether an agent is one of these: this computer's own.
-func onHere(targets []*Target, asleep []*agent.Agent) func(string) bool {
-	in := map[string]bool{}
-	for _, t := range targets {
-		in[t.Agent.ID] = true
-	}
-	for _, a := range asleep {
-		in[a.ID] = true
-	}
-	return func(id string) bool { return in[id] }
 }

@@ -5,6 +5,8 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/davsync"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,9 +15,6 @@ import (
 	"syscall"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/davsync"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Sync now, while another magpie syncs longer than the page waits: the

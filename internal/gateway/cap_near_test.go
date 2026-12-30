@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // nearCapBackend is a ChatGPT backend for the near-cap tests: each
@@ -463,7 +462,7 @@ func TestNearCapWaitIsTheTrysQueue(t *testing.T) {
 	})
 	// its record keeps the wait as queued_ms, with none of it in own
 	var sayQueued bool
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		if rec.Queued > 0 {
 			sayQueued = true
 			if rec.Own >= rec.Queued {
@@ -472,7 +471,7 @@ func TestNearCapWaitIsTheTrysQueue(t *testing.T) {
 		}
 	}
 	if !sayQueued {
-		t.Fatalf("no record says queued_ms (%d records); the wait for the account's turn went into own", len(usage.Load(time.Time{})))
+		t.Fatalf("no record says queued_ms (%d records); the wait for the account's turn went into own", len(usageLoad(time.Time{})))
 	}
 }
 

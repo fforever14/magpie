@@ -3,6 +3,10 @@ package agent
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -13,11 +17,6 @@ import (
 	"sync"
 	syncatomic "sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // An agent that is a desktop app as well as a CLI has the app's version shown

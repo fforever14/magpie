@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Flex applies where Ark serves it alone: its pay as you go (/api/v3, and
 // /api/compatible for Messages), on Volcengine's and BytePlus' hosts or a

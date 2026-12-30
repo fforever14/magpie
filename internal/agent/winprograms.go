@@ -1,11 +1,9 @@
 package agent
 
 import (
-	"strings"
+	"github.com/yetone/magpie/internal/proc"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // winProgram is a program in Windows' list of installed programs: an
@@ -16,24 +14,6 @@ import (
 type winProgram struct {
 	Name, Version                 string
 	Location, Icon, UninstallExec string
-}
-
-// dir is the folder the program is installed in: its InstallLocation
-// (Tauri's NSIS installer writes it in quotes, its MSI with a trailing
-// backslash), else the folder of the program its DisplayIcon or
-// UninstallString names; "" when none says.
-func (p winProgram) dir() string {
-	at := strings.Trim(strings.TrimSpace(p.Location), `"`)
-	for _, v := range []string{p.Icon, p.UninstallExec} {
-		if at != "" {
-			break
-		}
-		at = registeredExeDir(v)
-	}
-	if at = strings.TrimSpace(at); len(at) > 3 {
-		at = strings.TrimRight(at, `\/`)
-	}
-	return at
 }
 
 // windowsPrograms is Windows' list of installed programs, read again
@@ -56,18 +36,4 @@ var winProgramsSeen struct {
 	sync.Mutex
 	list []winProgram
 	at   time.Time
-}
-
-// windowsProgramDirs are the folders of the installed programs named
-// name, as each records it.
-func windowsProgramDirs(name string) []string {
-	var dirs []string
-	for _, p := range windowsPrograms() {
-		if strings.EqualFold(strings.TrimSpace(p.Name), name) {
-			if d := p.dir(); d != "" {
-				dirs = append(dirs, d)
-			}
-		}
-	}
-	return dirs
 }

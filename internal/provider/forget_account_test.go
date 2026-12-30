@@ -2,13 +2,12 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // #694: a plugin's subscription removed from magpie was listed among the

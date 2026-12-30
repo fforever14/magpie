@@ -1,5 +1,19 @@
 package agent
 
+import (
+	"cmp"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // The settings tune advises (internal/tune), as each agent's config has
 // them, and putting one in on the user's say: Claude Code's auto-compact
 // window for a model and its cache lifetimes, and where Codex and Claude
@@ -15,21 +29,6 @@ package agent
 // model_auto_compact_token_limit beside it; tuneMigrateCodex moves such a
 // value into Long conversations. An agent with a Long conversations of
 // its own (settings.AgentCompacts) has tune read and set that one.
-
-import (
-	"cmp"
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // The settings tune knows.
 const (
@@ -800,10 +799,6 @@ type tuneAsyncStash struct {
 	OwnEnabled bool `json:"ownEnabled,omitempty"`
 }
 
-func asyncStashed() (tuneAsyncStash, bool) {
-	return asyncStashedAt(tuneAsyncKey)
-}
-
 func asyncStashedAt(key string) (tuneAsyncStash, bool) {
 	raw := stashShared()[key]
 	var st tuneAsyncStash
@@ -811,10 +806,6 @@ func asyncStashedAt(key string) (tuneAsyncStash, bool) {
 		return tuneAsyncStash{}, false
 	}
 	return st, true
-}
-
-func asyncOurs(s settings.Settings) bool {
-	return asyncOursAt(s, tuneAsyncKey)
 }
 
 func asyncOursAt(s settings.Settings, key string) bool {
@@ -854,12 +845,6 @@ func asyncTakeable(home string) (n int, enabled, ok bool) {
 // with the setting from now on. Nothing in the file changes.
 func asyncTakeOver(home string) error {
 	return asyncTakeOverAt(hostCodexConfig(home), hostCodexSyncKey(home), tuneAsyncKey)
-}
-
-// asyncGiveBack puts the threshold (and enabled = true) the user let magpie
-// take back in config.toml as theirs, unless they changed the file since.
-func asyncGiveBack(home string, st tuneAsyncStash) error {
-	return asyncGiveBackAt(hostCodexConfig(home), hostCodexSyncKey(home), st)
 }
 
 // ClaudeCacheSet is one of Claude Code's prompt-cache lifetimes as the

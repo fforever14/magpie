@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // Tystem on Discord: connecting Codex with no provider or subscription in

@@ -2,17 +2,16 @@ package gui
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // groupSaving is what a routing group's calls of the last seven days
@@ -383,11 +382,6 @@ func (o *ownPrices) price(r usage.Record) *catalog.Price {
 	return o.of(r)
 }
 
-func dearNow(now time.Time) map[string]dear {
-	m, _ := dearOwnNow(now)
-	return m
-}
-
 func dearOwnNow(now time.Time) (map[string]dear, *ownPrices) {
 	routeDear.Lock()
 	m, at, own := routeDear.m, routeDear.at, routeDear.own
@@ -486,4 +480,9 @@ func groupSavingsRoutes(mux *http.ServeMux) {
 		}
 		writeJSON(rw, pr)
 	})
+}
+
+func dearNow(now time.Time) map[string]dear {
+	m, _ := dearOwnNow(now)
+	return m
 }

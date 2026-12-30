@@ -3,6 +3,9 @@ package plugin
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/source"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -10,10 +13,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/source"
 )
 
 // JonahFu on X: GitHub is reached only through a proxy, the vendors

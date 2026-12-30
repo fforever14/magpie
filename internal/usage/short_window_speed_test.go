@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // pluviophile714 on Discord: a gpt-6.1-sol row on the Routing page read
 // 1,539 tok/s, where other monitors read ~70: 392 output tokens, its first

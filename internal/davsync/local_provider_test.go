@@ -3,12 +3,11 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http/httptest"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A11enChanne1 on X: a Mac that can't run a local model and a Windows PC

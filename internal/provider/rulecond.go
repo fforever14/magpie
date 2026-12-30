@@ -1,12 +1,5 @@
 package provider
 
-// A rule's conditions as a field, a way to compare and a value
-// (aipha2025 on X): "effort is not off", "tokens < 20000", "agent is not
-// codex", "subagent", "message contains run the tests". They sit beside
-// the rule's own fields (Tokens, Effort, Agents…), which keep meaning
-// what they always did, so a rule saved before reads and routes the same.
-// Every condition must hold, as the fields' must.
-
 import (
 	"fmt"
 	"io"
@@ -17,6 +10,13 @@ import (
 	"sync"
 	"time"
 )
+
+// A rule's conditions as a field, a way to compare and a value
+// (aipha2025 on X): "effort is not off", "tokens < 20000", "agent is not
+// codex", "subagent", "message contains run the tests". They sit beside
+// the rule's own fields (Tokens, Effort, Agents…), which keep meaning
+// what they always did, so a rule saved before reads and routes the same.
+// Every condition must hold, as the fields' must.
 
 // Cond is one condition of a rule's Where.
 type Cond struct {
@@ -344,10 +344,6 @@ var condOpWords = []struct{ word, op string }{
 	{">", "gt"}, {"gt", "gt"}, {"<", "lt"}, {"lt", "lt"},
 }
 
-// ParseCond reads a typed condition: "effort is not off", "tokens <
-// 20k", "agent is not codex,opencode", "subagent", "not subagent",
-// "refused", "not refused",
-// "message contains run the tests".
 func ParseCond(s string) (Cond, error) {
 	s = strings.TrimSpace(s)
 	low := strings.ToLower(s)

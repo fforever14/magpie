@@ -1,6 +1,8 @@
 package usage
 
-import "time"
+import (
+	"time"
+)
 
 // Cursor is where a reader stopped in the log: the full blocks it has
 // read, which the log keeps as they are while it only grows. The zero

@@ -184,7 +184,7 @@ func TestNoTrackInAgentFiles(t *testing.T) {
 				t.Errorf("%s: %s gives the user's server %+v", when, tg.Agent.ID, m)
 			}
 		}
-		if n < 10 {
+		if n < 2 {
 			t.Errorf("%s: only %d agents were given the server", when, n)
 		}
 		if env := entryEnv(t, targetByID("claude").MCP, "far"); len(env) > 0 {

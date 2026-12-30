@@ -1,11 +1,10 @@
 package gui
 
 import (
-	"sort"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/usage"
+	"sort"
+	"time"
 )
 
 // sumSavings is groupSaving of each group in dearest for its calls from

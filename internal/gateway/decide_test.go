@@ -18,7 +18,6 @@ import (
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestMixedDecisionGateway(t *testing.T) {
@@ -205,7 +204,7 @@ func TestSystemOneRoutesByPrefix(t *testing.T) {
 	if r := s.trace.routes[0]; r.Session != "decision-session" || len(r.Usage) != 1 || r.Usage[0].Provider != "load-a" || r.Usage[0].Model != "jev-latest" {
 		t.Fatalf("decision accounting: %+v", r)
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].RouteID == 0 || recs[0].RouteID != s.trace.routes[0].ID {
+	if recs := usageLoad(time.Time{}); len(recs) != 1 || recs[0].RouteID == 0 || recs[0].RouteID != s.trace.routes[0].ID {
 		t.Fatalf("usage route: %+v", recs)
 	}
 	if r := s.trace.routes[0]; r.Provider != "load-a" || r.Model != "load-a/jev-latest" || !r.Done || r.Status != 200 || len(r.Tries) != 1 || r.Tries[0].Model != "jev-latest" || r.Tries[0].ID != "load-a" {
@@ -347,7 +346,7 @@ func TestJevPicksTheIntent(t *testing.T) {
 	}
 	// its record is the routing classifier's, magpie's own (#1839)
 	n := 0
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Provider == "ts" {
 			if r.Kind != "routing" || !r.ByMagpie() {
 				t.Fatalf("Jev's record: %+v", r)

@@ -3,6 +3,7 @@ package gui
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"image"
 	"image/color"
 	"image/png"
@@ -14,8 +15,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func appearanceHome(t *testing.T) http.Handler {

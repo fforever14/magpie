@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/coder/websocket"
+	"github.com/yetone/magpie/internal/proc"
 	"net"
 	"net/http"
 	"os"
@@ -12,9 +14,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/coder/websocket"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // Lines as Codex 0.179 wrote them in a sandbox, against a fake upstream

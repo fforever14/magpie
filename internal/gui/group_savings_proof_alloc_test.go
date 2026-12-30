@@ -2,11 +2,10 @@ package gui
 
 import (
 	"fmt"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/usage"
+	"testing"
+	"time"
 )
 
 // A group's proof counts a week of calls each minute the groups are

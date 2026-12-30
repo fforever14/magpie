@@ -2,13 +2,12 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/termsafe"
 	"net"
 	"net/url"
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/termsafe"
 )
 
 // Import links let a vendor or a relay hand its users a ready-made provider:
@@ -87,7 +86,7 @@ func importFromQuery(q url.Values) (Provider, error) {
 		if p.IsVertex() {
 			// asked at the user's own Google Cloud project, with their
 			// own credentials: nothing a link could hand over
-			return Provider{}, errorf("%s is added with your own Google Cloud project, not from a link: magpie provider add %s project=<id>, or Add in the app", p.Name, VertexPreset)
+			return Provider{}, errorf("%s is added with your own Google Cloud project, not from a link: Add %s on the web page and name the project there", p.Name, VertexPreset)
 		}
 		if r := get("region"); r != "" {
 			found := false

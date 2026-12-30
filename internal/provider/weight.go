@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
 // A weight (a key's, an account's or a group member's, under Weighted
 // routing) takes one decimal place, 0.1–MaxKeyWeight (whqtian on Discord:
 // one weighing 0.5 takes one request for every two a member left at 1
@@ -14,13 +21,6 @@ package provider
 // for 2.5. An older magpie routes by the whole part alone and drops the
 // tenths when it next saves; tenths whose whole part isn't the one beside
 // them were left by an edit there, and the whole one is the weight.
-
-import (
-	"fmt"
-	"math"
-	"strconv"
-	"strings"
-)
 
 // MinWeight and MaxKeyWeight are the least and the most a weight can be.
 const (
@@ -100,9 +100,6 @@ func FormatWeight(w float64) string {
 	return strconv.FormatFloat(float64(WeightTenths(w))/10, 'f', -1, 64)
 }
 
-// ParseWeight reads a weight as the CLI takes it: a number from MinWeight
-// to MaxKeyWeight with at most one decimal place (a comma is read as the
-// point), or default (-, 0) for 1.
 func ParseWeight(s string) (float64, error) {
 	s = strings.ToLower(strings.TrimSpace(s))
 	switch s {

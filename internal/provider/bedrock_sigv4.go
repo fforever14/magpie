@@ -3,13 +3,12 @@ package provider
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/sigv4"
 	"io"
 	"net"
 	"net/http"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/sigv4"
 )
 
 // SignsWithAccessKey reports whether p is Amazon Bedrock (its runtime or

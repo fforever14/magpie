@@ -1,11 +1,10 @@
 package library
 
 import (
+	toml "github.com/pelletier/go-toml/v2"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	toml "github.com/pelletier/go-toml/v2"
 )
 
 // codexEntry is the server's entry in a Codex config.toml.

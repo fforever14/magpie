@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // CodexSuggestionsModel is the model the Codex app's prompt suggestions

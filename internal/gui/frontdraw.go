@@ -69,43 +69,14 @@ type frontWatch struct {
 	mins   map[uintptr]bool
 }
 
-// shown notes that hwnd was shown at t: its time behind starts again
-// then, and runs until it is activated. A window shown for the user is
-// activated at once; one shown quietly, behind the app in front, isn't.
-func (f *frontWatch) shown(hwnd uintptr, t time.Time) {
+func (f *frontWatch) back(hwnd uintptr, t time.Time, long time.Duration) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.behind == nil {
-		f.behind = map[uintptr]time.Time{}
-	}
-	f.behind[hwnd] = t
-	delete(f.mins, hwnd)
+	since, ok := f.behind[hwnd]
+	delete(f.behind, hwnd)
+	return ok && t.Sub(since) >= long
 }
 
-// minimised notes that hwnd went onto the taskbar at t, its time behind
-// counting from then, or from earlier if it was behind already.
-func (f *frontWatch) minimised(hwnd uintptr, t time.Time) {
-	f.left(hwnd, t)
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.mins == nil {
-		f.mins = map[uintptr]bool{}
-	}
-	f.mins[hwnd] = true
-}
-
-// restored says whether hwnd was minimised, and forgets it: a WM_SIZE
-// that isn't a minimise comes on every step of a resize too.
-func (f *frontWatch) restored(hwnd uintptr) bool {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	was := f.mins[hwnd]
-	delete(f.mins, hwnd)
-	return was
-}
-
-// left notes that hwnd went behind another window at t; the first time
-// counts until it comes back.
 func (f *frontWatch) left(hwnd uintptr, t time.Time) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -117,8 +88,6 @@ func (f *frontWatch) left(hwnd uintptr, t time.Time) {
 	}
 }
 
-// drawn forgets hwnd's time behind: it was hidden or closed, and its next
-// showing draws it anew.
 func (f *frontWatch) drawn(hwnd uintptr) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -126,12 +95,30 @@ func (f *frontWatch) drawn(hwnd uintptr) {
 	delete(f.mins, hwnd)
 }
 
-// back says hwnd came to the front at t, and whether it sat behind others
-// for long or more since it last did.
-func (f *frontWatch) back(hwnd uintptr, t time.Time, long time.Duration) bool {
+func (f *frontWatch) shown(hwnd uintptr, t time.Time) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	since, ok := f.behind[hwnd]
-	delete(f.behind, hwnd)
-	return ok && t.Sub(since) >= long
+	if f.behind == nil {
+		f.behind = map[uintptr]time.Time{}
+	}
+	f.behind[hwnd] = t
+	delete(f.mins, hwnd)
+}
+
+func (f *frontWatch) restored(hwnd uintptr) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	was := f.mins[hwnd]
+	delete(f.mins, hwnd)
+	return was
+}
+
+func (f *frontWatch) minimised(hwnd uintptr, t time.Time) {
+	f.left(hwnd, t)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.mins == nil {
+		f.mins = map[uintptr]bool{}
+	}
+	f.mins[hwnd] = true
 }

@@ -2,13 +2,12 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 func parseGoodWords(b []byte) ([]string, error) {

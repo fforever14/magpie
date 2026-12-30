@@ -3,11 +3,10 @@ package gui
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Creating a provider (custom or preset) with a single API key keeps the

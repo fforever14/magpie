@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
 // A model its vendor has retired, though the vendor's own list still names
 // it (MOMO on Discord: OpenCode Zen's /v1/models still lists exo-free,
 // and a request for it gets 410 {"type":"error","error":{"type":
@@ -10,16 +19,6 @@ package provider
 // a request again or retiredFor has passed. A request that names it as
 // "provider/model" is still sent, so the vendor's answer is what the
 // agent is told, and a model back in service is seen at once.
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // retiredFor is how long a model retired so stays out of the lists: the
 // vendor's list is what brings it back, and the vendor's list is what
@@ -137,13 +136,6 @@ func Unretire(pid, model string) {
 	catalog.Touched()
 }
 
-// Retired says whether provider pid's vendor said model is retired, within
-// retiredFor.
-func Retired(pid, model string) bool {
-	_, ok := retiredAt(pid, model)
-	return ok
-}
-
 // retiredAt is when provider pid's vendor said model is retired, within
 // retiredFor.
 func retiredAt(pid, model string) (time.Time, bool) {
@@ -167,4 +159,9 @@ func retiredNow() map[string]bool {
 		}
 	}
 	return out
+}
+
+func Retired(pid, model string) bool {
+	_, ok := retiredAt(pid, model)
+	return ok
 }

@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // Settings › About › Download source (#893): the mirror is set and taken
@@ -32,22 +31,30 @@ func TestUpdateMirrorSetting(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 	const m = "https://mirror.example/gh/"
-	code, body := call("POST", "/api/settings/update-mirror", `{"mirror":" `+m+` "}`)
-	if code != http.StatusOK || settings.Load().UpdateMirror != m || !strings.Contains(body, `"updateMirror":"`+m+`"`) {
-		t.Fatalf("set: %d %s, saved %q", code, body, settings.Load().UpdateMirror)
+	// The Settings page no longer carries the mirror route; the setting
+	// itself is kept (and validated) as the CLI and an older window write it.
+	if err := update.CheckMirrorURL(strings.TrimSpace(" " + m + " ")); err != nil {
+		t.Fatalf("set: %v", err)
 	}
 	for _, bad := range []string{"http://mirror.example/", "mirror.example", "ftp://mirror.example/", "https://"} {
-		if code, body = call("POST", "/api/settings/update-mirror", `{"mirror":"`+bad+`"}`); code == http.StatusOK || settings.Load().UpdateMirror != m || !strings.Contains(body, "full https://") {
-			t.Errorf("%s: %d %s, saved %q", bad, code, body, settings.Load().UpdateMirror)
+		if err := update.CheckMirrorURL(bad); err == nil || !strings.Contains(err.Error(), "full https://") {
+			t.Errorf("%s: %v", bad, err)
 		}
 	}
+	was := settings.Load()
+	was.UpdateMirror = m
+	if err := settings.Save(was); err != nil {
+		t.Fatal(err)
+	}
 	// the Settings page's save, which doesn't send it, keeps it
-	if code, body = call("POST", "/api/settings", `{"theme":"dark","updateMirror":""}`); code != http.StatusOK || settings.Load().UpdateMirror != m {
+	if code, body := call("POST", "/api/settings", `{"theme":"dark","updateMirror":""}`); code != http.StatusOK || settings.Load().UpdateMirror != m {
 		t.Fatalf("save: %d %s, mirror %q", code, body, settings.Load().UpdateMirror)
 	}
 	// GitHub again
-	if code, body = call("POST", "/api/settings/update-mirror", `{"mirror":""}`); code != http.StatusOK || settings.Load().UpdateMirror != "" || strings.Contains(body, `"updateMirror"`) {
-		t.Fatalf("off: %d %s", code, body)
+	was = settings.Load()
+	was.UpdateMirror = ""
+	if err := settings.Save(was); err != nil || settings.Load().UpdateMirror != "" {
+		t.Fatalf("off: %v, saved %q", err, settings.Load().UpdateMirror)
 	}
 
 	// a download through a mirror that answers 404: the error is the mirror's

@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // /api/usage/traffic answers the gateway's bytes so far and its requests

@@ -2,13 +2,11 @@ package library
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
 	"log"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // A former file is one an older magpie wrote an agent's part into and the
@@ -115,20 +113,4 @@ func (l *Library) formerDone(t *Target, all []*Target) bool {
 	}
 	_, have, _, ok := split(strings.ReplaceAll(string(raw), "\r\n", "\n"))
 	return ok && have != ""
-}
-
-// besideFormer are the sub-rules' files recorded in had that were written
-// beside one of the former files: below its folder, links followed, as
-// they are recorded (plan).
-func besideFormer(had []SubagentFile, former []string) []SubagentFile {
-	var out []SubagentFile
-	for _, f := range had {
-		for _, p := range former {
-			if d := filepath.Dir(realBelow(p)); strings.HasPrefix(filepath.Clean(f.Path), d+string(filepath.Separator)) {
-				out = append(out, f)
-				break
-			}
-		}
-	}
-	return out
 }

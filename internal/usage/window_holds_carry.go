@@ -1,5 +1,15 @@
 package usage
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A window's whole across its reset (Musikrv77852 on X): the week's reset
 // leaves nothing used, so nothing to scale, and the card lost its figure
 // until the new week was used past provider.HoldsFloor. The last whole
@@ -17,17 +27,6 @@ package usage
 // since the last reading of some, so a figure then may mix the two. Every
 // window that goes on past its share on something else is the same: Kimi
 // Code's booster, GLM's booster packs, Claude's extra usage.
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-)
 
 type carried struct {
 	Holds provider.WindowHolds `json:"holds"`

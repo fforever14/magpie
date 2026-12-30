@@ -4,15 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/redirect"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/redirect"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A sync is never given a time to end in: a backup of tens of MB to a

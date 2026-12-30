@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A group named in Chinese has no slug, and is named by its name as
 // written: ZCode lists a routing group by its name and asks for it so

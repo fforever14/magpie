@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/appdir"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): ZCode ("zcode") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-zcode-auth (provider.BuiltinRetired). What is
@@ -39,18 +50,6 @@ package provider
 // switched to the team's plan (~/.zcode/v2/setting.json's
 // providerFamilyConnectionSelections, resolveAccountTeamPlanRuntimeApiKey),
 // and so does magpie for ZCode's own account.
-
-import (
-	"context"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-)
 
 func (k zcodeKey) team() bool { return k.Org != "" && k.Project != "" }
 

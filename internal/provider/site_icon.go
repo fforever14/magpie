@@ -4,6 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"golang.org/x/net/idna"
+	"golang.org/x/net/publicsuffix"
 	"maps"
 	"net/http"
 	"net/url"
@@ -14,13 +19,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"golang.org/x/net/idna"
-	"golang.org/x/net/publicsuffix"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // The icon of the website a host is part of, kept for something reached at

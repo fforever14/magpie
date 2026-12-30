@@ -3,17 +3,16 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 const zedProvider = "language_models.openai_compatible.magpie"
@@ -49,10 +48,6 @@ func zed(home, cfg string) *Agent {
 		return zedAtWith(filepath.Join(cfg, "Zed"), bin, processes)
 	}
 	return zedAtWith(filepath.Join(cfg, "zed"), bin, processes)
-}
-
-func zedAt(dir string) *Agent {
-	return zedAtWith(dir, "zed", zedProcessNames())
 }
 
 func zedAtWith(dir, bin string, processes []string) *Agent {
@@ -289,32 +284,6 @@ func zedReach(path string) string {
 func zedRouted(path string) bool {
 	u, _ := edit.GetJSON(path, zedProvider+".api_url")
 	return u != "" && u == zedReach(path)
-}
-
-// ZedThrough points Zed's magpie provider (a, Zed) at the gateway through
-// prefix, an address a proxy takes the gateway's after (billion-context's
-// http://127.0.0.1:8787/bili/), "" for the gateway itself, and saves its
-// key for that address in the system's credential store, where Zed looks
-// it up by the address. Zed must be on magpie already.
-func ZedThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "zed" {
-		return fmt.Errorf("not Zed")
-	}
-	// one through a proxy that is down now is still magpie's to take back
-	if u := ZedURL(a); !zedRouted(a.Path) && (u == "" || !strings.HasSuffix(u, gatewayV1())) {
-		return fmt.Errorf("connect Zed to magpie first: pick one of magpie's models for it on the Agents page")
-	}
-	url := prefix + gatewayV1()
-	if err := zedCredential(url); err != nil {
-		return fmt.Errorf("configure Zed gateway credential: %w", err)
-	}
-	return edit.SetJSON(a.Path, edit.KV{Path: zedProvider + ".api_url", Value: url})
-}
-
-// ZedURL is the api_url of Zed's magpie provider (a, Zed), "" without one.
-func ZedURL(a *Agent) string {
-	u, _ := edit.GetJSON(a.Path, zedProvider+".api_url")
-	return u
 }
 
 // what zed says after a change (notice.go)

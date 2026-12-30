@@ -404,33 +404,8 @@
   // place (for its width: see cardWidth). The card's ctxUpdate(r, opts)
   // draws another route in it, keeping the nodes that are the same (grid
   // cells too), so nothing flashes and the grid keeps its height.
-  // A foldable card (Routing's) keeps the reader's choice: folded, it is its
-  // head alone with how full the window is, so the request list has room
-  // (0xBCD18E on X: it took most of the height)
-  let ctxShut = false;
-  try { ctxShut = localStorage.getItem("magpie.ctxShut") === "1"; } catch {}
-  // opts.open: this request was opened to see its context window (the
-  // Usage page's Context tab), so it shows unfolded, it alone: the next
-  // request drawn in the card takes the reader's choice again
-  // a window as a thin bar, a part each
-  function stackBar(p) {
-    const w = p.window || 0, bar = el("span", "ctx-stack"), scale = Math.max(w, p.tokens, 1);
-    bar.setAttribute("role", "img");
-    bar.setAttribute("aria-label", t("{used} of {window} tokens used", { used: fmtK(p.tokens), window: fmtK(w || p.tokens) }));
-    for (const k of PARTS) {
-      const n = (p.parts || []).find((x) => x.kind === k)?.tokens || 0;
-      // most prompts have nothing added upstream: no empty slot for it
-      if (k === "upstream" && n <= 0) continue;
-      const i = el("i", "k-" + k);
-      i.title = partName(k);
-      i.style.width = +(Math.max(0, n) / scale * 100).toFixed(2) + "%";
-      bar.append(i);
-    }
-    return bar;
-  }
-  window.ctxStack = stackBar;
   function ctxCard(r, opts = {}) {
-    const card = el("div", "ctx-card" + (opts.foldable && ctxShut && !opts.open ? " shut" : ""));
+    const card = el("div", "ctx-card");
     card.dataset.place = opts.place || "";
     if (cardWidth[card.dataset.place] !== undefined) sizeCard(card, cardWidth[card.dataset.place]);
     cardSizes.observe(card);
@@ -746,27 +721,8 @@
       const live = !r.done;
 
       // the head: what it is and how it was counted
-      if (opts.foldable) card.classList.toggle("shut", ctxShut && !opts.open);
       const head = el("div", "ctx-head");
-      let title = el("span", "ctx-title", t("Context window"));
-      if (opts.foldable) {
-        const fold = el("button", "ctx-fold");
-        fold.type = "button";
-        fold.setAttribute("aria-expanded", String(!card.classList.contains("shut")));
-        const tw = el("span", "tw");
-        tw.append(svg(CHEV, 10, 1.7));
-        fold.append(title, tw);
-        // the head is morphed, so the button that is there is the target
-        fold.onclick = (e) => {
-          ctxShut = !card.classList.contains("shut");
-          card.classList.toggle("shut", ctxShut);
-          tip.hidden = true;
-          e.currentTarget.setAttribute("aria-expanded", String(!ctxShut));
-          try { localStorage.setItem("magpie.ctxShut", ctxShut ? "1" : "0"); } catch {}
-          opts.onFold?.(ctxShut);
-        };
-        title = fold;
-      }
+      const title = el("span", "ctx-title", t("Context window"));
       // the state's words are all there, one shown: the pill is as wide as
       // the widest in any language, so the model beside it doesn't move as
       // a request goes from Live to Counted (dumplings on Discord: each
@@ -785,13 +741,6 @@
           : "As many tokens as the vendor counted; the parts are measured from the request and scaled to it")
         : "Estimated from what the agent sent: the vendor didn't say how many tokens it read");
       head.append(title);
-      if (opts.foldable) {
-        const short = el("span", "ctx-short");
-        short.append(num("span", "", p.tokens), window ? " / " + fmtK(window) + " · " + pct(full) : "");
-        head.append(short);
-        // folded, the bar: morphed, so a live request moves widths only
-        head.append(stackBar(p));
-      }
       head.append(el("span", "grow"));
       // whose request it is and the model it went to; in a narrow card the
       // agent's name goes first, its icon stays
@@ -1148,7 +1097,7 @@
       const go = el("button", "text", t("Latest request"));
       go.type = "button";
       go.dataset.feature = "routing"; // it opens on the Routing page
-      go.onclick = () => window.openRoute(a.latestId, a.latestTime, { context: true }).catch(statusErr);
+      go.onclick = () => window.openRoute(a.latestId, a.latestTime).catch(statusErr);
       foot.append(go);
     }
     card.append(head, scores, tags, facts, mix, foot);
@@ -1184,7 +1133,7 @@
         still: true, cache, place: "session",
         series: s.points,
         crumbs: [agentLabel(s.agent), s.title || s.key.slice(0, 12), t("latest request")],
-        onPoint: (pt) => { if (!featuresOff.has("routing")) window.openRoute(pt.id, pt.time, { context: true }).catch(statusErr); },
+        onPoint: (pt) => { if (!featuresOff.has("routing")) window.openRoute(pt.id, pt.time).catch(statusErr); },
       }));
     }
     return box;
@@ -1394,7 +1343,7 @@
     title.after(note);
     if (set.locked) note.textContent = t("{name} is set and comes first", { name: set.locked });
     else if (own) note.textContent = t("{model} compacts at its own {value}, which comes first", { model: own.model, value: fmtK(own.value) });
-    else if (set.source == "long") note.textContent = prefs?.agentCompacts?.[agent.split("@")[0]] ? t("Long conversations in {agent}", { agent: agentLabel(agent) }) : t("Long conversations, shared by Codex, Claude Code and Grok Build");
+    else if (set.source == "long") note.textContent = prefs?.agentCompacts?.[agent.split("@")[0]] ? t("Long conversations in {agent}", { agent: agentLabel(agent) }) : t("Long conversations, shared by Codex and Claude Code");
     else if (set.ours) note.textContent = t("Set by magpie");
     else if (set.value && a.compact && +set.value > a.compact.window && a.compact.window) note.textContent = t("You set {value}; the model's {window} comes first", { value: show(set.value), window: fmtK(a.compact.window) });
     else if (set.value) note.textContent = t("You set {value}", { value: show(set.value) });

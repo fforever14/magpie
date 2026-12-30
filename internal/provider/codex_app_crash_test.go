@@ -3,11 +3,10 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // crashStub has the Codex app's logs say it showed its error page at at,

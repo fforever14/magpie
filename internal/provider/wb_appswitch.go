@@ -1,5 +1,26 @@
 package provider
 
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Switching the WorkBuddy app's own sign-in (Kevendryr on X): magpie keeps
 // a copy of each account the app has been signed in to, and puts one back
 // when the user picks it, the way Only switch does for Claude Code and agy.
@@ -19,28 +40,6 @@ package provider
 // file renamed over the old one, with its mode kept; then the logout
 // marker, <file>.logged-out, renamed away and removed, since the app reads
 // no session while it is there.
-
-import (
-	"bytes"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
-)
 
 // AppSignIn is one account an app has been signed in to, which magpie can
 // sign it in to again.

@@ -1,5 +1,26 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Cursor ("cursor") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-cursor-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -13,28 +34,6 @@ package provider
 // cursor-agent is signed in to and the token that sign-in keeps, which the
 // move (migrate_side.go) and the plugin's own-sign-in marker
 // (plugin_accounts.go) read, and the contexts of Cursor's models.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"io"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // CursorExecutable finds the cursor-agent CLI; a var so tests can fake it.
 // One that runs Grok Build's agent host is none (CursorRunsGrok).

@@ -3,6 +3,7 @@ package plugin
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -10,8 +11,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // TestAutoUpdateKeepsTheHostWhileInUse (a Discord user's Mistral Vibe

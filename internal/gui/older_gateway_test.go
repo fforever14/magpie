@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"net"
 	"net/http"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // An older magpie keeping the gateway's port sends every agent's request

@@ -4,6 +4,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	yaml "gopkg.in/yaml.v3"
 	"io"
 	"log"
 	"reflect"
@@ -13,12 +18,6 @@ import (
 	"sync"
 	"time"
 	"weak"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-	"gopkg.in/yaml.v3"
 )
 
 // Most agents can't ask the gateway which models it has: magpie writes the

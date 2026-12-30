@@ -2,14 +2,13 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // miseWrapped puts deluxe's (Discord, Omarchy Linux) ~/.local/bin/claude

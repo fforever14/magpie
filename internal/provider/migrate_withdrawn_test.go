@@ -3,9 +3,8 @@ package provider
 import (
 	"context"
 	"errors"
-	"testing"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"testing"
 )
 
 // A withdrawn plugin (Antigravity's, owner 11-15) is still installed for

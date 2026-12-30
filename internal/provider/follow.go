@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"crypto/sha256"
-	"log"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/beat"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/steady"
+	"log"
+	"sync"
+	"time"
 )
 
 type storedWrite struct {

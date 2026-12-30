@@ -89,7 +89,7 @@ const probe = () => {
   requestAnimationFrame(tick);
 };
 
-const TABS = ["general", "usage", "network", "models", "privacy", "otel", "sync", "about"];
+const TABS = ["general", "usage", "network", "models", "privacy", "sync", "about"];
 const LANGS = ["en", "zh"];
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {

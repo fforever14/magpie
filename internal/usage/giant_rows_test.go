@@ -3,6 +3,7 @@ package usage
 import (
 	"crypto/sha256"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -11,8 +12,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // giantsAre makes a session of n rows a giant for the test.

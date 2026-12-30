@@ -5,13 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
-	"net"
-	"net/http"
-	"slices"
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/ghtoken"
@@ -23,6 +16,12 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/skillscan"
 	"github.com/yetone/magpie/internal/usage"
+	"io"
+	"net"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
 )
 
 // OpenCode's provider plugins (internal/plugin): the providers they sign
@@ -232,9 +231,6 @@ type pluginEntryJSON struct {
 	// offers every agent under MCP's name: with their descriptions while
 	// the host runs, by name alone from what it noted last when it doesn't
 	Tools []pluginToolJSON `json:"tools,omitempty"`
-	// ToolsServer is the Library's server of those tools, whose agents
-	// the row turns them off and on for (chengming0v0 on Discord)
-	ToolsServer *library.PluginServer `json:"toolsServer,omitempty"`
 	// Idle is set on a provider-only plugin that has neither been signed in
 	// nor received gateway calls for at least 30 days (gandli on X).
 	Idle *pluginIdleJSON `json:"idle,omitempty"`
@@ -365,10 +361,6 @@ func pluginsState(ctx context.Context, w Windows) pluginsJSON {
 		}
 	}
 	toolNames := gateway.ToolNames(tools)
-	var servers map[string]library.PluginServer
-	if len(tools) > 0 {
-		servers = library.PluginServers()
-	}
 	// each plugin's subscriptions, by the names it gave last (plugin.Cached,
 	// which holds them without starting the host or asking anyone, and asks
 	// the plugins again in the background when a sign-in or the plugins
@@ -521,9 +513,6 @@ func pluginsState(ctx context.Context, w Windows) pluginsJSON {
 			}
 			for _, x := range pt.Tools {
 				j.Tools = append(j.Tools, pluginToolJSON{Name: x.Name, Description: x.Description, MCP: toolNames[e.Spec][x.Name]})
-			}
-			if sv, ok := servers[plugin.Name(e.Spec)]; ok && len(j.Tools) > 0 {
-				j.ToolsServer = &sv
 			}
 		}
 		j.Moved = provider.MovedOnto(e.Spec)
@@ -683,52 +672,9 @@ func npmIcons(ns []*plugin.NPM, wait time.Duration) {
 	}
 }
 
-// pluginMarketJSON is the plugin market: the plugins magpie suggests, what npm
-// says of each, and those added.
-type pluginMarketJSON struct {
-	Listings []pluginListingJSON `json:"listings"`
-	State    pluginsJSON         `json:"state"`
-}
-
 type pluginListingJSON struct {
 	plugin.Listing
 	NPM *plugin.NPM `json:"npm,omitempty"` // none while npm hasn't been asked
-}
-
-func pluginMarketState(ctx context.Context, w Windows) pluginMarketJSON {
-	var ls []plugin.Listing
-	var st pluginsJSON
-	done := make(chan struct{})
-	go func() { st = pluginsState(ctx, w); close(done) }()
-	ls = plugin.Offered(plugin.Market(ctx))
-	names := []string{}
-	for _, l := range ls {
-		names = append(names, l.Package)
-	}
-	<-done
-	for _, e := range st.Plugins {
-		if npmPlugin(e.Spec) {
-			names = append(names, plugin.Name(e.Spec))
-		}
-	}
-	info := plugin.Info(ctx, names)
-	m := pluginMarketJSON{Listings: []pluginListingJSON{}, State: st}
-	for _, l := range ls {
-		j := pluginListingJSON{Listing: l}
-		// npm not answered for (or the dist branch unread) is unknown:
-		// no npm, not an empty one that reads as Coming soon
-		if n, ok := info[l.Package]; ok {
-			j.NPM = &n
-		}
-		m.Listings = append(m.Listings, j)
-	}
-	listingIcons(m.Listings, 3*time.Second)
-	for i, e := range m.State.Plugins {
-		if !plugin.IsGit(e.Spec) {
-			m.State.Plugins[i].Latest = info[plugin.Name(e.Spec)].Version
-		}
-	}
-	return m
 }
 
 const pluginIdleAfter = 30 * 24 * time.Hour
@@ -846,7 +792,6 @@ func batchPluginOp(specs []string, fn func(string) error) error {
 }
 
 func pluginRoutes(mux *http.ServeMux, w Windows) {
-	pluginCountRoutes(mux)
 	// the updates waiting for the reader, which put a dot on Plugins
 	mux.HandleFunc("GET /api/plugins/updates", func(rw http.ResponseWriter, r *http.Request) {
 		writeJSON(rw, plugin.PendingUpdates())
@@ -992,12 +937,6 @@ func pluginRoutes(mux *http.ServeMux, w Windows) {
 		defer cancel()
 		writeJSON(rw, map[string]any{"changes": plugin.Changes(ctx, names)})
 	})
-	// the whole market at once, npm's answers and all
-	mux.HandleFunc("GET /api/plugins/market", func(rw http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
-		defer cancel()
-		writeJSON(rw, pluginMarketState(ctx, w))
-	})
 	mux.HandleFunc("GET /api/plugins/search", func(rw http.ResponseWriter, r *http.Request) {
 		hits, err := plugin.Search(r.Context(), r.URL.Query().Get("q"))
 		if err != nil {
@@ -1078,28 +1017,6 @@ func pluginRoutes(mux *http.ServeMux, w Windows) {
 			return
 		}
 		writeJSON(rw, map[string]any{"registry": registryJSON()})
-	})
-	// the plugin check (library.ScanPackage, gandli on X): each installed
-	// plugin's summary by its spec, the ones with nothing found left out,
-	// or one's findings. Its package as installed on this computer, not
-	// what it fetched into node_modules; nothing is fetched or sent.
-	mux.HandleFunc("GET /api/plugins/scan", func(rw http.ResponseWriter, r *http.Request) {
-		if spec := r.URL.Query().Get("spec"); spec != "" {
-			rep, err := library.ScanPackage(plugin.Target(spec))
-			if err != nil {
-				fail(rw, err)
-				return
-			}
-			writeJSON(rw, rep)
-			return
-		}
-		out := map[string]library.ScanSummary{}
-		for _, e := range plugin.Load().Plugins {
-			if rep, err := library.ScanPackage(plugin.Target(e.Spec)); err == nil && len(rep.Findings) > 0 {
-				out[e.Spec] = library.SummaryOf(rep)
-			}
-		}
-		writeJSON(rw, out)
 	})
 	// add, remove, update, turn on or off, update by itself or not: each
 	// answers with the list; an add the plugin check held answers

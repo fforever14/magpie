@@ -5,15 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"time"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"slices"
+	"time"
 )
 
 // ErrOff is a Restore, Undo or SetAuto asked for with sync off.
@@ -98,6 +97,11 @@ func Restore(ctx context.Context) ([]string, error) {
 		if err != nil {
 			return described(c, data, err)
 		}
+		if err := checkBundleLibrary(remote); err != nil {
+			// before anything of the server's setup is brought here: a
+			// Library of the other format fails the restore whole
+			return err
+		}
 		local, err := collect(c)
 		if err != nil {
 			return err
@@ -133,8 +137,14 @@ func Restore(ctx context.Context) ([]string, error) {
 					}
 					continue
 				}
-				if err := bring(remote, p, here); err != nil {
+				probs, err := bring(remote, p, here)
+				if err != nil {
 					return fmt.Errorf("bringing in the %s: %w", p, err)
+				}
+				// a Library that only partly came in is said, not a restore
+				// that reads as clean while the digest never got written
+				if p == "library" {
+					st.LibraryProblems = probs
 				}
 			}
 			if local, err = collect(c); err != nil {
@@ -288,6 +298,9 @@ func Undo() ([]string, error) {
 		if err != nil {
 			return err
 		}
+		if err := checkBundleLibrary(kept); err != nil {
+			return err
+		}
 		local, err := collect(withKeys(c))
 		if err != nil {
 			return err
@@ -298,8 +311,12 @@ func Undo() ([]string, error) {
 				continue
 			}
 			// what was here before the Restore, picks and all
-			if err := bringBack(kept, p, nil); err != nil {
+			probs, err := bringBack(kept, p, nil)
+			if err != nil {
 				return fmt.Errorf("bringing back the %s: %w", p, err)
+			}
+			if p == "library" {
+				st.LibraryProblems = probs
 			}
 			back = append(back, p)
 		}
@@ -414,4 +431,17 @@ func keepSealed(c Config, tag string) (string, error) {
 func isFile(p string) bool {
 	fi, err := os.Stat(p)
 	return err == nil && fi.Mode().IsRegular()
+}
+
+// checkBundleLibrary refuses a bundle whose Library is of the other
+// format, before any part of it is applied: the sync's parts each go
+// through their own apply, so a late refusal would leave half a restore.
+func checkBundleLibrary(b backup.Bundle) error {
+	if b.Library == nil {
+		return nil
+	}
+	if err := b.Library.CheckVersion(); err != nil {
+		return fmt.Errorf("the library on the server: %w", err)
+	}
+	return nil
 }

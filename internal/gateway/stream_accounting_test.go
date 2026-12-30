@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Once text has been sent, an upstream error leaves the HTTP status at
@@ -46,7 +45,7 @@ func TestStreamFailureAccounting(t *testing.T) {
 				}
 				recent := s.Recent()
 				state := s.Trace(context.Background(), 0, 0)
-				records := usage.Load(time.Time{})
+				records := usageLoad(time.Time{})
 				if len(recent) != 1 || len(state.Routes) != 1 || len(records) != 1 {
 					t.Fatalf("recent=%d routes=%d usage=%d, want one each", len(recent), len(state.Routes), len(records))
 				}

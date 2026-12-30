@@ -6,12 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A model's name is the vendor's, or models.dev's, and agents are shown it
@@ -32,11 +31,6 @@ import (
 // for another still reaches the vendor as it did. A model whose levels
 // aren't known (one models.dev doesn't list, a custom provider's) can be
 // given some of Levels the same way, which it is then taken to have.
-
-// ModelName is the name the user gave a provider's model, if any.
-func ModelName(pid, model string) (string, bool) {
-	return modelNameIn(settings.Load().ModelNames, pid, model)
-}
 
 func modelNameIn(names map[string]string, pid, model string) (string, bool) {
 	n, ok := names[pid+"/"+model]
@@ -320,19 +314,6 @@ func keptEfforts(p *Provider, model string, efforts []string) ([]string, error) 
 	return keep, nil
 }
 
-// SetModelReasonless says whether a provider's model, spelt
-// "provider/model", takes no reasoning ask, whatever its list says: on,
-// it offers no levels (Efforts, the agents' lists, a group's) and the
-// gateway sends it no reasoning field on any API — Chat's
-// reasoning_effort, Responses' reasoning, Anthropic's thinking and
-// output_config effort — as it does a model known not to think
-// (yuexian7 on Discord: models.dev lists a model with reasoning, and the
-// vendor answers reasoning_effort with 422 while the request without it
-// works). Off gives it the levels it had again.
-func SetModelReasonless(ref string, on bool) error {
-	return touchedIf(setModelReasonless(ref, on))
-}
-
 func setModelReasonless(ref string, on bool) (bool, error) {
 	p, model, err := splitRef(ref)
 	if err != nil {
@@ -436,19 +417,6 @@ func setModelImage(ref string, images *bool) (bool, error) {
 		return false, err
 	}
 	return true, nil
-}
-
-// SetModelAPI says which one of a provider's APIs a model is asked on —
-// chat, responses, anthropic or gemini — for a relay whose one key serves some of
-// its models on one and others on another (01huadalang on Discord: 有的供应商
-// 一个 api 里有很多模型但是不同协议); "" leaves it to the vendor's list and
-// the URLs the provider has, as before. It must be an API the provider has
-// a URL for: a preset's or a subscription's as well as a custom
-// provider's, when it has more than one (01huadalang: OpenCode Go's
-// deepseek-v4.1-flash answers on Responses too, and magpie asked it on
-// chat alone).
-func SetModelAPI(ref, api string) error {
-	return touchedIf(setModelAPI(ref, api))
 }
 
 func setModelAPI(ref, api string) (bool, error) {
@@ -1409,18 +1377,9 @@ const (
 	SuffixFirst = "first"
 )
 
-// SuffixMode is how the agents' lists name models: SuffixOn, SuffixOwn,
-// SuffixOff, SuffixID or SuffixFirst.
-func SuffixMode() string { return suffixModeOf(settings.Ref(), "") }
-
 // SuffixModeFor is how the lists of the agent of that id name models: its
 // own mode (AgentSuffix), else SuffixMode.
 func SuffixModeFor(agent string) string { return suffixModeOf(settings.Ref(), agent) }
-
-// AgentSuffix is the agent's own mode, "" when it follows every agent's.
-func AgentSuffix(agent string) string {
-	return settings.Ref().AgentSuffix[suffixKey(agent)]
-}
 
 // suffixKey is the id an agent's own mode is kept by: a WSL copy and a
 // named profile (omp#work) keep their lists by the agent's, as
@@ -1629,10 +1588,6 @@ func (p *Provider) ModelNames() map[string]string {
 	return out
 }
 
-// EffortsOf is the reasoning levels one of a provider's listed models has,
-// before any the user left out.
-func EffortsOf(m catalog.Model) []string { return effortsOf(m) }
-
 // serves reports whether model is one of the provider's, listed or exposed:
 // a name given to a model it doesn't have would never be shown.
 func (p *Provider) serves(model string) bool {
@@ -1692,21 +1647,6 @@ func UpstreamNameIn(wires map[string]string, pid, model string) string {
 		return model
 	}
 	return strings.ReplaceAll(n, "*", model)
-}
-
-// UpstreamNameAs is UpstreamName for a request that goes out asking for sent,
-// which is not always the model magpie knows: an Antigravity account is asked
-// for the variant of it the effort picks, and that is the id the body carries.
-// The two levels of the lookup are kept apart, since they are about different
-// things. A name given for the model itself is the model's, whichever variant
-// answers for it, so a "*" in it is that model and not the variant: the vendor
-// is asked for the model by the name its owner gave, as it is everywhere else
-// in magpie, and not for a "*" it never heard of. A "*" in the provider's own
-// name is whatever the request is going out under, so one name for a provider
-// asks for gemini-3.7-flash-high and gemini-3.7-flash-low each by its own,
-// rather than for the one id whatever level the effort picked.
-func UpstreamNameAs(p Provider, model, sent string) string {
-	return UpstreamNameAsIn(settings.Load().Wires(), p.ID, model, sent)
 }
 
 // UpstreamNameAsIn is UpstreamNameAs over a settings' ModelWires already
@@ -1860,48 +1800,46 @@ func nearestEffort(want string, levels []string) string {
 	return best
 }
 
-// SetUpstreamName is the name to send a provider for one of its models; an
-// empty name takes the user's away and sends the one magpie knows. A name is
-// only given for a model the provider really serves: a relay lists the model
-// under the id magpie knows it by and asks for it under the vendor's own, and
-// one it does not list is a request magpie would never send, so naming it is
-// refused here, as a price and a limit are for the same id. A "*" stands
-// for every model of the provider rather than for one, and a removal is
-// exempt, so an entry left for a model that has since gone can still be
-// taken away.
-//
-// A provider magpie asks through an agent's own backend has no model field
-// to put a name in — the request goes out carrying the id the agent knows —
-// so a name given for one of its models would never be sent (asksOwnBackend).
-//
-// The ref is taken as the provider it names, by its id now, and the name is
-// kept under that id: a ref is as likely to be spelled with an id the
-// provider had before a rename (Was) or with the name it is shown by, and
-// every lookup of a wire name goes by the id the provider has (UpstreamName).
-// A name under any other spelling of the provider is one no lookup will ever
-// match — a name the provider is never asked for, and a removal that takes
-// away nothing.
-//
-// The key is checked here, where it is given, and not as the whole settings
-// are written: a hand-edited key no lookup will ever match is a no-op of the
-// user's own making, and must not keep every other setting from being saved.
-//
-// Kept in settings, and saved without telling the agents, like a price: which
-// model an agent picks, and what it is called, have not changed — only the
-// name the request goes out under.
-//
-// A removal goes to DropUpstreamName, which works off the key rather than
-// off this provider, so that taking a name away is the same operation
-// whether or not the provider it was given for is still there.
-//
-// A blank name is a removal, and whether there was a name there to take away
-// is DropUpstreamName's to say, not this one's: a caller with something of
-// its own to say about a name that was not there — `magpie model wire --
-// reset`, which tells a mistyped id from a model already asked for by the
-// name magpie knows it by — asks DropUpstreamName for the removal itself,
-// the way `magpie model price --reset` asks DropModelPrice. A caller that
-// only wants the model left as it is has nothing to tell the user either
-// way, which is why a blank name is an error and not a second answer.
+// UpstreamProviders are the names the user gave the provider's models, by model
+// id, with the one given for all of them under "*" — each as it will be sent,
+// trimmed, "*" and all, which is what a list of them shows. A name that is
+// only whitespace is none, and is not listed.
+func (p *Provider) UpstreamNames() map[string]string {
+	out := map[string]string{}
+	for k, n := range settings.Load().ModelWires {
+		if m, ok := strings.CutPrefix(k, p.ID+"/"); ok {
+			if n = strings.TrimSpace(n); n != "" {
+				out[m] = n
+			}
+		}
+	}
+	return out
+}
+
+func ModelName(pid, model string) (string, bool) {
+	return modelNameIn(settings.Load().ModelNames, pid, model)
+}
+
+func SetModelReasonless(ref string, on bool) error {
+	return touchedIf(setModelReasonless(ref, on))
+}
+
+func SetModelAPI(ref, api string) error {
+	return touchedIf(setModelAPI(ref, api))
+}
+
+func SuffixMode() string { return suffixModeOf(settings.Ref(), "") }
+
+func AgentSuffix(agent string) string {
+	return settings.Ref().AgentSuffix[suffixKey(agent)]
+}
+
+func EffortsOf(m catalog.Model) []string { return effortsOf(m) }
+
+func UpstreamNameAs(p Provider, model, sent string) string {
+	return UpstreamNameAsIn(settings.Load().Wires(), p.ID, model, sent)
+}
+
 func SetUpstreamName(ref, name string) error {
 	p, model, err := splitRef(ref)
 	if err != nil {
@@ -1929,19 +1867,6 @@ func SetUpstreamName(ref, name string) error {
 	return settings.Save(s)
 }
 
-// DropUpstreamName takes a name off under the key it is stored at, and says
-// whether there was one to take. A name outlives the provider it was given
-// for: that provider can be deleted, and the name is then in force for
-// whichever provider takes that id next — its requests would go out renamed
-// to a vendor that never heard of it, and nothing would say so — so a
-// removal that resolved the provider first would leave the user no way to
-// take away the one name doing that. A key holding no name is not an error:
-// there is nothing there to take away, which is the state it is left in
-// either way, and false says so to a caller that has something else to say.
-//
-// Which key a ref is taken at is wireKey's: the name comes off from where it
-// is really kept, rather than from under whichever provider the ref names
-// now.
 func DropUpstreamName(key string) (bool, error) {
 	key = strings.TrimPrefix(strings.TrimSpace(key), "magpie/")
 	if IsGroupRef(key) {
@@ -1963,38 +1888,6 @@ func DropUpstreamName(key string) (bool, error) {
 	return true, settings.Save(s)
 }
 
-// HasUpstreamName reports whether a name is kept under exactly the key it is
-// given, the provider's part spelled as it is. No other spelling of the
-// provider is tried: a caller deciding whether to remove a name by this key
-// has to know that this key is the one a name is kept under, which is the
-// one question wireKey's order is about.
-//
-// A key spelled as an agent spells one — with magpie/ in front of it, and
-// the spaces a ref is typed with — is that same key, as it is for a removal
-// (DropUpstreamName): a name kept under it is there whichever way it is
-// spelled, and a check that answered for one spelling only would say a name
-// was not kept where it is. The one caller has had that prefix taken off
-// already (splitModelRef), so nothing depends on it yet.
-func HasUpstreamName(key string) bool {
-	key = strings.TrimPrefix(strings.TrimSpace(key), "magpie/")
-	_, ok := settings.Ref().ModelWires[key]
-	return ok
-}
-
-// wireKey is the key a name for "pid/model", as the user spelled it, is kept
-// under and taken off by, and the three spellings are tried in one order:
-// the ref as it is given, the id the provider has or had, the name it is
-// shown by. The first is where a name really is once the provider it was
-// given for is gone — nothing rewrites the key, so it is still there under
-// an id no provider has now, and it is the one a removal has to reach.
-// Resolving that id through the name another provider is shown by instead
-// would take away that provider's own name instead, and leave the one that
-// is in force for whoever takes the id next in the file.
-//
-// The id a provider has, or had before a rename (Was), is where a name is
-// written and read (SetUpstreamName, UpstreamName), and the name a provider
-// is shown by is the last of the three, for a ref spelled that way and with
-// nothing kept under either of the other two.
 func wireKey(wires map[string]string, pid, model string) string {
 	key := pid + "/" + model
 	if _, ok := wires[key]; ok {
@@ -2009,35 +1902,6 @@ func wireKey(wires map[string]string, pid, model string) string {
 	return key
 }
 
-// UpstreamProviders are the names the user gave the provider's models, by model
-// id, with the one given for all of them under "*" — each as it will be sent,
-// trimmed, "*" and all, which is what a list of them shows. A name that is
-// only whitespace is none, and is not listed.
-func (p *Provider) UpstreamNames() map[string]string {
-	out := map[string]string{}
-	for k, n := range settings.Load().ModelWires {
-		if m, ok := strings.CutPrefix(k, p.ID+"/"); ok {
-			if n = strings.TrimSpace(n); n != "" {
-				out[m] = n
-			}
-		}
-	}
-	return out
-}
-
-// asksOwnBackend reports whether p is a signed-in account magpie reaches
-// through that agent's own backend rather than through a vendor API: the
-// request goes out carrying the model id the agent already knows, with no
-// model field for magpie to name differently, so a wire name given for one
-// of its models would never be sent. It is the account dispatch in
-// internal/gateway that decides which agents those are, so this and that
-// have to keep saying the same thing — a name accepted for an account the
-// gateway asks its own way is a name never sent — and
-// TestAsksOwnBackendAgreesWithTheGatewayDispatch reads the dispatch itself
-// rather than a list written out a second time to keep them so.
-//
-// Codex is deliberately not among them: it is served by the ChatGPT backend
-// (codex_backend.go), which has no provider id to key a name by.
 func (p *Provider) asksOwnBackend() bool {
 	if p.Account == nil {
 		return false
@@ -2047,4 +1911,10 @@ func (p *Provider) asksOwnBackend() bool {
 		return true
 	}
 	return false
+}
+
+func HasUpstreamName(key string) bool {
+	key = strings.TrimPrefix(strings.TrimSpace(key), "magpie/")
+	_, ok := settings.Ref().ModelWires[key]
+	return ok
 }

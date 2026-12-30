@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/source"
+	"github.com/yetone/magpie/internal/update"
 	"io/fs"
 	"log"
 	"os"
@@ -17,10 +20,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/source"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // The community repo's dist branch: every version of each

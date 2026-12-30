@@ -2,13 +2,12 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func writeCodexIdentity(t *testing.T, id, session string, source any) string {

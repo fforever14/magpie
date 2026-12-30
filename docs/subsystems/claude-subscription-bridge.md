@@ -2686,7 +2686,7 @@ tools) and `since`. It also gives `ends`, when its timer lets it go
 (`endIn` records it at each reset), and Claude Code's RSS. `live` is
 `claudeRoom`'s count, one-off asks included. `magpie claude-code runs`
 prints the list under the bound and says what the processes are.
-On 10-27, a sandbox `magpie serve` with a made-up Claude sign-in and real
+On 10-27, a sandbox `magpie daemon` with a made-up Claude sign-in and real
 Claude Code 2.1.311 against a mock API got 8 concurrent subagent-like
 requests. It kept 6 Claude Code and 6 helpers, and the list named the same
 6 pids that `ps` showed. Quitting magpie ended all 12 within a second.
@@ -3386,7 +3386,7 @@ writes `system/model_refusal_fallback` and asks its fallback model
 `result` `success`. Only when the fallback refuses too does it write
 `system/model_refusal_no_fallback` and a `<synthetic>` "API Error: …"
 message, and end with `stop_reason: refusal` (`-p`) or
-`error_during_execution` with `api_error_status` 0 (the TUI). The TUI's
+`error_during_execution` with `api_error_status` 0 (the web page). The TUI's
 lines are whole messages; the retracted try is left out of them.
 
 So `readOutput` doesn't end the reply at a refusal from Claude Code's own

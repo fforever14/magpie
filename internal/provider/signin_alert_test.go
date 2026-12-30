@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/filelock"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
 )
 
 // signInAlertsOf is what a look at the accounts calls for now, the marks

@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"time"
+)
+
 // A window the user set for all of a provider's models ("*", Contexts) is
 // no larger than the window the provider's own fetched list gives a
 // model (windowIn, #2112). That list is the vendor's word only as of when
@@ -23,13 +29,6 @@ package provider
 // A list fetched again that still gives the smaller window keeps holding
 // the user's: that is the vendor's word now, as #2112 has it. A window set
 // for the model itself is never held, so it never makes a list due.
-
-import (
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // HeldListEvery is how often, as RefreshEvery writes it, the gateway
 // fetches the list of a provider that holds the window its user set for

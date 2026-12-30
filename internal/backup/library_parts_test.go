@@ -30,7 +30,7 @@ func TestBackupLeavesLibraryParts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v := sealedVersion(t, full); v != 1 {
+	if v := sealedVersion(t, full); v != 4 {
 		t.Fatalf("a whole backup's version: %d", v)
 	}
 	b.Library = b.Library.Leaving(LibraryOff(new(true), new(false))...)
@@ -38,7 +38,7 @@ func TestBackupLeavesLibraryParts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v := sealedVersion(t, part); v != 2 {
+	if v := sealedVersion(t, part); v != 4 {
 		t.Fatalf("the version of one without its servers: %d", v)
 	}
 	// an envelope newer than this magpie writes is still refused
@@ -110,7 +110,7 @@ func TestAutoBackupLeavesLibraryParts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Version != 2 {
+	if f.Version != 4 {
 		t.Fatalf("the file's version: %d", f.Version)
 	}
 	var in Bundle
@@ -135,7 +135,7 @@ func TestAutoBackupLeavesLibraryParts(t *testing.T) {
 	}
 	var was Bundle
 	json.Unmarshal(bf.Bundle, &was)
-	if bf.Version != 1 || was.Library == nil || len(was.Library.MCP) != 1 {
+	if bf.Version != 4 || was.Library == nil || len(was.Library.MCP) != 1 {
 		t.Fatalf("the backup before the restore: version %d, %+v", bf.Version, was.Library)
 	}
 }

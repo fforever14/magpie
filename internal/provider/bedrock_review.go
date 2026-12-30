@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/lazyre"
+	"slices"
+	"strings"
 )
 
 // bedrockReviewed are the Claude models Amazon Bedrock answers only for

@@ -71,7 +71,7 @@ func TestCallerUsageAcrossKeys(t *testing.T) {
 			t.Fatal("request", code)
 		}
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 3 || recs[0].CallerKeyID != keys[0].ID || recs[1].CallerKeyID != keys[1].ID || recs[2].CallerKeyName != "Work" {
 		t.Fatalf("attribution: %+v", recs)
 	}
@@ -84,7 +84,7 @@ func TestCallerUsageAcrossKeys(t *testing.T) {
 	if len(s.CallerKeys) != 3 || s.Calls != 3 {
 		t.Fatalf("summary: %+v", s)
 	}
-	rows, totals, _ := usage.Ledger(usage.All, usage.Filter{CallerKey: keys[1].ID})
+	rows, totals, _ := usageLedger(usage.All, usage.Filter{CallerKey: keys[1].ID})
 	if len(rows) != 1 || totals.Input != 30 || rows[0].CallerKeyName != "Server" {
 		t.Fatal(rows, totals)
 	}
@@ -220,7 +220,7 @@ func TestMigratedLANKeyUsageAndRevocation(t *testing.T) {
 	if code := call(); code != http.StatusUnauthorized {
 		t.Fatal("revoked old LAN credential still works", code)
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 2 {
+	if recs := usageLoad(time.Time{}); len(recs) != 2 {
 		t.Fatal("unauthorized request counted as usage", recs)
 	}
 }

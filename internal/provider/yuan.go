@@ -2,10 +2,9 @@ package provider
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
 	"net"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // yuanPresets are the presets that sell in China's yuan whose id doesn't
@@ -76,16 +75,6 @@ func YuanPriced() []string {
 		if p.PricesInYuan() {
 			out = append(out, p.ID)
 		}
-	}
-	return out
-}
-
-// YuanPricedSet is YuanPriced as a set, for a table of rows looked up one by
-// one (the TUI's and the CLI's).
-func YuanPricedSet() map[string]bool {
-	out := map[string]bool{}
-	for _, id := range YuanPriced() {
-		out[id] = true
 	}
 	return out
 }

@@ -3,10 +3,9 @@ package plugin
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"net/url"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A plugin link, magpie://plugin?name=<package or github:owner/repo>, opens

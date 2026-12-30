@@ -255,7 +255,7 @@ func TestFreshWaitsForADescriptionOut(t *testing.T) {
 	if !describedAll(5 * time.Second) {
 		t.Fatal("the description never ended")
 	}
-	if rows := usage.Load(time.Time{}); len(rows) != 0 {
+	if rows := usageLoad(time.Time{}); len(rows) != 0 {
 		t.Fatalf("a description out when its test ended recorded %d calls under the next HOME, the first to %s (%d)", len(rows), rows[0].Model, rows[0].Status)
 	}
 }

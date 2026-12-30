@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"crypto/tls"
+	"github.com/yetone/magpie/internal/agentenv"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
 )
 
 // OpenRouter's balance is the credits purchased less what was used: its

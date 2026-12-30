@@ -1,13 +1,12 @@
 package provider
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // The files a Providers refresh reads or stats are named on every

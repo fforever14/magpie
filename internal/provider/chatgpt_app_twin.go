@@ -5,12 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A ChatGPT API account's tokens name neither the ChatGPT account nor its
@@ -61,13 +60,6 @@ var siwcTwins = struct {
 	seen  map[string]time.Time   // when each client id was first looked for
 	learn chan struct{}          // one look at a time
 }{lists: map[string]siwcAppList{}, seen: map[string]time.Time{}, learn: make(chan struct{}, 1)}
-
-// forgetSIWCTwins drops what was learned (tests).
-func forgetSIWCTwins() {
-	siwcTwins.Lock()
-	siwcTwins.lists, siwcTwins.seen = map[string]siwcAppList{}, map[string]time.Time{}
-	siwcTwins.Unlock()
-}
 
 // siwcTwinKnown is the Codex sign-in (its codexTwinCand.key) whose app list
 // held id once, by what was read already, asking no one: false when none
@@ -298,4 +290,10 @@ func siwcQuota(ctx context.Context, l Login) SubscriptionQuota {
 		q.Error = err.Error()
 	}
 	return q
+}
+
+func forgetSIWCTwins() {
+	siwcTwins.Lock()
+	siwcTwins.lists, siwcTwins.seen = map[string]siwcAppList{}, map[string]time.Time{}
+	siwcTwins.Unlock()
 }

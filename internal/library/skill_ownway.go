@@ -1,5 +1,18 @@
 package library
 
+import (
+	"bytes"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
 // An agent may have a skill of its own by the name of one of the
 // library's, in its own folder, and differing from it. Until the user
 // settles it, the sync leaves the agent's as it is and says so in the
@@ -24,19 +37,6 @@ package library
 // settled for one of them with PickSkillCopy, after SkillCopyDiff shows
 // what differs: the one picked is the library's, and every other goes to
 // the backups.
-
-import (
-	"bytes"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"sort"
-	"strings"
-	"time"
-	"unicode/utf8"
-)
 
 // The ways an agent's own skill by a library skill's name is settled.
 const (

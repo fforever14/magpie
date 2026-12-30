@@ -1,20 +1,19 @@
 package provider
 
-// A Claude sign-in whose Keychain write fails (mote over ssh: the login
-// keychain out of reach, #4563) leaves logins.json alone: the account
-// isn't kept when its credential couldn't be stored, or importing the
-// same file again would report it as already there.
-
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
+
+// A Claude sign-in whose Keychain write fails (mote over ssh: the login
+// keychain out of reach, #4563) leaves logins.json alone: the account
+// isn't kept when its credential couldn't be stored, or importing the
+// same file again would report it as already there.
 
 func TestClaudeLoginKeychainWriteFailureKeepsLoginsFile(t *testing.T) {
 	if runtime.GOOS == "windows" {

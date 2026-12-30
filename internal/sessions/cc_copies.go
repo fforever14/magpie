@@ -3,11 +3,10 @@ package sessions
 import (
 	"bytes"
 	"cmp"
+	"github.com/tidwall/gjson"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/tidwall/gjson"
 )
 
 // Claude Code copies a conversation into a new session file when it forks
@@ -24,14 +23,6 @@ import (
 // /rewind's summarize) holds only the compaction's summary and what
 // follows it, so it starts with the summary, not with the conversation's
 // first message; it is judged with the files that hold that summary.
-
-// ccCopies is, for each session (by key) that is a copy, the key of the
-// session it is a copy of, which no other holds. Only the files cache has
-// read are judged: what has not been read is no one's copy.
-func ccCopies(files []file) map[string]string {
-	copies, _ := ccFamily(files)
-	return copies
-}
 
 // A fork that went on is still the conversation it was forked from: a
 // client that forks a compacted session for each task it runs (`claude -p
@@ -314,18 +305,6 @@ func ccUUIDsOf(f file) uuidSet {
 	return m.set
 }
 
-// ccJoin is copies and branches (ccFamily) in one map, each by the key of
-// the session whose file holds what it shares: what ccCopyStates reads.
-func ccJoin(copies, branches map[string]string) map[string]string {
-	if len(branches) == 0 {
-		return copies
-	}
-	out := make(map[string]string, len(copies)+len(branches))
-	maps.Copy(out, copies)
-	maps.Copy(out, branches)
-	return out
-}
-
 // copiesByKeeper is the ids of the copies kept in each session, by its key.
 func copiesByKeeper(copies map[string]string, groups map[string][]file) map[string][]string {
 	if len(copies) == 0 {
@@ -357,106 +336,4 @@ type ccRestOf struct {
 	// grows, st stands as long as the keeper holds none of them. Kept on
 	// disk with st (cc-rest-ids.bin).
 	ids [][16]byte
-}
-
-// ccRest is the copy's file read for its messages the keeper's file
-// doesn't hold. A copy holds the conversation along its last message
-// only: what came before a compaction it started after, what /rewind
-// left on another branch and a subagent's messages written in the file
-// are in no other file, and were spent all the same. Copies that are
-// copies through and through come out empty.
-func ccRest(copyFile, keeper file) *state {
-	m := ccRestMemo[copyFile.path]
-	if m != nil && m.size == copyFile.size && m.mod == copyFile.mod.UnixNano() &&
-		m.keeper == keeper.path && m.ksize == keeper.size && m.kmod == keeper.mod.UnixNano() {
-		return m.st
-	}
-	held := ccUUIDsOf(keeper)
-	// the keeper only grew (a live session the copies were made of): what
-	// it added is new messages, so the copy's rest is what it was unless
-	// the keeper now holds one of them, and the copy, as large as the
-	// session, is not read again on each turn
-	if m != nil && m.ids != nil && m.size == copyFile.size && m.mod == copyFile.mod.UnixNano() &&
-		m.keeper == keeper.path && keeper.size > m.ksize &&
-		!slices.ContainsFunc(m.ids, func(k [16]byte) bool { _, ok := held[k]; return ok }) {
-		m.ksize, m.kmod = keeper.size, keeper.mod.UnixNano()
-		ccRestKept.dirty = true
-		return m.st
-	}
-	line := parserFor(copyFile.agent).line
-	s := &state{}
-	ids := [][16]byte{}
-	_, err := scanThin(copyFile.path, 0, nil, thinClaude, func(b []byte, _, _ int64) bool {
-		if !bytes.Contains(b, ccUser) && !bytes.Contains(b, ccAssistant) {
-			return true
-		}
-		r := gjson.GetManyBytes(b, "type", "uuid")
-		if t := r[0].String(); t != "user" && t != "assistant" || r[1].Type != gjson.String || held.has(r[1].Str) {
-			return true
-		}
-		ids = append(ids, uuidKey(r[1].Str))
-		line(s, b, copyFile.main)
-		return true
-	})
-	if err != nil {
-		// unread is not empty: the copy is counted whole, as before it was
-		// known to be one, until it reads
-		return cache[copyFile.path]
-	}
-	ccRestMemo[copyFile.path] = &ccRestOf{copyFile.size, copyFile.mod.UnixNano(), keeper.path, keeper.size, keeper.mod.UnixNano(), s, ids}
-	ccRestKept.dirty = true
-	return s
-}
-
-// ccCopyStates is what each file of a copy adds to the session it is kept
-// in: a subagent's file whole, as Claude Code leaves it in the folder of
-// the session it ran in and copies none of it, and the copy's own file for
-// what the keeper doesn't hold (ccRest). By the file's path.
-func ccCopyStates(files []file, copies map[string]string) map[string]*state {
-	ccRestLoad()
-	defer ccRestSave()
-	if len(copies) == 0 {
-		if len(ccRestMemo) > 0 {
-			clear(ccRestMemo)
-			ccRestKept.dirty = true
-		}
-		return nil
-	}
-	keepers := make(map[string]bool, len(copies))
-	for _, keeper := range copies {
-		keepers[keeper] = true
-	}
-	mains := make(map[string]file, len(keepers))
-	for _, f := range files {
-		if f.main && keepers[f.key] {
-			mains[f.key] = f
-		}
-	}
-	out := map[string]*state{}
-	for _, f := range files {
-		keeper := copies[f.key]
-		if keeper == "" {
-			continue
-		}
-		if !f.main {
-			if st := cache[f.path]; st != nil {
-				out[f.path] = st
-			}
-			continue
-		}
-		k, ok := mains[keeper]
-		if !ok {
-			continue
-		}
-		if st := ccRest(f, k); st != nil {
-			out[f.path] = st
-		}
-	}
-	for p := range ccRestMemo {
-		if out[p] == nil {
-			delete(ccRestMemo, p)
-			ccRestKept.dirty = true
-		}
-	}
-	return out
 }

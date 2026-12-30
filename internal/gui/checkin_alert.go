@@ -2,10 +2,9 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"net/url"
 	"strings"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // checkinNotice is the id a check-in alert is notified under, followed by

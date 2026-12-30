@@ -1,5 +1,23 @@
 package library
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"hash/fnv"
+	"net/http"
+	"net/url"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Telling the hub's clients that its tools changed (jjiabdhhdhjiann on X:
 // a tool added at the magpie this one has as a Remote magpie couldn't be
 // used here until this magpie was restarted, as the hub kept that
@@ -18,25 +36,6 @@ package library
 //     (an older magpie that offers none, one being opened again) its list
 //     is asked for again once it is routerFresh old, and a router that
 //     doesn't answer then has its last list kept.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"hash/fnv"
-	"net/http"
-	"net/url"
-	"os"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 // hubGen counts the lists of the hub's servers that came out other than
 // they were before.

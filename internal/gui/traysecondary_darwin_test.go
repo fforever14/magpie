@@ -2,7 +2,9 @@
 
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // A left click on the tray icon on macOS 27 reaches the app as no event,
 // so Wails reads a right click's old mouse-down as this click's and opens

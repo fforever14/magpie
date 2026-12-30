@@ -4,14 +4,12 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"os/exec"
 	"strings"
 	"testing"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // StringKe on Discord: magpie restarted for an update while another app was

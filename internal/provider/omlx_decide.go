@@ -3,9 +3,8 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"strings"
 )
 
 // OMLXPreset is the oMLX preset's id.

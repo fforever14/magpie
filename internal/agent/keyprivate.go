@@ -1,12 +1,11 @@
 package agent
 
 import (
-	"os"
-	"path/filepath"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"path/filepath"
 )
 
 // keyedFileMax is the largest file beside an agent's config looked in for

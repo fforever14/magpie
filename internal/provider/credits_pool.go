@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+)
+
 // One ChatGPT workspace's credits read through several of its seats: five
 // Team seats of one workspace signed in, two of them each telling its
 // 16,723.7 credits, and the Usage page's strip saying 33,447.4.
@@ -8,12 +14,6 @@ package provider
 // seats stay a card each, and CreditsPool says which of them tell one
 // balance, for a sum to count it once. Unlike a key's SharedBalance it
 // needs no history to go by: the sign-in says its workspace.
-
-import (
-	"encoding/json"
-	"slices"
-	"strings"
-)
 
 // codexCreditsPools are the ChatGPT accounts (lower-cased) whose workspace
 // (codexAccountID) another account of magpie's is in too, each with the

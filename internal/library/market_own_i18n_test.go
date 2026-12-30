@@ -59,6 +59,9 @@ func TestOwnServersSaidInEveryLanguage(t *testing.T) {
 	// magpie's own skills too: the page says theirs through t(), and asks
 	// a model for none of them (abouts.js is for the market's own words)
 	for _, s := range featuredSkills {
+		if s.Name == "" && s.Description == "" {
+			continue // an empty placeholder left where a removed own skill was
+		}
 		for _, l := range langs {
 			if !tables[l][s.Description] {
 				t.Errorf("skill %s's text isn't in %s:\n%s", s.Name, l, s.Description)

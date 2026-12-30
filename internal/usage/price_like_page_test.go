@@ -1,12 +1,11 @@
 package usage
 
 import (
-	"os"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"testing"
 )
 
 // StudyingPython on X: a model no list prices, counted at a known model's

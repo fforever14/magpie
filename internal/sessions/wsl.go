@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/proc"
 	"log"
 	"os"
 	"path/filepath"
@@ -13,9 +15,6 @@ import (
 	"sync"
 	"time"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // Sessions in WSL. On Windows an agent installed in a WSL distro keeps its
@@ -526,109 +525,6 @@ func under(path, dir string) bool {
 		return false
 	}
 	return len(path) == len(dir) || os.IsPathSeparator(path[len(dir)]) || os.IsPathSeparator(dir[len(dir)-1])
-}
-
-// wslDirs are the agents' folders in the distros sessions were found in.
-func wslDirs() []string {
-	if !wslLooking() {
-		return nil
-	}
-	wslSess.Lock()
-	defer wslSess.Unlock()
-	var out []string
-	seen := map[string]bool{}
-	for _, l := range wslSess.lists {
-		for _, e := range l.Files {
-			if e.CallsOnly {
-				continue // T3 Code's agy as kept before it was listed
-			}
-			if e.Dir != "" {
-				if !seen[e.Dir] {
-					seen[e.Dir] = true
-					out = append(out, e.Dir)
-				}
-				continue
-			}
-			for _, a := range wslAgents {
-				if d := filepath.Join(l.Home, a.dir); a.agent == e.Agent && !seen[d] {
-					seen[d] = true
-					out = append(out, d)
-				}
-			}
-		}
-	}
-	sort.Strings(out)
-	return out
-}
-
-// wslHomeOf is the home of a listed distro, "" when it isn't.
-func wslHomeOf(distro string) string {
-	wslSess.Lock()
-	defer wslSess.Unlock()
-	if l := wslSess.lists[distro]; l != nil {
-		return l.Home
-	}
-	return ""
-}
-
-// wslForget drops a deleted session's files from their distro's listing,
-// and has the next read list the distros again (which keeps that on disk).
-func wslForget(fs []file) {
-	gone := map[string]bool{}
-	for _, f := range fs {
-		if f.m().wsl != "" {
-			gone[f.path] = true
-		}
-	}
-	if len(gone) == 0 {
-		return
-	}
-	wslSess.Lock()
-	defer wslSess.Unlock()
-	for _, l := range wslSess.lists {
-		var kept []wslEntry
-		for _, e := range l.Files {
-			if !gone[e.Path] {
-				kept = append(kept, e)
-			}
-		}
-		l.Files = kept
-	}
-	wslSess.at = time.Time{}
-}
-
-// wslRelistNow lists the distros again when a restored session's files
-// went back into one, after any listing under way (which may have missed
-// them), waiting for it as a first listing is waited for: the session is
-// listed when the page asks next.
-func wslRelistNow(items []moved) {
-	if WSLHomes == nil {
-		return
-	}
-	wslSess.Lock()
-	in := false
-	for _, l := range wslSess.lists {
-		for _, m := range items {
-			in = in || under(m.From, l.Home)
-		}
-	}
-	busy := wslSess.done
-	wslSess.Unlock()
-	if !in {
-		return
-	}
-	if busy != nil {
-		<-busy
-	}
-	done := make(chan struct{})
-	wslSess.Lock()
-	wslSess.done, wslSess.at = done, time.Now()
-	go wslList(wslSess.gen, done)
-	wslSess.Unlock()
-	select {
-	case <-done:
-	case <-time.After(wslFirstWait):
-	}
 }
 
 // wslReset forgets the listings, in memory.

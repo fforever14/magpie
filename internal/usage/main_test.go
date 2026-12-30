@@ -1,9 +1,8 @@
 package usage
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/testenv"
+	"testing"
 )
 
 // TestMain gives the package a home of its own (testenv): a test that

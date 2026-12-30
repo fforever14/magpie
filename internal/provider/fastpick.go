@@ -3,12 +3,11 @@ package provider
 import (
 	"errors"
 	"fmt"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/codexcat"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
 )
 
 // An agent's pick of a model may be sent in its vendor's fast mode (#954),
@@ -115,16 +114,6 @@ func UltraModels() map[string]bool {
 	return out
 }
 
-// SetFastPick sends agent's requests for the entry id fast, or not. Only a
-// model with a fast mode magpie can ask for (CanFast) is switched on.
-func SetFastPick(agent, id string, fast bool) error {
-	tier := ""
-	if fast {
-		tier = "priority"
-	}
-	return SetFastTier(agent, id, tier)
-}
-
 // SetFastTier sends agent's requests for the entry id at tier: "" the usual
 // speed, "priority" fast, "ultrafast" Ultrafast where the account offers it
 // (CanUltra), priority where it doesn't.
@@ -189,4 +178,12 @@ func setPick(m *map[string][]string, agent, id string, on bool) bool {
 		(*m)[agent] = keep
 	}
 	return true
+}
+
+func SetFastPick(agent, id string, fast bool) error {
+	tier := ""
+	if fast {
+		tier = "priority"
+	}
+	return SetFastTier(agent, id, tier)
 }

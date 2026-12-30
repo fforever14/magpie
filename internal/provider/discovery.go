@@ -21,12 +21,11 @@ package provider
 
 import (
 	"errors"
-	"os"
-
 	"github.com/yetone/magpie/internal/settings"
+	"os"
 )
 
-var errAccountDiscoveryOff = errors.New("subscription accounts are off in magpie (Settings › Privacy & Security, or `magpie accounts discovery on`)")
+var errAccountDiscoveryOff = errors.New("subscription accounts are off in magpie (Settings › Privacy & Security)")
 
 // discoveryOff is whether agents' sign-ins are left unread; see above.
 func discoveryOff() bool { return settings.AccountDiscoveryOff() }

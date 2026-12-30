@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/crypto/scrypt"
 	"log"
 	"net/http"
 	"os"
@@ -16,11 +19,6 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
-
-	"golang.org/x/crypto/scrypt"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Passkeys sign a browser in to magpie's page (magpie web, or the app's

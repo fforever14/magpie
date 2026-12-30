@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // Norethcy on X: the app updated and the background service stayed on the

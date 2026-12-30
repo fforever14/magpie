@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Antigravity ("antigravity") is a
 // deprecated built-in subscription served by its plugin,
 // @magpie-community/opencode-antigravity-auth, once moved onto it
@@ -9,18 +20,6 @@ package provider
 // plugin (github.com/magpie-community/plugins, packages/antigravity) and
 // raise the mover's min in internal/provider/migrate_antigravity.go.
 // Gemini CLI ("gemini") and the agy agent stay built in.
-
-import (
-	"context"
-	"fmt"
-	"log"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // Antigravity rolls models out per account. The first account's catalog
 // alone can hide models another enabled account already has. Keep each

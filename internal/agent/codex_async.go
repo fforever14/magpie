@@ -1,5 +1,20 @@
 package agent
 
+import (
+	"encoding/json"
+	"errors"
+	toml "github.com/pelletier/go-toml/v2"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // Codex's background compaction (0.163 on, #2490): with
 // [features.async_compaction] enabled, Codex sends a compaction_trigger of
 // its own while a turn goes on, once the conversation is past
@@ -25,23 +40,6 @@ package agent
 // written only when every Codex that reads this config is known to be new
 // enough (codexReaders), and the bare key otherwise; a table magpie wrote
 // before is taken back out where it no longer is.
-
-import (
-	"encoding/json"
-	"errors"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"sync"
-
-	"github.com/pelletier/go-toml/v2"
-
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 const (
 	codexAsyncTable   = "features.async_compaction"

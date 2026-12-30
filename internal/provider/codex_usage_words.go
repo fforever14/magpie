@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+)
+
 // Why a ChatGPT account's usage read failed, in words the account's row
 // can say (hmy on Discord: five ChatGPT accounts in use, each saying only
 // "Allowance unavailable"). The read's error used to be Go's: the bare
@@ -12,16 +22,6 @@ package provider
 // 5xx), a transport error's own words ("timeout", "connection refused"),
 // and the vendor's answer itself (codexExpired, codexRevoked), which
 // errors.As still finds through Unwrap.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"net/http"
-	"net/url"
-	"strings"
-)
 
 // codexUsageFailed is a failed /wham/usage read: err as it was, and the
 // words it is said in.

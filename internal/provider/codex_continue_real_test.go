@@ -15,6 +15,8 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"github.com/klauspost/compress/zstd"
+	"github.com/yetone/magpie/internal/proc"
 	"io"
 	"math/big"
 	"net"
@@ -28,9 +30,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // TestCodexContinueRealCodex runs codexContinueStep against a real Codex

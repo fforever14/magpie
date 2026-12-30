@@ -2,11 +2,10 @@ package provider
 
 import (
 	"fmt"
-	"testing"
-	"unsafe"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
+	"testing"
+	"unsafe"
 )
 
 // The groups an agent's lists leave out are looked for in its catalog as

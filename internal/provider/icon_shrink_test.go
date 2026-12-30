@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"image/gif"
 	"image/png"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"

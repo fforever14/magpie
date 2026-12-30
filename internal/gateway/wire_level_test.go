@@ -18,7 +18,6 @@ import (
 
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // loggedAt fails t unless s's last try, and the last usage record, say
@@ -29,7 +28,7 @@ func loggedAt(t *testing.T, s *Server, what, went string) {
 	if len(r.Tries) == 0 || r.Tries[len(r.Tries)-1].Effort != went {
 		t.Errorf("%s: route asked %q, tries %+v; want went %q", what, r.Effort, r.Tries, went)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 || recs[len(recs)-1].Effort != went {
 		var got string
 		if len(recs) > 0 {

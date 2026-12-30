@@ -2,11 +2,10 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"math"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin's word for what a call cost is taken when a call could have

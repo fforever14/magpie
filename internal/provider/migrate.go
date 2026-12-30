@@ -1,5 +1,33 @@
 package provider
 
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
+	"io/fs"
+	"log"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Retiring a built-in subscription. Each subscription with a mover below
 // has a community plugin that does what the built-in does
 // (github.com/magpie-community/plugins). Moving one puts its accounts onto
@@ -21,35 +49,6 @@ package provider
 // were — the plugin's newer tokens included, since a refresh token used
 // once is spent — for the next try. The built-in serves nothing either
 // way (Retired): MoveCandidates lists the accounts still to move, and why.
-
-import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"log"
-	"maps"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"sort"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // A migration's states.
 const (
@@ -308,16 +307,6 @@ func BuiltinRetired(id string) bool {
 // antigravityBuiltinForTest counts the tests that serve the built-in
 // Antigravity again (AntigravityBuiltinForTest).
 var antigravityBuiltinForTest atomic.Int32
-
-// AntigravityBuiltinForTest serves the built-in Antigravity again until the
-// returned func runs. Its route has served nothing since it was retired on
-// 11-15, and its code is still shared with Gemini CLI's: the tests of that
-// route use this until the code is taken out (#6723).
-func AntigravityBuiltinForTest() func() {
-	antigravityBuiltinForTest.Add(1)
-	var once sync.Once
-	return func() { once.Do(func() { antigravityBuiltinForTest.Add(-1) }) }
-}
 
 // retiredBuiltins are the built-in subscriptions whose code is gone.
 var retiredBuiltins = map[string]bool{
@@ -1402,4 +1391,10 @@ func SetPluginOff(_ context.Context, name string, off bool) error {
 		}
 	}
 	return plugin.SetOff(name, off)
+}
+
+func AntigravityBuiltinForTest() func() {
+	antigravityBuiltinForTest.Add(1)
+	var once sync.Once
+	return func() { once.Do(func() { antigravityBuiltinForTest.Add(-1) }) }
 }

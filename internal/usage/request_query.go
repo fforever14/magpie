@@ -1,19 +1,15 @@
 package usage
 
-// The request page keeps compact per-source records, not a second full ledger.
-// Unchanged sources are never decoded again. Aggregation streams those records;
-// only the requested page is materialized/sorted. Export can still ask for the
-// complete ledger explicitly. This cache is disposable and bounded.
-//
-// Nothing here makes a row that is kept on disk: that is request_page.go,
-// whose edits cost every user a reading of all their sessions.
-
 import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
 	"hash"
 	"hash/maphash"
 	"io"
@@ -28,12 +24,15 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// The request page keeps compact per-source records, not a second full ledger.
+// Unchanged sources are never decoded again. Aggregation streams those records;
+// only the requested page is materialized/sorted. Export can still ask for the
+// complete ledger explicitly. This cache is disposable and bounded.
+//
+// Nothing here makes a row that is kept on disk: that is request_page.go,
+// whose edits cost every user a reading of all their sessions.
 
 type RequestPage struct {
 	Rows              []Row
@@ -106,12 +105,6 @@ func (c *rowChunk) setCodexCompaction(index int, compacted *bool) {
 	c.codexCompactions[index] = &value
 }
 
-func (r rowRef) row() Row { return r.Chunk.row(r.Index) }
-
-func refNewer(a, b rowRef) bool {
-	return timedOf(a, &a.Chunk.Rows[a.Index]).newer(timedOf(b, &b.Chunk.Rows[b.Index]))
-}
-
 func timedOf(ref rowRef, p *packedRow) timedRef { return timedRef{ref, p.Time(), p.Order} }
 
 func (a timedRef) newer(b timedRef) bool {
@@ -172,8 +165,6 @@ func priceStubs(gateways []*rowChunk) {
 
 // lentRows is a chunkRows whose strings are lent (chunkRows.lent).
 func lentRows() chunkRows { return chunkRows{lent: true} }
-
-func (r *chunkRows) row(ref rowRef) Row { return r.of(ref.Chunk).row(ref.Index) }
 
 // rowsOf reads the rows refs name, each chunk once, in the order of chunks.
 func rowsOf(chunks []*rowChunk, refs []rowRef) map[rowRef]Row {
@@ -330,19 +321,6 @@ func liveListKey(id string) string {
 	return statKey(p)
 }
 
-func recordHash(path string, n int64) string {
-	f, e := os.Open(path)
-	if e != nil {
-		return ""
-	}
-	defer f.Close()
-	h := sha256.New()
-	if _, e = io.CopyN(h, f, n); e != nil {
-		return ""
-	}
-	return fmt.Sprintf("%x", h.Sum(nil))
-}
-
 // requestState is what the calls read at now depend on: the gateway log's
 // snapshot, the agents' call files, other computers' days, Codex's thread
 // identities and what prices and names a call. A change to meta drops the
@@ -441,12 +419,6 @@ func requestRoot() string { return Path() + "|" + catalog.CachePath() }
 
 func QueryPage(p Period, f Filter, offset, limit int) RequestPage {
 	return queryPageOf(p, f, offset, limit, sessions.ReadCallSource, true)
-}
-
-// queryPage is QueryPage of the session files as readSource reads them,
-// its chunks its own.
-func queryPage(p Period, f Filter, offset, limit int, readSource func(sessions.CallSource) []sessions.Call) RequestPage {
-	return queryPageOf(p, f, offset, limit, readSource, false)
 }
 
 // queryPageOf is queryPage; share says readSource is the files' own
@@ -590,51 +562,6 @@ func queryPageOf(p Period, f Filter, offset, limit int, readSource func(sessions
 	}
 	shared.trim(requestCacheBytes)
 	return page
-}
-
-// codexEffortOfIndex is codexModelEffort of p's Codex rows, read through
-// the request index as a page is: a build after a call reads only the
-// session files that changed, where reading the ledger again opened every
-// Codex shard there is (#3493).
-func codexEffortOfIndex(st requestState, p Period, now time.Time) map[string][]sessions.ModelEffort {
-	shared := &requestCache
-	shared.Lock()
-	shared.keepWhileAsked()
-	shared.adopt(st)
-	idx := shared.private()
-	shared.Unlock()
-	b := readRequestBlocks(idx, st, p, now, settledBefore(now), sessions.ReadCallSource, true)
-	defer b.priced.release()
-	sums := effortSums{}
-	var next *pairMemo
-	paired := false
-	func() {
-		defer holdBigBuild(b.gateways, b.chunks, b.others)()
-		// the page of p just before, the warm-up's of All, paired these
-		// rows: a build after it paired every session file's calls again
-		// (#3493)
-		memo := shared.lastPairs(idx, p)
-		full := func() *pairedRows {
-			var ps *pairedRows
-			ps, next = pairRowsMemo(p, now, b.gateways, b.chunks, b.others, st.codexIdentities, memo)
-			paired = true
-			return ps
-		}
-		if !effortSplit(sums, p, now, b.gateways, b.chunks, b.others, st.codexIdentities, heatDiskRef{root: st.root, meta: st.meta}, full) {
-			full().visitActors(func(r *Row) { sums.add(r) })
-		}
-		if paired {
-			shared.keepPairsFor(idx, p, next)
-		}
-	}()
-	b.priced.release()
-	shared.Lock()
-	if shared.keep(idx, b.on) {
-		shared.noteBuilt(b)
-		shared.trim(requestCacheBytes)
-	}
-	shared.Unlock()
-	return sums.values()
 }
 
 // bigBuilds is held while a page pairs and adds up bigBuildRows rows or
@@ -1539,15 +1466,6 @@ func ReleaseScratch() {
 	releaseProbes()
 }
 
-// ReleaseMatchScratch is ReleaseScratch keeping the priced blocks.
-func ReleaseMatchScratch() {
-	keptMatch.Store(nil)
-	keptPicks.Store(nil)
-	keptSeen.Store(nil)
-	releaseRows()
-	releaseProbes()
-}
-
 // sized is s[:n], zeroed, in s's array when it holds n
 func sized[T any](s []T, n int) []T {
 	if cap(s) < n {
@@ -1594,10 +1512,6 @@ func agyGateway(a string) bool { return a == "agy" || a == "antigravity" }
 // have ended: a transcript's created_at is when the step began, to the
 // second, where every other session file's time is when its call ended.
 const agyStepLongest = 30 * time.Minute
-
-func matchedLocal(gateway *rowChunk, chunks []*rowChunk, skip refSet, since time.Time) refSet {
-	return matchedBlocks([]*rowChunk{gateway}, chunks, skip, nil, since, true)
-}
 
 func matchedBlocks(gateways []*rowChunk, chunks []*rowChunk, skip refSet, responsePairs map[rowRef]rowRef, since time.Time, newestIDs bool) refSet {
 	scratch := matchScratchFor(rowsOfAll(gateways, chunks))
@@ -1898,27 +1812,6 @@ func sharesOf(m map[string]*Share) []Share {
 	return out
 }
 
-func buildRequestPage(p Period, f Filter, offset, limit int, gateway *rowChunk, chunks []*rowChunk) RequestPage {
-	return buildRequestBlocks(p, f, offset, limit, localNow(), []*rowChunk{gateway}, chunks, nil, nil)
-}
-
-// Shared days are never matched to this computer's gateway or session calls.
-// now is the moment the page is asked at: its period and its chart's hours or
-// days are read from it.
-func buildRequestBlocks(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string) RequestPage {
-	return buildRequestBlocksWithCodex(p, f, offset, limit, now, gateways, chunks, others, names, sessions.CodexIdentities())
-}
-
-// buildRequestBlocksWithCodex's page owns its strings. A packed chunk is
-// read through one block of strings at a time (chunkRows), and a row, an
-// agent's name or a group kept by the page from it would hold that whole
-// block: ~9 MB after the first page, kept by the request cache.
-func buildRequestBlocksWithCodex(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string, identities map[string]sessions.CodexIdentity) RequestPage {
-	out := buildRequestBlocksOf(p, f, offset, limit, now, gateways, chunks, others, names, identities)
-	ownStrings(reflect.ValueOf(&out).Elem())
-	return out
-}
-
 // ownStrings copies every string v holds that can be set, map keys too.
 func ownStrings(v reflect.Value) {
 	switch v.Kind() {
@@ -2041,10 +1934,6 @@ func (ps *pairedRows) visitChunk(rows *chunkRows, c *rowChunk, r *Row, fn func(t
 		*r = open.row(i)
 		fn(timedOf(ref, pr), r)
 	}
-}
-
-func buildRequestBlocksOf(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string, identities map[string]sessions.CodexIdentity) RequestPage {
-	return buildRequestBlocksIn(p, f, offset, limit, now, gateways, chunks, others, names, identities, nil)
 }
 
 // buildRequestBlocksIn is the page added up from each chunk's cells,
@@ -2334,10 +2223,6 @@ func buildRequestBlocksIn(p Period, f Filter, offset, limit int, now time.Time, 
 	return out
 }
 
-func pageFromLedger(p Period, f Filter, offset, limit int, all Ledgered) RequestPage {
-	return pageFromLedgerAt(p, f, offset, limit, all, localNow())
-}
-
 // pageFromLedgerAt is the page of a ledger read at now, its chart over the
 // period read at the same moment.
 func pageFromLedgerAt(p Period, f Filter, offset, limit int, all Ledgered, now time.Time) RequestPage {
@@ -2591,4 +2476,100 @@ func prefetchEach[T any](sources []*sessions.CallSource, want func(sessions.Call
 		s.v = zero
 		return v
 	}
+}
+
+func buildRequestPage(p Period, f Filter, offset, limit int, gateway *rowChunk, chunks []*rowChunk) RequestPage {
+	return buildRequestBlocks(p, f, offset, limit, localNow(), []*rowChunk{gateway}, chunks, nil, nil)
+}
+
+func pageFromLedger(p Period, f Filter, offset, limit int, all Ledgered) RequestPage {
+	return pageFromLedgerAt(p, f, offset, limit, all, localNow())
+}
+
+func ReleaseMatchScratch() {
+	keptMatch.Store(nil)
+	keptPicks.Store(nil)
+	keptSeen.Store(nil)
+	releaseRows()
+	releaseProbes()
+}
+
+func queryPage(p Period, f Filter, offset, limit int, readSource func(sessions.CallSource) []sessions.Call) RequestPage {
+	return queryPageOf(p, f, offset, limit, readSource, false)
+}
+
+func buildRequestBlocksWithCodex(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string, identities map[string]sessions.CodexIdentity) RequestPage {
+	out := buildRequestBlocksOf(p, f, offset, limit, now, gateways, chunks, others, names, identities)
+	ownStrings(reflect.ValueOf(&out).Elem())
+	return out
+}
+
+func codexEffortOfIndex(st requestState, p Period, now time.Time) map[string][]sessions.ModelEffort {
+	shared := &requestCache
+	shared.Lock()
+	shared.keepWhileAsked()
+	shared.adopt(st)
+	idx := shared.private()
+	shared.Unlock()
+	b := readRequestBlocks(idx, st, p, now, settledBefore(now), sessions.ReadCallSource, true)
+	defer b.priced.release()
+	sums := effortSums{}
+	var next *pairMemo
+	paired := false
+	func() {
+		defer holdBigBuild(b.gateways, b.chunks, b.others)()
+		// the page of p just before, the warm-up's of All, paired these
+		// rows: a build after it paired every session file's calls again
+		// (#3493)
+		memo := shared.lastPairs(idx, p)
+		full := func() *pairedRows {
+			var ps *pairedRows
+			ps, next = pairRowsMemo(p, now, b.gateways, b.chunks, b.others, st.codexIdentities, memo)
+			paired = true
+			return ps
+		}
+		if !effortSplit(sums, p, now, b.gateways, b.chunks, b.others, st.codexIdentities, heatDiskRef{root: st.root, meta: st.meta}, full) {
+			full().visitActors(func(r *Row) { sums.add(r) })
+		}
+		if paired {
+			shared.keepPairsFor(idx, p, next)
+		}
+	}()
+	b.priced.release()
+	shared.Lock()
+	if shared.keep(idx, b.on) {
+		shared.noteBuilt(b)
+		shared.trim(requestCacheBytes)
+	}
+	shared.Unlock()
+	return sums.values()
+}
+
+func recordHash(path string, n int64) string {
+	f, e := os.Open(path)
+	if e != nil {
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, e = io.CopyN(h, f, n); e != nil {
+		return ""
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+func matchedLocal(gateway *rowChunk, chunks []*rowChunk, skip refSet, since time.Time) refSet {
+	return matchedBlocks([]*rowChunk{gateway}, chunks, skip, nil, since, true)
+}
+
+func refNewer(a, b rowRef) bool {
+	return timedOf(a, &a.Chunk.Rows[a.Index]).newer(timedOf(b, &b.Chunk.Rows[b.Index]))
+}
+
+func buildRequestBlocks(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string) RequestPage {
+	return buildRequestBlocksWithCodex(p, f, offset, limit, now, gateways, chunks, others, names, sessions.CodexIdentities())
+}
+
+func buildRequestBlocksOf(p Period, f Filter, offset, limit int, now time.Time, gateways, chunks, others []*rowChunk, names map[string]string, identities map[string]sessions.CodexIdentity) RequestPage {
+	return buildRequestBlocksIn(p, f, offset, limit, now, gateways, chunks, others, names, identities, nil)
 }

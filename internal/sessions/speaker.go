@@ -1,6 +1,8 @@
 package sessions
 
-import "encoding/json"
+import (
+	"encoding/json"
+)
 
 // What wrote a user turn, when the agent's own file says a program did and
 // not a person (#9006): an orchestrator's prompt, a scheduled task's, a

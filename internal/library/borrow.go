@@ -7,6 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"maps"
 	"os"
@@ -16,10 +19,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func init() {
@@ -121,8 +120,10 @@ func keepBorrowed(ctx context.Context) {
 
 // KeepBorrowing runs keepBorrowed every interval until ctx ends, for a
 // magpie that doesn't run KeepLinked (the app's): magpie serve, the
-// service and a container, and magpie web.
+// service and a container, and magpie web. The day's-due memory publish
+// runs beside it, once per process whoever starts it first.
 func KeepBorrowing(ctx context.Context, interval time.Duration) {
+	KeepPublishedMemory(ctx, interval)
 	t := time.NewTicker(interval)
 	defer t.Stop()
 	for ctx.Err() == nil {
@@ -132,6 +133,48 @@ func KeepBorrowing(ctx context.Context, interval time.Duration) {
 		case <-t.C:
 		}
 	}
+}
+
+// publishDue is one pass of the day's due memory publish: what agents
+// saved to memory meanwhile, when a day has passed since the last
+// (memory.PublishDue keeps its own day's pace; the empty-settings
+// protection holds, as for every automatic write).
+func publishDue() {
+	if res, err := PublishMemory(true); err != nil {
+		log.Println("library: memory:", err)
+	} else if res != nil {
+		for _, p := range res.Problems {
+			log.Println("library: memory:", p.Agent, p.What, p.Error)
+		}
+	}
+}
+
+// publishLoop starts the day's-due publish once per process: the web
+// entries reach it both through KeepBorrowing and through the backend's
+// own start (gui/web.go's StartWeb serves startBackend), and without the
+// guard a process that does both would run two loops.
+var publishLoop sync.Once
+
+// KeepPublishedMemory starts publishDue every interval until ctx ends,
+// once per process: the desktop app's backend starts it, and so does
+// KeepBorrowing for the serve and web entries — whoever comes first owns
+// the loop and its context; the rest return at once. The start only
+// launches the loop and never waits in it: a caller here (KeepBorrowing)
+// has its own polling to run.
+func KeepPublishedMemory(ctx context.Context, interval time.Duration) {
+	publishLoop.Do(func() {
+		go func() {
+			t := time.NewTicker(interval)
+			defer t.Stop()
+			for ctx.Err() == nil {
+				publishDue()
+				select {
+				case <-ctx.Done():
+				case <-t.C:
+				}
+			}
+		}()
+	})
 }
 
 // borrowSeen is, per Remote magpie, what its Library was when it was last
@@ -216,26 +259,7 @@ func Shared() (*Bundle, error) {
 	if err != nil {
 		return nil, err
 	}
-	b := &Bundle{NoAgents: none, Instructions: Instructions{Agents: orNone(slices.Sorted(slices.Values(l.Instructions.Agents))), Active: l.firstOn(), Each: true},
-		Texts: map[string]string{}, MCP: []*Server{}, Skills: []*CarriedSkill{}}
-	for _, s := range l.Instructions.Sets {
-		if strings.HasPrefix(s.ID, borrowedPrefix) { // taken from a magpie: not passed on
-			continue
-		}
-		s.File = ""
-		b.Instructions.Sets = append(b.Instructions.Sets, s)
-	}
-	for _, s := range l.sets() {
-		if strings.HasPrefix(s.ID, borrowedPrefix) {
-			continue
-		}
-		if text := setText(l.textPath(s.ID)); text != "" {
-			b.Texts[s.ID] = text
-		}
-	}
-	if strings.HasPrefix(b.Instructions.Active, borrowedPrefix) {
-		b.Instructions.Active = ""
-	}
+	b := &Bundle{NoAgents: none, MCP: []*Server{}, Skills: []*CarriedSkill{}}
 	skills := sorted(l.Skills, func(s *Skill) string { return s.Name })
 	var names []*Skill
 	var dirs []string
@@ -293,12 +317,6 @@ func (l *Library) borrowedSkill(name string) bool {
 		}
 	}
 	return false
-}
-
-// setID is the id a set of the remote id is kept under here.
-func setID(remote, set string) string {
-	h := sha256.Sum256([]byte(remote))
-	return fixSetID(borrowedPrefix + hex.EncodeToString(h[:3]) + "-" + set) // a long one cut to a file's name
 }
 
 // skillSum is a skill's files and which of them run, as one hash.
@@ -374,46 +392,6 @@ func (l *Library) dropBorrowed(id string, b *Bundle) {
 		}
 		delete(got.Skills, name) // gone, or the user's now
 	}
-	haveSet := map[string]bool{}
-	for _, s := range b.Instructions.Sets {
-		haveSet[setID(id, s.ID)] = true
-	}
-	if _, ok := b.Texts[defaultSet]; ok {
-		haveSet[setID(id, defaultSet)] = true
-	}
-	for _, sid := range slices.Sorted(maps.Keys(got.Sets)) {
-		if haveSet[sid] {
-			continue
-		}
-		if l.hasSet(sid) && sum(l.setName(sid), setText(l.textPath(sid))) == got.Sets[sid] {
-			// the only set on gone, the default one is on, as it was
-			// before each set had a switch
-			if s := l.instrSet(sid); s.On && len(l.onSets()) == 1 {
-				l.setFor(defaultSet).On = true
-			}
-			if l.kept == nil {
-				l.kept = newBackups()
-			}
-			if p := setPath(sid); readText(p) != "" {
-				l.kept.keep("library", p)
-			}
-			writeText(setPath(sid), "")
-			l.Instructions.Sets = slices.DeleteFunc(l.Instructions.Sets, func(s InstrSet) bool { return s.ID == sid })
-		}
-		delete(got.Sets, sid)
-	}
-}
-
-func (l *Library) setName(id string) string {
-	if s := l.instrSet(id); s != nil {
-		return s.Name
-	}
-	return ""
-}
-
-func sum(name, text string) string {
-	h := sha256.Sum256([]byte(name + "\x00" + strings.TrimSpace(text)))
-	return hex.EncodeToString(h[:12])
 }
 
 func readSum(name string) string {
@@ -431,16 +409,15 @@ type BorrowResult struct {
 // Borrow keeps the Library b of the Remote magpie id (called name) here,
 // as the notes above say.
 func Borrow(id, name string, b *Bundle) (*BorrowResult, error) {
-	b = b.withSetIDs()
 	if err := b.check(); err != nil {
 		return nil, err
 	}
 	// a magpie that shows no agent ticks its skills and prompts for none:
 	// here they go to the agents a new one would (a container's Library,
 	// fenglian980510 on X)
-	var skillsTo, promptsTo []string
+	var skillsTo []string
 	if b.NoAgents {
-		skillsTo, promptsTo = givenHere("skills"), givenHere("instructions")
+		skillsTo = givenHere("skills")
 	}
 	out := &BorrowResult{}
 	_, err := change(func(l *Library) error {
@@ -522,67 +499,6 @@ func Borrow(id, name string, b *Bundle) (*BorrowResult, error) {
 			got.Skills[s.Name] = readSum(s.Name)
 		}
 
-		// the instruction sets
-		l.kept = newBackups()
-		var first string
-		sets := slices.Clone(b.Instructions.Sets)
-		if _, ok := b.Texts[defaultSet]; ok && !slices.ContainsFunc(sets, func(s InstrSet) bool { return s.ID == defaultSet }) {
-			sets = append(sets, InstrSet{ID: defaultSet})
-		}
-		for _, s := range sets {
-			text := strings.TrimSpace(b.Texts[s.ID])
-			if text == "" {
-				continue
-			}
-			sid := setID(id, s.ID)
-			label := name
-			if s.Name != "" {
-				label += " · " + s.Name
-			}
-			cur := l.instrSet(sid)
-			switch {
-			case cur == nil && got.Sets[sid] != "":
-				// taken before and taken out by the user since: not again,
-				// until BringBack
-				continue
-			case cur != nil && (got.Sets[sid] == "" || sum(cur.Name, setText(l.textPath(sid))) != got.Sets[sid]):
-				delete(got.Sets, sid)
-				out.Kept = append(out.Kept, "set:"+sid)
-				continue
-			case cur != nil && got.Sets[sid] == sum(label, text):
-				continue
-			}
-			if p := setPath(sid); readText(p) != "" {
-				if err := l.kept.keep("library", p); err != nil {
-					return err
-				}
-			}
-			if err := writeText(setPath(sid), text); err != nil {
-				return err
-			}
-			if cur == nil {
-				l.Instructions.Sets = append(l.Instructions.Sets, InstrSet{ID: sid, Name: label})
-				out.Added = append(out.Added, "set:"+sid)
-				if first == "" {
-					first = sid
-				}
-			} else {
-				cur.Name = label
-				out.Updated = append(out.Updated, "set:"+sid)
-			}
-			got.Sets[sid] = sum(label, text)
-		}
-		// the agents read nothing yet: the first set taken is what they read
-		if first != "" && !l.onText() {
-			l.onAlone(first)
-			if len(l.Instructions.Agents) == 0 {
-				to := orNone(b.Instructions.Agents)
-				if b.NoAgents && len(b.Instructions.Agents) == 0 {
-					to = orNone(promptsTo)
-				}
-				l.Instructions.Agents = slices.Clone(to)
-			}
-		}
 		return nil
 	})
 	if err != nil {
@@ -615,12 +531,7 @@ func (l *Library) takenOut(id string) (skills []string, sets int) {
 			skills = append(skills, name)
 		}
 	}
-	for sid := range got.Sets {
-		if !l.hasSet(sid) {
-			sets++
-		}
-	}
-	return skills, sets
+	return skills, 0
 }
 
 // BringBack forgets what the user took out of what was taken from the
@@ -638,12 +549,6 @@ func BringBack(id string) (int, error) {
 		for name := range got.Skills {
 			if l.skill(name) == nil {
 				delete(got.Skills, name)
-				n++
-			}
-		}
-		for sid := range got.Sets {
-			if !l.hasSet(sid) {
-				delete(got.Sets, sid)
 				n++
 			}
 		}

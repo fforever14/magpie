@@ -2,6 +2,11 @@
 
 package agent
 
+import (
+	"errors"
+	"unsafe"
+)
+
 /*
 #cgo CFLAGS: -Wno-deprecated-declarations
 #cgo LDFLAGS: -framework CoreServices -framework CoreFoundation
@@ -28,11 +33,6 @@ static int magpie_link_handler(const char *link) {
 }
 */
 import "C"
-
-import (
-	"errors"
-	"unsafe"
-)
 
 // systemLinkHandler asks Launch Services whether any app opens scheme's
 // links. The app's path isn't judged: Launch Services forgets an app

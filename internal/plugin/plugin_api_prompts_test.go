@@ -3,14 +3,13 @@ package plugin
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // An "api" method whose own questions ask its key (inkstone's API key way,

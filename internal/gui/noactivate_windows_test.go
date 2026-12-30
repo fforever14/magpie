@@ -4,6 +4,8 @@ package gui
 
 import (
 	"bytes"
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 	"os"
 	"os/exec"
 	"runtime"
@@ -11,9 +13,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
 )
 
 // Left hooked on the main thread when the process exits, noActivateCBT is

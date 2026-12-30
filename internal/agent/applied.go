@@ -6,6 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
 	"io/fs"
 	"log"
 	"maps"
@@ -16,13 +22,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // An agent's config is a file anyone can write: another switcher, an
@@ -1166,8 +1165,6 @@ func (a *Agent) Disconnect() (err error) {
 	// in, this Disconnect's own writes included (paynezhuang on Discord)
 	said := a.Disconnected()
 	stash(map[string]string{a.ID + disconnectedKey: "1"})
-	// the user's own say over a harness Kiro Crew's connect put on
-	kiroCrewUserLeft(a.ID)
 	// and over one Orca runs on
 	orcaUserLeft(a.ID)
 	rec := appliedOf(a.ID)
@@ -1426,11 +1423,6 @@ func whatsOff(name, file, k, v, want string) string {
 // config magpie wrote, that isn't there any more.
 func keyGone(name, file, k string) string {
 	return noticeKeyGone.say("agent", name, "key", k, "file", filepath.Base(file))
-}
-
-// entryGone is keyGone for a list, k, that magpie's entry is out of.
-func entryGone(name, file, k string) string {
-	return noticeEntryGone.say("agent", name, "key", k, "file", filepath.Base(file))
 }
 
 // pastMagpie is what an agent's Check says, in n's words, of a setting of

@@ -1,7 +1,6 @@
 package library
 
 import (
-	"fmt"
 	"maps"
 	"slices"
 )
@@ -72,37 +71,4 @@ func keepStart(c, here *Server) {
 	}
 	c.Shared = in
 	c.Command, c.Args, c.Env = here.Command, slices.Clone(here.Args), maps.Clone(here.Env)
-}
-
-// ServerHere starts a synced command server with cmd (a program and its
-// arguments) on this computer alone, the other computers keeping the
-// synced one; with no cmd it goes back to the synced one.
-func ServerHere(name string, cmd []string) (*Result, error) {
-	return change(func(l *Library) error {
-		s := l.server(name)
-		switch {
-		case s == nil:
-			return fmt.Errorf("no server called %s", name)
-		case len(cmd) == 0:
-			if s.Shared != nil {
-				s.Command, s.Args, s.Env = s.Shared.Command, s.Shared.Args, s.Shared.Env
-				s.Shared = nil
-			}
-			return nil
-		case s.Transport != "stdio":
-			return fmt.Errorf("%s is reached by URL: only a command server is started its own way here", name)
-		case s.Local:
-			return fmt.Errorf("%s is kept to this computer already: its command is this computer's alone", name)
-		}
-		n := *s
-		if n.Shared == nil {
-			n.Shared = startOf(s)
-		}
-		n.Command, n.Args = cmd[0], slices.Clone(cmd[1:])
-		if err := n.check(); err != nil {
-			return err
-		}
-		*s = n
-		return nil
-	})
 }

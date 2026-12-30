@@ -1,5 +1,26 @@
 package provider
 
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"io"
+	"math"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A new-api relay's own prices (cheez_ai on X: route a group to the member
 // that bills least, a relay's group ratio and subsidised prices counted).
 // A relay built on new-api (or one-api, which it grew from) doesn't bill a
@@ -28,28 +49,6 @@ package provider
 // provider's rate, never at a guessed ratio. A failed read keeps the last
 // good one; a price the user set for a model, a key's own rate and an
 // API's rate stand over it.
-
-import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"math"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 const (
 	// newAPIPricing is new-api's model square: every model's ratios and

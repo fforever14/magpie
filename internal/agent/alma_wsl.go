@@ -1,5 +1,18 @@
 package agent
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
 // Alma in a WSL distro (Oxidane1 on X: magpie on Windows didn't manage
 // the Alma installed in WSL). Alma's desktop app (with WSLg) and
 // alma-server, Alma without a desktop, run there as on any Linux: data in
@@ -14,20 +27,6 @@ package agent
 // the deviceId there is the one in the distro's data folder's device-id
 // file (Alma 0.4.1427 on); an older Alma, without one, is told by its uid,
 // which only a POSIX Alma has. magpie never starts Alma there.
-
-import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 // almaWSLDataDir is alma-server's default data folder under $HOME on Linux,
 // probed beside .config/alma so an alma-server started off PATH is found too.

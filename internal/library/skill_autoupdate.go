@@ -1,5 +1,15 @@
 package library
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/skillscan"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Skills kept up to date by themselves (0xYaCo on X: "skill 能自动化升级吗？").
 // With the switch on (AutoUpdateSkills), the gateway checks the skills
 // from GitHub and other git repositories as the Library page does, a
@@ -15,24 +25,6 @@ package library
 // One whose update has warnings the version here doesn't isn't updated by
 // itself: it waits, its row saying so (skill_update_check.go).
 // Off, the default, the page shows what changed and the user updates it.
-
-import (
-	"context"
-	"log"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/skillscan"
-)
-
-// SetAutoUpdateSkills turns updating the skills by themselves on or off.
-// Switched on, it looks at once and updates what changed there: its
-// answer is that update's when one was made.
-func SetAutoUpdateSkills(on bool) (*Result, error) {
-	return SetAutoUpdateSkillsCtx(context.Background(), on)
-}
 
 // SetAutoUpdateSkillsCtx is SetAutoUpdateSkills that, for an Anonymous
 // ctx, only turns the switch: the look is magpie's own, within the hour
@@ -205,4 +197,8 @@ func KeepSkillsCurrent(ctx context.Context) {
 			}
 		}
 	}
+}
+
+func SetAutoUpdateSkills(on bool) (*Result, error) {
+	return SetAutoUpdateSkillsCtx(context.Background(), on)
 }

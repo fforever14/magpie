@@ -1,5 +1,15 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"log"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // A Remote magpie's MCP router is a server in the Library of its own
 // (treeman_26897 on Discord: with another magpie as a provider, its MCP
 // servers took adding that magpie again under Library → MCP). Once the
@@ -33,17 +43,6 @@ package library
 //     other round: a router asks another's with gateway.RouterHeader, and
 //     a request with it isn't given a server of this kind
 //     (gateway.FromRouter).
-
-import (
-	"log"
-	"net/url"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 // remoteHubs are provider's, a test's fake in its place.
 var remoteHubs = provider.RemoteHubs
@@ -305,19 +304,6 @@ func slug(s string) string {
 	return strings.Trim(b.String(), "-_")
 }
 
-// keptBridge is s, edited from old, still the Remote magpie's server: its
-// address and key as they were. Edited to others, it is the user's own,
-// and on this computer still, the key being this computer's.
-func keptBridge(old *Server, s *Server) {
-	if old.Bridge == "" || s.Bridge != "" {
-		return
-	}
-	s.Local = true
-	if s.URL == old.URL && sameHeaders(s.Headers, old.Headers) {
-		s.Bridge = old.Bridge
-	}
-}
-
 // A Remote magpie's router lists each of its servers' tools as
 // <server>__<tool> (gateway.HubToolName), and a hub's servers synced into
 // this Library are here under the same names: an agent given both had
@@ -372,4 +358,14 @@ func deadOwn(s *Server, tool string, dead map[string]bool) bool {
 // one of the servers own stands for (ownPrefixes).
 func twinTool(name string, own []string) bool {
 	return slices.ContainsFunc(own, func(p string) bool { return strings.HasPrefix(name, p) })
+}
+
+func keptBridge(old *Server, s *Server) {
+	if old.Bridge == "" || s.Bridge != "" {
+		return
+	}
+	s.Local = true
+	if s.URL == old.URL && sameHeaders(s.Headers, old.Headers) {
+		s.Bridge = old.Bridge
+	}
 }

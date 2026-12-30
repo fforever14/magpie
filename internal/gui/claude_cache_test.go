@@ -3,15 +3,14 @@ package gui
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/edit"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // Linka on Discord: Claude Code's prompt cache is set in its settings,

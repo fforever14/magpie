@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"math"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // spendSeries is readings an hour apart from start, left as given, and

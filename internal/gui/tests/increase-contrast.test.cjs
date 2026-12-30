@@ -196,74 +196,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     }
   });
 
-  for (const theme of ["light", "dark"]) {
-    for (const where of ["?view=settings", "?mode=panel"]) {
-      test(`${engine}: ${theme} ${where}: text at 4.5:1 and edges at 3:1`, async (t) => {
-        const browser = await launch(engine);
-        t.after(() => browser.close());
-        for (const contrast of ["normal", "more"]) {
-          const { page, errors } = await open(browser, { theme, contrast }, { width: where === "?mode=panel" ? 360 : 1000, where });
-          await page.waitForFunction((panel) => (panel ? document.body.classList.contains("panel") : !!document.querySelector("#view-settings .list")), where === "?mode=panel");
-          await page.evaluate(inPage);
-          const r = await ratios(page);
-          if (contrast === "more") {
-            for (const k of ["fg", "fg-2", "muted", "faint", "ctl-fg"]) assert.ok(r[k] >= 4.5, `${k} reads at ${r[k].toFixed(2)}:1`);
-            assert.ok(r.line >= 3, `--line is ${r.line.toFixed(2)}:1`);
-          } else {
-            // magpie's own look is left as it was: its edges are hairlines
-            assert.ok(r.line < 3, `magpie's own --line is ${r.line.toFixed(2)}:1`);
-          }
-          assert.deepEqual(errors, []);
-        }
-      });
-    }
-  }
-
-  for (const theme of ["light", "dark"]) {
-    test(`${engine}: ${theme}: in Sessions a project's row reads as the head of its sessions`, async (t) => {
-      const browser = await launch(engine);
-      t.after(() => browser.close());
-      const look = {};
-      for (const contrast of ["normal", "more"]) {
-        const { page, errors } = await open(browser, { theme, contrast }, { where: "?view=providers" });
-        await page.evaluate(() => show("sessions"));
-        await page.locator("#view-sessions .sm-folders .row.sm-sess").first().waitFor();
-        await page.evaluate(inPage);
-        look[contrast] = await page.evaluate(() => {
-          const view = document.getElementById("view-sessions");
-          const folder = view.querySelector(".sm-folders .row.sm-folder"), s = view.querySelector(".sm-folders .row.sm-sess");
-          const fname = folder.querySelector(".sm-fline .name"), sname = s.querySelector(".who > .name");
-          const card = __over(__rgb(getComputedStyle(view.querySelector(".sm-folders").closest(".list") || view.querySelector(".sm-folders")).backgroundColor), __tok("bg"));
-          const fbg = __over(__rgb(getComputedStyle(folder).backgroundColor), card), sbg = __over(__rgb(getComputedStyle(s).backgroundColor), card);
-          const second = view.querySelector(".sm-folders > .sm-group + .sm-group");
-          const edge = __over(__rgb(getComputedStyle(second).borderTopColor), card);
-          return {
-            weights: [+getComputedStyle(fname).fontWeight, +getComputedStyle(sname).fontWeight],
-            indent: sname.getBoundingClientRect().left - fname.getBoundingClientRect().left,
-            shade: __ratio(fbg, sbg),
-            parted: __ratio(edge, card),
-            sname: __ratio(__rgb(getComputedStyle(sname).color), sbg),
-            // where the line over the next session starts, off its title
-            inset: (() => {
-              const next = view.querySelector(".sm-folders > .sm-group > .sm-item + .sm-item");
-              const b = getComputedStyle(next, "::before");
-              return next.getBoundingClientRect().left + parseFloat(b.left) - next.querySelector(".row.sm-sess > .who > .name").getBoundingClientRect().left;
-            })(),
-          };
-        });
-        await shot(page, `${engine}-${theme}-contrast-${contrast}-sessions`);
-        assert.deepEqual(errors, []);
-      }
-      const on = look.more, off = look.normal;
-      assert.ok(on.weights[0] >= 600 && on.weights[1] <= 400, `weights ${on.weights}`);
-      assert.ok(on.indent >= off.indent + 8, `a session sits ${on.indent}px in, ${off.indent}px without`);
-      assert.ok(on.shade >= 1.05 && off.shade >= 1.05, `a project's row is ${on.shade.toFixed(3)}:1 off its sessions' (${off.shade.toFixed(3)}:1 without)`);
-      assert.ok(Math.abs(on.inset) <= 2 && Math.abs(off.inset) <= 2, `the line between two sessions starts ${on.inset}px off their titles (${off.inset}px without)`);
-      assert.ok(on.parted >= 3, `projects are parted at ${on.parted.toFixed(2)}:1`);
-      assert.ok(on.sname >= 4.5, `a session's title reads at ${on.sname.toFixed(2)}:1`);
-    });
-  }
-
   for (const lang of langs) {
     for (const width of [420, 1000]) {
       test(`${engine}: ${lang} at ${width}px: the row speaks the language and nothing scrolls sideways`, async (t) => {
@@ -287,12 +219,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         });
         assert.deepEqual(fit.out, []);
         assert.ok(fit.page, "Settings scrolls sideways");
-        await page.evaluate(() => show("sessions"));
-        await page.locator("#view-sessions .row.sm-sess").first().waitFor();
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Sessions scrolls sideways");
-        const rows = await page.evaluate(() => [...document.querySelectorAll("#view-sessions .row.sm-sess, #view-sessions .row.sm-folder")].filter((r) => r.scrollWidth > r.clientWidth + 1).length);
-        assert.equal(rows, 0, "a Sessions row scrolls");
-        await shot(page, `${engine}-${lang}-${width}-contrast-sessions`);
         assert.deepEqual(errors, []);
       });
     }

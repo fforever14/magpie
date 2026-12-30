@@ -13,30 +13,10 @@ import (
 // URL changes, each API keeping its own path (/v1 for chat, the root for
 // Anthropic; Magnitude's /inference/v1 and /inference/anthropic).
 
-// AtAddress is pr reached at addr: the scheme, host and port of each of its
-// URLs replaced by addr's, its decision API's (oMLX's System One, #1641)
-// among them, which the same server serves. An empty addr leaves pr as it
-// is.
-func AtAddress(pr PresetDef, addr string) (PresetDef, error) {
-	err := atAddress(addr, &pr.Chat, &pr.Responses, &pr.Anthropic, &pr.Decide)
-	return pr, err
-}
-
 // AtAddress moves the provider's URLs to addr as the package's AtAddress
 // does; a refused address leaves them as they were.
 func (p *Provider) AtAddress(addr string) error {
 	return atAddress(addr, &p.Chat, &p.Responses, &p.Anthropic, &p.Decide)
-}
-
-// AddressOf is the address the URLs are at, the origin of the first one
-// set, for an editor to start from; "" when none is.
-func AddressOf(urls ...string) string {
-	for _, raw := range urls {
-		if u, err := url.Parse(raw); err == nil && u.Scheme != "" && u.Host != "" {
-			return u.Scheme + "://" + u.Host
-		}
-	}
-	return ""
 }
 
 func atAddress(addr string, urls ...*string) error {
@@ -84,4 +64,9 @@ func parseAddress(addr string) (*url.URL, error) {
 		}
 	}
 	return &url.URL{Scheme: u.Scheme, Host: u.Host}, nil
+}
+
+func AtAddress(pr PresetDef, addr string) (PresetDef, error) {
+	err := atAddress(addr, &pr.Chat, &pr.Responses, &pr.Anthropic, &pr.Decide)
+	return pr, err
 }

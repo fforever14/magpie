@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strconv"
+)
+
 // Where Codex's two compactions start on the model it runs now. The
 // background one (codex_async.go) is a share of that model's window, the
 // normal one a count of tokens, set in Long conversations, on the provider
@@ -8,17 +18,6 @@ package agent
 // 272K always came before it, and every compaction was one the turn waited
 // for (zhDoveLie on X: 20 of them in one session, 105 s each, half of the
 // time). Settings' row and Codex's sheet's say both.
-
-import (
-	"slices"
-	"strconv"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // CodexAsyncPoints is what the row says while background compaction is on.
 type CodexAsyncPoints struct {

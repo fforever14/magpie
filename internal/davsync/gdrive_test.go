@@ -9,6 +9,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -24,9 +26,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // fakeDrive is Google's token endpoint and as much of Drive v3 as magpie

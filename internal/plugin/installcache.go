@@ -2,11 +2,10 @@ package plugin
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // installCacheDir is Bun's install cache for plugins/: each version of a

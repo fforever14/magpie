@@ -1,5 +1,24 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): WorkBuddy ("workbuddy") and WorkBuddy AI
 // ("workbuddy-ai") are retired built-in subscriptions served by their
 // plugin, @magpie-community/opencode-workbuddy-auth, moved or not. Their
@@ -23,26 +42,6 @@ package provider
 // same API at its own endpoint, and its own account file
 // (workbuddy-desktop-ai.info) beside the other. A wbSite is which of the two
 // an account belongs to.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // Where WorkBuddy's plan is; vars so tests can point them elsewhere.
 var (

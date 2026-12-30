@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // plainTitlebar: Windows keeps its own title bar.
 func plainTitlebar(*application.WebviewWindow) {}

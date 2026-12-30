@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"net/url"
 	"slices"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // quietHosts are, in one round of installs and updates, the hosts that

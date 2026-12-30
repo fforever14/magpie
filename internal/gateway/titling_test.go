@@ -107,7 +107,7 @@ func TestTitleRecordedAsTitle(t *testing.T) {
 				t.Fatalf("recorded as kind %q with %d output tokens, want kind %q", u.Kind, u.Output, want)
 			}
 			// the purpose Codex's own titles are under
-			rows, _, _ := usage.Ledger(usage.All, usage.Filter{Purpose: usage.PurposeOf("thread_title")})
+			rows, _, _ := usageLedger(usage.All, usage.Filter{Purpose: usage.PurposeOf("thread_title")})
 			if tc.title != (len(rows) == 1) {
 				t.Fatalf("the Title purpose lists %d rows", len(rows))
 			}

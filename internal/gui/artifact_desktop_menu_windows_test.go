@@ -4,11 +4,10 @@ package gui
 
 import (
 	"context"
-	"testing"
-	"time"
-
 	"github.com/wailsapp/wails/v3/pkg/w32"
 	"golang.org/x/sys/windows"
+	"testing"
+	"time"
 )
 
 // menusOpen are the menus this process has on the screen.

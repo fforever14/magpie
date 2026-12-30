@@ -35,8 +35,8 @@ func unitText(exe string, args, env []string) string {
 	b.WriteString("[Service]\nType=simple\n")
 	b.WriteString("ExecStart=" + unitQuote(exe))
 	for _, a := range args {
-		if a == "serve" {
-			b.WriteString(" serve")
+		if a == "daemon" {
+			b.WriteString(" daemon")
 		} else {
 			b.WriteString(" " + unitQuote(a))
 		}

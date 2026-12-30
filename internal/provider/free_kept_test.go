@@ -2,11 +2,10 @@ package provider
 
 import (
 	"fmt"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
+	"path/filepath"
+	"testing"
 )
 
 // Which of a provider's models are free is read from its list built once

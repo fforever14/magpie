@@ -5,6 +5,8 @@ import (
 	"compress/gzip"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/sessions"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,9 +15,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // keptMux is the Context tab's routes, the gateway's trace left out.
@@ -88,13 +87,8 @@ func TestContextReadsADayOnce(t *testing.T) {
 	if reads[today] != 1 || reads[yesterday] != 1 {
 		t.Fatalf("first read %v", reads)
 	}
-	if len(first.Sessions) != 2 || first.Agents[0].Requests != 4 {
+	if len(first.Agents) != 1 || first.Agents[0].Requests != 4 {
 		t.Fatalf("first: %+v", first)
-	}
-	for _, s := range first.Sessions {
-		if s.Latest == nil || len(s.Latest.Parts) != 3 || len(s.Latest.Parts[1].Items) != 1 {
-			t.Fatalf("session %s's latest prompt: %+v", s.Key, s.Latest)
-		}
 	}
 	for range 3 {
 		getJSON(t, mux, "/api/context?days=2", &again)

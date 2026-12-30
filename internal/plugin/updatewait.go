@@ -3,6 +3,8 @@ package plugin
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"io/fs"
 	"log"
 	"os"
@@ -10,9 +12,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // An update magpie makes by itself (the hourly look, CheckUpdates, and a

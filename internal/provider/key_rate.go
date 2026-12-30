@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"math"
+	"strconv"
+	"strings"
+)
+
 // A key's own price rate (@tnt12231 on X): a relay sells keys in groups
 // that bill at different rates against the official price, 0.5× on one
 // and 1.2× on another, under one endpoint. Each key the user gave a rate
@@ -7,16 +16,6 @@ package provider
 // page, a key's spend cap and its typed balance); every other key bills at
 // the provider's PriceRate. A price the user set for a model stands as
 // set, as it does under the provider's rate.
-
-import (
-	"fmt"
-	"maps"
-	"math"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // KeyPriceRate is the price rate the key keyID bills at: its own when the
 // user gave it one; else, on a provider with a top-up rate, its group's
@@ -68,62 +67,6 @@ func KeyRateFactorOK(f float64) string {
 		return "a key's factor has at most four decimals, like 1.25"
 	}
 	return ""
-}
-
-// SetKeyRateFactor gives the key ref (its id or name) of the provider id
-// a factor on its read rate, or with nil none (1) again. Nothing is read
-// from the relay for it.
-func SetKeyRateFactor(id, ref string, f *float64) error {
-	if f != nil {
-		if bad := KeyRateFactorOK(*f); bad != "" {
-			return fmt.Errorf("%s, not %v", bad, *f)
-		}
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	if p.Account != nil {
-		return fmt.Errorf("%s is a subscription: a factor is for an API key's read rate", p.Name)
-	}
-	r, ok := p.accountRef(ref)
-	if !ok {
-		return fmt.Errorf("%s has no key %q", p.Name, ref)
-	}
-	k := strings.ToLower(r)
-	m := maps.Clone(p.KeyRateFactors)
-	if m == nil {
-		m = map[string]float64{}
-	}
-	if f == nil {
-		if _, had := m[k]; !had {
-			return nil
-		}
-		delete(m, k)
-	} else {
-		m[k] = *f
-	}
-	p.KeyRateFactors = m
-	return Save(*p)
-}
-
-// ParseKeyRateFactor reads a key's factor as the CLI takes it: a number
-// ("1.5", "1.5x", "×0.8"), or default (nil) for none.
-func ParseKeyRateFactor(s string) (*float64, error) {
-	v := strings.ToLower(strings.TrimSpace(s))
-	switch v {
-	case "default", "off", "none", "-":
-		return nil, nil
-	}
-	v = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(v, "×"), "x"), "x"))
-	f, err := strconv.ParseFloat(v, 64)
-	if err != nil {
-		return nil, fmt.Errorf("a key's factor is a number like 1.5 or 0.8, or default for none, not %q", s)
-	}
-	if bad := KeyRateFactorOK(f); bad != "" {
-		return nil, fmt.Errorf("%s, not %v", bad, f)
-	}
-	return &f, nil
 }
 
 // normalKeyRateFactors is m as it is kept: key ids in lower case, factors
@@ -197,8 +140,74 @@ func KeyPriceRateOK(r float64) string {
 	return ""
 }
 
-// SetKeyPriceRate gives the key ref (its id or name) of the provider id a
-// price rate of its own, or with nil the provider's again.
+// normalKeyPriceRates is m as it is kept: key ids in lower case, rates
+// that aren't one left out; nil for none.
+func normalKeyPriceRates(m map[string]float64) map[string]float64 {
+	var out map[string]float64
+	for k, r := range m {
+		k = strings.ToLower(strings.TrimSpace(k))
+		if k == "" || KeyPriceRateOK(r) != "" {
+			continue
+		}
+		if out == nil {
+			out = map[string]float64{}
+		}
+		out[k] = r
+	}
+	return out
+}
+
+func SetKeyRateFactor(id, ref string, f *float64) error {
+	if f != nil {
+		if bad := KeyRateFactorOK(*f); bad != "" {
+			return fmt.Errorf("%s, not %v", bad, *f)
+		}
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	if p.Account != nil {
+		return fmt.Errorf("%s is a subscription: a factor is for an API key's read rate", p.Name)
+	}
+	r, ok := p.accountRef(ref)
+	if !ok {
+		return fmt.Errorf("%s has no key %q", p.Name, ref)
+	}
+	k := strings.ToLower(r)
+	m := maps.Clone(p.KeyRateFactors)
+	if m == nil {
+		m = map[string]float64{}
+	}
+	if f == nil {
+		if _, had := m[k]; !had {
+			return nil
+		}
+		delete(m, k)
+	} else {
+		m[k] = *f
+	}
+	p.KeyRateFactors = m
+	return Save(*p)
+}
+
+func ParseKeyRateFactor(s string) (*float64, error) {
+	v := strings.ToLower(strings.TrimSpace(s))
+	switch v {
+	case "default", "off", "none", "-":
+		return nil, nil
+	}
+	v = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(v, "×"), "x"), "x"))
+	f, err := strconv.ParseFloat(v, 64)
+	if err != nil {
+		return nil, fmt.Errorf("a key's factor is a number like 1.5 or 0.8, or default for none, not %q", s)
+	}
+	if bad := KeyRateFactorOK(f); bad != "" {
+		return nil, fmt.Errorf("%s, not %v", bad, f)
+	}
+	return &f, nil
+}
+
 func SetKeyPriceRate(id, ref string, rate *float64) error {
 	if rate != nil {
 		if bad := KeyPriceRateOK(*rate); bad != "" {
@@ -231,40 +240,4 @@ func SetKeyPriceRate(id, ref string, rate *float64) error {
 	}
 	p.KeyPriceRates = m
 	return Save(*p)
-}
-
-// ParseKeyPriceRate reads a key's price rate as the CLI takes it: a number
-// ("0.8", "1.5x", "×1.2"), or default (nil) for the provider's.
-func ParseKeyPriceRate(s string) (*float64, error) {
-	v := strings.ToLower(strings.TrimSpace(s))
-	switch v {
-	case "default", "provider", "off", "none", "-":
-		return nil, nil
-	}
-	v = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(v, "×"), "x"), "x"))
-	r, err := strconv.ParseFloat(v, 64)
-	if err != nil {
-		return nil, fmt.Errorf("a key's price rate is a number like 0.8 or 1.5, or default for the provider's, not %q", s)
-	}
-	if bad := KeyPriceRateOK(r); bad != "" {
-		return nil, fmt.Errorf("%s, not %v", bad, r)
-	}
-	return &r, nil
-}
-
-// normalKeyPriceRates is m as it is kept: key ids in lower case, rates
-// that aren't one left out; nil for none.
-func normalKeyPriceRates(m map[string]float64) map[string]float64 {
-	var out map[string]float64
-	for k, r := range m {
-		k = strings.ToLower(strings.TrimSpace(k))
-		if k == "" || KeyPriceRateOK(r) != "" {
-			continue
-		}
-		if out == nil {
-			out = map[string]float64{}
-		}
-		out[k] = r
-	}
-	return out
 }

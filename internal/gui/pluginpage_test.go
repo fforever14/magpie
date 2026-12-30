@@ -6,6 +6,10 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
+	xhtml "golang.org/x/net/html"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -16,11 +20,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
-	xhtml "golang.org/x/net/html"
 )
 
 // pagePlugins writes plugins.json with the example page plugin

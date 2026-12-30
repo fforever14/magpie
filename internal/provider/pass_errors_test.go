@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // errors=pass is a setting of a provider the user keys; a subscription's
 // account or a plugin's isn't asked once, and has none.

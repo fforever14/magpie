@@ -3,14 +3,13 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // The points of a cycle tell its start and reset with one time each, not

@@ -2,13 +2,12 @@ package gui
 
 import (
 	"fmt"
-	"os"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"slices"
+	"testing"
 )
 
 // Picks the vendor's list doesn't know are shown first, the last one

@@ -2,14 +2,13 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/claudelock"
+	"github.com/yetone/magpie/internal/filelock"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudelock"
-	"github.com/yetone/magpie/internal/filelock"
 )
 
 // claudeLockAccounts signs Claude Code in to b, with a saved beside it,

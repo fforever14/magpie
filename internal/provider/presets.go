@@ -1152,6 +1152,55 @@ func Presets() []PresetDef {
 	return out
 }
 
+// addCatalogKeep are the vendor and relay presets the Add sheet offers
+// (SLIMMING #2's phase 1: the catalog's display alone is narrowed). Every
+// preset stays in the runtime table above: a provider saved from one that
+// is no longer offered still loads, shows and routes by it, and keyRegion
+// and PresetSearches still read it. A preset not here is added no more
+// from the catalog, but a custom provider at its address works as before.
+var addCatalogKeep = map[string]bool{
+	// vendors
+	"anthropic": true, "openai": true, "google": true, "deepseek": true,
+	"moonshot": true, "moonshot-cn": true,
+	"kimi-code": true, "kimi-code-cn": true,
+	"zhipu": true, "zai": true,
+	"minimax": true, "minimax-cn": true,
+	"stepfun": true, "stepfun-cn": true,
+	"volcengine": true,
+	// relays
+	"openrouter": true, "opencode-go": true, "opencode-zen": true,
+	"commandcode": true, "siliconflow": true,
+}
+
+// inAddCatalog reports whether the Add sheet lists p: the vendors and
+// relays kept above, and every preset of this machine (a local server)
+// and of another computer's magpie.
+// InAddCatalog reports whether the Add sheet lists p; exported for the
+// providers state's AddPresets field.
+func InAddCatalog(p PresetDef) bool {
+	switch p.Kind {
+	case KindLocal, KindRemote:
+		return true
+	case KindVendor, KindRelay:
+		return addCatalogKeep[p.ID]
+	}
+	return false
+}
+
+// AddCatalog lists the presets the Add sheet offers, in Presets' order:
+// the kept vendors and relays, and every local and remote one. It is the
+// catalog's display alone — nothing here reads it to resolve a saved
+// provider, so Preset, keyRegion and PresetSearches are unaffected.
+func AddCatalog() []PresetDef {
+	out := make([]PresetDef, 0, len(presets))
+	for _, p := range presets {
+		if InAddCatalog(p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // presetAliases are ids presets carried before, each the preset since and
 // the region it is (none: the preset's default): qianfan's first day's
 // (qianfan-token-plan, v0.1.394), and Tencent Cloud's three presets, its

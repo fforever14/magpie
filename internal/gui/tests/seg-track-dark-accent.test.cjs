@@ -42,16 +42,6 @@ function serve(lang, theme) {
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
     if (url.pathname === "/api/groups") return json({ groups: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], gateway: { running: true, window: true } });
-    if (url.pathname === "/api/sessions/manage") {
-      const agent = url.searchParams.get("agent") || agents[0].agent;
-      const count = Math.min(120, agents.find((a) => a.agent === agent).count);
-      const sessions = Array.from({ length: count }, (_, i) => ({
-        agent, id: `${agent}-${i}`, cwd: "/work/app", title: `Session ${i + 1}`,
-        start: new Date(Date.now() - (i + 2) * 60e3).toISOString(), last: new Date(Date.now() - (i + 1) * 60e3).toISOString(),
-        models: [], messages: 6, files: 1, size: 4096, deletable: true, resume: `${agent} --resume ${agent}-${i}`,
-      }));
-      return json({ agents, agent, sessions, trash: [] });
-    }
     if (url.pathname.startsWith("/api/")) return json({});
     const file = path.join(assets, url.pathname === "/" ? "index.html" : url.pathname);
     const contentType = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" }[path.extname(file)];
@@ -113,15 +103,14 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.route("**/*", serve(lang, theme));
         await page.goto("http://magpie.test/");
         assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
-        await page.locator('#nav [data-view="sessions"]').click();
-        const view = page.locator("#view-sessions");
-        const tabs = view.locator(".sm-agents");
-        await view.locator(".sm-agent-pick").waitFor({ state: "attached" });
-        await page.waitForLoadState("networkidle");
-        await tabs.waitFor();
-        assert.equal(await tabs.locator(".opt").count(), agents.length + 1, "every agent, and all of them");
-        assert((await tabs.locator(".on").textContent()).includes("omp"));
-        assert((await tabs.textContent()).includes("RikkaHub-Android"));
+        await page.evaluate(() => {
+          const pop = document.createElement("div");
+          pop.id = "segProbe";
+          pop.className = "segs";
+          pop.innerHTML = '<button class="opt on">A</button><button class="opt">RikkaHub-Android</button><button class="opt">Cc</button>';
+          document.body.append(pop);
+        });
+        const tabs = page.locator("#segProbe");
         if (process.env.ARTIFACT_DIR) {
           await fs.mkdir(process.env.ARTIFACT_DIR, { recursive: true });
           await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR, `${engine}-${lang}-${theme}-1800-seg-track.png`), clip: { x: 0, y: 0, width: 1800, height: 160 } });
@@ -135,15 +124,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           assert(m.words.length > 0, `${what}: unselected options found`);
           assert(m.words.every((r) => r >= 4.5), `${what}: unselected words read at ${m.words.map((r) => r.toFixed(2))} on ${JSON.stringify(m.ground)}`);
         };
-        check(await page.evaluate(measure, "#view-sessions .sm-agents"), `${theme} Sessions' agent tabs`);
+        check(await page.evaluate(measure, "#segProbe"), `${theme} segmented tabs`);
         // a hovered tab's words read on the same ground
         const rikka = tabs.locator(".opt", { hasText: "RikkaHub-Android" });
         await rikka.hover();
-        const hovered = await page.evaluate(measure, "#view-sessions .sm-agents");
-        check(hovered, `${theme} Sessions' tabs with RikkaHub-Android hovered`);
+        const hovered = await page.evaluate(measure, "#segProbe");
+        check(hovered, `${theme} segmented tabs with RikkaHub-Android hovered`);
         await page.mouse.move(0, 0);
         // the Agents manager's switches use the same track
         await page.evaluate(() => {
+          document.getElementById("segProbe")?.remove();
           const pop = document.createElement("div");
           pop.className = "pop am-pop";
           pop.id = "segProbe";
@@ -153,15 +143,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         check(await page.evaluate(measure, "#segProbe .am-seg"), `${theme} the Agents manager's .am-seg`);
         check(await page.evaluate(measure, "#segProbe .am-by"), `${theme} the Agents manager's .am-by`);
         await page.evaluate(() => document.getElementById("segProbe").remove());
-        // narrow: the menu button stands in for the tabs, on the theme's own ground
-        await page.setViewportSize({ width: 360, height: 640 });
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-        const pick = view.locator(".sm-agent-pick");
-        await pick.waitFor();
-        assert(await tabs.isHidden(), "a narrow window gives the tabs' place to the menu");
-        const box = await pick.boundingBox();
-        assert(box.x >= 0 && box.x + box.width <= 360, `the menu button fits 360px: ${JSON.stringify(box)}`);
-        if (process.env.ARTIFACT_DIR) await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR, `${engine}-${lang}-${theme}-360-seg-track.png`), clip: { x: 0, y: 0, width: 360, height: 200 } });
         assert.deepEqual(errors, []);
         await context.close();
       }

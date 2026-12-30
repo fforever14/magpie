@@ -112,7 +112,7 @@ func TestSearchAPIAsksAreLogged(t *testing.T) {
 		}
 	}
 	// counted in nothing: Load (totals, budgets) leaves them out
-	for _, r := range usage.Load(rows[0].Time.Add(-1)) {
+	for _, r := range usageLoad(rows[0].Time.Add(-1)) {
 		if r.Source == usage.SourceSearch {
 			t.Fatalf("Load gave a search row: %+v", r)
 		}

@@ -1,11 +1,10 @@
 package sessions
 
 import (
+	"golang.org/x/sys/windows"
 	"os"
 	"time"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 func init() { codexDiscoveryStat = statCodexDiscovery }

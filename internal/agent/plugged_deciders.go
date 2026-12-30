@@ -2,7 +2,6 @@ package agent
 
 import (
 	"cmp"
-
 	"github.com/yetone/magpie/internal/provider"
 )
 

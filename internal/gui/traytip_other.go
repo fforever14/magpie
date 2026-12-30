@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // setTrayTip: Wails' SetTooltip does it on Windows; on the Mac, where it
 // does nothing, the tooltip is set on the item's button itself

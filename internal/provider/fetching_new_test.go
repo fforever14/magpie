@@ -1,14 +1,13 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // FetchingNew says a fetch is on its way as soon as FetchNewBehind or

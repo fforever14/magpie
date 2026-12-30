@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // A hit rate never reads 100% unless every prompt token was cached, nor 0%
 // when any was: rounding that would hide the difference shows a decimal or

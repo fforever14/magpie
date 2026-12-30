@@ -6,16 +6,14 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
 	"errors"
+	"github.com/yetone/magpie/internal/zipzstd"
 	"io/fs"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-
-	_ "embed"
-
-	"github.com/yetone/magpie/internal/zipzstd"
 )
 
 // A release build embeds the UI's files as one zip (build/assetpack, run by

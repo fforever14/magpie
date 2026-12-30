@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // The Providers page asks each of these of every model of every list on
 // each poll. None of them puts anything on the heap for a model whose

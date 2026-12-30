@@ -14,11 +14,6 @@
 .nav-play .a-sl { transform-origin: 100% 50%; animation: nm-sigL 340ms var(--nm-out); }
 .nav-play .a-sr { transform-origin: 0 50%; animation: nm-sigR 340ms var(--nm-out); }
 .nav-play .a-eye { transform-origin: center; animation: nm-blink 200ms ease 170ms; }
-/* Sessions: the bubble pops from its tail, three dots type */
-.nav-play .s-bub { transform-origin: 0 100%; animation: nm-pop 260ms var(--nm-out); }
-.nav-play .s-dot { animation: nm-typing 260ms ease backwards; }
-.nav-play .s-d2 { animation-delay: 30ms; }
-.nav-play .s-d3 { animation-delay: 60ms; }
 /* Library: two pages turn over the spine */
 .nav-play .l-pg { transform-origin: 0 50%; animation: nm-flip 340ms var(--nm-io) backwards; }
 .nav-play .l-pg2 { animation-delay: 70ms; }
@@ -66,9 +61,6 @@
 .nav-play .st-g { transform-origin: center; animation: nm-spin60 300ms var(--nm-io); }
 
 /* --- the pages' sub-lists (navicons.js NAV_SUB_IC) --- */
-/* Library · instructions: the two lines are written again */
-.nav-play .i-ln { animation: nm-draw 200ms var(--nm-out) backwards; }
-.nav-play .i-ln2 { animation-delay: 70ms; }
 /* memory: it lights up from the middle out, as if remembering */
 .nav-play .mm-o { transform-origin: center; animation: nm-pulseUp 340ms var(--nm-out); }
 .nav-play .mm-c { animation: nm-draw 180ms var(--nm-out); }
@@ -84,30 +76,6 @@
 /* skills: the star turns and glints */
 .nav-play .sk { transform-origin: center; animation: nm-skTw 320ms var(--nm-io); }
 .nav-play .sk-g { transform-origin: center; animation: nm-skG 300ms var(--nm-out) 80ms backwards; }
-/* hooks: the hook drops, catches, is pulled up, from its top */
-.nav-play .hk { transform-box: view-box; transform-origin: 10.5px 1px; animation: nm-hook 360ms var(--nm-out); }
-/* env: the brackets open, a new value is written, they close */
-.nav-play .ev-l { animation: nm-apartL 320ms var(--nm-out); }
-.nav-play .ev-r { animation: nm-apartR 320ms var(--nm-out); }
-.nav-play .ev-v { animation: nm-draw 200ms var(--nm-out) 90ms backwards; }
-/* subagents: a small helper steps out from behind */
-.nav-play .sa-m { animation: nm-nod 300ms var(--nm-out); }
-.nav-play .sa-s { transform-box: view-box; transform-origin: 10px 12.5px; animation: nm-saIn 340ms var(--nm-out); }
-/* slash commands: the key is pressed, a slash is typed */
-.nav-play .cm-g { transform-origin: center; animation: nm-press 280ms var(--nm-out); }
-.nav-play .cm-s { transform-box: view-box; transform-origin: 8px 8px; animation: nm-press 280ms var(--nm-out), nm-draw 180ms var(--nm-out) 100ms backwards; }
-/* rules: the item is checked off */
-.nav-play .ru-c { animation: nm-draw 240ms var(--nm-out) 40ms backwards; }
-/* RTK: the output runs long, then is cut short */
-.nav-play .rt-p { animation: nm-nudge 360ms var(--nm-out); }
-.nav-play .rt-o { transform-origin: 0 50%; animation: nm-rtO 360ms var(--nm-io); }
-/* billion-context: both ends press in toward the line */
-.nav-play .bl-t { animation: nm-blT 340ms var(--nm-io); }
-.nav-play .bl-b { animation: nm-blB 340ms var(--nm-io); }
-.nav-play .bl-l { transform-origin: center; animation: nm-blL 340ms var(--nm-io); }
-/* context-mode: the box lets one line out */
-.nav-play .cx-b { transform-origin: 50% 100%; animation: nm-cxB 340ms var(--nm-out); }
-.nav-play .cx-a { animation: nm-cxA 340ms var(--nm-out); }
 /* Agents: this computer's lid opens and a line is written on its screen;
    the other computer comes out from behind the first, which gives way */
 .nav-play .ag-lid { transform-origin: 50% 100%; animation: nm-agLid 260ms var(--nm-out); }
@@ -115,21 +83,6 @@
 .nav-play .ag-ln { animation: nm-agLn 280ms var(--nm-out) 150ms; }
 .nav-play .ag-bk { animation: nm-agBk 320ms var(--nm-out); }
 .nav-play .ag-fr { animation: nm-agFr 320ms var(--nm-io); }
-/* an agent's own logo (Library's One agent rows) acts out its own picture
-   and is its file's again at rest. Claude Code's walks: each pair of legs
-   lifts in turn as its body sways, then it blinks */
-.nav-play .cc-l1 { animation: nm-ccStep 150ms var(--nm-io); }
-.nav-play .cc-l2 { animation: nm-ccStep 150ms var(--nm-io) 150ms; }
-.nav-play :is(.cc-b, .cc-a) { animation: nm-ccSway 300ms var(--nm-io); }
-.nav-play .cc-e { transform-origin: 50% 0; animation: nm-ccBlink 150ms var(--nm-out) 290ms; }
-/* Pi: its block slides out and is pushed back into the P's notch, and the
-   P takes the knock: a package going in */
-.nav-play .pi-i { animation: nm-piIn 420ms linear; }
-.nav-play .pi-p { animation: nm-piKnock 420ms var(--nm-out); }
-/* omp: its π written as by hand, the bar, then each leg */
-.nav-play .om-b { transform-origin: 0 50%; animation: nm-omBar 200ms var(--nm-out); }
-.nav-play .om-l { transform-origin: 50% 0; animation: nm-omLeg 200ms var(--nm-out) 120ms both; }
-.nav-play .om-r { transform-origin: 50% 0; animation: nm-omLeg 240ms var(--nm-out) 200ms both; }
 /* Usage · requests: one goes out, the answer comes back */
 .nav-play .rq-1 { animation: nm-rqR 260ms var(--nm-out); }
 .nav-play .rq-2 { animation: nm-rqL 260ms var(--nm-out) 100ms backwards; }
@@ -163,8 +116,6 @@
 /* privacy: the shield takes the hit, a check */
 .nav-play .pv-sh { transform-origin: center; animation: nm-pop2 260ms var(--nm-out); }
 .nav-play .m-ck { animation: nm-check 300ms var(--nm-out); }
-/* observability: a monitor's trace sweeps across */
-.nav-play .ot { animation: nm-draw 340ms linear; }
 /* sync and backup: time winds back one turn */
 .nav-play .sy-a, .nav-play .sy-h { transform-box: view-box; transform-origin: 8px 8.3px; }
 .nav-play .sy-a { animation: nm-backArc 440ms var(--nm-io); }
@@ -183,14 +134,10 @@
 @keyframes nm-blink { 0%, 100% { transform: none; } 40% { transform: scaleY(.12); } }
 @keyframes nm-spin60 { from { transform: none; } to { transform: rotate(60deg); } }
 @keyframes nm-sdPt { 0% { transform: translate(3px, 3px); } 50% { transform: none; } 65% { transform: scale(.88); } 100% { transform: none; } }
-@keyframes nm-pop { 0%, 100% { transform: none; } 40% { transform: scale(1.07); } }
 @keyframes nm-pop2 { 0%, 100% { transform: none; } 35% { transform: scale(.9); } }
-@keyframes nm-typing { 0% { opacity: 0; transform: translateY(1px); } 35%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes nm-flip { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 50% { transform: scaleX(.12) skewY(-12deg); } 80% { opacity: .9; } 100% { opacity: 0; transform: scaleX(-.42) skewY(-4deg); } }
 @keyframes nm-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes nm-drawR { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
-@keyframes nm-apartL { 0%, 100% { transform: none; } 35%, 70% { transform: translateX(-1.4px); } }
-@keyframes nm-apartR { 0%, 100% { transform: none; } 35%, 70% { transform: translateX(1.4px); } }
 @keyframes nm-arL { 0%, 100% { transform: none; } 35%, 70% { transform: translateX(-1px); } }
 @keyframes nm-arR { 0%, 100% { transform: none; } 35%, 70% { transform: translateX(1px); } }
 @keyframes nm-slashIn { 0% { opacity: 0; transform: translateY(-2px); } 35% { opacity: 1; transform: none; } 72% { opacity: 1; } 100% { opacity: 0; } }
@@ -218,33 +165,12 @@
 @keyframes nm-mcSock { 0%, 100% { opacity: 0; } 30%, 65% { opacity: 1; } }
 @keyframes nm-skTw { 0% { transform: none; } 45% { transform: rotate(45deg) scale(.78); } 100% { transform: rotate(90deg); } }
 @keyframes nm-skG { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.6) rotate(45deg); } }
-@keyframes nm-hook { 0% { transform: none; } 30% { transform: translateY(1.3px) rotate(7deg); } 58% { transform: translateY(-.9px) rotate(-4deg); } 80% { transform: rotate(1.5deg); } 100% { transform: none; } }
-@keyframes nm-nod { 0%, 100% { transform: none; } 30% { transform: translateY(-.7px); } }
-@keyframes nm-saIn { 0% { opacity: 0; transform: translateX(-3.5px) scale(.5); } 60% { opacity: 1; transform: translateX(.3px) scale(1.05); } 100% { transform: none; } }
 @keyframes nm-press { 0%, 100% { transform: none; } 30% { transform: scale(.9); } }
-@keyframes nm-rtO { 0% { transform: none; } 30% { transform: scaleX(1.9); } 65% { transform: scaleX(.45); } 100% { transform: none; } }
-@keyframes nm-blT { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(1.5px); } }
-@keyframes nm-blB { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(-1.5px); } }
-@keyframes nm-blL { 0%, 100% { transform: none; } 40%, 60% { transform: scaleX(1.18); } }
-@keyframes nm-cxB { 0%, 100% { transform: none; } 20% { transform: scaleY(.92); } }
-@keyframes nm-cxA { 0% { opacity: 0; transform: translateY(-3.2px); } 55% { opacity: 1; transform: translateY(.7px); } 100% { transform: none; } }
 @keyframes nm-agLid { 0% { transform: scaleY(.15); } 70% { transform: scaleY(1.06); } 100% { transform: none; } }
 @keyframes nm-agKb { 0%, 100% { transform: none; } 30% { transform: scaleX(.92); } }
 @keyframes nm-agLn { 0% { opacity: 1; stroke-dashoffset: 1; } 55% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
 @keyframes nm-agBk { 0% { opacity: 0; transform: translate(-3px, -2.5px); } 65% { opacity: 1; transform: translate(.4px, .35px); } 100% { opacity: 1; transform: none; } }
 @keyframes nm-agFr { 0%, 100% { transform: none; } 45% { transform: translate(-.6px, -.5px); } }
-@keyframes nm-ccStep { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
-@keyframes nm-ccSway { 0%, 100% { transform: none; } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
-@keyframes nm-ccBlink { 0%, 100% { opacity: 1; transform: scaleY(0); } 45% { opacity: 1; transform: none; } }
-@keyframes nm-piIn {
-  0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
-  28% { transform: translateX(6px); opacity: 0; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
-  72% { transform: translateX(-1px); opacity: 1; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes nm-piKnock { 0%, 68% { transform: none; } 80% { transform: translateX(-1px); } 100% { transform: none; } }
-@keyframes nm-omBar { from { transform: scaleX(0); } }
-@keyframes nm-omLeg { from { transform: scaleY(0); } }
 @keyframes nm-rqR { 0% { opacity: 0; transform: translateX(-3px); } 60% { opacity: 1; transform: translateX(.4px); } 100% { transform: none; } }
 @keyframes nm-rqL { 0% { opacity: 0; transform: translateX(3px); } 60% { opacity: 1; transform: translateX(-.4px); } 100% { transform: none; } }
 @keyframes nm-ctDrop { 0% { opacity: 0; transform: translateY(-2.5px); } 70% { opacity: 1; transform: translateY(.3px); } 100% { transform: none; } }

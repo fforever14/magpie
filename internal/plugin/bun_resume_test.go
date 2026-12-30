@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"github.com/yetone/magpie/internal/filelock"
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
@@ -16,8 +17,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
 )
 
 // bunZipServer serves a zip of Bun and keeps what was asked of it.

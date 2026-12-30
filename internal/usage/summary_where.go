@@ -1,6 +1,8 @@
 package usage
 
-import "time"
+import (
+	"time"
+)
 
 // SummarizeWhere is Summarize of the calls f keeps (#10921): the agent,
 // gateway key, model, provider, account, purpose and computer, together.

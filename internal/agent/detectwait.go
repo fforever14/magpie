@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"log"
 	"runtime/debug"
 	"slices"
@@ -9,8 +10,6 @@ import (
 	"sync"
 	syncatomic "sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Finding an agent stats, opens and lists its files and folders, and an

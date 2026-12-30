@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -13,8 +14,6 @@ import (
 	"strings"
 	"time"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // CatPaw (Meituan's CatPaw IDE, "CatPawAI", a VS Code fork whose agent is

@@ -5,6 +5,19 @@ bundle. `internal/davsync` keeps that bundle in a WebDAV folder, an S3 bucket,
 an Azure Blob Storage container, a Google Drive folder or a GitHub repository. It merges changes between computers; it does not
 clone a working tree or synchronize arbitrary files.
 
+## Bundle format, and refusing a mixed sync
+
+The library bundle carries its format version (`Bundle.V`, `bundleV` in
+[`carry.go`](../../internal/library/carry.go); 2 since the slim-down).
+`Collect` always sets it, and `Put` refuses a bundle without one: it is
+from a magpie of the older, wider Library (instructions, hooks, subagents
+and the rest), and merged with a slim Library in one sync folder its
+missing parts would be taken for deletions — an agent's ticked skills or
+MCP servers gone on every computer (SLIMMING #4, 修订 D: 版本标记，拒混用).
+A bundle from a newer magpie is refused too, with the version named. To
+move a library from an old install, set it up anew there, or copy the
+skills and MCP servers over by hand.
+
 ## Sources of truth
 
 - [`Config`, `Configure`, `Status` and `syncOnce`](../../internal/davsync/davsync.go)
@@ -303,7 +316,7 @@ clone a working tree or synchronize arbitrary files.
   the remote bundle, first keeping the local setup for Undo.
 - [`backup.go`](../../internal/gui/backup.go), the Settings form in
   [`app.js`](../../internal/gui/assets/app.js) and
-  [`webdav_cli.go`](../../webdav_cli.go) reach the same sync operations.
+  [`webdav_cli.go``webdav_cli.go` reach the same sync operations.
 - Every server (WebDAV, S3, Azure, Google Drive and its sign-in's token
   exchange, GitHub) is reached through `syncClient`, whose
   [`stallTransport`](../../internal/davsync/stall.go) applies Sync and
@@ -1055,7 +1068,7 @@ moves magpie's own files and cache to another disk, and back.
 - **Never under a running magpie.** `AskMove` writes `move-to.json` in the
   config folder. The GUI then starts itself again (`restartSelf`, the
   update path's relaunch) and quits; when another magpie serves the gateway
-  (`magpie serve`, a launch agent), or for magpie web, it doesn't restart,
+  (`magpie daemon`, a launch agent), or for magpie web, it doesn't restart,
   and the row says the move waits. The next start runs `MovePending` in
   `cli.Main` before anything reads a file, after the old process is gone
   and only when no gateway answers. It is made once: a failure is not asked
@@ -1585,7 +1598,7 @@ such plugins carries none and hashes as before (`TestClaudePluginsCollected`,
 plugin (`TestClaudePluginsInPreview`).
 
 The Library's own Claude plugins (`library.Bundle.Plugins`,
-[`plugin_carry.go`](../../internal/library/plugin_carry.go), #6685) go in
+[`plugin_carry.go``plugin_carry.go`, #6685) go in
 the library part as one record each, never as their parts: a plugin from a
 GitHub or git link as its source, which the other computer installs from
 itself, and one from a folder (or a link holding a sign-in) with its files.

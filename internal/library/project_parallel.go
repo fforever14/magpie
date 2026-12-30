@@ -178,19 +178,6 @@ func (l *Library) prewarmProjectHashes(workers int) {
 				addSkill(name)
 			}
 		}
-		for pname, agents := range p.Plugins {
-			b := l.plugin(pname)
-			if b == nil || b.Off {
-				continue
-			}
-			if p.Copy || anyProjectCopy(agents) {
-				for _, n := range b.Skills {
-					if s := l.skill(n); s != nil && s.Bundle == b.Name {
-						addSkill(n)
-					}
-				}
-			}
-		}
 	}
 	runBounded(len(names), workers, func(i int) {
 		l.libHash(names[i])
@@ -219,15 +206,6 @@ func (l *Library) projectsUseSpecAgents() bool {
 	}
 	for _, p := range l.Projects {
 		for _, agents := range p.Skills {
-			if hasSpec(agents) {
-				return true
-			}
-		}
-		for pname, agents := range p.Plugins {
-			b := l.plugin(pname)
-			if b == nil || b.Off || len(b.Skills) == 0 {
-				continue
-			}
 			if hasSpec(agents) {
 				return true
 			}

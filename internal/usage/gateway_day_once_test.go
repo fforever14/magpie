@@ -2,13 +2,12 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Counting the gateway's sessions dates a call's day once a day, not

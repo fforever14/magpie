@@ -1,11 +1,11 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // Zachary-wW (#3745): "Some of the Library couldn't be written" had only
-// Try again, and what it listed, Grok Build's AGENTS.md that magpie can't
+// Try again, and what it listed, Grok Build's MCP file that magpie can't
 // stat, failed again at every change, since each one writes every agent.
 // Its × now hides what the card lists, on every tab, and sends nothing. A
 // read keeps it hidden, and so does a change that fails only on what was
-// hidden: the reporter's case, in the window, on Instructions and from a
-// chip, the toast still naming the failure. The same failure under
+// hidden: the reporter's case, in the window, on MCP and from a chip, the
+// toast still naming the failure. The same failure under
 // another error (a temp file's name, new at each write) stays hidden. A
 // failure not hidden brings the card back with all it lists, and so does
 // a hidden one whose item was written since and fails again. An agent's
@@ -32,9 +32,9 @@ const agent = (id, name, file = "AGENTS.md") => ({ id, name, icon: "", skills: `
 // this one: its AGENTS.md a link into a folder magpie can't search (the
 // report's), its folder read-only, where each write's temp file is named
 // anew (four writes in a row), and its skills folder read-only.
-const grok = { agent: "grok", what: "instructions", error: `stat ${HOME}/.grok/AGENTS.md: permission denied` };
+const grok = { agent: "grok", what: "mcp", error: `stat ${HOME}/.grok/mcp.json: permission denied` };
 const temps = [2481177194, 3572372181, 3495008769, 1673008888];
-const grokTemp = (n) => ({ agent: "grok", what: "instructions", error: `open ${HOME}/.grok/.AGENTS.md.${temps[n % temps.length]}.tmp: permission denied` });
+const grokTemp = (n) => ({ agent: "grok", what: "mcp", error: `open ${HOME}/.grok/.mcp.json.${temps[n % temps.length]}.tmp: permission denied` });
 const grokSkill = { agent: "grok", what: "skill:s01", error: `symlink ${HOME}/.config/magpie/library/skills/s01 ${HOME}/.grok/skills/s01: permission denied` };
 const own = { agent: "claude", what: "skill:impeccable", error: "Claude Code already has a skill of its own called impeccable", own: true };
 const names = ["impeccable", ...Array.from({ length: 12 }, (_, i) => "s" + String(i).padStart(2, "0"))];
@@ -109,8 +109,8 @@ function server(lang, st, posts, web) {
 }
 
 const words = {
-  en: { hide: "Hide until something new can't be written", failed: "Some of the Library couldn't be written", own: "Some agents have skills of their own by the library's names", use: "Use the library's", instructions: "Instructions" },
-  zh: { hide: "隐藏，直到又有新的内容未能写入", failed: "资源库有部分内容未能写入", own: "有些 Agent 已有与资源库同名的自带技能", use: "用资源库的", instructions: "指令" },
+  en: { hide: "Hide until something new can't be written", failed: "Some of the Library couldn't be written", own: "Some agents have skills of their own by the library's names", use: "Use the library's", mcp: "MCP servers" },
+  zh: { hide: "隐藏，直到又有新的内容未能写入", failed: "资源库有部分内容未能写入", own: "有些 Agent 已有与资源库同名的自带技能", use: "用资源库的", mcp: "MCP 服务器" },
   "zh-TW": { hide: "隱藏，直到又有新的內容未能寫入" },
   ja: { hide: "新たに書き込めないものが出るまで非表示にする" },
   de: { hide: "Ausblenden, bis etwas Neues nicht geschrieben werden kann" },
@@ -225,9 +225,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await hidden(page, lang);
         assert.deepEqual(posts, [], "nothing is sent");
         assert.ok(await dot.evaluate((c) => c.classList.contains("warn")), "the chip keeps its dot");
-        await press(page, page.locator(`${lib} .lib-tabs .opt`, { hasText: w.instructions }));
-        await page.locator(`${lib} .lib-tabs .opt.on`, { hasText: w.instructions }).waitFor();
-        assert.equal(await card(page).count(), 0, "nor on Instructions, where Grok Build's is");
+        await press(page, page.locator(`${lib} .lib-tabs .opt`, { hasText: w.mcp }));
+        await page.locator(`${lib} .lib-tabs .opt.on`, { hasText: w.mcp }).waitFor();
+        assert.equal(await card(page).count(), 0, "nor on MCP servers, where Grok Build's is");
         await reopen(page, st);
         assert.equal(await card(page).count(), 0, "nor once the library is read again");
         assert.deepEqual(posts, []);
@@ -252,20 +252,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       });
     }
 
-    await t.test("the reporter's case, in the window: every change fails on Grok Build's file again, and the card stays hidden", async () => {
-      const { page, posts } = await open("en", [grok], { tab: "instructions", web: false });
+    await t.test("the reporter's case: every change fails on Grok Build's file again, and the card stays hidden", async () => {
+      const { page, posts } = await open("en", [grok], { tab: "mcp", web: false });
       await card(page).waitFor();
-      assert.equal(await card(page).locator("li").textContent(), "Grok Build · Instructions" + grok.error);
+      assert.equal(await card(page).locator("li").textContent(), "Grok Build · MCP servers" + grok.error);
       await hidden(page, "en");
-      // another set switched on: the instructions are written into every
-      // agent, and Grok Build's still can't be stat'ed
-      const saved = page.waitForResponse((r) => r.url().endsWith("/api/library/instructions/save"));
-      await press(page, page.locator(`${lib} .lib-set`).nth(1).locator(":scope > .lib-agents > .lib-ag").first());
-      await saved;
-      await page.waitForFunction((v) => !document.querySelector(v).hasAttribute("aria-busy"), lib);
-      await page.locator(`${lib} .lib-set.on`, { hasText: "Work" }).waitFor();
-      assert.equal(await card(page).count(), 0, "an Instructions change that fails on it alone");
-      await toast(page, grokSaid);
       // a chip on Skills: a full sync, every agent written again
       await press(page, page.locator(`${lib} .lib-tabs .opt`, { hasText: "Skills" }));
       await page.locator(`${lib} .lib-tabs .opt.on`, { hasText: "Skills" }).waitFor();
@@ -273,7 +264,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await chip(page, "s05", "codex");
       await toast(page, grokSaid);
       assert.equal(await card(page).count(), 0, "a chip's change that fails on it alone");
-      assert.deepEqual(posts, ["/api/library/instructions/save", "/api/library/skills/agents"]);
+      assert.deepEqual(posts, ["/api/library/skills/agents"]);
       await page.close();
     });
 
@@ -291,30 +282,26 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.equal(await title(page), words.en.failed);
       assert.equal(await card(page).locator("li").textContent(), "Grok Build · Skill s01" + grokSkill.error);
       // Grok Build's, hidden before, is listed again, on its own tab
-      assert.equal(await card(page).getByRole("button", { name: "Instructions: 1 more", exact: true }).count(), 1);
+      assert.equal(await card(page).getByRole("button", { name: "MCP servers: 1 more", exact: true }).count(), 1);
       assert.equal(await hideOf(page, "en").count(), 1);
       await page.close();
     });
 
     await t.test("the same failure under another error, a temp file named anew at each write, stays hidden", async () => {
-      const { page, st, posts } = await open("en", [grokTemp(0)], { tab: "instructions", fails: (n) => [grokTemp(n + 1)] });
+      const { page, st, posts } = await open("en", [grokTemp(0)], { tab: "skills", fails: (n) => [grokTemp(n + 1)] });
       await card(page).waitFor();
       await hidden(page, "en");
-      const saved = page.waitForResponse((r) => r.url().endsWith("/api/library/instructions/save"));
-      await press(page, page.locator(`${lib} .lib-set`).nth(1).locator(":scope > .lib-agents > .lib-ag").first());
-      await saved;
-      await page.waitForFunction((v) => !document.querySelector(v).hasAttribute("aria-busy"), lib);
+      await clearToast(page);
+      await chip(page, "s05", "codex");
       assert.notEqual(grokTemp(1).error, grokTemp(0).error);
       await toast(page, `Grok Build: ${grokTemp(1).error}`);
       assert.equal(await card(page).count(), 0, "its temp file's name new");
-      await press(page, page.locator(`${lib} .lib-tabs .opt`, { hasText: "Skills" }));
-      await page.locator(`${lib} .lib-tabs .opt.on`, { hasText: "Skills" }).waitFor();
       await clearToast(page);
       await chip(page, "s05", "codex");
       await toast(page, `Grok Build: ${grokTemp(2).error}`);
       assert.equal(await card(page).count(), 0, "and again at the next");
       assert.deepEqual(st.last, [grokTemp(2)]);
-      assert.deepEqual(posts, ["/api/library/instructions/save", "/api/library/skills/agents"]);
+      assert.deepEqual(posts, ["/api/library/skills/agents", "/api/library/skills/agents"]);
       await page.close();
     });
 

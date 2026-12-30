@@ -1,5 +1,24 @@
 package agent
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/update"
+	"github.com/yetone/magpie/internal/usage"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+)
+
 // An agent a plugin adds (internal/agentplug) is wired as a built-in one
 // that keeps its model in a file is: its model field picks among the
 // agent's own models and magpie's, and a model through magpie writes the
@@ -10,26 +29,6 @@ package agent
 // go; magpie does every write, to the one file the plugin names, and to
 // the file of its startup model when it keeps that apart (PiG's
 // settings.json beside its models.json, agentplug.Startup).
-
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/update"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 func init() {
 	// the agents plugins add come and go, unlike magpie's own; one whose
@@ -74,17 +73,6 @@ func PluginErrors() map[string]string {
 	home, cfg := homes()
 	pluggedAgents(home, builtins(home, cfg), out)
 	return out
-}
-
-// PluginAgentOf is the id of the agent the plugin spec adds, "" for none.
-func PluginAgentOf(spec string) string {
-	list, _ := agentplug.List()
-	for _, a := range list {
-		if a.Spec == spec {
-			return a.Desc.ID
-		}
-	}
-	return ""
 }
 
 // pluggedAgents are the agents plugins add, but one whose id or alias is

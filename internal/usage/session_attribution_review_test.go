@@ -3,13 +3,12 @@ package usage
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func sessionHome(t *testing.T) string {

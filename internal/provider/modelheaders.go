@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"strings"
+)
+
 // A model's own request headers (axelburks on Discord): a vendor that
 // routes one model by a header of its own, beside the headers every model
 // of the provider is sent. They are kept in settings' ModelHeaders by
@@ -15,16 +24,6 @@ package provider
 // count_tokens, System One's decision, embeddings, images, videos and the
 // editor's test of a model. A request that asks no model — a list, a
 // balance — is sent the provider's alone.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"maps"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 type modelCtxKey struct{}
 
@@ -90,13 +89,6 @@ func hasFold(h map[string]string, name string) bool {
 		}
 	}
 	return false
-}
-
-// SetModelHeaders gives a provider's model, spelt "provider/model", the
-// headers h, in place of those it had; none takes them away.
-func SetModelHeaders(ref string, h map[string]string) error {
-	_, err := setModelHeaders(ref, h)
-	return err
 }
 
 // maxModelHeaders bounds the headers of one model, as a request carries.
@@ -165,4 +157,9 @@ func cleanModelHeaders(h map[string]string) map[string]string {
 		out[k] = strings.TrimSpace(v)
 	}
 	return out
+}
+
+func SetModelHeaders(ref string, h map[string]string) error {
+	_, err := setModelHeaders(ref, h)
+	return err
 }

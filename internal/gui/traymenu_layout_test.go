@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"testing"
 )
 
 // Quit is a group of its own in the tray menu: right under "Restart to

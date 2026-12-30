@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Group.NoReroute, refusing a strict conversation whose key or account is
 // gone (Anifalak on Discord), is Strict's alone: saved under Strict, and

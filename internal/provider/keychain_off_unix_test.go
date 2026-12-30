@@ -2,21 +2,20 @@
 
 package provider
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/testenv"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
 // MAGPIE_NO_KEYCHAIN (settings.KeychainOff, #9859, LoneFireBlossom): an
 // instance kept apart from the host's, to try Codex, read the host's
 // "Claude Code-credentials" item. With it set no `security` runs at all,
 // Claude Code's sign-in kept in the keychain reads as unknown (not
 // signed out), and one kept in its file is still read.
-
-import (
-	"errors"
-	"os"
-	"path/filepath"
-	"strings"
-	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
-)
 
 // keychainWithSignIn puts a `security` first on PATH that holds a Claude
 // sign-in and notes every run in the file it returns.

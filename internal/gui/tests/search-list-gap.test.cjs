@@ -71,12 +71,9 @@ const serve = (lang, full) => async (route) => {
 // Skills and MCP draw their market in its own part (Discover), seeded too.
 const libTab = (tab, part) => `try { localStorage.setItem("magpie.libTab", ${JSON.stringify(tab)}); ${part ? `localStorage.setItem(${JSON.stringify(part[0])}, ${JSON.stringify(part[1])});` : ""} } catch {}`;
 const PAGES = [
-  { name: "Library › Subagents", view: "library", init: libTab("subagents"), bar: ".lib-safind", states: [false, true] },
-  { name: "Library › Claude plugins", view: "library", init: libTab("plugins"), bar: ".lib-plfind", states: [false] },
   { name: "Library › Skills Discover", view: "library", init: libTab("skills", ["magpie.skillPart", "discover"]), bar: ".mk-find", states: [true], ready: ".mk-card" },
   { name: "Library › MCP Discover", view: "library", init: libTab("mcp", ["magpie.mcpPart", "discover"]), bar: ".mk-find", states: [true], ready: ".mk-card" },
   { name: "Providers", view: "providers", bar: "#pvHead", states: [true] },
-  { name: "Sessions", view: "sessions", bar: ".sm-head", states: [true] },
   { name: "Masking", view: "masking", bar: ".msk-bar", states: [true] },
 ];
 

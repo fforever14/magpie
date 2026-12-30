@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"maps"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // What was left of each window over time (#651): each reading of an
 // account's windows that magpie makes anyway (the subscriptions', a minute
 // apart at most while something asks; the plans' bought with a key) is kept
@@ -26,23 +42,6 @@ package provider
 // Other computers' points come in through the usage sync (davsync), merged
 // by MergeQuotaHistory: the union of both, sorted, a point within
 // quotaHistSame of the next one dropped for it.
-
-import (
-	"encoding/json"
-	"maps"
-	"math"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 const (
 	quotaHistKept = 45 * 24 * time.Hour

@@ -35,7 +35,7 @@ func TestGatewayOnlySessionsRead(t *testing.T) {
 	for i, in := range [][]sessions.Part{first, second} {
 		turn := sessions.GatewayTurn{Agent: "workbuddy", Session: "wb-1", Time: at.Add(time.Duration(i) * time.Minute), Status: 200,
 			Input: append([]sessions.Part{{Role: "system", Kind: "text", Text: "You are WorkBuddy."}}, in...), Output: answer}
-		if err := sessions.SaveGatewayTurn(turn); err != nil {
+		if err := sessions.SaveGatewayTurnGeneration(turn, sessions.GatewayRecordingGeneration()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -129,7 +129,7 @@ func TestGatewayWorkBuddyTurnsRead(t *testing.T) {
 	second := append(slices.Concat(first, answer), sessions.Part{Role: "user", Kind: "text", Text: block("never use npm here, pnpm only")})
 	for i, in := range [][]sessions.Part{first, second} {
 		turn := sessions.GatewayTurn{Agent: "workbuddy", Session: "wb-blocks", Time: at.Add(time.Duration(i) * time.Minute), Status: 200, Input: in, Output: answer}
-		if err := sessions.SaveGatewayTurn(turn); err != nil {
+		if err := sessions.SaveGatewayTurnGeneration(turn, sessions.GatewayRecordingGeneration()); err != nil {
 			t.Fatal(err)
 		}
 		usage.Append(usage.Record{Time: at.Add(time.Duration(i) * time.Minute), Agent: "workbuddy", Session: "wb-blocks", Provider: "p", Model: "m", Input: 10, Output: 2, Status: 200})

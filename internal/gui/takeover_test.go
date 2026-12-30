@@ -2,13 +2,12 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/gateway"
 	"net"
 	"net/http"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A magpie that found the gateway taken serves it once the one that had it

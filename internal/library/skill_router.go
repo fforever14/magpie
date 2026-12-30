@@ -1,5 +1,25 @@
 package library
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/capre"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync/atomic"
+	"unicode"
+)
+
 // The skill router: with the Library's switch on (SkillRouter), an
 // agent's skills folder is given one skill of magpie's, magpie-skills (or
 // the name the user gave it, routerName), in place of a link for each
@@ -45,27 +65,6 @@ package library
 // ~/.agents/skills itself (read by many agents, each of which would find
 // a second router beside its own), and one whose folder has a skill by
 // the router's name of the library's or the user's own.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"maps"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync/atomic"
-	"unicode"
-
-	"github.com/tidwall/jsonc"
-	"github.com/yetone/magpie/internal/capre"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // RouterSkill is the name of the one skill the router gives an agent,
 // unless the user gave it another (Library.SkillRouterName, routerName).
@@ -333,7 +332,6 @@ func (l *Library) placeRouter(t *Target, sharers []string, routed, slash map[str
 	if len(routed) == 0 {
 		if !a.Router {
 			l.routerAllow(t, nil, a, res)
-			l.routerCommands(t, nil, a, res)
 			return
 		}
 		if routerEntry(p) {
@@ -346,7 +344,6 @@ func (l *Library) placeRouter(t *Target, sharers []string, routed, slash map[str
 		os.RemoveAll(dir)
 		a.Router, a.RouterUnnamed = false, 0
 		l.routerAllow(t, nil, a, res)
-		l.routerCommands(t, nil, a, res)
 		return
 	}
 	// the agent's folder first: a dsh, Codex or Pi given its first skill
@@ -385,7 +382,6 @@ func (l *Library) placeRouter(t *Target, sharers []string, routed, slash map[str
 		res.changed(id)
 	}
 	l.routerAllow(t, routerRules(t, name, routed), a, res)
-	l.routerCommands(t, routed, a, res)
 }
 
 // dropOldEntries takes out of t's skills folder each router entry of
@@ -610,94 +606,6 @@ func routedAt(dir, skills, name, n string) string {
 // up. A command file of one of those names is dropped, and Claude Code
 // warns of it at every start (#8902).
 var claudeReserved = map[string]bool{"ship": true, "ship-local": true, "steward": true, "computer-use": true}
-
-// routerCommands keeps each routed skill a /name of Claude Code's (RoyShen
-// on X: with the router on, / no longer picked a skill). For each one it
-// writes a slash command, <claude dir>/commands/<name>.md, that has the
-// agent read the skill's SKILL.md and follow it. The command says
-// disable-model-invocation, so Claude Code lists it under / with the
-// skill's description but leaves it out of the model's prompt (Claude
-// Code 2.1.316, tried in a sandbox HOME: the description is in no request,
-// and /name reads and follows the skill). They go in Claude Code's own
-// commands folder, not its skills folder, which Crush, DevEco Code and
-// Kimi Code read too, and which would give them every description again.
-// What magpie wrote is recorded as a command's is (Applied.RouterCommands,
-// syncOwnFiles); a library command or a file of the user's by that name
-// stays, and that skill gets none. A name Claude Code keeps for its own
-// (claudeReserved) gets none either, and that skill stays in the router
-// without a stub (#8902). Other agents: none.
-func (l *Library) routerCommands(t *Target, routed map[string]bool, a *Applied, res *Result) {
-	if len(routed) == 0 && len(a.RouterCommands) == 0 {
-		return
-	}
-	var want []ownFile
-	if dir := routerCommandsDir(t); dir != "" {
-		had := map[string]bool{}
-		for _, f := range a.RouterCommands {
-			had[f.Path] = true
-		}
-		taken := map[string]bool{}
-		for _, f := range a.Commands {
-			taken[f.Path] = true
-		}
-		rdir := routerDir(t.Skills)
-		for _, n := range slices.Sorted(maps.Keys(routed)) {
-			if strings.ContainsAny(n, `:/\`) {
-				continue
-			}
-			if claudeReserved[strings.ToLower(n)] {
-				continue
-			}
-			if c := l.command(n); c != nil && slices.Contains(c.Agents, t.Agent.ID) {
-				continue
-			}
-			path := filepath.Join(dir, n+".md")
-			if taken[path] {
-				continue
-			}
-			at := routedAt(rdir, t.Skills, l.routerName(), n)
-			body := routerCommand(n, at)
-			if _, err := os.Lstat(path); err == nil && !had[path] {
-				// the user's own command by that name, unless it is what
-				// magpie would write
-				if cur, err := os.ReadFile(path); err != nil || !slices.Equal(cur, body) {
-					continue
-				}
-			}
-			want = append(want, ownFile{name: n, path: path, body: func() []byte { return body }})
-		}
-	}
-	if l.kept == nil {
-		l.kept = newBackups()
-	}
-	a.RouterCommands = syncOwnFiles(t, "command", a.RouterCommands, want, l.kept, res)
-}
-
-// routerCommandsDir is Claude Code's commands folder, beside the settings
-// routerRules writes; "" for any other agent.
-func routerCommandsDir(t *Target) string {
-	if t.Agent == nil || t.Agent.Plugin != "" || t.Settings == "" || t.Agent.WSL != "" {
-		return ""
-	}
-	if id, _, _ := strings.Cut(t.Agent.ID, "@"); id != "claude" {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(t.Settings), "commands")
-}
-
-// routerCommand is the slash command for the routed skill n, whose folder
-// is at.
-func routerCommand(n, at string) []byte {
-	m, _ := readMeta(skillDir(n))
-	kv := [][2]string{}
-	if m.Description != "" {
-		kv = append(kv, [2]string{"description", yamlStr(m.Description)})
-	}
-	kv = append(kv, [2]string{"disable-model-invocation", "true"})
-	body := fmt.Sprintf("Use the user's skill %s: read `%s` and follow it. A file or script it names is in `%s`, beside it.\n\n$ARGUMENTS\n",
-		n, filepath.Join(at, "SKILL.md"), at)
-	return frontmatter(kv, body)
-}
 
 // routerDesc is the router's description: what it is, then each skill's
 // name with the start of its own description, at most routerDescMax long.

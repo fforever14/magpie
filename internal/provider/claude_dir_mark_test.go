@@ -3,14 +3,13 @@ package provider
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/claudelock"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudelock"
 )
 
 // claudeTokens is a fake Claude sign-in named name, good until in from now.

@@ -2,12 +2,11 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A Claude account's model list fetches models.dev again every 45 minutes

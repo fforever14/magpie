@@ -2,13 +2,12 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // codexAppSeen is the Codex app whose turns last came through the gateway
@@ -100,7 +99,6 @@ func (a *codexAppIdentity) as(ver string) (version, build string) {
 	return ver, said.Build
 }
 
-// forget is for tests: what the app said, and the file that keeps it.
 func (a *codexAppIdentity) forget() {
 	a.writing.Lock()
 	defer a.writing.Unlock()

@@ -139,12 +139,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await seen(page, "#trayUsagePick"), false);
         assert.equal(await seen(page, "#provPrefLinks .agent-pref-link"), false, "no provider's link for currency");
 
-        // the update check's interval says it is about updates (jen_celeus
-        // on X: "更新" didn't find it)
-        const upd = { en: "update", zh: "更新", "zh-TW": "更新", ja: "アップデート", de: "update" }[lang];
-        await type(page, upd);
-        assert(await seen(page, ".update-every-row"), `"${upd}" finds the update check's interval`);
-        assert((await state(page)).parts.includes("about"), "under About");
+        // no update settings remain to be found
+        assert.equal(await page.locator(".update-every-row, .update-auto-row, .whatsnew-row").count(), 0, "update rows are gone");
 
         // the warm-ups, in their providers' editors now: a link for each
         // provider that has one, named as the Add sheet names the
@@ -222,19 +218,19 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     await t.test("built-ins are found, and Open goes to their row", async () => {
       const row = (id, name, sub, on, more) => ({ id, name, sub, on, chosen: on, source: "preset", state: on ? "active" : "off", inUse: 0, ...more });
       const builtins = [
-        row("otel", "Observability", "Send each request's trace to an OpenTelemetry collector", false, { setAt: "otel #otelList" }),
+        row("redact", "Privacy masking", "Secrets, personal data and your own words go to vendors as placeholders, and come back as they were", false, { setAt: "privacy #maskMasterList" }),
         row("gateway", "Gateway page", "", true, { page: "gateway", setAt: "network #portList", config: { callsPage: 20 },
           schema: { type: "object", properties: { callsPage: { type: "integer", title: "Recent calls at a time", description: "How many of the gateway's recent calls the page shows, and how many more each Show more adds", enum: [10, 20, 50, 100], default: 20 } } } }),
       ];
       for (const lang of LANGS) {
         const posts = [];
-        const page = await open(lang, posts, { builtins, off: ["otel"] });
+        const page = await open(lang, posts, { builtins, off: ["redact"] });
         const tr = (s, vars) => page.evaluate(([s, vars]) => t(s, vars), [s, vars]);
         const found = page.locator("#setFeats .feat-find:visible");
         for (const [words, want] of [
           [await tr("Recent calls at a time"), [[await tr("Gateway page"), ""]]],
           ["recent calls", [[await tr("Gateway page"), ""]]],
-          [await tr("Observability"), [[await tr("Observability"), await tr("Off") + " · " + await tr("Send each request's trace to an OpenTelemetry collector")]]],
+          [await tr("Privacy masking"), [[await tr("Privacy masking"), await tr("Off") + " · " + await tr("Secrets, personal data and your own words go to vendors as placeholders, and come back as they were")]]],
           ["zzqqxx", []],
         ]) {
           await type(page, words.toLowerCase());
@@ -247,7 +243,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           if (want.length) assert.equal(await page.locator("#setFeats").getAttribute("data-part"), await tr("Plugins") + " › " + await tr("Built-in"));
           assert.deepEqual(await overflow(page), []);
         }
-        await type(page, await tr("Observability"));
+        await type(page, await tr("Privacy masking"));
         shots.push([lang + "-builtins", await page.screenshot()]);
         await type(page, "");
         assert.equal(await seen(page, "#setFeats"), false, "put away with the search");

@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/agentplug"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
 )
 
 // A plugin agent's settings reach the Agents page as the agent's own

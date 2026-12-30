@@ -1,5 +1,11 @@
 package usage
 
+import (
+	"cmp"
+	"slices"
+	"time"
+)
+
 // A Remote magpie's usage (#6211, myvoice2007 on X: the laptop shows what
 // the computer at home did). A gateway key whose owner let it
 // (access.Key.Usage) reads this computer's calls, every one of them,
@@ -12,12 +18,6 @@ package usage
 // doesn't go with it. No account, session, folder, repository, address,
 // key's name, error text or id of an answer is in it, and none is in the
 // words it has either (remote_told.go).
-
-import (
-	"cmp"
-	"slices"
-	"time"
-)
 
 // RemoteCall is a call as another computer's magpie is told it, by the
 // names Record has them under.

@@ -304,23 +304,12 @@
     // OpenCode plugins and pi packages on the Plugins page, by spec
     // (library.ScanPackage): their package as installed here
     packages: kind("plugins/scan", "spec"),
-    // the library's Claude Code plugins, by name (library.ScanPlugin):
-    // the files they were installed with
-    plugins: kind("library/check/plugins", "name"),
-    // the library's subagents and slash commands, by name
-    // (library.ScanSubagent, ScanCommand): their prompts, with the text
-    // rules a skill's get
-    subagents: kind("library/check/subagents", "name"),
-    commands: kind("library/check/commands", "name"),
     // the skills outside the library (library.ScanFoundSkill; Hexguu on
     // X): a found one by its name, a same-name one by its path, a
     // project's own by the project's folder and its place there
     found: kind("library/check/found-skills", "name"),
     // the MCP servers outside it (library.ScanFoundServer), by name
     foundServers: kind("library/check/found-servers", "name", serverTitle),
-    // the plugins the agents installed themselves (library.ScanFoundPlugin),
-    // by the agent and the plugin's name there
-    foundPlugins: kind("library/check/found-plugins", "name"),
     // a library skill's row: a tag when its files have warnings
     rowTag: (s, lib, nm, open) => tagRow(skills, lib, s.name, nm, tagTitle, open),
     listHint: (lib, box, names) => hintFor(skills, lib, box, names),

@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"slices"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // toldPlans is what OnPlan is told while the test runs.

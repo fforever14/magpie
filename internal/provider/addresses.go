@@ -1,6 +1,8 @@
 package provider
 
-import "slices"
+import (
+	"slices"
+)
 
 // SendsTo is where p's requests go, one base URL for each host of its
 // APIs: what `magpie doctor` tries a connection to. A plugin's provider has

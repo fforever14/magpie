@@ -1,13 +1,12 @@
 package gui
 
 import (
-	"log"
-	"os"
-	"time"
-
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
+	"log"
+	"os"
+	"time"
 )
 
 // runningAlready is whether another magpie, this same one on this config,

@@ -2,6 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/clientapp"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net"
 	"net/http"
@@ -17,10 +20,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/clientapp"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestStoreIcon(t *testing.T) {

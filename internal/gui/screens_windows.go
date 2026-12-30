@@ -4,14 +4,13 @@ package gui
 
 import (
 	"errors"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/w32"
 	"log"
 	"strconv"
 	"sync"
 	"syscall"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/w32"
 )
 
 // Wails reads the screens again on every WM_DISPLAYCHANGE, and on a

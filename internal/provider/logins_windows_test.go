@@ -1,14 +1,13 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/steady"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // Another magpie writing logins.json (a temp file renamed over it: the one

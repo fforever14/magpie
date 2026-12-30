@@ -93,7 +93,6 @@ function server(lang) {
     { id: "openai", name: "OpenAI", icon: "file:logo.svg", preset: "openai", host: "api.openai.com", models: [{ id: "gpt-5", on: true }], agents: [], key: { set: true, masked: "sk-…ab12" } },
     { id: "codex-sub", name: "ChatGPT Pro", icon: "file:logo.svg", host: "chatgpt.com", models: [{ id: "gpt-5", on: true }, { id: "gpt-5-codex", on: true }], agents: [], key: { set: false }, account: { user: "someone.with.a.long.address@example.com", agentName: "Codex", plan: "Pro", logins: [] } },
   ];
-  const partners = [{ id: "kimi-p", name: "Kimi Code", icon: "file:logo.svg", kind: "partner", sponsored: true, notes: { en: "One plan, every agent shares it", zh: "一份订阅，所有 agent 共享额度", ja: "ひとつのプランを全エージェントで" }, chat: "https://api.kimi.example.com/v1" }];
   const presets = [{ id: "openai", name: "OpenAI", icon: "file:logo.svg", kind: "vendor", chat: "https://api.openai.example.com/v1" }];
   const sessions = {
     agents: [{ agent: "claude", count: 2, deletable: true, name: "Claude Code", icon: "file:logo.svg" }], agent: "claude", terminal: false, trashDir: "~/x/trash/sessions", trash: [],
@@ -111,7 +110,7 @@ function server(lang) {
     if (url.pathname === "/api/state") return json({ agents: stateAgents, profiles: [], settings });
     if (url.pathname === "/api/settings") return json(settings);
     if (url.pathname === "/api/partner") return route.fulfill({ status: 204, body: "" });
-    if (url.pathname === "/api/providers") return json({ providers, presets: [...partners, ...presets], excluded: [], gateway: { running: true, window: true, url: "http://127.0.0.1:3999", calls: [] }, plugins: pluginSubs });
+    if (url.pathname === "/api/providers") return json({ providers, presets, excluded: [], gateway: { running: true, window: true, url: "http://127.0.0.1:3999", calls: [] }, plugins: pluginSubs });
     if (url.pathname === "/api/groups") return json({ groups: [], pools: [], models: [] });
     if (url.pathname === "/api/gateway/trace") return json({ routes: [] });
     if (url.pathname === "/api/window/fit") return route.fulfill({ status: 204, body: "" });
@@ -119,6 +118,7 @@ function server(lang) {
     if (url.pathname === "/api/usage") return json({ calls: 7, errors: 0, input: 23100, output: 859, cache_read: 0, cache_write: 0, reasoning: 0, cost: 0.004, unpriced: 0, accounts, callerKeys: [], agents, models, series: [], bucket: "day", path: "~/.config/magpie/usage.jsonl" });
     if (url.pathname === "/api/library") return json(lib);
     if (url.pathname === "/api/library/mcp/check") return json({ servers: {} });
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     if (url.pathname === "/api/sessions/manage") return json(sessions);
     if (url.pathname === "/api/sessions/progress") return json({ indexing: false });
     if (url.pathname === "/api/plugins") return json(pstate);
@@ -274,8 +274,7 @@ const PAGES = [
   ["plugins built-in", "/?view=plugins", "#builtinList .row", (page) => page.locator(":is(.lib-tabs .opt, .nav-s):visible").nth(0).click()],
   ["plugins discover", "/?view=plugins", `#view-plugins .pm-card[data-pkg="${HUB}"]`, (page) => page.locator(":is(.lib-tabs .opt, .nav-s):visible").nth(1).click()],
   ["plugins installed", "/?view=plugins", "#view-plugins .pm-row >> nth=3", (page) => page.locator(":is(.lib-tabs .opt, .nav-s):visible").nth(2).click()],
-  ["library", "/?view=library", "#view-library .lib-body .row-head"],
-  ["sessions", "/?view=sessions", "#view-sessions .row"],
+  ["library", "/?view=library", "#view-library .lib-server"],
   ["usage", "/?view=usage", "#usageAccounts .row.stat"],
   ["settings", "/?view=settings", "#view-settings .row"],
   ["panel", "/?mode=panel", "#agents .row", null, 440],
@@ -301,6 +300,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             page.setDefaultTimeout(10000);
             page.setDefaultNavigationTimeout(60000);
             page.on("pageerror", (e) => errors.push(view + ": " + e.message));
+            if (view === "library") await page.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "mcp"); localStorage.setItem("magpie.mcpPart", "servers"); } catch {} });
             await page.route("**/*", server(lang));
             await page.goto("http://magpie.test" + at);
             if (act) await act(page);

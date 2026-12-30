@@ -3,10 +3,9 @@ package provider
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // An agent whose own config can't carry a reasoning effort (Cursor Private

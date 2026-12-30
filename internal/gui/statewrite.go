@@ -5,14 +5,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
 	"io"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // stateHeld is what writeStateJSON writes through, used again from poll

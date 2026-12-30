@@ -3,13 +3,12 @@ package usage
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"log"
 	"os"
 	"slices"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // What a cap is held to is a sum of the log's calls, and one summed from

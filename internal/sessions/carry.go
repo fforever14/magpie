@@ -1,5 +1,11 @@
 package sessions
 
+import (
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"runtime"
+)
+
 // Carrying a session on in another agent (#845): only where that agent reads
 // the session's own file as it is, so nothing is converted, and the file is
 // left as it was.
@@ -14,13 +20,6 @@ package sessions
 // and omp's sessions are converted for each other (carry_convert.go), and
 // Raft's, Cindy's and Qoder's for them. Plain claude and claude-magpie
 // read each other's as they are (carry_claude.go).
-
-import (
-	"os"
-	"runtime"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // Carry is another agent a session can be carried on in, and the shell
 // line that does it in the session's folder. A Convert one has no line

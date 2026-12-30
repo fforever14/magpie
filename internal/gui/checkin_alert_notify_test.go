@@ -4,12 +4,11 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
+	"github.com/yetone/magpie/internal/provider"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/services/notifications"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A click on a check-in alert (join_xin on X) opens Usage at the account's

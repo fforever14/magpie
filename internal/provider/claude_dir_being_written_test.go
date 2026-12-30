@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
 // k0255947 on X: a Claude account signed in through magpie had to be
 // signed in again every two or three days. Claude Code refreshes a saved
 // account's sign-in in that account's config directory, and each refresh
@@ -11,17 +22,6 @@ package provider
 // made the directory again from logins.json, whose refresh token that
 // refresh had just spent: the next refresh there was refused, and the
 // account was signed out. A file being written is unknown, not none.
-
-import (
-	"context"
-	"errors"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"testing"
-	"time"
-)
 
 // claudeMaxDir is claudeThree's max account saved, Claude Code switched to
 // the team one, and max's config directory made from the saved sign-in.

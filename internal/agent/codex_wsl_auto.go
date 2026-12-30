@@ -1,10 +1,9 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/edit"
 	"path/filepath"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // codexTwinAutoKey, after a twin's id, marks in the stash that magpie

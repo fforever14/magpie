@@ -4,6 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/net/publicsuffix"
 	"net"
 	"os"
 	"reflect"
@@ -11,12 +15,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
-
-	"golang.org/x/net/publicsuffix"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Rename gives a provider another id, the one its models are picked by
@@ -474,10 +472,6 @@ func (r Renames) Each(id string) []string {
 	return slices.Compact(out)
 }
 
-// RenamesOf are renames of ids to the ones they are now, none given away
-// (for a test).
-func RenamesOf(now map[string]string) Renames { return Renames{now: now} }
-
 // Empty is whether no id is renamed.
 func (r Renames) Empty() bool { return len(r.now) == 0 && len(r.gave) == 0 && len(r.into) == 0 }
 
@@ -712,3 +706,5 @@ func NameDeleted(id, name string) error {
 	}
 	return store(f)
 }
+
+func RenamesOf(now map[string]string) Renames { return Renames{now: now} }

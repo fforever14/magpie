@@ -18,13 +18,13 @@
   // open in the page itself, each with the button that closes it. The data-back
   // ones left out go to another page, which is the page before's business.
   // Then a routing group's editor; its Import and Smart create; picking
-  // several, on Routing, Sessions, Library and Providers; a market; a profile
+  // several, on Routing, Library and Providers; a profile
   const SHUT = [
-    "[data-back]:not(#navBack, .rt-gback, .rt-gal-up)",
+    "[data-back]:not(#navBack, .rt-gback)",
     ".rt-gedit > .view-foot > .grow + button",
     ".rt-gimportbtn[aria-expanded=true]", ".rt-gsmart .grow + button",
     ".rt-gsel > button:last-child", ".sm-select.on", ".lib-pickdone", "#pvSel .pv-done",
-    ".lib-mktback", "#profiles .pd-close",
+    "#profiles .pd-close",
   ].join(", ");
   const mine = (s) => (typeof s?.mp == "number" ? s : null);
   let at = mine(history.state)?.mp || 0;

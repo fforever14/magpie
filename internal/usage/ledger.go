@@ -1,24 +1,23 @@
 package usage
 
-// The ledger: every call of a period, one row each, newest first — what
-// the agent asked for, where it went, what model answered, the tokens and
-// what they cost at the effective price — to set beside a vendor's own bill.
-
 import (
 	"encoding/csv"
+	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/dayzone"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// The ledger: every call of a period, one row each, newest first — what
+// the agent asked for, where it went, what model answered, the tokens and
+// what they cost at the effective price — to set beside a vendor's own bill.
 
 // Row is one call as the ledger lists it.
 type Row struct {
@@ -184,10 +183,6 @@ func (f Filter) computer(r *Record) bool {
 	return r.Computer == f.Computer
 }
 
-func (f Filter) keeps(r Record) bool {
-	return f.keepsRecord(&r, false, "", "")
-}
-
 // sameGroupModel is whether a record's model is the found routing group
 // a filter names by its kept id (group/auto-…, FilterOf), written by an
 // agent's own session file as auto/<model>. Only such pairs read the
@@ -308,13 +303,6 @@ type Ledgered struct {
 	Providers []string
 }
 
-// LedgerOf is the calls of a period that the filter keeps. The gateway's log
-// comes with the calls the agents' session files record that the gateway did
-// not see.
-func LedgerOf(p Period, f Filter) Ledgered {
-	return LedgerOfAt(p, f, Clock().In(f.loc()))
-}
-
 // LedgerOfAt is LedgerOf with the period read at now, for an answer that
 // names that moment elsewhere too, as an exported CSV's name does.
 func LedgerOfAt(p Period, f Filter, now time.Time) Ledgered {
@@ -367,48 +355,6 @@ func (l Ledgered) Filtered(f Filter) Ledgered {
 	return out
 }
 
-// Ledger is LedgerOf's rows, sum and agents.
-//
-// A row's swapped is judged by the upstream names in force now, not by the
-// one its call went out under: the names are read from the settings here,
-// once, so a name given or changed since a call was recorded re-judges that
-// call — one recorded under the name magpie knows the model by, and read
-// after a name was set for it, reads as a swap although the vendor answered
-// with the very model that was asked for. A record keeps the canonical id
-// and the name the vendor's own reply gave (served_model) and not the name
-// the request was sent under, so this is the only name there is to judge by
-// — read as the name that went out, which the effort a record keeps of
-// makes exact: an Antigravity account is asked for the variant of the model
-// that level picks, so a reply naming that one is the model that was asked
-// for and not another, whatever the family it is a level of.
-// It is how ledgerWith's loop already treats the rest of a row: a provider
-// renamed since is put back to the id it has now, and the names in force now
-// are what the catalog lists the models under as well.
-//
-// Storing the name that was sent would judge each call by what it was
-// really sent under, and it is the better answer, but it is not this
-// function's to make: it is a field on every record the gateway writes, and
-// so a change to the file's format — a column a row written by an older
-// magpie has no value for, and a decision about whether an empty one means
-// "no upstream name" or "unknown" — rather than a row of a report. The rows
-// here are what a reader sets beside a bill, and a name in force today is
-// the one whose reply a bill's model column is read against.
-//
-// The names are read here, once for the lot, rather than asked for a row
-// at a time, so a caller already holding them — a report over the
-// provider/model it was given — reads them the same way and reaches the
-// same judgement: what a row says is the same however the rows were asked
-// for.
-func Ledger(p Period, f Filter) (rows []Row, sum Totals, agents []string) {
-	l := LedgerOf(p, f)
-	return l.Rows, l.Sum, l.Agents
-}
-
-func ledger(since time.Time, f Filter, recs []Record) (rows []Row, sum Totals, agents []string) {
-	rows, sum, agents, _ = ledgerWith(since, f, recs, nil)
-	return rows, sum, agents
-}
-
 // UnknownProvider groups local session calls without claiming a supplier.
 // Recorded provider IDs and matched creator identities stay in their own fields.
 const UnknownProvider = "session-unknown"
@@ -437,14 +383,6 @@ func logRecord(c sessions.Call) Record {
 		r.Model = contextTail.ReplaceAllString(r.Requested, "")
 	}
 	return r
-}
-
-// gatewayMatches correlates IDs first, then native session, equal token counts
-// and an end within 2s. Fallback matches must be unique in both logs: an
-// ambiguous direct call stays visible. One gateway entry consumes one file call.
-func gatewayMatches(recs []Record, logs []sessions.Call) map[int]bool {
-	matched, _, _, _ := gatewayMatchesDetails(recs, logs)
-	return matched
 }
 
 func gatewayMatchesDetails(recs []Record, logs []sessions.Call) (map[int]bool, map[int]int, map[int]string, map[int]*bool) {
@@ -1441,13 +1379,6 @@ type SeriesPoint struct {
 // the point's own sums.
 const seriesKeep = 24
 
-// LedgerSeries is the rows of a period, the ledger's or a filter's, summed by
-// hour, day or week, for the chart over them. A row is of the point its
-// time falls in; the rows are in any order.
-func LedgerSeries(p Period, rows []Row) (bucket string, pts []SeriesPoint) {
-	return ledgerSeriesAt(p, rows, localNow())
-}
-
 // ledgerSeriesAt is LedgerSeries with the period read at now, the moment the
 // rows were read at, so that the chart is of the rows' day.
 func ledgerSeriesAt(p Period, rows []Row, now time.Time) (bucket string, pts []SeriesPoint) {
@@ -1533,4 +1464,8 @@ func NewCoster() func(Record) (float64, bool) {
 // day starts later (dayzone), its clock is that many hours behind.
 func hourLabel(t time.Time) string {
 	return t.Add(dayzone.Offset(t.Location())).Format("15")
+}
+
+func (f Filter) keeps(r Record) bool {
+	return f.keepsRecord(&r, false, "", "")
 }

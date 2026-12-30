@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/filelock"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
 )
 
 // anotherMagpieRefreshing holds lock as another magpie mid-refresh would

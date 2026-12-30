@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"testing"
 )
 
 // A model listed by an id the user gave it (SetModelID) has the fast modes

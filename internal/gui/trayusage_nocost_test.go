@@ -2,12 +2,11 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Settings › Menu bar cost off (settings.TrayNoCost, BussanQ on Discord):

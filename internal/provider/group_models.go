@@ -2,91 +2,18 @@ package provider
 
 import (
 	"encoding/json"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/termsafe"
+	"slices"
+	"strings"
 )
 
-// SharedModelsMost is how many models SharedGroup.Models has at most, as
-// the site takes them (site/groups.js, MAX_MODELS).
+// SharedModelsMost is how many models a shared text's Models lists at
+// most; one past it reads as so many more Unnamed.
 const SharedModelsMost = 200
 
 // modelLongest is the longest a model of SharedGroup.Models is
-// (site/groups.js, MAX_MEMBER).
 const modelLongest = 200
-
-// PublicShare is PublicGroup as it is sent to usemagpie.ai, with the models
-// its patterns match here now beside the group (SharedGroup.Models): a
-// group by pattern alone names none, so its page and the gallery had
-// patterns to show for models (NG_shiyu on X). A model goes by the name
-// models.dev, a public list, has for it (catalog.Spelling), whatever its
-// provider here lists it as, or as the group names it already (in a weight,
-// a rule); of any other, one of a relay of the user's own say, only the
-// number goes out. The order the user put a pattern's models in stays here:
-// it names them all, and the site keeps none of it.
-func PublicShare(id string) (SharedGroup, error) {
-	g, err := groupToShare(id)
-	if err != nil {
-		return SharedGroup{}, err
-	}
-	s, err := publicOf(g)
-	if err != nil {
-		return SharedGroup{}, err
-	}
-	s.Group.Note, s.Group.Placed = "", nil
-	s.Models, s.Unnamed = publicModels(g, s.Group)
-	return s, nil
-}
-
-// publicModels are the models g's patterns match now, as PublicShare names
-// them beside public, the group it shares, and how many more there are.
-func publicModels(g, public Group) (models []string, unnamed int) {
-	if len(g.Matched) == 0 || len(public.Match) == 0 {
-		return nil, 0
-	}
-	// what public says of its models, wherever it does
-	named := map[string]bool{}
-	public.mapRefs(func(ref string) string { named[ref] = true; return ref })
-	matched, at := map[string]bool{}, map[string]Entry{}
-	for _, m := range g.Matched {
-		matched[m] = true
-	}
-	for _, e := range providerEntries() {
-		if matched[e.ID] {
-			at[e.ID] = e
-		}
-	}
-	seen := map[string]bool{} // two of the user's relays are both "custom"
-	for _, m := range public.Members {
-		seen[m] = true
-	}
-	for _, m := range g.Members { // in the group's order
-		if !matched[m] {
-			continue
-		}
-		ref := publicMember(m)
-		pid, _, ok := strings.Cut(ref, "/")
-		if e, here := at[m]; ok && here {
-			if name := catalog.Spelling(entryKey(e, nil)); name != "" {
-				ref = pid + "/" + name
-				named[ref] = true
-			}
-		}
-		switch {
-		case seen[ref]:
-			continue
-		case !named[ref] || !listedModel(ref) || len(models) == SharedModelsMost:
-			unnamed++
-		default:
-			models = append(models, ref)
-		}
-		seen[ref] = true
-	}
-	return models, unnamed
-}
 
 // listedModel is whether ref reads as a model in SharedGroup.Models.
 func listedModel(ref string) bool {
@@ -117,28 +44,6 @@ func sharedNames(s SharedGroup) (members, matched []string) {
 		return members, nil
 	}
 	return members, slices.DeleteFunc(cleanList(s.Models), func(m string) bool { return !listedModel(m) || slices.Contains(members, m) })
-}
-
-// SharedHere is how many of the models a shared group names this magpie can
-// serve now, and of how many: what the gallery says of each group, and its
-// page and the import preview too (ImportPlan.Serves). of is 0 for a group
-// shared before Models was, by pattern alone: it names no model, and a
-// pattern isn't one.
-func SharedHere(s SharedGroup) (here, of int) { return SharedCounter()(s) }
-
-// SharedCounter is SharedHere of one shared group after another, with this
-// magpie's models gone through once.
-func SharedCounter() func(SharedGroup) (here, of int) {
-	at := modelsHere()
-	return func(s SharedGroup) (here, of int) {
-		members, matched := sharedNames(s)
-		for _, m := range slices.Concat(members, matched) {
-			if at.serves(m) {
-				here++
-			}
-		}
-		return here, len(members) + len(matched)
-	}
 }
 
 // heldModels are this magpie's models, to tell whether it serves one a

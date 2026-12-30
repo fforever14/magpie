@@ -1,14 +1,5 @@
 package provider
 
-// A provider with a decision API (Provider.Decide) — TypeSafe's System One,
-// which Jev answers, or Jev as Vercel's AI Gateway or Cloudflare's Workers
-// AI serve it — answers typed questions about a message with a choice and
-// how likely each option was, so a
-// routing group can ask it, as a user's turn begins, which of its rules'
-// intents the message is and how hard the turn is to think about (see
-// gateway/decide.go). A provider may also serve conversations; only its
-// decision models are excluded from agents' lists and group members.
-
 import (
 	"bytes"
 	"cmp"
@@ -16,6 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/urlmemo"
 	"io"
 	"net/http"
 	"net/url"
@@ -24,12 +19,16 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/urlmemo"
 )
+
+// A provider with a decision API (Provider.Decide) — TypeSafe's System One,
+// which Jev answers, or Jev as Vercel's AI Gateway or Cloudflare's Workers
+// AI serve it — answers typed questions about a message with a choice and
+// how likely each option was, so a
+// routing group can ask it, as a user's turn begins, which of its rules'
+// intents the message is and how hard the turn is to think about (see
+// gateway/decide.go). A provider may also serve conversations; only its
+// decision models are excluded from agents' lists and group members.
 
 // JevLatest is the Jev a decision provider is asked with when the user
 // picked none: TypeSafe's latest stable one.
@@ -1329,12 +1328,6 @@ func (p *Provider) cloudflareAccount(ctx context.Context) (string, error) {
 	return id, nil
 }
 
-// Deciders are the models of the decision providers ready now, as a
-// group's classifier names them: every one the gateway answers.
-func Deciders() []Entry {
-	return deciders(nil)
-}
-
 // OfferedDeciders are the Deciders a routing group's pickers and templates
 // offer: of a provider whose decision models are listed beside its chat
 // models (OpenRouter's, a plugin's, a remote magpie's), with picks saved,
@@ -2009,4 +2002,8 @@ func (p *Provider) testDecide(ctx context.Context) []Result {
 		r.Model = ms[0].ID
 	}
 	return []Result{r}
+}
+
+func Deciders() []Entry {
+	return deciders(nil)
 }

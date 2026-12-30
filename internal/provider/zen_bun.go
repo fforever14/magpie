@@ -2,12 +2,11 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/plugin"
 	"io"
 	"net/http"
 	"strings"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // OpenCode Zen's free tier serves OpenCode alone, and knows it by its

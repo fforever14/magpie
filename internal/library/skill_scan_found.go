@@ -2,10 +2,9 @@ package library
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/skillscan"
 	"os"
 	"path/filepath"
-
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // The skill check of the skills on this computer that aren't the

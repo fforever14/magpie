@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Claude sign-in Anthropic refused. Claude Code refreshes the sign-ins it
 // runs on itself; when Anthropic refuses a refresh (invalid_grant), Claude
 // Code empties the tokens where it keeps them (Claude Code 2.1.x), and each
@@ -10,16 +20,6 @@ package provider
 // passes over the login while it still has that credential. A credential
 // changed since — Claude Code refreshed it after all, or the account was
 // signed in again — is not the one refused.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"log"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-)
 
 // claudeAuthLapse is why a saved Claude account whose credential Anthropic
 // refused can't be used.

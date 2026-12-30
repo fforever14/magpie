@@ -2,9 +2,8 @@ package agent
 
 import (
 	"encoding/json"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
+	"strings"
 )
 
 // The protocol an OpenCode client set for magpie's provider stays (#10762,
@@ -292,19 +291,5 @@ func (f ocFile) recordWanted() {
 	}
 	if len(put) > 0 {
 		stash(put)
-	}
-}
-
-// openCodeFollowed is magpie's provider, on(api) on api, for an OpenCode
-// config magpie keeps itself (Air's magpie-opencode.json), under provider
-// alone, where magpie has only written Chat: on the protocol the file
-// names, where the user set another one the gateway serves.
-func openCodeFollowed(path string, on func(api string) any) func() any {
-	return func() any {
-		p, ok := openCodeClientPick(path, openCodeV1Key, false)
-		if !ok {
-			return on("")
-		}
-		return openCodeOnPick(openCodeV1Key, p, on, nil)
 	}
 }

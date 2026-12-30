@@ -41,7 +41,7 @@ var Keys = []string{
 	"proxy", "pluginProxy", "updateProxy", "syncProxy", "updateSource",
 	// privacy
 	"maskingOff", "redact", "redactPersonal", "redactKinds", "redactWords", "redactWordsAnyCase", "redactWordsWhole", "redactShape", "redactImagesOff", "redactImagesStrict", "redactNewGroups",
-	"hideRequestText", "showRequestText", "noStats", "noUsageStats", "otel", "gatewayKeepDays", "gatewayKeepMB", "skillCheckOff",
+	"hideRequestText", "showRequestText", "gatewayKeepDays", "gatewayKeepMB", "skillCheckOff",
 	// warm-ups and check-ins
 	"codexWarmup", "claudeWarmup", "codexWarmAt", "claudeWarmAt", "codexWarmAts", "claudeWarmAts",
 	"workbuddyCheckin", "traeCheckin", "minimaxCheckin", "qoderCheckin", "checkinAt",
@@ -557,15 +557,18 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 	in.RequestArchiveLocal, in.RequestArchiveLocalMB = cur.RequestArchiveLocal, cur.RequestArchiveLocalMB
 	// used or left is the Usage page's toggle as much as Settings', set on its own
 	in.QuotaLeft = cur.QuotaLeft
-	in.QuotaReads = cur.QuotaReads               // set on its own (quota-reads)
-	in.ClaudeReads = cur.ClaudeReads             // and this (quota-reads)
-	in.QuotaEvery = cur.QuotaEvery               // set on its own (quota-every)
-	in.SearchAll = cur.SearchAll                 // set on its own (search-all)
-	in.SearchFetch = cur.SearchFetch             // and this (search-fetch)
-	in.SearchCount = cur.SearchCount             // and so is this (search-count)
-	in.PageReader = cur.PageReader               // and this (page-reader)
-	in.UsageOrder = cur.UsageOrder               // the Usage page's, dragged there
-	in.PluginPageOrder = cur.PluginPageOrder     // the sidebar plugin pages, dragged there
+	in.QuotaReads = cur.QuotaReads           // set on its own (quota-reads)
+	in.ClaudeReads = cur.ClaudeReads         // and this (quota-reads)
+	in.QuotaEvery = cur.QuotaEvery           // set on its own (quota-every)
+	in.SearchAll = cur.SearchAll             // set on its own (search-all)
+	in.SearchFetch = cur.SearchFetch         // and this (search-fetch)
+	in.SearchCount = cur.SearchCount         // and so is this (search-count)
+	in.PageReader = cur.PageReader           // and this (page-reader)
+	in.UsageOrder = cur.UsageOrder           // the Usage page's, dragged there
+	in.PluginPageOrder = cur.PluginPageOrder // the sidebar plugin pages, dragged there
+	if _, sent := fields["sessionTerminal"]; !sent {
+		in.SessionTerminal = cur.SessionTerminal // the terminal Agent Open/resume opens, set by its own row
+	}
 	in.PluginPagesFolded = cur.PluginPagesFolded // and folded under their heading (nav/fold)
 	in.NavFolded = cur.NavFolded                 // the sidebar's other groups folded (nav/fold)
 	in.ProviderGroups = cur.ProviderGroups       // the Providers page's own groups (providers/groups)
@@ -682,8 +685,6 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 	// as read (settings.DockSettled), so a save from the page doesn't
 	// read its With window as an older file's Hide
 	in.DockSettled = cur.DockSettled
-	// the version the Update pill was hidden for, set from the pill
-	in.UpdateSkip = cur.UpdateSkip
 	// the GitHub mirror updates come through, set by magpie update mirror
 	in.UpdateMirror = cur.UpdateMirror
 	// gateway mode, set on its own (gateway-mode)

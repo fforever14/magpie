@@ -6,10 +6,10 @@
 // anew, and the only neighbour above the first part is the list's empty
 // pad, so the page held the next part's heading, pushed down by the rows
 // opened. A heading opened or folded stays where it was clicked, and what it
-// opens comes in below it: the groups and their parts in Skills, the
-// projects in Skills, MCP and Subagents, and the agents in Instructions,
-// the first and one further down, at the top of the page and scrolled. Both
-// engines, five languages, wide and narrow; the API is faked.
+// opens comes in below it: the groups and their parts in Skills and the
+// projects in Skills and MCP, the first and one further down, at the top of
+// the page and scrolled. Both engines, five languages, wide and narrow; the
+// API is faked.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -173,7 +173,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await flip(part(0), "the first part");
 
         // the projects, in each tab that lists them
-        for (const id of ["skills", "mcp", "subagents"]) {
+        for (const id of ["skills", "mcp"]) {
           await open(id);
           const project = (i) => () => v.locator(".lib-projhead").nth(i);
           await project(0)().waitFor();
@@ -183,16 +183,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             await flip(project(i), "project " + (i + 1));
             await flip(project(i), "project " + (i + 1));
           }
-        }
-
-        // Instructions: an agent's row opens its file below it
-        await open("instructions");
-        const row = (name) => () => v.locator(".lib-row.click", { has: page.locator(".name", { hasText: new RegExp("^" + name + "$") }) }).first();
-        await row(AGENTS[0])().waitFor();
-        for (const name of [AGENTS[0], AGENTS[2]]) {
-          await place(row(name), 0.3);
-          await flip(row(name), name);
-          await flip(row(name), name);
         }
 
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "the page scrolls sideways");

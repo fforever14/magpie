@@ -1,12 +1,11 @@
 package davsync
 
 import (
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // TestLoadReadOnceARequest: every Providers page poll asked Load, and

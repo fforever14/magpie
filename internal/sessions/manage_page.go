@@ -3,8 +3,6 @@ package sessions
 import (
 	"cmp"
 	"hash/maphash"
-	"slices"
-	"strings"
 	"time"
 )
 
@@ -102,70 +100,6 @@ type agentRow struct {
 	parent string // the thread it is a subagent of, "" for none
 }
 
-func (l *agentRows) at(i int) *agentRow { return &l.rows[l.order[i]] }
-
-// rowsOf places agent's sessions. all is every session file and groups
-// all's; quick reads what changed as quickRead does.
-func rowsOf(agent string, all []file, groups fileGroups, quick bool) *agentRows {
-	pending, done := readFor(all, func(f *file) bool { return f.agent == agent }, quick)
-	l := placeRows(agent, all, groups, lastOf)
-	l.pending, l.done = pending, done
-	return l
-}
-
-// placeRows places agent's sessions by the parses kept, last being when a
-// session's files were last active.
-func placeRows(agent string, all []file, groups fileGroups, last func([]file) time.Time) *agentRows {
-	l := &agentRows{agent: agent, all: all, groups: groups, done: func() {}}
-	if agent == "antigravity" {
-		var mine []file
-		for i := range all {
-			if all[i].agent == agent {
-				mine = append(mine, all[i])
-			}
-		}
-		l.groups = groupFiles(antigravityUsage(mine))
-	}
-	if agent == "codex" {
-		l.identities = codexIdentitySnapshot(all)
-	}
-	if parserFor(agent).claude {
-		l.copies, l.branches = ccFamily(all)
-	}
-	n := 0
-	for _, fs := range l.groups.lists {
-		if fs[0].agent == agent {
-			n++
-		}
-	}
-	l.rows = make([]agentRow, 0, n)
-	for _, fs := range l.groups.lists {
-		if fs[0].agent != agent || l.copies[fs[0].key] != "" {
-			continue
-		}
-		r := agentRow{files: fs, id: sessionID(fs), last: last(fs)}
-		if i, ok := l.identities[r.id]; ok && i.Role == codexRoleSubagent {
-			r.parent = i.ParentSession
-		}
-		l.rows = append(l.rows, r)
-	}
-	gone := orphanSubagents(len(l.rows), func(i int) (string, string) { return l.rows[i].id, l.rows[i].parent })
-	l.order = make([]int32, 0, len(l.rows))
-	for i := range l.rows {
-		if gone == nil || !gone[i] {
-			l.order = append(l.order, int32(i))
-		}
-	}
-	slices.SortFunc(l.order, func(i, j int32) int {
-		a, b := &l.rows[i], &l.rows[j]
-		if c := b.last.Compare(a.last); c != 0 {
-			return c
-		}
-		return cmp.Or(cmp.Compare(a.id, b.id), cmp.Compare(a.files[0].path, b.files[0].path))
-	})
-	return l
-}
-
 // lastOf is when the session of fs, in order (sortSessionFiles), was last
 // active, as assembleListed says it.
 func lastOf(fs []file) time.Time {
@@ -179,112 +113,6 @@ func lastOf(fs []file) time.Time {
 		last = fs[0].mod.Time()
 	}
 	return last
-}
-
-// drop takes the rows out says off the list.
-func (l *agentRows) drop(out func(r *agentRow) bool) {
-	l.order = slices.DeleteFunc(l.order, func(i int32) bool { return out(&l.rows[i]) })
-}
-
-// place is where row i's session is and the thread it is a subagent of,
-// for tops and subagentsAmong.
-func (l *agentRows) place(i int) (sessionAt, string) {
-	r := l.at(i)
-	return sessionAt{l.agent, r.files[0].m().wsl, r.id}, r.parent
-}
-
-// conversations is how many conversations the rows are (CountConversations).
-func (l *agentRows) conversations() int { return countTops(len(l.order), l.place) }
-
-// whole makes the rows named whole, in the order named, each with what its
-// subagents spent (Whole), theirs summed from the whole list. alias renames
-// their models (provider.UsageAlias), nil for none.
-func (l *agentRows) whole(rows []int, alias func(string) string) []Managed {
-	// the sessions copied from and branched off, by key, as setBranch and
-	// copiesByKeeper look them up
-	kin := map[string][]file{}
-	for k, keeper := range l.copies {
-		if fs := l.groups.of(k); len(fs) > 0 && fs[0].agent == l.agent {
-			kin[k], kin[keeper] = fs, l.groups.of(keeper)
-		}
-	}
-	for _, head := range l.branches {
-		kin[head] = l.groups.of(head)
-	}
-	copyIDs := copiesByKeeper(l.copies, kin)
-	price, titles, orca := pricer(), codexTitleOf(), orcaTitleOf()
-	var tasks map[codexTaskTitle]string // read for the first row that needs them
-	out := make([]Managed, 0, len(rows))
-	for _, i := range rows {
-		fs := l.at(i).files
-		s, _ := assemble(fs, price, titles, orca)
-		s.Copies = copyIDs[fs[0].key]
-		setBranch(&s, l.branches[fs[0].key], kin)
-		setSessionCodexIdentity(&s, l.identities)
-		if untitledSubagent(&s) {
-			if tasks == nil {
-				tasks = codexSubagentTaskTitles(l.all)
-			}
-			setSessionCodexTaskTitle(&s, tasks)
-		}
-		listed(&s)
-		// a WSL distro's too (TJHHHH): moved out over \\wsl.localhost
-		m := Managed{Session: s, Files: len(fs)}
-		m.Deletable, m.Undeletable = rowDeletable(l.agent, s, fs)
-		m.Forget = !Deletable(l.agent) && Forgettable(l.agent)
-		m.Permanent = l.agent == "opencode" && m.Deletable && !m.Forget
-		m.Deletable = m.Deletable || m.Forget
-		for _, f := range fs {
-			m.Size += f.size
-			m.Pending = m.Pending || l.pending[f.path]
-			if st := cache[f.path]; st != nil && f.main {
-				for _, d := range st.Days.all() {
-					m.Messages += d.Prompts + d.Replies
-				}
-			}
-		}
-		out = append(out, m)
-	}
-	if l.agent == "codex" {
-		codexProviders(out, l.groups.of)
-	}
-	aliasManaged(out, alias)
-	kids := subagentsAmong(len(l.order), l.place)
-	if kids == nil {
-		return out
-	}
-	made := make(map[int]*Session, len(rows)) // the sessions made, by row
-	for j, i := range rows {
-		made[i] = &out[j].Session
-	}
-	for j, i := range rows {
-		under := kids.under(i)
-		if len(under) == 0 {
-			continue
-		}
-		out[j].Whole = wholeOf(&out[j].Session, len(under), func(n int) *Session {
-			i := under[n]
-			if made[i] == nil {
-				// not on the page: only what it spent is asked of it
-				s, _ := assembleListed(l.at(i).files, price, titles, orca)
-				if alias != nil {
-					aliasSession(&s, alias)
-				}
-				made[i] = &s
-			}
-			return made[i]
-		})
-	}
-	return out
-}
-
-// everyRow makes every row whole.
-func (l *agentRows) everyRow(alias func(string) string) []Managed {
-	rows := make([]int, len(l.order))
-	for i := range rows {
-		rows[i] = i
-	}
-	return l.whole(rows, alias)
 }
 
 // ccFamilyMemo is what ccFamily last said of a few lists of files, by what
@@ -374,31 +202,4 @@ func ccFamily(files []file) (copies, branches map[string]string) {
 	copy(ccFamilyMemo[1:], ccFamilyMemo)
 	ccFamilyMemo[0] = ccFamilySaid{sum, copies, branches}
 	return copies, branches
-}
-
-// codexThreads are the Codex threads of groups by the id in their files'
-// names, each with the thread it is a subagent of, "" for none.
-func codexThreads(all []file, groups fileGroups) (ids, parents []string) {
-	n := 0
-	for _, fs := range groups.lists {
-		if fs[0].agent == "codex" {
-			n++
-		}
-	}
-	if n == 0 {
-		return nil, nil
-	}
-	identities := codexIdentitySnapshot(all)
-	ids, parents = make([]string, 0, n), make([]string, 0, n)
-	for _, fs := range groups.lists {
-		if fs[0].agent != "codex" {
-			continue
-		}
-		id, parent := strings.TrimPrefix(fs[0].key, "codex:"), ""
-		if i, ok := identities[id]; ok && i.Role == codexRoleSubagent {
-			parent = i.ParentSession
-		}
-		ids, parents = append(ids, id), append(parents, parent)
-	}
-	return ids, parents
 }

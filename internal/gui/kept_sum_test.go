@@ -2,9 +2,8 @@ package gui
 
 import (
 	"fmt"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
+	"testing"
 )
 
 // Each poll of the Agents and Providers pages marshaled the state it keeps

@@ -1,6 +1,8 @@
 package sessions
 
-import "os"
+import (
+	"os"
+)
 
 // tail is where a reader of a file another agent appends to left off: the
 // offset after the last whole line it handled, and enough of the file as it

@@ -1,13 +1,12 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A page's AgentModels are, for each agent, what the same page with that

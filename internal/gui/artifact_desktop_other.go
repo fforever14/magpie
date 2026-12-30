@@ -4,9 +4,8 @@ package gui
 
 import (
 	"context"
-	"unsafe"
-
 	"github.com/yetone/magpie/internal/gateway"
+	"unsafe"
 )
 
 func setArtifactWindowAllWorkspaces(unsafe.Pointer, bool)           {}

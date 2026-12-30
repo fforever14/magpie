@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"maps"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"testing"
 )
 
 // A provider's editor sets where Codex and Claude Code compact on its

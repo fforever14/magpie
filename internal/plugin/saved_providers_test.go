@@ -3,11 +3,10 @@ package plugin
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // While the host hasn't listed the providers (offline, or a plugin that

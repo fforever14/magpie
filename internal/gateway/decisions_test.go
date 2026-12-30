@@ -101,7 +101,7 @@ func decisionRecords(t *testing.T, n int) []usage.Record {
 	var recs []usage.Record
 	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
 		recs = nil
-		for _, r := range usage.Load(time.Time{}) {
+		for _, r := range usageLoad(time.Time{}) {
 			if r.Operation == "decisions" {
 				recs = append(recs, r)
 			}

@@ -1,14 +1,13 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"slices"
 	"sort"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A summary is two passes over the log: the first finds what tells a

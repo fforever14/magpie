@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A group's reviewer is one of its members, as the member is spelled: kept
 // through a save, out when it leaves the group or nobody is left for it to

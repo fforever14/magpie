@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"math"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Automatic switching of Pi's own ChatGPT sign-in (ErEbus on Discord):
 // pi_login.go lets the user point Pi's ~/.pi/agent/auth.json ("openai-codex")
 // at one of magpie's saved ChatGPT accounts. When Provider.PiAutoSwitch is on
@@ -17,17 +28,6 @@ package provider
 // not held by Codex is eligible; non-empty restricts automatic rotation to
 // those named accounts (even if turned off for the gateway, so dedicated Pi
 // accounts stay off the gateway's pool while still rotating for Pi).
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"log"
-	"math"
-	"slices"
-	"strings"
-	"time"
-)
 
 // PiAutoSwitchOn reports whether magpie automatically rotates Pi's own
 // ChatGPT login when the account Pi uses runs out of allowance.
@@ -316,9 +316,6 @@ func lookAtPiSignIn(ctx context.Context) {
 	}
 }
 
-// NextPiInOrder picks the next eligible ChatGPT account for `magpie accounts
-// pi next`: taken in saved order after the one Pi uses, honoring PiPool when
-// set and skipping any account Codex holds, kept access-only, or lapsed.
 func NextPiInOrder(ctx context.Context) (to string, over bool, err error) {
 	if discoveryOff() {
 		return "", false, errAccountDiscoveryOff

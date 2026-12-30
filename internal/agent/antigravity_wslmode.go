@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
 	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // The Antigravity app on Windows follows its row into WSL mode. Its menu's

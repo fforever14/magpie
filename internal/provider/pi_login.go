@@ -1,5 +1,20 @@
 package provider
 
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
 // pi's own ChatGPT sign-in (ErEbus on Discord): pi signs in to ChatGPT
 // itself, its "openai-codex" OAuth login in its auth.json
 // ($PI_CODING_AGENT_DIR, else ~/.pi/agent), and the user picks which of
@@ -30,22 +45,6 @@ package provider
 // 30s (rememberLogins) and as it renews, so once pi lets the account go
 // (another /login, /logout, the account unticked) magpie's copy is the
 // last one pi had.
-
-import (
-	"bytes"
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // PiAuthPath is pi's auth.json, where pi keeps its sign-ins; "" where pi
 // has no folder known. internal/agent sets it (PiDir).
@@ -418,21 +417,6 @@ func piRenew(ctx context.Context, l savedLogin, force bool, stale string) (tok, 
 	return tok, accountID, true, err
 }
 
-// PiLogin is the saved ChatGPT account pi uses, "" with none magpie
-// gave it, and whether pi is found here at all.
-func PiLogin() (user string, here bool) {
-	path := PiAuthPath()
-	if path == "" {
-		return "", false
-	}
-	for _, l := range sharedLogins() {
-		if l.Agent == "codex" && l.Pi {
-			return l.User, true
-		}
-	}
-	return "", true
-}
-
 // SetPiLogin signs pi's own ChatGPT login in to the saved account user,
 // or, off, signs pi out of it. Only pi's "openai-codex" entry is
 // written; every other entry in its auth.json stays as it is. The
@@ -544,4 +528,17 @@ func SetPiLogin(user string, on bool) error {
 	loginsSeenAt.Store(0)
 	forgetAccountCaches()
 	return nil
+}
+
+func PiLogin() (user string, here bool) {
+	path := PiAuthPath()
+	if path == "" {
+		return "", false
+	}
+	for _, l := range sharedLogins() {
+		if l.Agent == "codex" && l.Pi {
+			return l.User, true
+		}
+	}
+	return "", true
 }

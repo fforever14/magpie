@@ -80,7 +80,7 @@ func TestRemoteMagpieTierRecorded(t *testing.T) {
 			t.Fatalf("%s: backend asked %v, want acct-plus:%s", c.set, got, c.want)
 		}
 		var here *usage.Record
-		recs := usage.Load(time.Time{})
+		recs := usageLoad(time.Time{})
 		for i := len(recs) - 1; i >= 0; i-- {
 			if recs[i].Provider == id {
 				here = &recs[i]

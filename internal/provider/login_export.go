@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // ChatGPT (Codex) and Claude accounts taken out of magpie as a file the
 // tools ImportLogins reads can take back: Sub2API's data export
 // ({type: "sub2api-data", accounts: […]}) in one file, or CLIProxyAPI's
@@ -12,21 +26,6 @@ package provider
 // can't be signed in in two places: the first to renew it signs the other
 // out. Exporting changes nothing here; the account is the other tool's from
 // the moment it is used there.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // Export formats.
 const (

@@ -2,6 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,10 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // mythosCatalogs puts models.dev's catalogs as they were on 10-27, cut to

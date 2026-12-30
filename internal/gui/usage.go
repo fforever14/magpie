@@ -7,14 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/clientapp"
 	"github.com/yetone/magpie/internal/edit"
@@ -24,6 +16,13 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
 	"github.com/yetone/magpie/internal/usageapi"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
 )
 
 // The Usage page's JSON is built in usageapi, which the gateway's
@@ -51,6 +50,17 @@ func init() {
 		}
 		return out
 	}
+}
+
+// looksAll are agent.Looks, then the clients the user named
+// (namedClients) that no agent there is: what a page draws an agent by.
+func looksAll() []agent.Look {
+	known := agent.Looks()
+	named := namedClients()
+	if len(named) == 0 {
+		return known
+	}
+	return slices.Concat(known, named)
 }
 
 // namedClients are the clients the user named from a request's details

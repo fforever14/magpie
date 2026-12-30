@@ -2,15 +2,14 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"reflect"
 	"runtime"
 	"sort"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // directFixture is rows across 120 days: agents, models, sessions,

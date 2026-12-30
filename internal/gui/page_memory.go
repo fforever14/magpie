@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/usage"
 	"runtime/debug"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A Sessions or Usage page's poll reads every session file's listing and
@@ -62,6 +61,14 @@ func pageRestFor() time.Duration {
 		return pageReads.rest
 	}
 	return pageRest
+}
+
+// usagePagesAsked is whether a Usage page's read is in flight, or has
+// ended since pageReads had counted completed of them.
+func usagePagesAsked(completed uint64) bool {
+	pageReads.Lock()
+	defer pageReads.Unlock()
+	return pageReads.n != 0 || pageReads.completed != completed
 }
 
 // releaseIfPagesRest hands memory back when no page read has been in
@@ -129,7 +136,7 @@ func forgetAwayPage() {
 	completed := pageAway.completed
 	pageAway.t = nil
 	pageAway.Unlock()
-	if pagesAsked(completed) {
+	if usagePagesAsked(completed) {
 		return
 	}
 	files, info := letGoAssets(), plugin.ForgetInfo()

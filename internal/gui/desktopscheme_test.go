@@ -3,9 +3,8 @@
 package gui
 
 import (
+	dbus "github.com/godbus/dbus/v5"
 	"testing"
-
-	"github.com/godbus/dbus/v5"
 )
 
 // The portal's color-scheme, as Read (wrapped twice), ReadOne and

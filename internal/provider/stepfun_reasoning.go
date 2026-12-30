@@ -3,7 +3,6 @@ package provider
 import (
 	"bytes"
 	"encoding/json"
-
 	"github.com/tidwall/gjson"
 )
 

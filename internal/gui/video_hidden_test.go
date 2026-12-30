@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -8,9 +10,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // axelburks on Discord: a provider's editor has its video models apart

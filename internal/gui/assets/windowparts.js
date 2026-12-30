@@ -15,8 +15,8 @@
   const LIBRARY = ["plugins/library/library.css", "plugins/library/artifacts.js", "plugins/library/client.js"];
   const ROUTING = ["plugins/routing/routing.css", "plugins/routing/client.js"];
   const PAGES = {
-    artifacts: LIBRARY, library: LIBRARY, routing: ROUTING, groups: ROUTING, gallery: ROUTING,
-    sessions: ["plugins/sessions/sessions.css"], masking: ["plugins/redact/redact.css"], skydive: ["plugins/skydive/page.css"],
+    artifacts: LIBRARY, library: LIBRARY, routing: ROUTING, groups: ROUTING,
+    masking: ["plugins/redact/redact.css"], skydive: ["plugins/skydive/page.css"],
   };
   const isStyle = (f) => f.endsWith(".css");
   const tags = (files) => (files || []).flatMap((f) => late('script[type="late"], link[rel="late"]', f));
@@ -30,8 +30,8 @@
     // those it showed last time (libTabs), for the sidebar's list of them
     tabs() {
       const few = !!gatewayMode || kept("magpie.libAgentless") === "1";
-      const off = few ? [] : list(kept("magpie.libUntaken")), hide = list(window.bootPrefs?.pluginConfig?.library?.hide);
-      const all = libTabs(few).filter(([id]) => !off.includes(id)), shown = all.filter(([id]) => !hide.includes(id));
+      const hide = list(window.bootPrefs?.pluginConfig?.library?.hide);
+      const all = libTabs(few), shown = all.filter(([id]) => !hide.includes(id));
       return shown.length ? shown : all.slice(0, 1);
     },
   });
@@ -43,13 +43,11 @@
     html: `<button class="text rt-mask" id="rtMask" aria-pressed="false" data-tt="Mask the accounts on every page — email addresses, account names, and the names and addresses you gave providers — for a screenshot to share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg><span data-t>Hide accounts</span></button>`,
   });
   magpie.later("routing", { key: "groups", title: "Routing groups" });
-  magpie.later("routing", { key: "gallery", title: "Group gallery", under: "groups", loads: "providers" });
 
   // the page the window opens on (start.js), or a link's that one of them reads
   const asks = new URLSearchParams(location.search);
   const first = new Set(tags(PAGES[asks.get("view") || kept("magpie.lastView")]));
-  if (asks.get("libshared")) for (const tag of tags(LIBRARY)) first.add(tag);
-  if (asks.get("newgroup") || asks.get("shared")) for (const tag of tags(ROUTING)) first.add(tag);
+  if (asks.get("newgroup")) for (const tag of tags(ROUTING)) first.add(tag);
   for (const tag of first) {
     // its stylesheet comes in while the scripts run; show() waits for it
     if (tag.localName === "link") { styles(tag.getAttribute("href").split("?")[0]).catch(() => {}); continue; }

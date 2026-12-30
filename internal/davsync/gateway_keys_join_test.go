@@ -2,14 +2,13 @@ package davsync
 
 import (
 	"context"
-	"net/http/httptest"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
+	"net/http/httptest"
+	"slices"
+	"testing"
 )
 
 // A computer joining a folder keeps the gateway keys it holds that the

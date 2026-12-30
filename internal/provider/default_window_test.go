@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // Long conversations' Default window (Mahiro on Discord: a choice beside

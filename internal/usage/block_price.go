@@ -1,12 +1,11 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"slices"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // swapKnown marks a row whose Swapped flag was settled when it was priced,
@@ -162,10 +161,6 @@ func (b *blockPricer) release() {
 	}
 	sharedPriced.Unlock()
 	b.held = nil
-}
-
-func newBlockPricer(renames provider.Renames, wires map[string]string, price func(Record) *catalog.Price) *blockPricer {
-	return &blockPricer{renames: renames, wires: wires, price: price, by: map[[7]string]pricedAs{}, agents: map[string][2]string{}}
 }
 
 func newBlockPricerWithWindows(renames provider.Renames, wires map[string]string, price func(Record) (*catalog.Price, []provider.RateWindow)) *blockPricer {
@@ -410,4 +405,8 @@ func (b *blockPricer) priceBlock(packed *rowChunk) (*rowChunk, *[]packedRow) {
 		}
 	}
 	return &c, pooled
+}
+
+func newBlockPricer(renames provider.Renames, wires map[string]string, price func(Record) *catalog.Price) *blockPricer {
+	return &blockPricer{renames: renames, wires: wires, price: price, by: map[[7]string]pricedAs{}, agents: map[string][2]string{}}
 }

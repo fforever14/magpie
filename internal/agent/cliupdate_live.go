@@ -252,15 +252,6 @@ func (l *liveOut) run() UpdateRun {
 	return UpdateRun{Command: l.command, Line: l.current(), Elapsed: time.Since(l.started).Milliseconds()}
 }
 
-// liveLine is a line as a row shows it: terminal redraws applied, no
-// colours or escape sequences, no box drawn around it (pnpm's warnings),
-// no leading spinner glyph, its spaces run together, at most 300 characters.
-func liveLine(b []byte) string {
-	var l liveOut
-	_, _ = l.Write(b)
-	return l.current()
-}
-
 // isSpinnerGlyph is a Braille or geometric-quadrant frame a terminal spinner
 // draws in front of its message (@clack/prompts's ◒◐◓◑, ora's ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏).
 func isSpinnerGlyph(r rune) bool {

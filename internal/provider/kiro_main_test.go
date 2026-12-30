@@ -3,12 +3,11 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // TestMain keeps the package's tests off the Kiro and Copilot CLI sign-ins

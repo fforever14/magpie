@@ -1,5 +1,5 @@
-// The catalog of what can be added as a provider: Partners, Subscriptions,
-// From plugins, Vendors, Relays and the rest, each a section of tiles. It is
+// The catalog of what can be added as a provider: Subscriptions, From
+// plugins, Vendors, Relays and the rest, each a section of tiles. It is
 // drawn in two places: under the Providers page's own list (#pvBelow), where
 // scrolling on past the last provider reaches it (yetone: 直接往下滑动就能够
 // 看到的，而不是必须要点击一下右上角的添加供应商) and Add provider glides to
@@ -9,45 +9,37 @@
 // before the page first draws, so neither place ever shows late, and it
 // weighs nothing on the core.
 
-// What each place has done with the partners: the ones counted as shown, and
-// when their light started. The sheet's are an opening's; the list's
-// count is a visit's to the page, and its light a run's of the app, as the
-// page is opened far more often than the sheet.
-let sheetAt = { counted: new Set(), shone: 0 };
-const belowAt = { below: true, counted: new Set(), shone: 0 };
+// The presets the catalog offers. The runtime presets keep the rest so a
+// provider already added from one still loads and opens as it did; they are
+// simply not offered as new ones here.
+const CATALOG_VENDORS = new Set([
+  "anthropic", "openai", "google", "deepseek",
+  "moonshot", "moonshot-cn", "kimi-code", "kimi-code-cn",
+  "zhipu", "zai", "minimax", "minimax-cn", "stepfun", "stepfun-cn",
+  "volcengine",
+]);
+const CATALOG_RELAYS = new Set([
+  "openrouter", "opencode-go", "opencode-zen", "commandcode", "siliconflow",
+]);
+const inCatalog = (pr) => pr.kind === "local" || pr.kind === "remote"
+  || (pr.kind === "vendor" ? CATALOG_VENDORS.has(pr.id) : pr.kind === "relay" ? CATALOG_RELAYS.has(pr.id) : false);
+// The API may keep the Add catalog in its own list (addPresets, from the
+// server's AddCatalog) while presets stays the full runtime list the
+// provider editor needs. Older/backend answers without it are filtered here.
+const addPresets = () => {
+  const p = providers || {};
+  const given = p.addPresets || p.addCatalog || p.catalogPresets;
+  return Array.isArray(given) ? given : (p.presets || []).filter(inCatalog);
+};
 
-// shinePartners: a hairline of light runs once round the Partners heading
-// and, at the same time, round its tiles, when the sheet opens, as the
-// reader reaches it (the owner picked it, of three; 标题跟这一块要一起播放).
-// Once an opening: a search ends it, and a reload that draws the catalog
-// again under way (the page's answers coming in as the sheet opens from
-// Agents) carries it on from where it was.
-const LIGHT = 1800; // .lit's in app.css
-function shinePartners(k, grid, at) {
-  const gone = at.shone && Math.max(1, performance.now() - at.shone);
-  if (gone > LIGHT || calm()) return;
-  for (const x of [k, grid]) {
-    x.classList.add("shine");
-    x.append(el("i", "glow"), el("i", "ring"));
-    if (!gone) continue;
-    for (const i of x.querySelectorAll(":scope > i")) i.style.animationDelay = -gone + "ms";
-    x.classList.add("lit");
-  }
-  if (gone) return;
-  const seen = new IntersectionObserver(([en]) => {
-    // a redraw's new heading takes over from this one
-    if (!k.isConnected) return seen.disconnect();
-    if (!en.isIntersecting) return;
-    // passing by in a glide: seen once it lands, the page at rest
-    if (gliding) return void gliding.push(() => { seen.unobserve(k); seen.observe(k); });
-    seen.disconnect();
-    if (at.shone) return;
-    at.shone = performance.now();
-    k.classList.add("lit");
-    grid.classList.add("lit");
-  }, { root: $("#view-providers"), threshold: 1 });
-  seen.observe(k);
-}
+const sheetAt = {};
+const belowAt = { below: true };
+
+new MutationObserver(() => {
+  if (!$("#view-providers").hidden) return;
+  belowAsked = false;
+  foldBelow();
+}).observe($("#view-providers"), { attributeFilter: ["hidden"] });
 
 // pickRow is one row of the catalog: an icon and a name, nothing framing
 // them; what more there is to say goes in its title.
@@ -90,6 +82,9 @@ const shortName = (name) => name.replace(/\s*[(（][^()（）]*[)）]\s*$/, "") 
 
 // the first provider made from a preset, which may not have the preset's id
 const presetProvider = (pr) => providers.providers.find((p) => p.preset === pr.id) || providers.providers.find((p) => p.id === pr.id);
+// whether a preset is already added: the server's flag, or a provider made
+// from it (keeps an Add catalog without the server's flags working too)
+const presetAdded = (pr) => !!pr.added || !!presetProvider(pr);
 
 // pairTile is a vendor's global and China presets as one row; the editor
 // switches between them. A click adds the one not added yet, or opens the
@@ -97,10 +92,10 @@ const presetProvider = (pr) => providers.providers.find((p) => p.preset === pr.i
 function pairTile(pr, cn) {
   const both = [pr, cn];
   const b = pickRow(pr.icon || "generic", shortName(pr.short || pr.name), both.some((x) => editing?.preset === x.id) ? " on" : "");
-  const added = both.filter((x) => x.added);
-  b.title = both.map((x) => t(x === pr ? "Global" : "China") + " " + hostOf(x.chat || x.responses || x.anthropic) + (x.added ? " · " + t("Added") : "")).join("\n");
+  const added = both.filter(presetAdded);
+  b.title = both.map((x) => t(x === pr ? "Global" : "China") + " " + hostOf(x.chat || x.responses || x.anthropic) + (presetAdded(x) ? " · " + t("Added") : "")).join("\n");
   if (added.length) markAdded(b);
-  const next = both.find((x) => !x.added);
+  const next = both.find((x) => !presetAdded(x));
   b.onclick = () => reEdit(next ? { preset: next.id } : presetProvider(pr)?.id ?? pr.id);
   return b;
 }
@@ -130,7 +125,7 @@ function tile(pr) {
   const b = pickRow(pr.icon || "generic", pr.short || pr.name, editing?.preset === pr.id ? " on" : "");
   if (pr.sponsored) b.querySelector(".nm").append(el("span", "badge", t("sponsored")));
   b.title = (pr.short ? pr.name + " · " : "") + (pr.note ? t(pr.note) : hostOf(pr.chat || pr.responses || pr.anthropic));
-  if (pr.added) {
+  if (presetAdded(pr)) {
     markAdded(b);
     b.title = t("{name} is already added — open it", { name: pr.name });
     const have = presetProvider(pr);
@@ -141,71 +136,11 @@ function tile(pr) {
   return b;
 }
 
-// partners new when they were drawn, each dotted until opened, this run; a
-// dot scales in once, in the sheet (under the list it would do so unseen)
-const newPartnerTiles = new Set(), newPartnerDotsIn = new Set();
-
-// a partner's row: its own section says it is sponsored, so no badge; its
-// tagline goes on a quiet line under the name, where it is read, not only
-// in the title (yetone: 上 A 方案)
-function partnerTile(pr, at) {
-  const b = tile({ ...pr, sponsored: false, note: "" });
-  const note = partnerNote(pr);
-  if (note) {
-    const n = b.querySelector(".nm .n");
-    const col = el("span", "col");
-    n.replaceWith(col);
-    col.append(n, el("span", "sub", note));
-    b.classList.add("two");
-  }
-  if (pr.added) return b;
-  const open = b.onclick;
-  b.onclick = (e) => { newPartnerTiles.delete(pr.id); countPartner("opened", [pr.id]); open(e); };
-  if (newPartnerTiles.has(pr.id)) {
-    const d = el("span", "new-dot" + (at.below || newPartnerDotsIn.has(pr.id) ? "" : " in"));
-    newPartnerDotsIn.add(pr.id);
-    // a hidden dot's animation starts over when shown again
-    d.addEventListener("animationend", (e) => { if (e.animationName === "new-dot-ring") d.classList.remove("in"); });
-    d.setAttribute("role", "img");
-    d.setAttribute("aria-label", t("New"));
-    b.querySelector(".nm").append(d);
-  }
-  b.title = pr.name + (note ? " · " + note : "") + "\n" + hostOf(pr.chat || pr.responses || pr.anthropic);
-  return b;
-}
-
-// partnersSeen: the partners of ids are in front of the reader. Each is
-// counted once an opening of the sheet or a visit to the page, however often
-// it is drawn, and is new no more (provider.NoticePartners).
-function partnersSeen(ids, at) {
-  const fresh = ids.filter((id) => !at.counted.has(id));
-  for (const id of fresh) at.counted.add(id);
-  countPartner("shown", fresh);
-  for (const p of providers.presets) if (p.kind === "partner" && at.counted.has(p.id)) p.new = false;
-  markNewPartners();
-}
-
-// Under the list a partner is shown when its tile is scrolled to, at least
-// half of it, not when it is drawn: the list may be far longer than the
-// window. Left watched once seen, so the page left and come back to, which
-// may draw nothing, counts a new visit.
-const inSight = new IntersectionObserver((es) => {
-  const ids = es.filter((e) => e.isIntersecting && e.intersectionRatio >= .5 && e.target.isConnected).map((e) => e.target.dataset.partner);
-  if (ids.length) partnersSeen(ids, belowAt);
-}, { root: $("#view-providers"), threshold: .5 });
-new MutationObserver(() => {
-  if (!$("#view-providers").hidden) return;
-  belowAt.counted.clear();
-  belowAsked = false;
-  foldBelow();
-}).observe($("#view-providers"), { attributeFilter: ["hidden"] });
-
 // drawCatalog draws the sections that say query into tiles, and is whether
 // there were any. at: the place, the add sheet unless told.
 window.drawCatalog = function (tiles, query, at = sheetAt) {
   tiles.replaceChildren();
   const f = query.trim().toLowerCase();
-  if (f && at.shone) at.shone = -Infinity; // a search ends the light
   // the note is found in the words it is shown in, too (远程 for Remote magpie)
   const hit = (pr) => !f || pr.name.toLowerCase().includes(f) || pr.id.includes(f) || hostOf(pr.chat || pr.responses || pr.anthropic).includes(f) || (pr.note || "").toLowerCase().includes(f) || (pr.note ? t(pr.note).toLowerCase().includes(f) : false);
   // a section: its name, what it is in a word, and its rows, three to a line
@@ -233,38 +168,11 @@ window.drawCatalog = function (tiles, query, at = sheetAt) {
   // a deprecated one whose plugin is installed is that plugin's row alone
   // (ARNO on Discord: Qoder CN twice), and one with no account isn't
   const named = (x) => !f || x.name.toLowerCase().includes(f) || x.agent.includes(f) || "subscription".includes(f);
-  const subs = SUBS.filter((x) => !(replacedSub(x.agent) || unusedSub(x.agent)) || signing?.agent === x.agent).map((x) => subOf(x.agent)).filter(named);
+  // Copilot is no longer offered as a new subscription; one already signed
+  // in stays in the list and settings like any other.
+  const subs = SUBS.filter((x) => x.agent !== "copilot" && (!(replacedSub(x.agent) || unusedSub(x.agent)) || signing?.agent === x.agent)).map((x) => subOf(x.agent)).filter(named);
   const inPlugins = f && SUBS.some((x) => unusedSub(x.agent) && signing?.agent !== x.agent && named(subOf(x.agent)));
-  // partners pay to be listed first, under a heading that says so; who
-  // they are comes from usemagpie.ai (internal/provider/partners.go), and
-  // each may name the languages it is shown in
-  const partners = providers.presets.filter((p) => p.kind === "partner" && partnerShown(p) && (hit(p) || partnerNote(p).toLowerCase().includes(f)));
-  if (partners.length) {
-    any = true;
-    const grid = section("Partners", "magpie's sponsors");
-    const k = grid.previousElementSibling;
-    // the heading's row ends in the way to join them, the address
-    // usemagpie.ai's own "Become a sponsor" writes to
-    const head = el("div", "kind-row");
-    const join = el("button", "sponsor-me");
-    join.type = "button";
-    join.append(svg(HEART, 12, 1.4), el("span", "", t("Become a sponsor")));
-    join.onclick = () => (web ? (location.href = SPONSOR_MAIL) : api("open", { url: SPONSOR_MAIL }));
-    k.replaceWith(head);
-    head.append(k, join);
-    shinePartners(k, grid, at);
-    // a new one's tile keeps a dot until opened (partnerTile)
-    for (const p of partners) if (p.new && !p.added) newPartnerTiles.add(p.id);
-    for (const pr of partners) {
-      const b = partnerTile(pr, at);
-      b.dataset.partner = pr.id;
-      grid.append(b);
-      if (at.below) inSight.observe(b);
-    }
-    // under the list, the ones this visit has counted already
-    partnersSeen(partners.map((p) => p.id).filter((id) => !at.below || at.counted.has(id)), at);
-  }
-  // under the list, what comes after the partners folds away (foldBelow)
+  // under the list, what comes after the catalog folds away (foldBelow)
   if (at.below) {
     const more = el("div");
     more.id = "pvMore";
@@ -315,8 +223,10 @@ window.drawCatalog = function (tiles, query, at = sheetAt) {
   // this machine's (Avalon on Discord didn't find it among the relays)
   for (const [kind, title, hint] of [["vendor", "Vendors", "the makers' own APIs"], ["relay", "Relays", "one key, many vendors"], ["local", "On this machine", ""], ["remote", "Another computer's magpie", "shared on its network"]]) {
     // a vendor's China endpoint is a preset of its own: one row with the global one
-    const rows = providers.presets.filter((p) => p.kind === kind && !globalOf(p))
-      .map((p) => [p, chinaOf(p)]).filter(([p, cn]) => hit(p) || (cn && hit(cn)));
+    const list = addPresets(), byId = new Map(list.map((p) => [p.id, p]));
+    const rows = list.filter((p) => p.kind === kind && !(p.id.endsWith("-cn") && byId.has(p.id.slice(0, -3))))
+      .map((p) => { const cn = byId.get(p.id + "-cn"); return [p, cn && cn.kind === kind ? cn : null]; })
+      .filter(([p, cn]) => hit(p) || (cn && hit(cn)));
     if (!rows.length) continue;
     any = true;
     const grid = section(title, hint);
@@ -351,11 +261,10 @@ window.catalogTools = function () {
 };
 
 // The catalog under the list folds by its head (chen on Discord), and stays
-// so from run to run; it starts open. The partners aren't part of the fold:
-// they pay to be seen, and the owner put the catalog there for them. Nor are
-// the head's two tools, which dockTools measures. A search, and a sign-in
-// under way, show what is folded for as long as they last, and Add provider,
-// which glides here, until the page is left; none of them changes the choice.
+// so from run to run; it starts open. The head's two tools aren't part of the
+// fold: dockTools measures them. A search, and a sign-in under way, show what
+// is folded for as long as they last, and Add provider, which glides here,
+// until the page is left; none of them changes the choice.
 let belowFolded = false, belowAsked = false;
 try { belowFolded = localStorage.getItem("magpie.addBelowFolded") === "1"; } catch {}
 function foldBelow() {
@@ -393,12 +302,10 @@ window.drawBelow = function () {
   // drawn again, it gives the focus back to the tile, or the head, that had it
   const pick = box.contains(active) && active.closest("[data-pick]")?.dataset.pick, onFold = active?.id === "foldBelow";
   if (dock.childElementCount && !dock.inert) fillDock();
-  if (!adding) sheetAt = { counted: new Set(), shone: 0 };
   belowQuery = pvQuery;
-  inSight.disconnect();
   box.replaceChildren();
   box.hidden = true;
-  if (adding || !providers.providers.length || providers.fileError || !providers.presets?.length) return;
+  if (adding || !providers.providers.length || providers.fileError || !addPresets().length) return;
   const head = el("div", "row-head"), tools = el("span", "add-tools"), tiles = el("div", "tiles");
   tools.append(...catalogTools());
   head.append(belowHead(), el("span", "grow"), tools);

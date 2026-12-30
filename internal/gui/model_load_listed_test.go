@@ -1,14 +1,13 @@
 package gui
 
 import (
-	"os"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"testing"
+	"time"
 )
 
 // The Providers page shows a plugin model's load for a model the user

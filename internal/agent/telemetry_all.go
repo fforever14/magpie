@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Every agent's telemetry off, from Settings › Privacy & Security (OipsAnthony on X:
 // "支持统一关闭所有 Agent 的遥测功能，这个统一管理的地方优先级最高").
 // settings.AgentTelemetryOff is above each agent's own Telemetry row:
@@ -18,17 +28,6 @@ package agent
 //   - While it is on, an agent's own row is held (ErrTelemetryAllOff).
 //
 // A settings.json that can't be read is unknown: nothing is written.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // telemetryAllMu keeps the switch for every agent and an agent's own row
 // from writing one file at once.

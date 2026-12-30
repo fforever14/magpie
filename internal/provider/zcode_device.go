@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): ZCode ("zcode") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-zcode-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -15,18 +26,6 @@ package provider
 // 3001 "parameter error", #282). The server only asks that it is there, so
 // magpie keeps a UUID of its own, made once for this machine beside
 // providers.json — never ZCode's.
-
-import (
-	"crypto/rand"
-	"encoding/hex"
-	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 var zcodeDevices = struct {
 	sync.Mutex

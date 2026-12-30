@@ -4,15 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/filememo"
 	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // reorderedAt holds, per provider id, when the user last changed which of
@@ -95,19 +94,6 @@ func ReorderedAt(id string) time.Time {
 		return time.Time{}
 	}
 	return time.Unix(0, at)
-}
-
-// ForgetReorders forgets every NoteReordered, the saved ones too, for a
-// test that reordered accounts: a later test's conversation, backdated
-// past the real time of that reorder, would otherwise be routed anew
-// (#6249).
-func ForgetReorders() {
-	reordersMu.Lock()
-	defer reordersMu.Unlock()
-	reorderedAt.Clear()
-	path := reordersPath()
-	os.Remove(path)
-	filememo.Look(path)
 }
 
 // MadeFirst is the user's Make first of one of provider id's accounts
@@ -265,4 +251,13 @@ func validateAccountOrder(available, order []string) error {
 		delete(ids, id)
 	}
 	return nil
+}
+
+func ForgetReorders() {
+	reordersMu.Lock()
+	defer reordersMu.Unlock()
+	reorderedAt.Clear()
+	path := reordersPath()
+	os.Remove(path)
+	filememo.Look(path)
 }

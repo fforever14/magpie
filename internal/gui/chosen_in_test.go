@@ -3,9 +3,8 @@ package gui
 import (
 	"encoding/json"
 	"errors"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
+	"testing"
 )
 
 // What the row of an app that takes magpie's file and key by hand is sent:

@@ -2,16 +2,15 @@ package agent
 
 import (
 	"bytes"
-	"net/url"
-	"path/filepath"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
+	"net/url"
+	"path/filepath"
+	"slices"
+	"strings"
 )
 
 // synced runs an agent's sync, which brings magpie's models in its files up

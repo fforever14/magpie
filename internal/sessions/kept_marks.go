@@ -3,14 +3,13 @@ package sessions
 import (
 	"encoding/binary"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/steady"
 	"hash/crc32"
 	"hash/maphash"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // What was matched against the kept calls, kept across starts beside the

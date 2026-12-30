@@ -2,6 +2,7 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/artifact"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/artifact"
 )
 
 // Work › Artifacts lists what agents published, newest first with each

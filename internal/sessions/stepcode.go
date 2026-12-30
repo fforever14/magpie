@@ -3,14 +3,13 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // Step Code (StepFun's agent, `step`, a fork of Pi) writes Pi's session

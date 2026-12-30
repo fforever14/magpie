@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Meta's Model API (X, onezion12344) is a vendor preset at api.meta.ai/v1,
 // Chat Completions and Responses: its Messages API turns away fields Claude

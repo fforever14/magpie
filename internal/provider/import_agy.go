@@ -3,13 +3,12 @@ package provider
 import (
 	"encoding/json"
 	"errors"
-	"os"
-	"path/filepath"
-	"strings"
-
 	"github.com/tidwall/jsonc"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"path/filepath"
+	"strings"
 )
 
 // Antigravity's CLI, agy, on a Gemini API key of the user's own: with

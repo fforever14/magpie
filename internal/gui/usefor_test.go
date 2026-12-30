@@ -1,15 +1,14 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/pluginrt"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/pluginrt"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func TestUseForHidesNothingUntilPicked(t *testing.T) {
@@ -177,14 +176,13 @@ func TestUseForHint(t *testing.T) {
 // what goes with them; none for one used on a page that always shows
 func TestBuiltinPages(t *testing.T) {
 	want := map[string][]string{
-		"budget":   {"gateway"},
-		"gateway":  {"gateway"},
-		"groups":   {"routing", "groups"},
-		"library":  {"library", "artifacts"},
-		"redact":   {"masking"},
-		"routing":  {"routing", "groups"},
-		"sessions": {"sessions"},
-		"usage":    {"usage"},
+		"budget":  {"gateway"},
+		"gateway": {"gateway"},
+		"groups":  {"routing", "groups"},
+		"library": {"library", "artifacts"},
+		"redact":  {"masking"},
+		"routing": {"routing", "groups"},
+		"usage":   {"usage"},
 	}
 	got := map[string]bool{}
 	for _, m := range pluginrt.Registered() {

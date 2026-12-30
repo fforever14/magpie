@@ -3,17 +3,16 @@ package gui
 import (
 	"cmp"
 	"fmt"
-	"net/http"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/mtls"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/skydive/record"
+	"net/http"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
 )
 
 // skydiveReport is the page's Diagnostic file, for a person to

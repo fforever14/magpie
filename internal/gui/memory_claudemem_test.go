@@ -3,14 +3,13 @@ package gui
 import (
 	"database/sql"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/memory"
+	_ "github.com/yetone/magpie/internal/sqlitedb"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/memory"
-	_ "github.com/yetone/magpie/internal/sqlitedb"
 )
 
 // The Memory tab offers claude-mem's memories when claude-mem keeps some

@@ -11,7 +11,6 @@ import (
 
 	"github.com/tidwall/gjson"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // #10851: a Gemini client sending an explicit serviceTier gets the same
@@ -55,7 +54,7 @@ func TestGeminiServiceTierPreservedAndRecorded(t *testing.T) {
 			mu.Lock()
 			bodies = nil
 			mu.Unlock()
-			before := len(usage.Load(time.Time{}))
+			before := len(usageLoad(time.Time{}))
 			code, resp := post(t, tc.path, reqBody)
 			if code != 200 {
 				t.Fatalf("%s: status %d body %s", tc.name, code, resp)
@@ -69,7 +68,7 @@ func TestGeminiServiceTierPreservedAndRecorded(t *testing.T) {
 			if tier := gjson.Get(got[0], "serviceTier").String(); tier != "priority" {
 				t.Errorf("%s: outgoing body serviceTier = %q, want %q; body=%s", tc.name, tier, "priority", got[0])
 			}
-			recs := usage.Load(time.Time{})
+			recs := usageLoad(time.Time{})
 			if len(recs) <= before {
 				t.Fatalf("%s: no usage record written", tc.name)
 			}

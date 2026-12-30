@@ -1,6 +1,8 @@
 package gui
 
-import "fmt"
+import (
+	"fmt"
+)
 
 const terminalBundleID = "com.apple.Terminal"
 

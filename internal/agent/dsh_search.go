@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // dsh's web search is a plugin of its own, web-search-deepseek: each search
 // is one Anthropic Messages request with the web_search_20250305 server
 // tool to <baseURL>/messages, DeepSeek's by default, signed with the key
@@ -13,15 +21,6 @@ package agent
 // either way). A row of
 // the user's, or a DeepSeek key dsh has of its own, is left to search as it
 // does.
-
-import (
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 // dshSearchRow is dsh's DeepSeek web search row, and its plugin.
 const (

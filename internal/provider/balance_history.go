@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"maps"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A key's balance over time (TJHHHH on Discord): each balance magpie reads
 // anyway (KeyBalances, a minute apart at most while something asks) is kept
 // as a point — when it was read and the amount — so the balance's card can
@@ -18,23 +34,6 @@ package provider
 // millionth, where that is known (balanceHeld): the fractions of a cent
 // tell one account's keys from two accounts' (balance_shared.go). Points older than balanceHistKept go, and a key keeps
 // balanceHistMax.
-
-import (
-	"encoding/json"
-	"maps"
-	"math"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 const (
 	balanceHistKept = 45 * 24 * time.Hour

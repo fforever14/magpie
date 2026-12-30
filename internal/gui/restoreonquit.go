@@ -1,11 +1,10 @@
 package gui
 
 import (
-	"log"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"time"
 )
 
 // Settings › General › Put agents back when quitting (tudjam17795 on X:

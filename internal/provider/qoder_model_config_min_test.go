@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // Qoder's plugin before 0.2.54 sent a model's whole model-list entry as the

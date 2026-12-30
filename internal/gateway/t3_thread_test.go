@@ -125,7 +125,7 @@ func TestT3ThreadSideCallsStayOnThreadModel(t *testing.T) {
 	// counted as Claude Code's
 	var got []usage.Record
 	for range 100 {
-		if got = usage.Load(time.Time{}); len(got) >= 9 {
+		if got = usageLoad(time.Time{}); len(got) >= 9 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)

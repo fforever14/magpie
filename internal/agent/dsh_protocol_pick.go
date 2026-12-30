@@ -2,13 +2,12 @@ package agent
 
 import (
 	"fmt"
-	"path/filepath"
-	"slices"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
-	"gopkg.in/yaml.v3"
+	yaml "gopkg.in/yaml.v3"
+	"path/filepath"
+	"slices"
 )
 
 // The protocol DeepSeek Harness asks magpie's models on, picked in its row

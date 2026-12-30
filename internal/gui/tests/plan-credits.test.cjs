@@ -189,18 +189,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(fits, "the ranking's line fits a 420px window");
         await p.setViewportSize({ width: 1100, height: 800 });
 
-        // the Sessions page: the routed line of the session says them
-        await p.goto("http://magpie.test/?view=sessions");
-        const view = p.locator("#view-sessions");
-        const r = view.locator('.row.sm-sess[data-id="c-1"]');
-        await r.waitFor();
-        await r.click();
-        const det = view.locator(".sm-item.open .sess-detail");
-        await det.waitFor();
-        const text = await det.innerText();
-        assert(text.includes("workbuddy-ai/gemini-3.5-flash") && text.includes(gem), "the session's details: " + text);
-        const glm = text.split("\n").find((l) => l.includes("zai/glm-5.2")) || "";
-        assert(glm && !word.test(glm), "the route no reply said credits for: " + glm);
         if (process.env.ARTIFACT_DIR) {
           await fs.mkdir(process.env.ARTIFACT_DIR, { recursive: true });
           await p.screenshot({ path: path.join(process.env.ARTIFACT_DIR, `${engine}-${lang}-plan-credits.png`) });

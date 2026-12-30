@@ -3,13 +3,12 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // The Claude editor's screens are the gateway's runs list asked with

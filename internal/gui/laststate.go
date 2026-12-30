@@ -3,14 +3,13 @@ package gui
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"os"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // The last-known state (#1519, fatkun). state() reads every agent's config
@@ -64,19 +63,6 @@ type stateFile struct {
 }
 
 func lastStatePath() string { return filepath.Join(appdir.Cache(), "agents-state.json") }
-
-// keepState remembers s as the last-known state. The file is written only
-// when what is kept changed, and as magpie's own cache: nothing a request
-// reads is built from it, so its write doesn't drop what filememo holds
-// (edit.WriteAtomic's would: every poll of the Agents page rebuilt each
-// agent's model list and picker, and every provider's catalog, anew).
-func keepState(s stateJSON) {
-	sum, err := encodedSum(keptFile(s))
-	if err != nil {
-		return
-	}
-	keepStateSummed(s, sum)
-}
 
 // keptFile is what keepState keeps of s.
 func keptFile(s stateJSON) stateFile {
@@ -136,4 +122,12 @@ func lastKnown() (stateJSON, bool) {
 	f.State.Settings = stateSettings(settings.Load())
 	f.State.Last = true
 	return f.State, true
+}
+
+func keepState(s stateJSON) {
+	sum, err := encodedSum(keptFile(s))
+	if err != nil {
+		return
+	}
+	keepStateSummed(s, sum)
 }

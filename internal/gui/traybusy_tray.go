@@ -3,12 +3,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"io/fs"
 	"runtime"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // trayActiveBird is the bird held while requests are in flight under

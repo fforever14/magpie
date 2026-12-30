@@ -1,10 +1,5 @@
 package provider
 
-// A ChatGPT refresh that didn't go through is a signed-out account only
-// when OpenAI refused it by Codex's own rule (AAAblwzw on X: magpie kept
-// calling an account signed out whose exported JSON refreshed fine
-// elsewhere). Every token server here is a fake; nothing reaches OpenAI.
-
 import (
 	"context"
 	"encoding/json"
@@ -17,6 +12,11 @@ import (
 	"testing"
 	"time"
 )
+
+// A ChatGPT refresh that didn't go through is a signed-out account only
+// when OpenAI refused it by Codex's own rule (AAAblwzw on X: magpie kept
+// calling an account signed out whose exported JSON refreshed fine
+// elsewhere). Every token server here is a fake; nothing reaches OpenAI.
 
 // codexTokenServer is a fake OpenAI token endpoint: it answers with
 // status and body while status isn't 200, and with a new access token

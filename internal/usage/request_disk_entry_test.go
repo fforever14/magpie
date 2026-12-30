@@ -2,10 +2,9 @@ package usage
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/sessions"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // What a write compares of an entry it wrote is the size, mtime and

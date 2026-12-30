@@ -2,10 +2,9 @@ package provider
 
 import (
 	_ "embed"
+	"github.com/yetone/magpie/internal/catalog"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // openCodePromptTemplate is the system message OpenCode 2.4.4 sends its

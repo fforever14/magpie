@@ -2,6 +2,8 @@ package usage
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -9,9 +11,6 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Norethcy on X: Jev 1.14 calls on OpenCode were counted unpriced, and

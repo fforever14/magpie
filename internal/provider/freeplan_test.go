@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // FreePlan reads a plan as its vendor or plugin names it: WorkBuddy's
 // "Free plan", MiniMax's and Trae's "Free", a trial, a Chinese name.

@@ -2,6 +2,13 @@ package agent
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/steady"
+	yaml "gopkg.in/yaml.v3"
 	"log"
 	"maps"
 	"os"
@@ -9,14 +16,6 @@ import (
 	"slices"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/steady"
-	"gopkg.in/yaml.v3"
 )
 
 // A model of magpie's stays on the dsh route it was first written to

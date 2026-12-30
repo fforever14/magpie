@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // One GLM Coding Plan seat added twice, as a key provider and as a
 // signed-in ZCode account, is shown once, on the account's card (#90,
 // f02d37bb; scoped to GLM by #953): two cards would count its allowance
@@ -11,15 +20,6 @@ package provider
 // for a minute (#1515, aindijrncom). Only windows that disagree, or the
 // account signed out, do. The account's card is then named for the key
 // plan it stands in for (Seat), unless the user named it themselves.
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-)
 
 // seat is the signed-in account a key's plan was found to be.
 type seat struct {
@@ -89,9 +89,6 @@ func seatMatch(a, b SubscriptionQuota) int {
 	return 0
 }
 
-// sameAccount is seatMatch's "the same seat", read afresh.
-func sameAccount(a, b SubscriptionQuota) bool { return seatMatch(a, b) == 1 }
-
 // seatName is how the account card standing in for plan p names the
 // seat: the key provider's name, and the key's when it has several.
 func seatName(p SubscriptionQuota) string {
@@ -152,12 +149,6 @@ func seatCards(plans, subs []SubscriptionQuota) (shown, named []SubscriptionQuot
 	return shown, named
 }
 
-// notShown is the plans not already on an account's card (seatCards).
-func notShown(plans, subs []SubscriptionQuota) []SubscriptionQuota {
-	shown, _ := seatCards(plans, subs)
-	return shown
-}
-
 // SeatNameOf is the name of the key plan the account user of the
 // subscription id was found to stand in for, "" when none: the plan's
 // provider as it is named now, and its key's name when it has several.
@@ -190,4 +181,9 @@ func SeatNameOf(id, user string) string {
 		return seatName(SubscriptionQuota{Name: p.Name, User: label})
 	}
 	return ""
+}
+
+func notShown(plans, subs []SubscriptionQuota) []SubscriptionQuota {
+	shown, _ := seatCards(plans, subs)
+	return shown
 }

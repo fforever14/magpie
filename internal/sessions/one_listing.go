@@ -1,10 +1,9 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/dirent"
 	"slices"
 	"sync"
-
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // held is the session folders' listings kept while a request that reads
@@ -45,22 +44,6 @@ func OneListing() (done func()) {
 	held.gen++
 	held.mark = dirent.Mark()
 	held.Unlock()
-	return letGo()
-}
-
-// ShareListing is OneListing for a read that may see the listings the
-// holds there are now share, taken before it came: it begins a hold only
-// when there is none. The Usage page's Sessions tab asks for the list,
-// the stats and the overview at once, and the stats, read again behind
-// (statsFor), listed every session file a second time beside the list's
-// own listing.
-func ShareListing() (done func()) {
-	held.Lock()
-	defer held.Unlock()
-	if held.n++; held.n == 1 {
-		held.gen++
-		held.mark = dirent.Mark()
-	}
 	return letGo()
 }
 

@@ -1,24 +1,7 @@
 package agent
 
-// omp (oh-my-pi, a fork of Pi) keeps its settings in ~/.omp/agent/config.yml
-// (or where ompDir says its variables move it),
-// the model of each role under modelRoles as "provider/model", and providers
-// of the user's own in models.yml beside it. magpie adds itself there as the
-// provider "magpie", keyless (auth: none) on loopback, with the catalog as its models; a
-// model through magpie is "magpie/<provider>/<model>", which omp matches
-// whole against provider/id. The other roles, the fallback chains and the
-// like may name them as well (ompRefKeys); magpie stays while any does.
-
 import (
 	"fmt"
-	"maps"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"sort"
-	"strings"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/dirent"
@@ -27,8 +10,23 @@ import (
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
-	"gopkg.in/yaml.v3"
+	yaml "gopkg.in/yaml.v3"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
 )
+
+// omp (oh-my-pi, a fork of Pi) keeps its settings in ~/.omp/agent/config.yml
+// (or where ompDir says its variables move it),
+// the model of each role under modelRoles as "provider/model", and providers
+// of the user's own in models.yml beside it. magpie adds itself there as the
+// provider "magpie", keyless (auth: none) on loopback, with the catalog as its models; a
+// model through magpie is "magpie/<provider>/<model>", which omp matches
+// whole against provider/id. The other roles, the fallback chains and the
+// like may name them as well (ompRefKeys); magpie stays while any does.
 
 // ompEfforts are the thinking levels omp knows.
 var ompEfforts = []string{"minimal", "low", "medium", "high", "xhigh", "max"}
@@ -166,90 +164,12 @@ func ompProfileEnv() string {
 	return ""
 }
 
-// OmpPluginsDir is the folder the omp a installs its plugins in (its
-// package.json, node_modules, omp-plugins.lock.json and the marketplace's
-// installed_plugins.json), found as omp's pi-utils 19.4.5 finds it
-// (dirs.ts getPluginsDir, DirResolver): plugins in the config root, ~/.omp
-// or a profile's ~/.omp/profiles/<name>; on Linux and macOS, once
-// $XDG_DATA_HOME/omp (a profile's $XDG_DATA_HOME/omp/profiles/<name>) is
-// there and the agent folder is omp's own, plugins there instead.
-// PI_CODING_AGENT_DIR moves the agent folder, never the plugins. "" for
-// an omp in WSL, or one that isn't omp.
-func OmpPluginsDir(a *Agent, home string) string {
-	if a == nil || a.WSL != "" {
-		return ""
-	}
-	profile := ""
-	if name, ok := strings.CutPrefix(a.ID, "omp#"); ok {
-		profile = name
-	} else if a.ID == "omp" {
-		profile = ompProfileEnv()
-	} else {
-		return ""
-	}
-	cfg := ompRoot(home)
-	if profile != "" {
-		cfg = filepath.Join(cfg, "profiles", profile)
-	}
-	if filepath.Clean(a.Dir) == filepath.Join(cfg, "agent") && (runtime.GOOS == "linux" || runtime.GOOS == "darwin") {
-		if x := appdir.Getenv("XDG_DATA_HOME"); x != "" {
-			app := filepath.Join(x, "omp")
-			if profile != "" {
-				app = filepath.Join(app, "profiles", profile)
-			}
-			if _, err := os.Stat(app); err == nil {
-				return filepath.Join(app, "plugins")
-			}
-		}
-	}
-	return filepath.Join(cfg, "plugins")
-}
-
 func omp(home string) *Agent {
 	dir, shared := ompDir(home)
 	a := ompAt(here(home), dir, func() ompProviderEntry { return ompProvider() })
 	// Pi's folder is no sign of omp: its config.yml or its command is
 	a.dirShared = shared
 	return a
-}
-
-// ompProfiles are the named omp profiles under ~/.omp/profiles (or
-// ~/$PI_CONFIG_DIR/profiles): each is an omp of its own, omp#<name>, with
-// its own config.yml and models.yml in profiles/<name>/agent. The one the
-// default row already picks (OMP_PROFILE) is left out, so it is not listed
-// twice, and the name rules are omp's own. A missing profiles folder is no
-// profiles, not an error; a profile whose agent folder has no config.yml
-// yet is still a row, and the first Set makes the file.
-func ompProfiles(home string) []*Agent {
-	root := ompRoot(home)
-	entries, err := os.ReadDir(filepath.Join(root, "profiles"))
-	if err != nil {
-		return nil
-	}
-	cur, _ := ompDir(home)
-	var names []string
-	for _, e := range entries {
-		name := e.Name()
-		if !dirent.IsFolder(filepath.Join(root, "profiles"), e) || !ompProfileOK(name) {
-			continue
-		}
-		if filepath.Join(root, "profiles", name, "agent") == cur {
-			continue
-		}
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	var out []*Agent
-	for _, name := range names {
-		a := ompAt(here(home), filepath.Join(root, "profiles", name, "agent"), func() ompProviderEntry { return ompProvider() })
-		a.ID, a.Name = "omp#"+name, "omp · "+name
-		// the default row keeps omp's name, its command and its own lists
-		a.Aliases, a.UA, a.Bin = nil, nil, ""
-		profile := filepath.Join(root, "profiles", name)
-		a.detect = func() bool { return isDir(profile) }
-		out = append(out, a)
-	}
-	return out
 }
 
 // ompIn is omp in a WSL distro (see wsl.go): ~/.omp/agent, as the
@@ -1135,3 +1055,42 @@ func ompOwnModels(b []byte) ([]ompOwnProvider, error) {
 var (
 	noticeOmp = newNotice("omp reads its settings at start-up — restart open omp sessions to use this.")
 )
+
+// ompProfiles are the named omp profiles under ~/.omp/profiles (or
+// ~/$PI_CONFIG_DIR/profiles): each is an omp of its own, omp#<name>, with
+// its own config.yml and models.yml in profiles/<name>/agent. The one the
+// default row already picks (OMP_PROFILE) is left out, so it is not listed
+// twice, and the name rules are omp's own. A missing profiles folder is no
+// profiles, not an error; a profile whose agent folder has no config.yml
+// yet is still a row, and the first Set makes the file.
+func ompProfiles(home string) []*Agent {
+	root := ompRoot(home)
+	entries, err := os.ReadDir(filepath.Join(root, "profiles"))
+	if err != nil {
+		return nil
+	}
+	cur, _ := ompDir(home)
+	var names []string
+	for _, e := range entries {
+		name := e.Name()
+		if !dirent.IsFolder(filepath.Join(root, "profiles"), e) || !ompProfileOK(name) {
+			continue
+		}
+		if filepath.Join(root, "profiles", name, "agent") == cur {
+			continue
+		}
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var out []*Agent
+	for _, name := range names {
+		a := ompAt(here(home), filepath.Join(root, "profiles", name, "agent"), func() ompProviderEntry { return ompProvider() })
+		a.ID, a.Name = "omp#"+name, "omp · "+name
+		// the default row keeps omp's name, its command and its own lists
+		a.Aliases, a.UA, a.Bin = nil, nil, ""
+		profile := filepath.Join(root, "profiles", name)
+		a.detect = func() bool { return isDir(profile) }
+		out = append(out, a)
+	}
+	return out
+}

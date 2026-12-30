@@ -1,6 +1,8 @@
 package usage
 
-import "time"
+import (
+	"time"
+)
 
 // BigWrite is the request that wrote the most to the cache among a page's
 // counted rows that the gateway served (RouteID is the request the Routing

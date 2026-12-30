@@ -4,11 +4,10 @@ package gui
 
 import (
 	"context"
+	dbus "github.com/godbus/dbus/v5"
 	"log"
 	"sync"
 	"time"
-
-	"github.com/godbus/dbus/v5"
 )
 
 // The window's pages follow the desktop's light or dark (HandyWote1 on X:

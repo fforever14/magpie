@@ -5,14 +5,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/jsonread"
 	"image"
 	"image/png"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/jsonread"
 )
 
 // beforeDecode is how codexBody read a body before decodeObject.

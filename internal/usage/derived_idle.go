@@ -45,9 +45,6 @@ func init() {
 // check.
 func derivedUsed() { derivedKept.used() }
 
-// derivedIdleCheck is the per-chunk caches' check.
-func derivedIdleCheck() { derivedKept.check() }
-
 // used notes a use and arms the idle check.
 func (k *idleKept) used() {
 	if k.off {
@@ -186,3 +183,5 @@ func ForgetRequests() bool {
 	n += dropChunkParts()
 	return n > 0
 }
+
+func derivedIdleCheck() { derivedKept.check() }

@@ -4,19 +4,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
 	"io/fs"
 	"maps"
 	"math"
 	"os"
 	"path/filepath"
 	"runtime"
+	"sigs.k8s.io/yaml"
 	"slices"
 	"sort"
 	"strings"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // What the agents' own plugins and packages declare (jinpwng, #7244). A
@@ -149,59 +149,10 @@ const nativePartsMax = 500
 func ReadNative() []NativePlugin {
 	out := codexNative()
 	out = append(out, claudeNative()...)
-	out = append(out, piNativePlugins()...)
 	if out == nil {
 		out = []NativePlugin{}
 	}
 	return out
-}
-
-// CopyNativeServer puts a copy of an MCP server an agent's plugin declares
-// (the plugin in dir) in the library, given to no agent yet: the user
-// gives it to the agents they want. The plugin stays the agent's.
-func CopyNativeServer(agentID, dir, name string) (*Result, error) {
-	// read before change: ReadNative takes the library's lock itself
-	var part *NativePart
-	var of string
-	for _, p := range ReadNative() {
-		if p.Agent != agentID || p.Dir != dir {
-			continue
-		}
-		for i := range p.Parts {
-			if x := p.Parts[i]; x.Kind == "mcp" && x.Name == name {
-				part, of = &p.Parts[i], p.AgentName
-				break
-			}
-		}
-		if part != nil {
-			break
-		}
-	}
-	if part == nil {
-		return nil, fmt.Errorf("no plugin of %s in %s has a server called %s", agentID, dir, name)
-	}
-	if part.NoCopy != "" || part.server == nil {
-		return nil, errors.New(NoCopyWhy(part.NoCopy, of))
-	}
-	s := part.server
-	return changeMCP(func(l *Library) error {
-		if l.server(s.Name) != nil {
-			return fmt.Errorf("the library already has a server called %s", s.Name)
-		}
-		l.MCP = append(l.MCP, s)
-		return nil
-	})
-}
-
-// NoCopyWhy is NativePart.NoCopy said in words, of the agent named agent.
-func NoCopyWhy(why, agent string) string {
-	switch why {
-	case "app":
-		return fmt.Sprintf("It works only inside %s's app: the app starts it with a connection of its own.", agent)
-	case "agent":
-		return fmt.Sprintf("It reads values %s fills in when it starts it.", agent)
-	}
-	return "The library can't hold its entry."
 }
 
 // ---- Codex ------------------------------------------------------------------
@@ -451,8 +402,8 @@ func codexVersion(dir string) (string, map[string]any) {
 		}
 		var man map[string]any
 		for _, mf := range codexManifests {
-			if m, err := readJSONFile(filepath.Join(d, mf, "plugin.json")); err == nil {
-				man = m
+			if raw, err := readJSONFile(filepath.Join(d, mf, "plugin.json")); err == nil && raw != nil {
+				json.Unmarshal(raw, &man)
 				break
 			}
 		}
@@ -646,7 +597,10 @@ func claudeNative() []NativePlugin {
 	for _, id := range slices.Sorted(maps.Keys(installs)) {
 		_, market, _ := strings.Cut(id, "@")
 		for _, e := range installs[id] {
-			man, _ := readJSONFile(filepath.Join(e.InstallPath, ".claude-plugin", "plugin.json"))
+			man := map[string]any{}
+			if raw, err := readJSONFile(filepath.Join(e.InstallPath, ".claude-plugin", "plugin.json")); err == nil && raw != nil {
+				json.Unmarshal(raw, &man)
+			}
 			p := NativePlugin{Agent: "claude", AgentName: "Claude Code", Name: id, Version: e.Version,
 				Source: market, Scope: "user", Dir: e.InstallPath, Loaded: "unknown"}
 			if p.Version == "" {
@@ -686,8 +640,11 @@ func nativeJSONFiles(root string, names []string) []map[string]any {
 		if !ok {
 			continue
 		}
-		if m, err := readJSONFile(p); err == nil {
-			out = append(out, m)
+		if raw, err := readJSONFile(p); err == nil && raw != nil {
+			m := map[string]any{}
+			if json.Unmarshal(raw, &m) == nil {
+				out = append(out, m)
+			}
 		}
 	}
 	return out
@@ -936,30 +893,28 @@ func nativeUnique(parts []NativePart) []NativePart {
 	return out
 }
 
-// ---- Pi ---------------------------------------------------------------------
+func plStr(v any) string {
+	s, _ := v.(string)
+	return strings.TrimSpace(s)
+}
 
-func piNativePlugins() []NativePlugin {
-	var out []NativePlugin
-	var local *piPlace
-	for _, p := range piPlaces() {
-		if p.asleep || p.err != nil {
-			continue
-		}
-		if p.a.WSL == "" && local == nil {
-			c := p
-			local = &c
-		}
-		out = append(out, piNativeIn(p, p, "user", "")...)
+// splitFront is a Markdown file's YAML front matter and what follows it.
+func splitFront(b []byte) (map[string]any, string) {
+	s := strings.ReplaceAll(strings.TrimPrefix(string(b), "\ufeff"), "\r\n", "\n")
+	rest, ok := strings.CutPrefix(s, "---\n")
+	if !ok {
+		return nil, s
 	}
-	if local != nil {
-		for _, dir := range nativeProjects() {
-			pp := *local
-			pp.dir = filepath.Join(dir, ".pi")
-			// a project's packages load once Pi trusts the project
-			out = append(out, piNativeIn(*local, pp, "project", dir)...)
-		}
+	front, body, ok := strings.Cut(rest, "\n---")
+	if !ok {
+		return nil, s
 	}
-	return out
+	body = strings.TrimPrefix(body, "\n")
+	var m map[string]any
+	if yaml.Unmarshal([]byte(front), &m) != nil {
+		return nil, s
+	}
+	return m, body
 }
 
 // nativeProjects are the library's projects, read without changing it.
@@ -977,143 +932,122 @@ func nativeProjects() []string {
 	return out
 }
 
-// piNativeIn lists the packages in the settings.json of where, for the Pi
-// pi. One that isn't on disk yet is not listed: Pi installs it when it
-// next starts, and nothing is known of what it declares.
-func piNativeIn(pi, where piPlace, scope, project string) []NativePlugin {
-	s, err := where.settings()
+// inside resolves a path a manifest names against the plugin's folder: one
+// that leaves it is refused.
+func inside(dir, p string) (string, bool) {
+	p = filepath.Join(dir, filepath.FromSlash(strings.TrimPrefix(p, "./")))
+	rel, err := filepath.Rel(dir, p)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return p, true
+}
+
+// nativeMarket is the marketplace name magpie's own plugin market had,
+// whose entries are left out of the native lists now that the market is
+// gone (nativeDelivery kept what the agents had installed from it before).
+const nativeMarket = "magpie-library"
+
+// readSubagentAt reads an agent's own subagent file: its front matter
+// matters here only for its name and description.
+func readSubagentAt(f string) (*NativeSubagent, string) {
+	b, err := os.ReadFile(f)
 	if err != nil {
-		return nil
+		return nil, ""
 	}
-	var out []NativePlugin
-	seen := map[string]bool{}
-	for _, r := range s.pkgs {
-		pk, ok := piPackageOf(r)
-		if !ok {
-			continue
-		}
-		id := where.piIdentity(pk.Source)
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		dir := where.packageDir(pk)
-		if dir == "" {
-			continue
-		}
-		var man struct {
-			Name, Version string
-		}
-		if raw, err := os.ReadFile(filepath.Join(dir, "package.json")); err == nil {
-			json.Unmarshal(stripBOM(raw), &man)
-		}
-		p := NativePlugin{Agent: pi.a.ID, AgentName: pi.a.Name, Name: pk.Name, Version: man.Version, Source: pk.Source,
-			Scope: scope, Project: project, Dir: dir, Loaded: "unknown", Parts: piSkills(dir), away: pi.a.WSL != ""}
-		if man.Name != "" {
-			p.Name = man.Name
-		}
-		if scope == "user" {
-			on := pk.On
-			p.Enabled = &on
-		}
-		out = append(out, p)
-	}
-	return out
+	front, _ := splitFront(b)
+	name := plStr(front["name"])
+	desc := plStr(front["description"])
+	return &NativeSubagent{Name: name, Description: desc}, ""
 }
 
-// piSkills are the skills a package declares: package.json pi.skills when
-// it has a "pi" object, else its skills folder.
-func piSkills(root string) []NativePart {
-	var pkg struct {
-		Pi map[string]json.RawMessage `json:"pi"`
-	}
-	if raw, err := os.ReadFile(filepath.Join(root, "package.json")); err == nil {
-		json.Unmarshal(stripBOM(raw), &pkg)
-	}
-	if pkg.Pi == nil {
-		return nativeUnique(nativeSkills(filepath.Join(root, "skills"), 0))
-	}
-	var entries []string
-	if json.Unmarshal(pkg.Pi["skills"], &entries) != nil {
-		return []NativePart{}
-	}
-	var dirs, drops []string
-	for _, e := range entries {
-		switch {
-		case strings.HasPrefix(e, "!") || strings.HasPrefix(e, "-"):
-			drops = append(drops, e[1:])
-		case strings.HasPrefix(e, "+"):
-		case piIsPattern(e):
-			dirs = append(dirs, piExpand(root, e)...)
-		default:
-			if d, ok := inside(root, e); ok {
-				dirs = append(dirs, d)
-			}
-		}
-	}
-	var parts []NativePart
-	dropped := func(p string) bool {
-		rel, err := filepath.Rel(root, p)
-		if err != nil {
-			return true
-		}
-		rel = filepath.ToSlash(rel)
-		for _, x := range drops {
-			x = strings.TrimPrefix(filepath.ToSlash(x), "./")
-			re := piGlob(x)
-			if rel == x || re.MatchString(rel) || re.MatchString(rel+"/SKILL.md") || re.MatchString(filepath.Base(p)) {
-				return true
-			}
-		}
-		return false
-	}
-	for _, d := range dirs {
-		if dropped(d) {
-			continue
-		}
-		if isDir(d) {
-			for _, sk := range nativeSkills(d, 0) {
-				if !dropped(sk.dir) {
-					parts = append(parts, sk)
-				}
-			}
-		} else if strings.HasSuffix(d, ".md") {
-			if b, err := os.ReadFile(d); err == nil {
-				m := parseMeta(b)
-				name := m.Name
-				if name == "" {
-					name = strings.TrimSuffix(filepath.Base(d), ".md")
-				}
-				parts = append(parts, NativePart{Kind: "skill", Name: name, Detail: m.Description, dir: d})
-			}
-		}
-	}
-	return nativeUnique(parts)
+// NativeSubagent is what a native list shows of an agent's own subagent.
+type NativeSubagent struct {
+	Name        string
+	Description string
 }
 
-// piExpand is the folders and files below root that a glob of a package's
-// manifest matches.
-func piExpand(root, glob string) []string {
-	re := piGlob(strings.TrimPrefix(filepath.ToSlash(glob), "./"))
-	var out []string
-	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
+// pluginSlug is a name of a plugin's as it goes into ids and file names.
+func pluginSlug(s string) string {
+	s = strings.Trim(pluginNameRe.ReplaceAllString(strings.TrimSpace(s), "-"), "-_")
+	if len(s) > 40 {
+		s = strings.Trim(s[:40], "-_")
+	}
+	return s
+}
+
+var pluginNameRe = lazyre.New(`[^A-Za-z0-9_-]+`)
+
+// plainWord is a word a hook's command takes with nothing to quote.
+var plainWord = lazyre.New(`^[A-Za-z0-9_./:@%+,-]+$`)
+
+// hookText is a hook entry as one line of command with its arguments.
+func hookText(hm map[string]any) string {
+	cmd, _ := hm["command"].(string)
+	var args []string
+	if list, ok := hm["args"].([]any); ok {
+		for _, a := range list {
+			if s, ok := a.(string); ok {
+				args = append(args, s)
+			}
 		}
-		if d.IsDir() && (d.Name() == "node_modules" || d.Name() == ".git") {
-			return filepath.SkipDir
+	}
+	if strings.TrimSpace(cmd) == "" || len(args) == 0 {
+		return cmd
+	}
+	for _, a := range args {
+		if !plainWord.MatchString(a) {
+			a = "'" + strings.ReplaceAll(a, "'", `'\''`) + "'"
 		}
-		rel, err := filepath.Rel(root, p)
-		if err != nil || rel == "." {
-			return nil
+		cmd += " " + a
+	}
+	return cmd
+}
+
+// CopyNativeServer puts a copy of an MCP server an agent's plugin declares
+// (the plugin in dir) in the library, given to no agent yet: the user
+// gives it to the agents they want. The plugin stays the agent's.
+func CopyNativeServer(agentID, dir, name string) (*Result, error) {
+	// read before change: ReadNative takes the library's lock itself
+	var part *NativePart
+	var of string
+	for _, p := range ReadNative() {
+		if p.Agent != agentID || p.Dir != dir {
+			continue
 		}
-		if re.MatchString(filepath.ToSlash(rel)) {
-			out = append(out, p)
+		for i := range p.Parts {
+			if x := p.Parts[i]; x.Kind == "mcp" && x.Name == name {
+				part, of = &p.Parts[i], p.AgentName
+				break
+			}
 		}
-		if len(out) >= nativePartsMax {
-			return filepath.SkipAll
+		if part != nil {
+			break
 		}
+	}
+	if part == nil {
+		return nil, fmt.Errorf("no plugin of %s in %s has a server called %s", agentID, dir, name)
+	}
+	if part.NoCopy != "" || part.server == nil {
+		return nil, errors.New(NoCopyWhy(part.NoCopy, of))
+	}
+	s := part.server
+	return changeMCP(func(l *Library) error {
+		if l.server(s.Name) != nil {
+			return fmt.Errorf("the library already has a server called %s", s.Name)
+		}
+		l.MCP = append(l.MCP, s)
 		return nil
 	})
-	return out
+}
+
+// NoCopyWhy is NativePart.NoCopy said in words, of the agent named agent.
+func NoCopyWhy(why, agent string) string {
+	switch why {
+	case "app":
+		return fmt.Sprintf("It works only inside %s's app: the app starts it with a connection of its own.", agent)
+	case "agent":
+		return fmt.Sprintf("It reads values %s fills in when it starts it.", agent)
+	}
+	return "The library can't hold its entry."
 }

@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"strings"
 )
 
 // antigravityOriginal is what Antigravity counts Gemini 4 Carbon and Gemini

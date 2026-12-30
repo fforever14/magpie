@@ -1,10 +1,9 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // The skills the MCP router gives an agent on another computer
@@ -24,15 +23,11 @@ func (l *Library) remoteSkill(s *Skill, agentID string) bool {
 	if s == nil || s.OffHere || s.Dangling || l.borrowedSkill(s.Name) {
 		return false
 	}
-	id, key, scoped := strings.Cut(agentID, gateway.HubProjectSep)
+	id, _, _ := strings.Cut(agentID, gateway.HubProjectSep)
 	// one kept for projects alone (forProjectsOnly) is ticked for no
 	// agent too, but is no skill for every agent: only for the agents
 	// its project gives it to, asking for that project
 	if l.forProjectsOnly(s) {
-		if p := l.projectByKey(key); scoped && p != nil {
-			given, _, _ := l.withPlugins(p)
-			return slices.Contains(given[s.Name], id)
-		}
 		return false
 	}
 	return id == "" || len(s.Agents) == 0 || slices.Contains(s.Agents, id)

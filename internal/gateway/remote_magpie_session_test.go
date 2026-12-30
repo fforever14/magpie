@@ -58,7 +58,7 @@ func TestRemoteMagpieKeepsTheSession(t *testing.T) {
 		t.Helper()
 		for range 100 {
 			var rs []usage.Record
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == "fake" {
 					rs = append(rs, r)
 				}

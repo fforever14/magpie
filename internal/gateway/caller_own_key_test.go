@@ -12,7 +12,6 @@ import (
 	"github.com/yetone/magpie/internal/budget"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A key given its own value — one clients already send, from another
@@ -58,7 +57,7 @@ func TestOwnKeyValueIsTheKey(t *testing.T) {
 	if code := call("192.0.2.7:4000", own+"x"); code != http.StatusUnauthorized {
 		t.Fatal("a wrong key", code)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 2 {
 		t.Fatalf("records: %+v", recs)
 	}
@@ -122,7 +121,7 @@ func TestRotatedOwnValueKeepsTheKeysLimit(t *testing.T) {
 	if calls.Load() != 2 {
 		t.Fatal("calls reached the provider:", calls.Load())
 	}
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		if rec.CallerKeyID != keys[0].ID {
 			t.Fatalf("not counted as the key: %+v", rec)
 		}

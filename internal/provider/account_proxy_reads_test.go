@@ -2,6 +2,8 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/netproxy"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -10,9 +12,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // chen on Discord: once an account or key has a proxy of its own, every

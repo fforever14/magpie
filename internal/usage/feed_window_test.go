@@ -2,6 +2,7 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"os"
 	"path/filepath"
@@ -10,8 +11,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // feedWindowTest is a feed over the gateway's log and the session files

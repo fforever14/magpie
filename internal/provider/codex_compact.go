@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // CodexCompactModel is the model Codex's compactions made by magpie are

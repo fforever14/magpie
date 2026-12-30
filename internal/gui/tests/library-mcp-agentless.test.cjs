@@ -102,8 +102,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const url = (web ? "https://mcp.example.net" : "http://127.0.0.1:3425") + "/mcp/magpie/hub";
         const errors = [];
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
-        // the Hooks tab last left: there are only Instructions, MCP and
-        // Skills now, and the page opens on MCP
+        // the Hooks tab last left (no longer a tab): there are only Memory,
+        // MCP and Skills now, and the page opens on MCP
         await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "hooks"); } catch {} });
         const page = await ctx.newPage();
         page.setDefaultTimeout(5000);
@@ -123,7 +123,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // client takes (library-agentless-skills) and Memory
         // (library-memory-agentless), and nothing of agents: no part for
         // their own servers
-        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map((x) => x.trim().replace(/ · \d+$/, "")), [w("Instructions"), w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
+        assert.deepEqual((await v.locator(".lib-tabs .opt").allTextContents()).map((x) => x.trim().replace(/ · \d+$/, "")), [w("Memory"), w("MCP servers"), w("Skills")], `${where}: the tabs`);
         assert.equal((await v.locator(".lib-tabs .opt.on").textContent()).trim().replace(/ · \d+$/, ""), w("MCP servers"), `${where}: the tab open`);
         const seg = (k) => v.locator(`.lib-mcpparts .opt[data-seg="${k}"]`);
         assert.deepEqual(await v.locator(".lib-mcpparts .opt").evaluateAll((os) => os.map((o) => o.dataset.seg)), ["router", "servers", "discover"], `${where}: the parts`);

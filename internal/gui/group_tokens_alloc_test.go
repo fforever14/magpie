@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/usage"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // The Routing page's tokens and savings read 35 days of calls each minute

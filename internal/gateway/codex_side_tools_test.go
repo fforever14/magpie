@@ -165,7 +165,7 @@ func sideUpstream(t *testing.T, proto provider.Protocol, u *threadToolsUp) {
 func lastSideRecord(t *testing.T) usage.Record {
 	t.Helper()
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	return last

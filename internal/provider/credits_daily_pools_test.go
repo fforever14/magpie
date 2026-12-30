@@ -2,11 +2,10 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // TestDailyCreditsPoolSetAside: a pool set aside is counted by the day as

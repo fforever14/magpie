@@ -2,13 +2,12 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // settings.json is written by more than the page: `magpie settings set`, an

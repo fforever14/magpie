@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -9,9 +11,6 @@ import (
 	"syscall"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // xyxyxy_15591 on Discord: an update put in by itself shouldn't put the

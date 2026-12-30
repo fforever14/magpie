@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/ghtoken"
+	"github.com/yetone/magpie/internal/plugin"
 	"net"
 	"net/url"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/ghtoken"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The Plugins page says why GitHub's list isn't whole in the reader's

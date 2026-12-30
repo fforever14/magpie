@@ -1,5 +1,29 @@
 package provider
 
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"maps"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Grok ("grok") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-grok-auth (provider.BuiltinRetired). Its
@@ -15,31 +39,6 @@ package provider
 // cli-chat-proxy.grok.com, with the CLI's sign-in. Here is who the CLI is
 // signed in to, the models it offers, the sign-in, which is the CLI's own
 // `login`, and the requests' signing.
-
-import (
-	"bufio"
-	"bytes"
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"maps"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // GrokExecutable finds the Grok Build CLI; a var so tests can fake it.
 var GrokExecutable = func() string {
@@ -163,24 +162,6 @@ func readGrokCredential(home string) (grokCredential, bool) {
 var grokTools = map[string]bool{"function": true, "web_search": true, "x_search": true, "image_generation": true,
 	"collections_search": true, "file_search": true, "code_execution": true, "code_interpreter": true,
 	"mcp": true, "shell": true, "tool_search": true}
-
-// grokBody leaves out the tools Grok's backend doesn't take, as a backend
-// magpie translates for goes without them: Codex, without apply_patch,
-// edits files through its shell. Codex's web_search says whether it may
-// reach the live web, which Grok's doesn't take either; it searches live.
-// And Codex hands reasoning back with "content": null, which the backend
-// can't read the encrypted reasoning beside ("Could not decode the
-// compaction blob"), so a null content goes. A namespace's functions, as
-// collaboration's spawn_agent, go flat (collaboration__spawn_agent), and so
-// do the calls to them handed back and a tool_choice naming one (#404).
-// A tool_choice with no tools
-// left goes too: the backend turns the request away over it ("A
-// tool_choice was set on the request but no tools were specified"), as it
-// would Codex's compaction summary, sent without tools (#378). A Codex
-// agent_message (a subagent's task, or its reply in the lead's history),
-// which the backend turns away with 422 "unknown item type", goes as the
-// user's message, its sender and recipient said first (grokAgentMessage).
-func grokBody(body []byte) []byte { return grokShaped(body, false) }
 
 // grokPluginBody is grokBody for the Grok plugin, but the tool_choice the
 // plugin reads stays: a lone "none" (a request that turned tools off says
@@ -651,13 +632,99 @@ func withProxy(cmd *exec.Cmd) *exec.Cmd {
 	return cmd
 }
 
-// runCLISignIn runs an agent's own login command, hands the first link it
-// prints to the window, and finishes when the command does and identity
-// says who is signed in. using says whether the agent now uses that
-// account; failed, when there is one, undoes what a sign-in that did not
-// finish left behind. whole, when there is one, says a link has all it
-// needs: one that hasn't is the start of a link the CLI wrapped, and the
-// lines after it that are nothing but more of it are joined on.
+// failedLine is a line saying the login failed, whose URL is the endpoint
+// it couldn't reach, not a page to open: grok 1.0.46 behind a proxy it
+// can't get through prints "Error: error sending request for url
+// (https://auth.x.ai/oauth2/device/code): …" (𝕏 on Discord).
+var failedLine = lazyre.New(`(?i)\berror\b`)
+
+// linkWait is how long a login command has to print its link.
+var linkWait = 30 * time.Second
+
+// linkRest is a line that is nothing but more of a link: no spaces, only
+// what a URL holds.
+var linkRest = lazyre.New(`^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$`)
+
+// queryRest is what may still follow a link that already has its challenge
+// and uuid: the rest of a value, or more params.
+var queryRest = lazyre.New(`^[A-Za-z0-9\-_%&=]+$`)
+
+// AgentUser is who an agent is signed in to itself, as its own files say,
+// for an agent whose vendor a plugin serves too; "" when not known.
+func AgentUser(agent string) string {
+	if agent == "grok" {
+		u, _ := GrokUser(GrokHome())
+		return u
+	}
+	return ""
+}
+
+// GrokUser is who the grok with this home is signed in to.
+func GrokUser(home string) (string, bool) {
+	c, ok := readGrokCredential(home)
+	return c.Email, ok
+}
+
+// GrokFlatBody is a Responses body with Codex's namespaced functions flat
+// (namespace__name) and every function's parameters an object at the root,
+// the two things Grok's backend turns a request away over wherever it is
+// served (Copilot's grok-4.7, #4374), and nothing else: tool types, reasoning
+// and the rest go as they came. The model's call to a flat name is given its
+// namespace back by the gateway (namespacedIn).
+func GrokFlatBody(body []byte) []byte {
+	if !bytes.Contains(body, []byte(`"namespace"`)) && !bytes.Contains(body, []byte(`"anyOf"`)) && !bytes.Contains(body, []byte(`"oneOf"`)) && !bytes.Contains(body, []byte(`"allOf"`)) {
+		return body
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	var m map[string]any
+	if dec.Decode(&m) != nil || m == nil {
+		return body
+	}
+	dirty := false
+	if tools, ok := m["tools"].([]any); ok {
+		var out []any
+		for _, t := range tools {
+			tm, _ := t.(map[string]any)
+			switch {
+			case tm != nil && tm["type"] == "namespace":
+				dirty = true
+				for _, f := range grokFlat(tm) {
+					if fm, ok := f.(map[string]any); ok {
+						objectRoot(fm)
+					}
+					out = append(out, f)
+				}
+			case tm != nil && tm["type"] == "function":
+				if objectRoot(tm) {
+					dirty = true
+				}
+				out = append(out, t)
+			default:
+				out = append(out, t)
+			}
+		}
+		m["tools"] = out
+	}
+	if tc, ok := m["tool_choice"].(map[string]any); ok && flatCall(tc) {
+		dirty = true
+	}
+	input, _ := m["input"].([]any)
+	for _, it := range input {
+		if im, ok := it.(map[string]any); ok && flatCall(im) {
+			dirty = true
+		}
+	}
+	if !dirty {
+		return body
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return body
+	}
+	return b
+}
+
 func runCLISignIn(s *signInFlow, what string, env []string, using bool, failed func(), identity func() (user, plan string, ok bool), whole func(link string) bool, path string, args ...string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	cmd := proc.CommandContext(ctx, path, args...)
@@ -790,95 +857,4 @@ func runCLISignIn(s *signInFlow, what string, env []string, using bool, failed f
 	return nil
 }
 
-// failedLine is a line saying the login failed, whose URL is the endpoint
-// it couldn't reach, not a page to open: grok 1.0.46 behind a proxy it
-// can't get through prints "Error: error sending request for url
-// (https://auth.x.ai/oauth2/device/code): …" (𝕏 on Discord).
-var failedLine = lazyre.New(`(?i)\berror\b`)
-
-// linkWait is how long a login command has to print its link.
-var linkWait = 30 * time.Second
-
-// linkRest is a line that is nothing but more of a link: no spaces, only
-// what a URL holds.
-var linkRest = lazyre.New(`^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$`)
-
-// queryRest is what may still follow a link that already has its challenge
-// and uuid: the rest of a value, or more params.
-var queryRest = lazyre.New(`^[A-Za-z0-9\-_%&=]+$`)
-
-// AgentUser is who an agent is signed in to itself, as its own files say,
-// for an agent whose vendor a plugin serves too; "" when not known.
-func AgentUser(agent string) string {
-	if agent == "grok" {
-		u, _ := GrokUser(GrokHome())
-		return u
-	}
-	return ""
-}
-
-// GrokUser is who the grok with this home is signed in to.
-func GrokUser(home string) (string, bool) {
-	c, ok := readGrokCredential(home)
-	return c.Email, ok
-}
-
-// GrokFlatBody is a Responses body with Codex's namespaced functions flat
-// (namespace__name) and every function's parameters an object at the root,
-// the two things Grok's backend turns a request away over wherever it is
-// served (Copilot's grok-4.7, #4374), and nothing else: tool types, reasoning
-// and the rest go as they came. The model's call to a flat name is given its
-// namespace back by the gateway (namespacedIn).
-func GrokFlatBody(body []byte) []byte {
-	if !bytes.Contains(body, []byte(`"namespace"`)) && !bytes.Contains(body, []byte(`"anyOf"`)) && !bytes.Contains(body, []byte(`"oneOf"`)) && !bytes.Contains(body, []byte(`"allOf"`)) {
-		return body
-	}
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.UseNumber()
-	var m map[string]any
-	if dec.Decode(&m) != nil || m == nil {
-		return body
-	}
-	dirty := false
-	if tools, ok := m["tools"].([]any); ok {
-		var out []any
-		for _, t := range tools {
-			tm, _ := t.(map[string]any)
-			switch {
-			case tm != nil && tm["type"] == "namespace":
-				dirty = true
-				for _, f := range grokFlat(tm) {
-					if fm, ok := f.(map[string]any); ok {
-						objectRoot(fm)
-					}
-					out = append(out, f)
-				}
-			case tm != nil && tm["type"] == "function":
-				if objectRoot(tm) {
-					dirty = true
-				}
-				out = append(out, t)
-			default:
-				out = append(out, t)
-			}
-		}
-		m["tools"] = out
-	}
-	if tc, ok := m["tool_choice"].(map[string]any); ok && flatCall(tc) {
-		dirty = true
-	}
-	input, _ := m["input"].([]any)
-	for _, it := range input {
-		if im, ok := it.(map[string]any); ok && flatCall(im) {
-			dirty = true
-		}
-	}
-	if !dirty {
-		return body
-	}
-	b, err := json.Marshal(m)
-	if err != nil {
-		return body
-	}
-	return b
-}
+func grokBody(body []byte) []byte { return grokShaped(body, false) }

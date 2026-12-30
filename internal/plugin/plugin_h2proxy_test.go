@@ -3,6 +3,7 @@ package plugin
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
 	"io"
 	"net"
 	"net/http"
@@ -12,8 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // connectTo is an HTTP proxy that tunnels every CONNECT to addr, whatever

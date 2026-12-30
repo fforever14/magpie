@@ -3,14 +3,12 @@ package agent
 import (
 	"encoding/json"
 	"errors"
+	"github.com/pelletier/go-toml/v2/unstable"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/pelletier/go-toml/v2/unstable"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // What magpie's Library writes in each folder an agent shares with an app

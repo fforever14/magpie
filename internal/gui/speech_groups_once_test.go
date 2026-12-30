@@ -2,14 +2,13 @@ package gui
 
 import (
 	"fmt"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"testing"
 )
 
 // manyRelays saves n relays that each list the same chat models and one

@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"testing"
 )
 
 // NoAPIListed, given the ListedAPIs the Providers page has read already,

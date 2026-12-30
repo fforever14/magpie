@@ -4,10 +4,9 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // One ChatGPT plan, two ways in (jctaoo on Discord): an account signed in

@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"log"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Codex account's week used up while its credits go down: a reset it
 // spends by itself when the week runs out is spent then, from the reading
 // that shows them going (shangyuan0818 on X). The gateway spends one
@@ -12,14 +20,6 @@ package provider
 // free, so a fall between two readings in the same used-up week is the
 // sign: AutoUseCodexReset reads the week again and spends one, one a
 // week at most, within the days range, as it does for a request.
-
-import (
-	"context"
-	"log"
-	"strings"
-	"sync"
-	"time"
-)
 
 // weekCreditsTimeout bounds the reading and the spend a fall starts.
 var weekCreditsTimeout = 30 * time.Second

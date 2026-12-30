@@ -1,14 +1,15 @@
 package gui
 
-// The Context tab's advice: for each agent, the settings that would have
-// cost this user the fewest tokens over the period, worked out by
-// replaying their own calls (internal/tune) against what the agent's
-// config has now, and putting one in, or back, on their say.
-
 import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/tune"
 	"hash/fnv"
 	"math/bits"
 	"net/http"
@@ -18,14 +19,12 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/tune"
 )
+
+// The Context tab's advice: for each agent, the settings that would have
+// cost this user the fewest tokens over the period, worked out by
+// replaying their own calls (internal/tune) against what the agent's
+// config has now, and putting one in, or back, on their say.
 
 type tuneAdvice struct {
 	Knob    string            `json:"knob"`
@@ -179,23 +178,6 @@ type tuneState struct {
 	// (linkaww on Discord: a Docker magpie's Claude Code card said 0
 	// calls beside the requests it routed); the page leaves the card out
 	Gateway bool `json:"gateway,omitempty"`
-}
-
-// tuneOf works the advice out of the calls the agents' files hold.
-func tuneOf(cs []sessions.Call, days int, home string) tuneState {
-	of := map[string][]tune.Call{}
-	for i := range cs {
-		if a := cs[i].Agent; a == "claude" || a == "codex" {
-			if c, ok := tune.FromCall(&cs[i]); ok {
-				of[a] = append(of[a], c)
-			}
-		}
-	}
-	by := map[string]tune.Calls{}
-	for a, c := range of {
-		by[a] = tune.Calls{c}
-	}
-	return adviseOf(by, days, home)
 }
 
 type tuneInstall struct {
@@ -900,4 +882,20 @@ func changeClaudeOptions(rw http.ResponseWriter, id string, change func(*agent.C
 	// distro's too (#7460)
 	tuneForget()
 	writeJSON(rw, claudeOptionsState(options))
+}
+
+func tuneOf(cs []sessions.Call, days int, home string) tuneState {
+	of := map[string][]tune.Call{}
+	for i := range cs {
+		if a := cs[i].Agent; a == "claude" || a == "codex" {
+			if c, ok := tune.FromCall(&cs[i]); ok {
+				of[a] = append(of[a], c)
+			}
+		}
+	}
+	by := map[string]tune.Calls{}
+	for a, c := range of {
+		by[a] = tune.Calls{c}
+	}
+	return adviseOf(by, days, home)
 }

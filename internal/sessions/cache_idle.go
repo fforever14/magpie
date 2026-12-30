@@ -1,12 +1,11 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/dirent"
 	"runtime/debug"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // cacheIdle is how long the parses of every session file stay in memory
@@ -84,17 +83,6 @@ func ForgetParses() bool {
 	}
 	forgetListings()
 	return true
-}
-
-// RestParses lets the parses go now, as if nothing had read them for
-// cacheIdle: the app's warm-up read them, and no page asked for one. The
-// identities and the listings stay while a page asks for those. It says
-// whether there were any parses to let go.
-func RestParses() bool {
-	mu.Lock()
-	had := loaded
-	mu.Unlock()
-	return had && dropCache(time.Nanosecond)
 }
 
 // dropCache is dropIdleCache with the time nothing must have read the

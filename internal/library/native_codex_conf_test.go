@@ -2,11 +2,10 @@ package library
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // codexConfig is a Codex config.toml with n trusted projects and extra

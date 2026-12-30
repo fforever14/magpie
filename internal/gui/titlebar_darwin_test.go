@@ -6,6 +6,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/yetone/magpie/internal/gui/windowshape"
+	"golang.org/x/sys/unix"
 	"math"
 	"net/http"
 	"os"
@@ -14,12 +18,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-	"golang.org/x/sys/unix"
-
-	"github.com/yetone/magpie/internal/gui/windowshape"
 )
 
 // titlebarRun is what the separate process measured: the main window, one

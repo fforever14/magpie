@@ -1,7 +1,7 @@
-// Package sessions is the Sessions page: the agents' past conversations,
-// to read, search, resume and export. Off, the page leaves the window;
-// the gateway still records conversations while Settings asks it to, and
-// that keeps the plugin on.
+// Package sessions stands for the sessions feature that was: reading,
+// searching, resuming and exporting the agents' past conversations. Its
+// page is gone, but the gateway still records conversations while
+// Settings asks it to, and that keeps the plugin on.
 package sessions
 
 import (
@@ -11,7 +11,7 @@ import (
 
 func init() {
 	pluginrt.Register(pluginrt.Manifest{
-		ID: "sessions", API: "^1", Requires: []string{"window"},
+		ID: "sessions", API: "^1",
 		Name: "Sessions", Sub: "Your agents' past conversations: read, search, resume and export them",
 		One: "Recording gateway conversations", Many: "Recording gateway conversations",
 		InUse: func() (int, error) {
@@ -24,7 +24,5 @@ func init() {
 			}
 			return 0, nil
 		},
-		Parts:  []pluginrt.Part{{Slot: "nav.page", Key: "sessions"}},
-		Client: []string{"i18n.js", "sessions.css", "client.js"},
 	})
 }

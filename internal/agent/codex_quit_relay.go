@@ -4,15 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net"
-	"net/url"
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/codexrelay"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/provider"
+	"net"
+	"net/url"
+	"strings"
+	"time"
 )
 
 const codexRelayKey = "codex.relay"

@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"slices"
+	"strings"
+)
+
 // A group's member may be sent in its vendor's fast mode (Discord: "gpt-6.1
 // sol · high · fast"): OpenAI's priority processing (service_tier
 // "priority", Codex's Fast) on a ChatGPT account or an OpenAI key, Cursor's
@@ -12,24 +20,8 @@ package provider
 // still routes to the member, only not fast. Typed, it is a last part
 // ":fast" after the effort, if any: "codex/gpt-6.1-sol:high:fast".
 
-import (
-	"fmt"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
-
 // FastWord is the last part of a member typed to be sent fast.
 const FastWord = "fast"
-
-// MemberFast splits a member typed with ":fast" after it into the member
-// and true: "a/m:high:fast" is a/m:high, fast, unless a has a model
-// "m:high:fast" of its own.
-func MemberFast(id string) (member string, fast bool) {
-	return memberFastIn(nil, id)
-}
 
 func memberFastIn(entries []Entry, id string) (string, bool) {
 	if base, acct := MemberAccount(id); acct != "" {

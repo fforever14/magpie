@@ -110,7 +110,7 @@ func TestCodexPredictionsSetting(t *testing.T) {
 	}
 
 	var kinds []string
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		kinds = append(kinds, u.Provider+":"+u.Kind)
 		if u.Provider == "magpie" && (!u.IsRejected() || u.Status != 200) {
 			t.Errorf("an answered-here prediction %+v", u)
@@ -140,7 +140,7 @@ func TestNoPrediction(t *testing.T) {
 		t.Fatalf("talking reply: %d %q", rec.Code, rec.Body.String())
 	}
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	if last.Kind != "composer_predictions" || !strings.HasPrefix(last.Error, "prediction: ") || !last.Failed() {
@@ -245,7 +245,7 @@ func TestOrcaPredictionIsPlainText(t *testing.T) {
 				t.Fatalf("Orca got %d %q in %d items (calls %d), want %q in %d", rec.Code, text, n, f.calls, c.want, c.items)
 			}
 			var last usage.Record
-			for _, u := range usage.Load(time.Time{}) {
+			for _, u := range usageLoad(time.Time{}) {
 				last = u
 			}
 			if last.Kind != "composer_predictions" || last.Failed() != c.failed {

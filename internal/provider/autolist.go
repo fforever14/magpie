@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/beat"
+	"github.com/yetone/magpie/internal/catalog"
+	"log"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A provider of the user's own can keep its model list up to date by itself
 // and take the models it newly lists by rule (#2135: relays of 10–70
 // models, run headless under `magpie serve`, whose new models never reached
@@ -23,21 +37,6 @@ package provider
 // them (the window's editor among them), and only a provider of the user's
 // own has them: an account's list is fetched for it (FetchNew, then
 // KeepAccountsListed), and a plugin's by the plugin (KeepPluginsListed).
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"log"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/beat"
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // MinRefreshEvery is the shortest RefreshEvery: a vendor's list changes
 // over days, and asking it each minute only spends its rate limit.
@@ -189,82 +188,6 @@ func (p *Provider) RefreshInterval() time.Duration {
 // to keep: not an account's, a plugin's or a decision-only provider's.
 func (p *Provider) ownList() bool {
 	return p.Account == nil && !p.IsPlugin() && !p.DecideOnly()
-}
-
-// errNotOwnList is why an account's or a plugin's provider takes neither
-// setting.
-func errNotOwnList(p Provider) error {
-	return fmt.Errorf("%s's list is fetched for it by magpie (or by its plugin): a schedule and rules are for a provider of your own", p.Name)
-}
-
-// SetRefreshEvery sets how often the gateway fetches the provider's list by
-// itself, as ParseRefreshEvery reads it; "off" for only when asked.
-func SetRefreshEvery(id, every string) error {
-	d, err := ParseRefreshEvery(every)
-	if err != nil {
-		return err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	if !p.ownList() {
-		return errNotOwnList(*p)
-	}
-	// off is kept as said: none set is a schedule of magpie's for every
-	// provider with a list (RefreshSchedule), KeptListEvery at least
-	p.RefreshEvery = "off"
-	if d > 0 {
-		p.RefreshEvery = strings.ToLower(strings.TrimSpace(every))
-	}
-	return Save(*p)
-}
-
-// CleanAutoInclude are AutoInclude's patterns as they are kept: trimmed,
-// each once, every one one magpie can read. A pattern is a glob with * in
-// it (any run of characters, in any case: "gpt-*", "*claude*") or a
-// regular expression after "re:" that matches the whole id.
-func CleanAutoInclude(in []string) ([]string, error) {
-	var out []string
-	for _, p := range in {
-		p = strings.TrimSpace(p)
-		if p == "" || slices.Contains(out, p) {
-			continue
-		}
-		if !isIDPattern(p) {
-			return nil, fmt.Errorf("%q is a model's id, not a rule: a rule has a * in it, or starts with %s (magpie provider models <id> +%s picks that one)", p, RegexpPrefix, p)
-		}
-		if _, err := compilePattern(p); err != nil {
-			return nil, err
-		}
-		out = append(out, p)
-	}
-	return out, nil
-}
-
-// SetAutoInclude sets the provider's rules, and takes the models its list
-// has now that they match into its picks; none clears them. It answers the
-// models taken.
-func SetAutoInclude(id string, rules []string) ([]string, error) {
-	rules, err := CleanAutoInclude(rules)
-	if err != nil {
-		return nil, err
-	}
-	p, err := Find(id)
-	if err != nil {
-		return nil, err
-	}
-	if !p.ownList() {
-		return nil, errNotOwnList(*p)
-	}
-	p.AutoInclude = rules
-	if err := Save(*p); err != nil {
-		return nil, err
-	}
-	if len(rules) == 0 {
-		return nil, nil
-	}
-	return takeMatching(id, func(string) bool { return true }, stampEdits)
 }
 
 // takeMatching adds to the saved provider's picks the models it lists that
@@ -513,4 +436,69 @@ func listNote(head string, ids []string) string {
 		return ""
 	}
 	return ";" + head + strings.Join(ids, ", ")
+}
+
+func SetAutoInclude(id string, rules []string) ([]string, error) {
+	rules, err := CleanAutoInclude(rules)
+	if err != nil {
+		return nil, err
+	}
+	p, err := Find(id)
+	if err != nil {
+		return nil, err
+	}
+	if !p.ownList() {
+		return nil, errNotOwnList(*p)
+	}
+	p.AutoInclude = rules
+	if err := Save(*p); err != nil {
+		return nil, err
+	}
+	if len(rules) == 0 {
+		return nil, nil
+	}
+	return takeMatching(id, func(string) bool { return true }, stampEdits)
+}
+
+func CleanAutoInclude(in []string) ([]string, error) {
+	var out []string
+	for _, p := range in {
+		p = strings.TrimSpace(p)
+		if p == "" || slices.Contains(out, p) {
+			continue
+		}
+		if !isIDPattern(p) {
+			return nil, fmt.Errorf("%q is a model's id, not a rule: a rule has a * in it, or starts with %s (magpie provider models <id> +%s picks that one)", p, RegexpPrefix, p)
+		}
+		if _, err := compilePattern(p); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+func SetRefreshEvery(id, every string) error {
+	d, err := ParseRefreshEvery(every)
+	if err != nil {
+		return err
+	}
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	if !p.ownList() {
+		return errNotOwnList(*p)
+	}
+	// off is kept as said: none set is a schedule of magpie's for every
+	// provider with a list (RefreshSchedule), KeptListEvery at least
+	p.RefreshEvery = "off"
+	if d > 0 {
+		p.RefreshEvery = strings.ToLower(strings.TrimSpace(every))
+	}
+	return Save(*p)
+}
+
+func errNotOwnList(p Provider) error {
+	return fmt.Errorf("%s's list is fetched for it by magpie (or by its plugin): a schedule and rules are for a provider of your own", p.Name)
 }

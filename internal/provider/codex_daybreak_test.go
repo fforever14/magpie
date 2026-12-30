@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"slices"
-	"testing"
-
 	"github.com/tidwall/gjson"
 	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"testing"
 )
 
 // A ChatGPT account's own list keeps the Cyber programs the backend offers

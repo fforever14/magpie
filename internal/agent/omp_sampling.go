@@ -2,11 +2,10 @@ package agent
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/edit"
+	yaml "gopkg.in/yaml.v3"
 	"maps"
 	"slices"
-
-	"github.com/yetone/magpie/internal/edit"
-	"gopkg.in/yaml.v3"
 )
 
 // A model whose server fixes its sampling is written in omp's models.yml

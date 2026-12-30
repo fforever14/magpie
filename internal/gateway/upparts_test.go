@@ -110,7 +110,7 @@ func TestLedgerKeepsUpParts(t *testing.T) {
 	route := lastRoute(s).ID
 	var row *usage.Record
 	for deadline := time.Now().Add(10 * time.Second); row == nil && time.Now().Before(deadline); {
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if u.RouteID == route {
 				row = &u
 			}

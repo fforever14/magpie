@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Only a Claude model's version is respelled: another vendor's dotted
 // version, and a Claude id with no dot, are as they are.

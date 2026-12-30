@@ -5,6 +5,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,9 +14,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // Settings' Update channel (ssharpcc on X). Every version found 0.1.12
@@ -285,11 +284,13 @@ func TestStableUpToDateNamesNewest(t *testing.T) {
 		t.Helper()
 		updates = &updater{}
 		updates.check()
-		rec := httptest.NewRecorder()
-		Handler(nil, nil).ServeHTTP(rec, httptest.NewRequest("GET", "/api/update?fresh=1", nil))
+		raw, err := json.Marshal(updates.json())
+		if err != nil {
+			t.Fatal(err)
+		}
 		var j map[string]any
-		if err := json.Unmarshal(rec.Body.Bytes(), &j); err != nil {
-			t.Fatalf("%d %s", rec.Code, rec.Body)
+		if err := json.Unmarshal(raw, &j); err != nil {
+			t.Fatal(err)
 		}
 		return j
 	}

@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // The quotas narrowed by the models offered build the lists of their own
 // providers only: every other provider's, each account's and plugin's,

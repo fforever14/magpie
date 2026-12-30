@@ -1,10 +1,9 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // What a group's pause with an amount asks on every request, with a log of

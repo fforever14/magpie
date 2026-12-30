@@ -2,11 +2,10 @@ package agent
 
 import (
 	"encoding/json"
-	"maps"
-	"slices"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/edit"
+	"maps"
+	"slices"
 )
 
 // OpenCode 2 keeps a provider under providers, in words of its own, and

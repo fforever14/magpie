@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"bytes"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net/http"
+	"slices"
+	"strconv"
+)
+
 // What OpenCode Go and Zen list, as OpenCode itself lists it
 // (plugins#1818, AlanWu-lab). OpenCode Go took hungerg-free off for
 // step-5, and hy4-flash-free off its plan for Zen's free tier, while an
@@ -19,18 +30,6 @@ package provider
 //   - A model the gateway refuses so anyway is retired for that provider
 //     alone (the gateway's modelRetired, Retire), and its 410's
 //     replacement is named as magpie serves it (OpenCodeReplacement).
-
-import (
-	"bytes"
-	"fmt"
-	"io"
-	"net/http"
-	"slices"
-	"strconv"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // OpenCodeListEvery is how often, as RefreshEvery writes it, the gateway
 // fetches an OpenCode Go or Zen provider's list when its user set no

@@ -4,14 +4,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // The Restart button runs `codex app-server daemon restart` with the codex

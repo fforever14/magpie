@@ -1,10 +1,9 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // HistoricalWindowHolds reckons each window at its last reading in

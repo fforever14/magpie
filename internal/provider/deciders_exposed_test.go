@@ -2,11 +2,10 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A decision provider beside chat models, none picked, offers its

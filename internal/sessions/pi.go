@@ -3,6 +3,8 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"io/fs"
 	"os"
@@ -10,10 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // Pi writes a file per session, <time>_<session id>.jsonl, in a folder per

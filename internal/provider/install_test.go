@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // an installer that fails says so, and how to install it by hand: Devin's

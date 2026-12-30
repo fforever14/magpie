@@ -4,11 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"net/url"
-	"strings"
-
 	"github.com/tidwall/gjson"
 	"github.com/yetone/magpie/internal/provider"
+	"net/url"
+	"strings"
 )
 
 // hermesTranscript reads a Hermes Agent session's conversation from its

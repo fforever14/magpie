@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
+	"time"
+)
+
 // An account stopped for a while (infiniter on Discord: an account whose
 // month's free allowance is spent, turned off by hand and on again by
 // memory), and an API key the same way (key_off_until.go). It is off as any account is, savedLogin.On or Paused, with
@@ -9,25 +17,8 @@ package provider
 // read is reached: the account was on before it was stopped, and is
 // never left off for good by a value no one can see.
 
-import (
-	"context"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
-
 // offClock is the time a stop is measured against; a test holds it.
 var offClock = time.Now
-
-// OffClockForTest holds the clock timed stops are measured against, for
-// another package's tests (the gateway's routing past a stopped account).
-func OffClockForTest(now func() time.Time) (restore func()) {
-	old := offClock
-	offClock = now
-	return func() { offClock = old }
-}
 
 // offDue says a saved account's timed stop is over at now: its time
 // reached, or one that doesn't read.
@@ -173,4 +164,10 @@ func KeepTimedOffWoken(ctx context.Context, woke func()) {
 		case <-t.C:
 		}
 	}
+}
+
+func OffClockForTest(now func() time.Time) (restore func()) {
+	old := offClock
+	offClock = now
+	return func() { offClock = old }
 }

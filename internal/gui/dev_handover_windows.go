@@ -2,7 +2,9 @@
 
 package gui
 
-import "os"
+import (
+	"os"
+)
 
 // No handover on Windows: build/dev.sh restarts the backend there.
 var handoverSignal os.Signal

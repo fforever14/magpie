@@ -2,12 +2,11 @@ package plugin
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/steady"
 	"os"
 	"path/filepath"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/steady"
 )
 
 func TestHostScriptConcurrent(t *testing.T) {

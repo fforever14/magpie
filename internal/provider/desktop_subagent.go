@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Claude Desktop runs the Claude Code of its Code tab with

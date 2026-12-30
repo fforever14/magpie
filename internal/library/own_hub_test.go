@@ -2,14 +2,13 @@ package library
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // starballl on X: a Remote magpie added with a key that may use all of

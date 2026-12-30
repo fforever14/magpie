@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net/url"
+	"strings"
+)
+
 // A browser sign-in's end pasted where accounts are imported. magpie in
 // Docker or on a server sends the browser back to a localhost address that
 // won't load there, and the sign-in takes that address in its own Callback
@@ -9,14 +16,6 @@ package provider
 // address, or the code#state Claude's page shows, for what it is: it
 // finishes the sign-in it came from, as the Callback URL field would, and
 // is never read as an account or sent to a vendor as a token.
-
-import (
-	"errors"
-	"net/url"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // errSignInAddressOver is a sign-in's end pasted after its sign-in is over,
 // or for none magpie started.

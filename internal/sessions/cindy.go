@@ -3,14 +3,13 @@ package sessions
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/dirent"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // Cindy (a desktop app that runs Claude Code, Codex and Pi) starts Pi with

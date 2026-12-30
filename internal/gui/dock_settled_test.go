@@ -3,13 +3,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A save from the Settings page keeps how the file's Dock choice is read,

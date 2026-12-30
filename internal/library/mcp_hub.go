@@ -1,5 +1,30 @@
 package library
 
+import (
+	"bufio"
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/mcpauth"
+	"github.com/yetone/magpie/internal/proc"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // The MCP hub (#2679): with the Library's switch on (MCPHub), an agent
 // that can reach a streamable HTTP server is given one, magpie's own, at
 // gateway.HubMCPPath<agent>, in place of the library's servers ticked for
@@ -31,32 +56,6 @@ package library
 // keeps a session's state. What a server lists is kept until it says its
 // tools changed, or the server is edited.
 
-import (
-	"bufio"
-	"bytes"
-	"cmp"
-	"context"
-	"encoding/base64"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net"
-	"net/http"
-	"net/url"
-	"slices"
-	"sort"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/mcpauth"
-	"github.com/yetone/magpie/internal/proc"
-)
-
 func init() { gateway.MCPHub = theHub{} }
 
 // HubEntry is the name of the one entry the hub is given to an agent by.
@@ -64,20 +63,6 @@ const HubEntry = "magpie"
 
 // hubIdle is how long a server the hub started is kept with no call.
 var hubIdle = 10 * time.Minute
-
-// SetMCPHub turns the hub on or off: on, each agent that can reach it is
-// given magpie's one entry in place of its servers; off, their own entries
-// again, and the servers the hub started are ended.
-func SetMCPHub(on bool) (*Result, error) {
-	res, err := change(func(l *Library) error {
-		l.MCPHub = on
-		return nil
-	})
-	if err == nil && !on {
-		hubStopAll()
-	}
-	return res, err
-}
 
 // HubDirect is Server.Hub for a server the hub leaves out: each agent
 // given it keeps its own entry, as with the hub off (#4382).
@@ -231,25 +216,6 @@ type hubForm struct {
 	bridged bool
 }
 
-// keepHubBridged syncs again when a Codex the router was given to now
-// takes the other form of its entry: a proxy set in the login shell, or
-// one taken out, since the last sync (proc.LoginEnv is read again each
-// minute, the system's proxy each 15 seconds).
-func keepHubBridged() {
-	hubForms.Lock()
-	var changed []string
-	for path, f := range hubForms.m {
-		if hubBridged(f.t, f.base) != f.bridged {
-			changed = append(changed, path)
-			delete(hubForms.m, path)
-		}
-	}
-	hubForms.Unlock()
-	if len(changed) > 0 {
-		resync("Codex's proxy changed (" + strings.Join(changed, ", ") + ")")
-	}
-}
-
 // loopbackBase: base is an http(s) address on this computer's loopback.
 func loopbackBase(base string) bool {
 	u, err := url.Parse(base)
@@ -299,34 +265,6 @@ func hubEntryStart() int {
 // hub's tools/list wait and its call wait.
 func hubEntryOne() int {
 	return int(max(gateway.HubListWait(), gateway.HubCallWait())/time.Second) + hubCallMargin
-}
-
-// HubLink is the link that adds the hub to app, at this computer's
-// gateway (HubMCPAll, which needs no key here unless one is asked of this
-// computer's apps too), through the install link its vendor documents:
-// Cursor's cursor://anysphere.cursor-deeplink/mcp/install (docs.cursor.com,
-// "MCP install links") and VS Code's vscode:mcp/install
-// (code.visualstudio.com, "Add an MCP server": URL handler). Each app asks
-// its user before it adds the server.
-func HubLink(app string) (string, error) {
-	u := strings.TrimRight(gateway.URL(), "/") + gateway.HubMCPAll
-	// with the key, while one is asked of this computer's apps too
-	// (gateway.KeyHere): both links take the server's headers
-	keyed := func(cfg map[string]any) map[string]any {
-		if k := agent.KeyAt(gateway.URL()); k != gateway.Token {
-			cfg["headers"] = map[string]string{"Authorization": "Bearer " + k}
-		}
-		return cfg
-	}
-	switch app {
-	case "cursor":
-		cfg, _ := json.Marshal(keyed(map[string]any{"url": u}))
-		return "cursor://anysphere.cursor-deeplink/mcp/install?name=" + HubEntry + "&config=" + base64.StdEncoding.EncodeToString(cfg), nil
-	case "vscode":
-		cfg, _ := json.Marshal(keyed(map[string]any{"name": HubEntry, "type": "http", "url": u}))
-		return "vscode:mcp/install?" + url.QueryEscape(string(cfg)), nil
-	}
-	return "", fmt.Errorf("magpie has no install link for %q", app)
 }
 
 // Why an agent with the hub on keeps each server's own entry (AgentView's
@@ -437,10 +375,7 @@ func (l *Library) givenTo(agentID string) (hub, direct []*Server) {
 	if scoped {
 		p = l.projectByKey(key)
 	}
-	if p != nil {
-		_, given, _ = l.withPlugins(p)
-	}
-	natives := l.claudeHubNatives(id, p)
+	natives := map[string]string{}
 	for _, s := range l.MCP {
 		on := id == "" && !s.Hidden || slices.Contains(s.Agents, id)
 		if p != nil {
@@ -610,13 +545,9 @@ func (theHub) Tools(ctx context.Context, agentID string) []gateway.HubTool {
 			var ts []map[string]json.RawMessage
 			var says serverSays
 			var err error
-			if s.Plugin != "" {
-				ts, err = pluginHubTools(ctx, s)
-			} else {
-				b := backendOf(s)
-				ts, err = b.tools(ctx)
-				says = b.said()
-			}
+			b := backendOf(s)
+			ts, err = b.tools(ctx)
+			says = b.said()
 			if err != nil {
 				return
 			}
@@ -712,9 +643,6 @@ func (theHub) Call(ctx context.Context, agentID, server, tool string, args json.
 	}
 	// a header its server takes an argument in too is made from args after
 	args, _ = toolDefaultsOf(s).Fill(ctx, tool, args)
-	if s.Plugin != "" {
-		return pluginHubCall(ctx, gateway.HubAgentOf(agentID), s, tool, args)
-	}
 	return backendOf(s).call(ctx, tool, args, meta)
 }
 
@@ -1821,10 +1749,63 @@ func hubFindsItself() []string {
 
 var hubAgentNames = sync.OnceValue(func() map[string]string {
 	names := map[string]string{}
-	for _, a := range append(apps(), agent.All()...) {
+	for _, a := range append(append(apps(), agent.All()...), agent.Clients()...) {
 		if _, ok := names[a.ID]; !ok && a.WSL == "" {
 			names[a.ID] = a.Name
 		}
 	}
 	return names
 })
+
+// hubAgents are the agents the hub's entry goes to (those with a server
+// behind it), with the hub on; none with it off.
+func (l *Library) hubAgents() []string {
+	out := []string{}
+	if !l.MCPHub {
+		return out
+	}
+	for _, s := range l.MCP {
+		for _, a := range s.Agents {
+			if inHub(s, a) && !slices.Contains(out, a) {
+				out = append(out, a)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// SetMCPHub turns the hub on or off: on, each agent that can reach it is
+// given magpie's one entry in place of its servers; off, their own entries
+// again, and the servers the hub started are ended.
+func SetMCPHub(on bool) (*Result, error) {
+	res, err := change(func(l *Library) error {
+		l.MCPHub = on
+		return nil
+	})
+	if err == nil && !on {
+		hubStopAll()
+	}
+	return res, err
+}
+
+func HubLink(app string) (string, error) {
+	u := strings.TrimRight(gateway.URL(), "/") + gateway.HubMCPAll
+	// with the key, while one is asked of this computer's apps too
+	// (gateway.KeyHere): both links take the server's headers
+	keyed := func(cfg map[string]any) map[string]any {
+		if k := agent.KeyAt(gateway.URL()); k != gateway.Token {
+			cfg["headers"] = map[string]string{"Authorization": "Bearer " + k}
+		}
+		return cfg
+	}
+	switch app {
+	case "cursor":
+		cfg, _ := json.Marshal(keyed(map[string]any{"url": u}))
+		return "cursor://anysphere.cursor-deeplink/mcp/install?name=" + HubEntry + "&config=" + base64.StdEncoding.EncodeToString(cfg), nil
+	case "vscode":
+		cfg, _ := json.Marshal(keyed(map[string]any{"name": HubEntry, "type": "http", "url": u}))
+		return "vscode:mcp/install?" + url.QueryEscape(string(cfg)), nil
+	}
+	return "", fmt.Errorf("magpie has no install link for %q", app)
+}

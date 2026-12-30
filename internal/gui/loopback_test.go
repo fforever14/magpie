@@ -1,6 +1,8 @@
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 func TestLoopbackHosts(t *testing.T) {
 	for h, want := range map[string]bool{

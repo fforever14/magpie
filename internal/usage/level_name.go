@@ -1,11 +1,10 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // wirePersistent is the Responses API's word for Codex's Persistent
@@ -55,11 +54,6 @@ func NameLevels(rows []Row) []Row {
 	return rows
 }
 
-// namedVias is lists with the levels of Codex's sessions by their names, as
-// AskedLevel has them: a call carries no API here, and Codex asks on
-// Responses alone. One provider's model asked at the same level under both
-// words, on a ChatGPT account and through a group, is one entry. lists
-// itself is not written.
 func namedVias(lists *viaLists) *viaLists {
 	out := lists
 	for k, vs := range lists.m {

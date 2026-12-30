@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/MoeForge/moejs"
 	"io/fs"
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/MoeForge/moejs"
 )
 
 // Exercise the shipped card renderer without a browser or a listening server

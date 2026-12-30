@@ -55,7 +55,7 @@ func TestCSVIsWrittenAsASheet(t *testing.T) {
 		seen += bytes.Count(b, []byte(".WriteSheet("))
 		return err
 	})
-	if err != nil || seen < 3 {
+	if err != nil || seen < 2 {
 		t.Fatalf("%v, %d calls of WriteSheet found", err, seen)
 	}
 }

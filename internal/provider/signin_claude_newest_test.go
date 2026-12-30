@@ -2,15 +2,14 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // npmClaude installs a Claude Code of version v as npm does in a Node

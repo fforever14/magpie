@@ -2,7 +2,9 @@
 
 package gui
 
-import "C"
+import (
+	"C"
+)
 
 // The export lives apart from webprocess_gtk3.go, whose cgo preamble
 // defines functions.

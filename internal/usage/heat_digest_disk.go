@@ -5,14 +5,13 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A session file's chunk is named in the heatmap's key by a digest of its

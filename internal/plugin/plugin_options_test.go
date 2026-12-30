@@ -3,13 +3,12 @@ package plugin
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Vocllum (#2038): a plugin declares switches for its provider

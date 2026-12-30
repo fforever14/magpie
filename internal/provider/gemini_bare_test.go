@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"testing"
 )
 
 // xjdata on X: AI Studio's model list names each model as models/<id>,

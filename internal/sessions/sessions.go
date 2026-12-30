@@ -16,6 +16,15 @@ import (
 	"bytes"
 	"cmp"
 	"errors"
+	"github.com/klauspost/compress/zstd"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/bridgesid"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/dirent"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"io/fs"
 	"maps"
@@ -32,16 +41,6 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/klauspost/compress/zstd"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/bridgesid"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/dirent"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Tokens is a count of tokens. Input excludes what was read from cache.
@@ -1179,11 +1178,6 @@ func allFiles() []file { return allFilesWith(&allKept[0], zcodeFiles) }
 
 var fullPasses atomic.Int64
 
-// FullPasses is how many times this process has listed every agent's
-// session files. The CLI's tests hold `magpie sessions show agent:id` to
-// none (FindOne).
-func FullPasses() int64 { return fullPasses.Load() }
-
 // allFilesForTitles is allFiles with ZCode's sessions listed from their own
 // rows alone: a name poll needs titles, not every message counted
 // (zcodeFiles joins them for a session's size and last activity).
@@ -1280,103 +1274,6 @@ func distinctPaths(fs []file) []file {
 	if out == nil {
 		return fs
 	}
-	return out
-}
-
-// Dirs are the folders the sessions are read from: Claude Code's and
-// Codex's, and the other agents' where they keep sessions on this computer.
-func Dirs() []string {
-	// gateway mode reads no folder here (OwnOff)
-	if ownOff() {
-		return nil
-	}
-	out := ClaudeDirs()
-	out = append(out, CodexDirs()...)
-	var named []os.FileInfo
-	dirs := []struct{ dir, sessions string }{
-		{OpenCodeDir(), OpenCodeDir()},
-		{PiDir(), PiDir()},
-		{SlockDir(), filepath.Join(SlockDir(), "agents")},
-		{ZCodeDir(), zcodeDB()},
-		{DshDir(), filepath.Join(DshDir(), "sessions")},
-		{ClineSessionDir(), ClineSessionDir()},
-		{QoderDir("qoder"), filepath.Join(QoderDir("qoder"), "projects")},
-		{QoderDir("qoder-cn"), filepath.Join(QoderDir("qoder-cn"), "projects")},
-		{GrokDir(), filepath.Join(GrokDir(), "sessions")},
-		{WorkBuddyDir(), filepath.Join(WorkBuddyDir(), "projects")},
-		{WorkBuddyAIDir(), filepath.Join(WorkBuddyAIDir(), "projects")},
-		{CodeBuddyDir(), filepath.Join(CodeBuddyDir(), "projects")},
-		{OmpDir(), filepath.Join(OmpDir(), "sessions")},
-		{StepCodeDir(), filepath.Join(StepCodeDir(), "sessions")},
-		{FactoryDir(), filepath.Join(FactoryDir(), "sessions")},
-		{CursorDir(), filepath.Join(CursorDir(), "chats")},
-		{cursorDataDir(), filepath.Join(cursorDataDir(), "projects")},
-		{filepath.Dir(cursorEditorDB()), cursorEditorDB()},
-		{AlmaDir(), almaDB()},
-		{OpenMausBotDir(), ombDB()},
-		{CatPawDir(), catpawDB()},
-		{DimDir(), dimDB()},
-		{LiveAgentDir(), liveagentSessions()},
-		{kiroCrewDir(), kiroCrewSessions()},
-		{MiniMaxDir(), minimaxSessions()},
-		{KimiCodeDir(), kimiSessions()},
-		{AntigravityAppDir(), antigravityConversations()},
-		{AntigravityInsidersDir(), filepath.Join(AntigravityInsidersDir(), "conversations")},
-	}
-	// the folder of Orca's chats' slots once, not each chat's
-	var shownAgy []string
-	for _, src := range agySources() {
-		if src.shown == "" {
-			dirs = append(dirs, struct{ dir, sessions string }{src.dir, filepath.Join(src.dir, "brain")})
-		} else if !slices.Contains(shownAgy, src.shown) {
-			shownAgy = append(shownAgy, src.shown)
-			dirs = append(dirs, struct{ dir, sessions string }{src.shown, src.shown})
-		}
-	}
-	for _, d := range dirs {
-		if _, err := os.Stat(d.sessions); err != nil {
-			continue
-		}
-		// a folder two agents share is named once
-		// (CODEBUDDY_CONFIG_DIR set to ~/.workbuddy, #2932)
-		if fi, err := os.Stat(d.dir); err == nil {
-			if slices.ContainsFunc(named, func(o os.FileInfo) bool { return os.SameFile(o, fi) }) {
-				continue
-			}
-			named = append(named, fi)
-		}
-		out = append(out, d.dir)
-	}
-	// Devin CLI's, where either of its stores is
-	for _, d := range DevinCLIDirs() {
-		if fileExists(filepath.Join(d, "sessions.db")) || dirOK(filepath.Join(d, "sessions")) {
-			out = append(out, d)
-		}
-	}
-	// Cindy's Pi sessions, by their own folder: Cindy's is the app's
-	// whole data
-	for _, d := range cindySessionDirs() {
-		for _, p := range []string{d, cindyRunsDir(d)} {
-			if _, err := os.Stat(p); err == nil {
-				out = append(out, p)
-			}
-		}
-	}
-	// and the Codex homes it runs Codex in
-	for _, d := range cindyCodexDirs() {
-		if dirOK(filepath.Join(d, "sessions")) || dirOK(filepath.Join(d, "archived_sessions")) {
-			out = append(out, d)
-		}
-	}
-	// and the Codex and Claude Code homes of Orca's accounts
-	codex, claude := orcaFolders()
-	for _, f := range append(codex, claude...) {
-		if d := filepath.Dir(f); !slices.Contains(out, d) {
-			out = append(out, d)
-		}
-	}
-	out = append(out, HermesDirs()...)
-	out = append(out, wslDirs()...)
 	return out
 }
 
@@ -2292,12 +2189,6 @@ type Progress struct {
 	Read     int64 `json:"read"`
 }
 
-// Indexing is the reading's progress.
-func Indexing() Progress {
-	p := &progress
-	return Progress{Indexing: p.on.Load(), Files: p.todo.Load(), Done: p.files.Load(), Bytes: p.bytes.Load(), Read: min(p.read.Load(), p.bytes.Load())}
-}
-
 // offOf is where the parse kept of f left off.
 func offOf(f file) int64 {
 	if s := cache[f.path]; s != nil && s.Off <= f.size {
@@ -2409,11 +2300,6 @@ func ListUnless(limit, made int) (out []Session, now int, same bool) {
 	// sessions' are
 	rollUpSessions(out)
 	return out, now, same
-}
-
-func listSessions(limit int) []Session {
-	out, _, _ := listing(limit, -1)
-	return out
 }
 
 // listing is the listing at limit, kept or made now, and keptList.made
@@ -2739,9 +2625,6 @@ func parserFor(agent string) sessionParser {
 		return sessionParser{line: claudeLine, claude: true}
 	}
 }
-
-// parse reads a file on from where old left it, or from the start.
-func parse(f file, old *state) *state { return parseWith(f, old, nil) }
 
 // parseWith is parse with calls, when not nil, reading the file's calls on
 // the same pass.
@@ -3448,10 +3331,6 @@ func makers(id string) []string {
 var safeID = lazyre.New(`^[0-9A-Za-z_-]+$`)
 var safeOmpProfile = lazyre.New(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 
-// ResumeCommand is the shell line that picks a session up again in its
-// folder, or "" for an id that isn't plain.
-func ResumeCommand(agent, id, cwd string) string { return resumeCommand("", agent, id, cwd, "") }
-
 // resumeCommand is ResumeCommand for a session in a WSL distro too, when
 // distro is set: see wslResume.
 // resumeFor is resumeCommand for a listed row: none for an agent whose
@@ -3577,38 +3456,6 @@ func piStart(distro string) string {
 	default:
 		return proc.ShellQuote(p)
 	}
-}
-
-// shellQuote quotes s in a command a converted session shows its agent ran,
-// as sh reads it; a line for the user's own shell takes proc.ShellQuote.
-func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
-
-// Find is a session by agent and id: a listed one, else one Get finds
-// under agent:id. One nothing was said in is found too, as ListAgent lists
-// it: the Sessions page shows it, and its conversation, Markdown and
-// Terminal open from it as from any other (#2273).
-func Find(agent, id string) (Session, bool) {
-	alias := provider.UsageAlias()
-	s, ok := findListed(agent, id)
-	if ok && alias != nil {
-		aliasSession(&s, alias)
-	}
-	return s, ok
-}
-
-func findListed(agent, id string) (Session, bool) {
-	for _, s := range listSessions(0) {
-		if s.Agent == agent && s.ID == id {
-			return s, true
-		}
-	}
-	if s, ok, found := get(agent + ":" + id); found && s.ID == id {
-		if !ok {
-			listed(&s)
-		}
-		return s, true
-	}
-	return Session{}, false
 }
 
 // Titles is the title of each session named by key (agent:id, as Get takes
@@ -3769,78 +3616,6 @@ func zcodeBareID(id string) string {
 		return bare
 	}
 	return strings.TrimPrefix(id, "sess_")
-}
-
-// Get is the session whose files are grouped under key (a Summary's Key),
-// however long ago it was at work.
-func Get(key string) (Session, bool) {
-	alias := provider.UsageAlias()
-	s, ok, _ := get(key)
-	if ok && alias != nil {
-		aliasSession(&s, alias)
-	}
-	return s, ok
-}
-
-// get is Get, and whether key has files at all: ok is false for a session
-// nothing was said in, which found still says is there.
-func get(key string) (s Session, ok, found bool) {
-	mu.Lock()
-	defer mu.Unlock()
-	loadCache()
-	defer useDBs()()
-	files := allFiles()
-	var fs []file
-	for _, f := range files {
-		if f.key == key {
-			fs = append(fs, f)
-		}
-	}
-	if len(fs) == 0 {
-		return Session{}, false, false
-	}
-	var identities map[string]CodexIdentity
-	var taskTitles map[codexTaskTitle]string
-	if strings.HasPrefix(key, "codex:") {
-		var codexFiles []file
-		for _, f := range files {
-			if f.agent == "codex" {
-				codexFiles = append(codexFiles, f)
-			}
-		}
-		refresh(codexFiles, files)
-		identities = codexIdentitySnapshot(codexFiles)
-		taskTitles = codexSubagentTaskTitles(codexFiles)
-	} else if fs[0].agent == "antigravity" {
-		var databases []file
-		for _, f := range files {
-			if f.agent == "antigravity" {
-				databases = append(databases, f)
-			}
-		}
-		refresh(databases, files)
-		fs = slices.DeleteFunc(antigravityUsage(databases), func(f file) bool { return f.key != key })
-	} else {
-		refresh(fs, files)
-	}
-	s, ok = assemble(fs, pricer(), codexTitleOf(), orcaTitle)
-	setSessionCodexIdentity(&s, identities)
-	setSessionCodexTaskTitle(&s, taskTitles)
-	if parserFor(fs[0].agent).claude {
-		// judged with the files of its agent cache has read, as the
-		// listing judges them
-		var mine []file
-		groups := map[string][]file{}
-		for _, f := range files {
-			if f.agent == fs[0].agent {
-				mine = append(mine, f)
-				groups[f.key] = append(groups[f.key], f)
-			}
-		}
-		_, branches := ccFamily(mine)
-		setBranch(&s, branches[key], groups)
-	}
-	return s, ok, true
 }
 
 // setBranch marks s a branch of the session by the key head (ccFamily):

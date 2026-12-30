@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // DeepSeek Harness compacts its context on the model of the session's

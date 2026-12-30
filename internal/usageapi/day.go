@@ -92,9 +92,6 @@ type Day struct {
 	Days []DayCount `json:"days"`
 }
 
-// DayOf is the day date (YYYY-MM-DD; "" for today) in zone (nil is this
-// computer's). A day after today is an error.
-func DayOf(date string, zone *time.Location) (Day, error) { return SpanOf("", date, zone) }
 
 // SpanAll as SpanOf's from is every day there is a call for, up to date.
 const SpanAll = "all"

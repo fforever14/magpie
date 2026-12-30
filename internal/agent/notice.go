@@ -1,10 +1,8 @@
 package agent
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/lazyre"
+	"strings"
 )
 
 // notice is advice an agent gives after a change (Agent.Notice), as an
@@ -57,13 +55,3 @@ var noticeSlot = lazyre.New(`\{\w+\}`)
 
 // String is the notice as it reads with no slots to fill.
 func (n notice) String() string { return string(n) }
-
-// Notices are the templates of every notice magpie's own agents give.
-func Notices() []string {
-	out := make([]string, 0, len(notices))
-	for _, n := range notices {
-		out = append(out, string(n))
-	}
-	slices.Sort(out)
-	return slices.Compact(out)
-}

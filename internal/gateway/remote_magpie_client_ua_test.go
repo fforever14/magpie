@@ -135,7 +135,7 @@ func TestRemoteMagpieTakesClientsHeaders(t *testing.T) {
 			// the remote records the call as the agent's, via this computer
 			var got usage.Record
 			for range 200 {
-				for _, r := range usage.Load(time.Time{}) {
+				for _, r := range usageLoad(time.Time{}) {
 					if r.Provider == "relay" {
 						got = r
 					}

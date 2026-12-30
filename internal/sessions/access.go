@@ -2,14 +2,13 @@ package sessions
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Which agents' session files magpie may read (RustCats on X: a new
@@ -115,13 +114,6 @@ func SettleReads() *settings.SessionReads {
 	return r
 }
 
-// forgetSettled is for tests that settle again in a new HOME.
-func forgetSettled() {
-	settled.Lock()
-	settled.r, settled.done = nil, false
-	settled.Unlock()
-}
-
 // readBefore is whether this install read sessions before SessionReads
 // existed: it kept a sessions cache, or a call cache of any version.
 func readBefore() bool {
@@ -138,16 +130,6 @@ func readBefore() bool {
 // were. The lists are read again.
 func SetReads(all *bool, agents map[string]bool) error {
 	return setReads(all, agents, false)
-}
-
-// SetEveryRead is `magpie sessions read on|off all`: every agent is read
-// or not, those found later and each in agents, and each one a choice was
-// saved for too, its folder there or not. An agent's own choice is asked
-// before All, so one saved on while its folder was gone stayed read
-// through "off all", and its sessions showed again once the folder came
-// back (#8794); one saved off stayed off through "on all".
-func SetEveryRead(on bool, agents map[string]bool) error {
-	return setReads(&on, agents, true)
 }
 
 // setReads is SetReads, and with every SetEveryRead: all is given then.

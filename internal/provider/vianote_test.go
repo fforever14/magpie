@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // #8645 (imty42): Muse's and Gemini CLI's lists described each model by
 // its name again, "codex/gpt-5.5 via magpie". A description says what the

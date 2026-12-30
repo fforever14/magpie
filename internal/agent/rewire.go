@@ -3,11 +3,10 @@ package agent
 import (
 	"errors"
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/browserext"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // The gateway's port is set in Settings (Magic_zero on Discord): every
@@ -48,7 +47,6 @@ func Rewire(as []*Agent) (moved []string, err error) {
 		}
 	}
 	moved, errs := setAgain(off)
-	cursorLocalAgain()
 	if trouble := dshWiredOnce(); trouble != "" {
 		errs = append(errs, fmt.Errorf("%s", trouble))
 	}
@@ -102,7 +100,6 @@ func SetKeyHere(on bool) (rekeyed, err error) {
 // didn't change, and setting it again writes the same.
 func RekeyHere(as []*Agent) (moved []string, err error) {
 	moved, errs := setAgain(as)
-	cursorLocalAgain()
 	if trouble := dshWiredOnce(); trouble != "" {
 		errs = append(errs, fmt.Errorf("%s", trouble))
 	}

@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/chatpush"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,9 +16,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/chatpush"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // fakeChat is a Telegram Bot API, a Discord webhook or a Pushover server that keeps

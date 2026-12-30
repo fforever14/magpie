@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
 // An API's own price rate (@iXerol on X): a router that serves OpenAI's
 // and Google's models under one key bills each maker's at its own rate,
 // and tells them apart by the API they are asked on. A call that went out
@@ -9,13 +15,6 @@ package provider
 // the more particular word, and it stands over a key's rate read from
 // the relay and the provider's PriceRate. A price the user set for a
 // model stays as set.
-
-import (
-	"errors"
-	"fmt"
-	"slices"
-	"strings"
-)
 
 // rateEndpoints are the APIs a call's price rate can be set apart for,
 // in the order the editor and the CLI list them.
@@ -133,51 +132,6 @@ func ParseEndpoint(s string) (Protocol, error) {
 
 // apiWords says a key's rate's message of an API's
 var apiWords = strings.NewReplacer("a key's own", "an API's own", "a key's", "an API's")
-
-// ParseEndpointPriceRate is the price rate an API's calls bill at, as the
-// CLI takes it: 0.5, 1.2x, ×2; default (nil) for the provider's.
-func ParseEndpointPriceRate(s string) (*float64, error) {
-	r, err := ParseKeyPriceRate(s)
-	if err != nil {
-		return nil, errors.New(apiWords.Replace(err.Error()))
-	}
-	return r, nil
-}
-
-// SetEndpointPriceRate gives calls on the API endpoint of the provider id
-// a price rate of their own, or with nil the provider's again.
-func SetEndpointPriceRate(id string, endpoint Protocol, rate *float64) error {
-	if rate != nil {
-		if bad := KeyPriceRateOK(*rate); bad != "" {
-			return fmt.Errorf("%s, not %v", apiWords.Replace(bad), *rate)
-		}
-	}
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	if p.Account != nil {
-		return fmt.Errorf("%s is a subscription: a price rate of an API's own is for a provider of API keys", p.Name)
-	}
-	if !slices.Contains(p.RateEndpoints(), endpoint) {
-		return fmt.Errorf("%s has no %s API", p.Name, endpoint)
-	}
-	m := map[string]float64{}
-	for k, v := range p.EndpointPriceRates {
-		m[k] = v
-	}
-	k := string(endpoint)
-	if rate == nil {
-		if _, had := m[k]; !had {
-			return nil
-		}
-		delete(m, k)
-	} else {
-		m[k] = *rate
-	}
-	p.EndpointPriceRates = m
-	return Save(*p)
-}
 
 // normalEndpointPriceRates is p's rates as they are kept: for the APIs it
 // has, rates that are rates; nil for none, and for a subscription.

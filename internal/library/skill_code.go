@@ -2,14 +2,13 @@ package library
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/coderun"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/coderun"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A skill with code: a code.js beside its SKILL.md whose default export is
@@ -77,10 +76,7 @@ func (l *Library) givenSkills(agentID string) []*Skill {
 	if scoped {
 		p = l.projectByKey(key)
 	}
-	if p != nil {
-		given, _, _ = l.withPlugins(p)
-	}
-	natives := l.claudeHubNatives(id, p)
+	natives := map[string]string{}
 	var out []*Skill
 	for _, s := range l.Skills {
 		// "" is given every skill on here but those kept for projects

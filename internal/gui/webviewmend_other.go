@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // WKWebView and WebKitGTK have no WebView2 process failures to handle
 // (webviewmend.go; WebKitGTK's ended web process is webprocess_gtk3.go's);

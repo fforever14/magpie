@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net"
+	"net/url"
+)
+
 // A Remote magpie this computer couldn't connect to failed in Go's words
 // only: `Post "http://192.168.1.159:3425/v1/chat/completions": dial tcp
 // 192.168.1.159:3425: i/o timeout` reached the agent, the request log and
@@ -15,15 +23,6 @@ package provider
 // Only a connection never made is told so: one that broke after it was
 // made (EOF, a reset) reached the other magpie, and one through a proxy
 // that failed is the proxy's.
-
-import (
-	"errors"
-	"fmt"
-	"net"
-	"net/url"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // Unreach is the kind of connection to a Remote magpie that wasn't had.
 type Unreach string

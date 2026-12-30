@@ -83,10 +83,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
   // magpie opened on Providers, another page picked before its list came
   const away = {
-    sessions: { at: "#view-sessions .sm-find-opts", pick: async (page) => {
-      await menu(page).locator(".pm-item", { hasText: "As a list" }).click();
-      await page.waitForFunction(() => localStorage.getItem("magpie.sessionsFolders") === "flat");
-    } },
     settings: { at: "#langPick", pick: (page) => menu(page).locator(".pm-item.on").click() },
   };
   for (const [view, { at, pick }] of Object.entries(away)) {
@@ -170,8 +166,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     const st = { held: [], name: "Relay" };
     const page = await open(t, st);
     await drawn(page, "Relay");
-    await page.locator("#nav [data-view=sessions]").click();
-    await page.locator(away.sessions.at).click();
+    await page.evaluate(() => show("settings"));
+    await page.locator(away.settings.at).click();
     await menu(page).waitFor();
     st.name = "Relay 2";
     // as the keyboard's page keys do, no click to close it

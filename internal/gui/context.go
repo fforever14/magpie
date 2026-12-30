@@ -1,14 +1,10 @@
 package gui
 
-// The Context tab: each agent's context windows as the gateway saw them —
-// what its prompts hold, how fast they fill, how much its vendor read from
-// its cache — with a score and tags worked out from those, its sessions'
-// fill turn by turn, and each request's prompt one click away in Routing.
-// Read from the routing history (gateway.Route.Prompt), the latest
-// requests from the live trace.
-
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
 	"maps"
 	"math"
 	"net/http"
@@ -20,11 +16,14 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
+
+// The Context tab: each agent's context windows as the gateway saw them —
+// what its prompts hold, how fast they fill, how much its vendor read from
+// its cache — with a score and tags worked out from those, its sessions'
+// fill turn by turn, and each request's prompt one click away in Routing.
+// Read from the routing history (gateway.Route.Prompt), the latest
+// requests from the live trace.
 
 // defaultWindow is the window a prompt is measured against when the
 // model's isn't known.
@@ -285,91 +284,13 @@ func sessionOfRec(r *ctxRec) string {
 	return r.Conv
 }
 
-// joinConvs puts a route that names no session under the agent's session
-// its reply or its conversation id was read from (sessions' ResponseIDs and
-// Convs): dsh's chat-completions and messages routes send no session id, so
-// the gateway keys each request by its first prompt's hash, and the page
-// showed "magpie-a…" where the Sessions page shows the session's title
-// (Kumo31 on Discord). A hash is the conversation's opening, which a fork
-// copies, so the reply's own id is asked first: a fork's reply has one its
-// source does not, and names the fork. An id two sessions share stays as it
-// is.
-//
-// An opening a fork copied names neither of the two, though: the source owns
-// it (the fork's copy was taken off Convs at its seed's end, sessions'
-// SeedConvs), yet the fork's own requests open the same way. A call of theirs
-// whose reply dsh hasn't written yet — in flight, or completed a moment
-// before, while the page reads the session's file — has nothing to say which
-// one it was, and counting it under the source moved the fork's own request
-// there: the source's card climbed with every turn of the fork. Such a call
-// is left out of both (ctxRec.Unmatched) until its reply names one, which the
-// next read of the fork's file does (the answer keeps for as long as one is
-// left out).
-//
-// Only a call that may yet be named is left out: one with a reply id, ended
-// within convsKept (waitingForReply). A call without a reply id — dsh's
-// history before #5491 recorded them, and a dsh that keeps none — goes by its
-// opening as it always did, or the source's own card would lose its history
-// and could vanish; and a call whose reply never comes falls back to its
-// opening after that window, so the page stops re-reading the sessions for it.
+// joinConvs named a loose request after the session its reply or opening
+// belongs to, read from the agents' session files. Their reading went with
+// the Sessions feature: a request the gateway saw no session id of stays
+// loose, and its card goes by its own conversation.
 func joinConvs(routes []ctxRec, list func() []sessions.Session) {
-	loose := false
-	for _, r := range routes {
-		if r.Session == "" && r.Parent == "" && (r.ResponseID != "" || r.Conv != "") {
-			loose = true
-			break
-		}
-	}
-	if !loose {
-		return
-	}
-	of := routeOwners(list())
-	now := time.Now()
-	for i, r := range routes {
-		if r.Session != "" || r.Parent != "" {
-			continue
-		}
-		// a done call is named by its reply: a turn's messages (Route.LastConvs)
-		// are for one still answering, which the tab doesn't count
-		id, named := ownerBy(r.Agent, r.ResponseID, r.Conv, nil, of)
-		if !named && r.ResponseID != "" && of[ownerKey(r.Agent, ownerResponse, r.ResponseID)] != "" {
-			// the reply names another conversation, and the guard for a
-			// vendor's repeated ids keeps the opening: as it did before
-			// reply ids were read
-			routes[i].Session = id
-			continue
-		}
-		if !named && waitingForReply(&routes[i], sharedOpening(r.Agent, r.Conv, of), now) {
-			// its opening is the source's and a fork's both, and its reply
-			// names no one yet: it is neither's until it does
-			routes[i].Unmatched = true
-			continue
-		}
-		routes[i].Session = id
-	}
-}
-
-// waitingForReply says a call is one whose reply may still name its session:
-// it has a reply id, its opening a fork copied too (shared), and it ended
-// within convsKept — the window Routing's looseKeys waits in for the reply
-// dsh writes after its file (trace.go). Past that no reply is coming: the
-// call goes by its opening, as it did before reply ids were read.
-func waitingForReply(r *ctxRec, shared bool, now time.Time) bool {
-	return shared && r.ResponseID != "" && now.Sub(r.Time.Add(time.Duration(r.Millis)*time.Millisecond)) < convsKept
-}
-
-// ownerOf is the session an agent's route that names none belongs to: the
-// one whose own replies carry the route's reply id, and, when no one's does,
-// the one whose conversation the route opens. A reply id is the vendor's,
-// which some give out again (Ollama's chatcmpl-<0-998>), so it names a
-// session over the opening only where the two agree: the opening is no
-// one's, or two sessions', or the reply's session's own, or one it was
-// forked from (sessions' ForkOf, or the opening its seed carried when the
-// fork names no parent). Another session's opening goes by the opening, as
-// it did before reply ids were read.
-func ownerOf(agent, responseID, conv string, of map[string]string) string {
-	id, _ := ownerBy(agent, responseID, conv, nil, of)
-	return id
+	_ = routes
+	_ = list
 }
 
 // ownerOfRoute is ownerOf of a route, its newest turn's message too: the
@@ -407,13 +328,6 @@ func ownerBy(agent, responseID, conv string, turnConvs []string, of map[string]s
 	return opened, false
 }
 
-// sharedOpening says conv is an opening a fork copied (sessions' SeedConvs):
-// the session that owns it and the fork whose seed opened that way both do,
-// so the opening alone doesn't say which one a route that opens that way is.
-func sharedOpening(agent, conv string, of map[string]string) bool {
-	return conv != "" && of[ownerKey(agent, ownerCopied, conv)] != ""
-}
-
 // forkedFrom says session id is from, or a fork of it, or of a fork of it:
 // by the source its header names (ForkOf), or, for a fork dsh wrote with
 // none, by the opening conv its seed carried (sessions' SeedConvs).
@@ -447,44 +361,6 @@ const (
 )
 
 func ownerKey(agent, kind, id string) string { return agent + "\x00" + kind + "\x00" + id }
-
-// routeOwners is each agent's reply ids and conversation ids (agent, NUL,
-// kind, NUL, the id) and the session of that agent each was read from
-// (sessions' ResponseIDs, Convs and TurnConvs); "" for an id two sessions
-// share, which stays as it is. A fork's session id is kept with the one it
-// was forked from (ownerFork), and the openings its seed carried among the
-// openings a fork copied (ownerCopied).
-func routeOwners(list []sessions.Session) map[string]string {
-	of := map[string]string{}
-	put := func(k, id string) {
-		if was, ok := of[k]; ok && was != id {
-			of[k] = ""
-		} else if !ok {
-			of[k] = id
-		}
-	}
-	for _, s := range list {
-		for _, c := range s.Convs {
-			put(ownerKey(s.Agent, ownerConv, c), s.ID)
-		}
-		for _, c := range s.TurnConvs {
-			put(ownerKey(s.Agent, ownerLast, c), s.ID)
-		}
-		for _, r := range s.ResponseIDs {
-			put(ownerKey(s.Agent, ownerResponse, r), s.ID)
-		}
-		if s.ForkOf != "" {
-			of[ownerKey(s.Agent, ownerFork, s.ID)] = s.ForkOf
-		}
-		for _, c := range s.SeedConvs {
-			// the fork's own record that its seed opened c, the opening
-			// it shares with the session it was copied from
-			of[ownerKey(s.Agent, ownerSeed, s.ID+"\x00"+c)] = s.ID
-			of[ownerKey(s.Agent, ownerCopied, c)] = s.ID
-		}
-	}
-	return of
-}
 
 // compacted says a prompt is a compaction of the one before it: under 60%
 // of a prompt of some size.
@@ -520,15 +396,6 @@ func toolSessions(routes []ctxRec) map[string]bool {
 	return out
 }
 
-// contextOf works the agents and their sessions out of their routes.
-func contextOf(routes []gateway.Route, days int) ctxJSON {
-	recs := make([]ctxRec, len(routes))
-	for i, r := range routes {
-		recs[i] = recOf(r, true)
-	}
-	return contextOfRecs(recs, days)
-}
-
 // contextOfRecs is contextOf of the routes as the tab reads them.
 func contextOfRecs(routes []ctxRec, days int) ctxJSON {
 	return contextOfRecsFor(routes, days, "")
@@ -552,13 +419,7 @@ func contextOfRecsFor(routes []ctxRec, days int, only string) ctxJSON {
 	}
 	agents := map[string]*agentAcc{}
 	sess := map[string]*ctxSession{}
-	var listed []sessions.Session
-	list := func() []sessions.Session {
-		if listed == nil {
-			listed = sessions.List(0)
-		}
-		return listed
-	}
+	list := func() []sessions.Session { return nil }
 	joinConvs(routes, list)
 	// routes are the tab's copies, so the history kept (ctxKept) keeps
 	// each route's own agent
@@ -660,84 +521,12 @@ func contextOfRecsFor(routes []ctxRec, days int, only string) ctxJSON {
 				s.fill = min(f, 1)
 			}
 		}
+		if s.Requests > 1 && s.fill > acc.fill {
+			acc.fill = s.fill
+		}
 	}
 	// the sessions, the latest first
 	slices.SortFunc(order, func(a, b string) int { return sess[b].Last.Compare(sess[a].Last) })
-	var codexIDs, desktopIDs, piIDs []string
-	keep := ctxPoints
-	if only != "" {
-		keep = ctxSessionPoints
-	}
-	for _, sk := range order {
-		s := sess[sk]
-		if only != "" && sk != only {
-			continue
-		}
-		if acc := agents[s.Agent]; acc != nil && s.Requests > 1 && s.fill > acc.fill {
-			acc.fill = s.fill
-		}
-		if len(out.Sessions) < ctxSessions {
-			if len(s.Points) > keep {
-				s.Points = s.Points[len(s.Points)-keep:]
-			}
-			out.Sessions = append(out.Sessions, *s)
-			switch s.Agent {
-			case "codex":
-				codexIDs = append(codexIDs, s.Key)
-			case "claude-desktop":
-				desktopIDs = append(desktopIDs, s.Key)
-			case "pi-desktop", "pi":
-				piIDs = append(piIDs, s.Key)
-			}
-		}
-	}
-	if len(codexIDs) > 0 {
-		titles := sessions.CodexNames(codexIDs)
-		for i := range out.Sessions {
-			if out.Sessions[i].Agent == "codex" {
-				out.Sessions[i].Title = titles[out.Sessions[i].Key]
-			}
-		}
-	}
-	// Claude Desktop's go by the name Desktop saved, which a session with
-	// no transcript on this computer has too (#1675)
-	if len(desktopIDs) > 0 {
-		titles := sessions.DesktopTitles(desktopIDs)
-		for i := range out.Sessions {
-			if out.Sessions[i].Agent == "claude-desktop" {
-				out.Sessions[i].Title = titles[out.Sessions[i].Key]
-			}
-		}
-	}
-	// PI-Desktop's by the name it keeps in pi.sqlite, which no file of the
-	// chat has (#1967); Pi's own sessions find none there and go on below
-	if len(piIDs) > 0 {
-		titles := sessions.PIDesktopTitles(piIDs)
-		for i := range out.Sessions {
-			if a := out.Sessions[i].Agent; (a == "pi-desktop" || a == "pi") && out.Sessions[i].Title == "" {
-				out.Sessions[i].Title = titles[out.Sessions[i].Key]
-			}
-		}
-	}
-	// every other agent's sessions go by the name the Sessions page shows,
-	// asked for by the key a request names the session by: a ZCode request
-	// names it without the sess_ prefix its database gives, and a subagent's
-	// own session is no row of its own, which Titles answers for both
-	// (flandern1211_58540 on Discord: the page showed the id)
-	untitled := make([]string, 0, len(out.Sessions))
-	at := make(map[string]int, len(out.Sessions))
-	for i, s := range out.Sessions {
-		if s.Title == "" {
-			k := s.Agent + ":" + s.Key
-			untitled = append(untitled, k)
-			at[k] = i
-		}
-	}
-	for k, name := range sessions.Titles(untitled) {
-		if i, ok := at[k]; ok {
-			out.Sessions[i].Title = name
-		}
-	}
 	for _, acc := range agents {
 		a := &acc.a
 		if a.Requests == 0 {
@@ -910,14 +699,6 @@ func dayStamp(day string) string {
 	return b.String()
 }
 
-// contextRecs reads the routes of the days asked for: the history kept,
-// and the live trace's not yet in it. stamp is what they were read from.
-func contextRecs(r *http.Request, days int) (out []ctxRec, stamp string) {
-	ctxKept.Lock()
-	defer ctxKept.Unlock()
-	return contextRecsLocked(r, days)
-}
-
 func contextRecsLocked(r *http.Request, days int) (out []ctxRec, stamp string) {
 	// the history's days, cut in this magpie's zone (gateway.HistoryZone)
 	now := time.Now().In(gateway.HistoryZone())
@@ -982,48 +763,6 @@ func daysRecsLocked(r *http.Request, list []string) (out []ctxRec, stamp string)
 	return out, key.String()
 }
 
-// ctxSessionDays is how far back a session's line reads: the Usage page's
-// Context tab's longest range
-const ctxSessionDays = 30
-
-// contextSession is one agent's session as the Context tab counts it,
-// every request of it the gateway saw from the day of from to the day of
-// to (the session's first and last, as the Sessions page has them), read
-// within the last ctxSessionDays days; nil when the gateway saw none.
-// The days read stay kept until the tab's next read lets go of those
-// out of its range.
-func contextSession(r *http.Request, agent, id string, from, to time.Time) *ctxSession {
-	now := time.Now()
-	oldest := now.AddDate(0, 0, -(ctxSessionDays - 1))
-	if from.IsZero() || from.Before(oldest) {
-		from = oldest
-	}
-	if to.IsZero() || to.After(now) {
-		to = now
-	}
-	// day by day at noon, which a change of clocks never moves to another
-	// day, in the zone the history's days are cut in
-	zone := gateway.HistoryZone()
-	y, m, dd := from.In(zone).Date()
-	last := to.In(zone).Format("2006-01-02")
-	var list []string
-	for d := time.Date(y, m, dd, 12, 0, 0, 0, zone); len(list) < ctxSessionDays; d = d.AddDate(0, 0, 1) {
-		day := d.Format("2006-01-02")
-		list = append(list, day)
-		if day >= last {
-			break
-		}
-	}
-	ctxKept.Lock()
-	recs, _ := daysRecsLocked(r, list)
-	ctxKept.Unlock()
-	out := contextOfRecsFor(recs, len(list), agent+"\x00"+id)
-	if len(out.Sessions) == 0 {
-		return nil
-	}
-	return &out.Sessions[0]
-}
-
 // contextFor is the tab's answer for the days asked for: the last one
 // again when its routes are the same and it isn't ctxAgain old, or
 // ctxWhileUnmatched old when it left a route out of every session.
@@ -1045,20 +784,6 @@ func contextFor(r *http.Request, days int) ctxJSON {
 }
 
 func contextRoutesAPI(mux *http.ServeMux) {
-	// one session's prompts, request by request, against its window: the
-	// line the Sessions page draws in a session's details (liang_yongxiang
-	// on Discord). from and to are its first and last, RFC 3339.
-	mux.HandleFunc("GET /api/context/session", func(rw http.ResponseWriter, r *http.Request) {
-		q := r.URL.Query()
-		agent, id := q.Get("agent"), q.Get("id")
-		if agent == "" || id == "" {
-			http.Error(rw, "agent and id are needed", http.StatusBadRequest)
-			return
-		}
-		from, _ := time.Parse(time.RFC3339, q.Get("from"))
-		to, _ := time.Parse(time.RFC3339, q.Get("to"))
-		writeJSON(rw, map[string]any{"session": contextSession(r, agent, id, from, to)})
-	})
 	mux.HandleFunc("GET /api/context", func(rw http.ResponseWriter, r *http.Request) {
 		days, _ := strconv.Atoi(r.URL.Query().Get("days"))
 		if days <= 0 || days > 30 {

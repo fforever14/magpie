@@ -1,5 +1,20 @@
 package davsync
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The Artifacts pages (cheez_ai and Sn0wl3r0ker on X). With Config.Pages on,
 // off unless the user turns it on, each computer puts its pages on the
 // server, every version of them, and brings the others' in. Everything is
@@ -25,22 +40,6 @@ package davsync
 // files there by naming them.
 //
 // A computer that follows the server brings the others' in and puts nothing.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"maps"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 const (
 	pagesExt = ".magpie-pages"

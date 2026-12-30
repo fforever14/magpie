@@ -1,14 +1,9 @@
 package gui
 
-// 33333 on Discord: a relay whose only pick left its list serves none, and
-// /api/providers says which it waits for (picksAway). A Save of its editor
-// that says nothing of it keeps waiting; one with an empty delisted, as
-// Vendor's list clicked sends, gives it up. A provider of a preset goes
-// through its own branch of the save.
-
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,9 +11,13 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// 33333 on Discord: a relay whose only pick left its list serves none, and
+// /api/providers says which it waits for (picksAway). A Save of its editor
+// that says nothing of it keeps waiting; one with an empty delisted, as
+// Vendor's list clicked sends, gives it up. A provider of a preset goes
+// through its own branch of the save.
 
 func TestProviderSavePicksAway(t *testing.T) {
 	for _, preset := range []string{"", "deepseek"} {

@@ -1,10 +1,9 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A search in the market can be an address: a server's repository

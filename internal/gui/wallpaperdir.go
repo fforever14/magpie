@@ -7,6 +7,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	xdraw "golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/gif"
 	"image/jpeg"
@@ -21,13 +26,6 @@ import (
 	"strings"
 	"time"
 	"unicode"
-
-	xdraw "golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The background image folder's dialog (wallfolder.js; chen on Discord):

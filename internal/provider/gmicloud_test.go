@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // GMI Cloud is a preset (aiandcloud on X): its OpenAI-compatible endpoint
 // at api.gmi-serving.com/v1, a key, and an entry imported at that address

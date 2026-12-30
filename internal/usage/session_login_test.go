@@ -1,10 +1,9 @@
 package usage
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/sessions"
+	"testing"
 )
 
 func TestSessionOfficialLoginRequiresMatchedAccount(t *testing.T) {

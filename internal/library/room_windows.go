@@ -4,7 +4,6 @@ package library
 
 import (
 	"errors"
-
 	"golang.org/x/sys/windows"
 )
 

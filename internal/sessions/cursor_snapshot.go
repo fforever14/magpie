@@ -3,13 +3,12 @@ package sessions
 import (
 	"database/sql"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // A Cursor store with a live -wal is read from a copy (see openCursorStore).

@@ -3,17 +3,16 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"os"
-	"sync"
-	"sync/atomic"
-	"time"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/gatewaymode"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"os"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // Gateway mode (Player on Discord): `magpie web` on a server that is only
@@ -146,7 +145,6 @@ func ownTurned(on bool) {
 
 func forgetOwnSessions() {
 	sessions.Reset()
-	forgetStats()
 }
 
 // agentsHereKept is agentsHere looked at most every half minute: it looks

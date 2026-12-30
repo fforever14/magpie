@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"net/http"
 	"net/url"
@@ -13,9 +15,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A remote magpie's quotas (莫 on Discord): a computer whose providers are
@@ -268,29 +267,6 @@ type remoteCardsRead struct {
 // (a key replaced by one the remote holds shows none of them).
 func remoteCardsID(p Provider) string {
 	return p.ID + "\x00" + keyID(p.Key)
-}
-
-// ForgetRemoteCardsForTest drops the remote magpies' cards kept here, for
-// a test run again (-count) to ask its own fake remote afresh.
-func ForgetRemoteCardsForTest() {
-	c := &remoteCardCache
-	c.Lock()
-	c.m = nil
-	c.gen++
-	c.Unlock()
-	k := &remoteKeyCache
-	k.Lock()
-	k.m = nil
-	k.Unlock()
-}
-
-// ForgetKeptCardsForTest has the cards kept on disk (quotas.json) read
-// again from the home a test has set: they are read once per process.
-func ForgetKeptCardsForTest() {
-	c := &lastQuotas
-	c.Lock()
-	c.m, c.loaded = nil, false
-	c.Unlock()
 }
 
 // remoteMagpies are the remote magpies this magpie uses.
@@ -853,4 +829,23 @@ func UseRemoteCodexReset(ctx context.Context, id, user, credit string) (ResetOut
 	cancel()
 	toldUsage()
 	return out, nil
+}
+
+func ForgetKeptCardsForTest() {
+	c := &lastQuotas
+	c.Lock()
+	c.m, c.loaded = nil, false
+	c.Unlock()
+}
+
+func ForgetRemoteCardsForTest() {
+	c := &remoteCardCache
+	c.Lock()
+	c.m = nil
+	c.gen++
+	c.Unlock()
+	k := &remoteKeyCache
+	k.Lock()
+	k.m = nil
+	k.Unlock()
 }

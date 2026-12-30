@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/artifact"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/artifact"
 )
 
 // The proxy strips the public mount before passing requests to webHandler

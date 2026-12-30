@@ -2,7 +2,9 @@
 
 package sessions
 
-import "golang.org/x/sys/unix"
+import (
+	"golang.org/x/sys/unix"
+)
 
 // cloneFile makes to share from's blocks on APFS, so a snapshot of a
 // multi-GB Cursor database costs no disk until one side is written. It

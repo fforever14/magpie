@@ -1,13 +1,12 @@
 package provider
 
 import (
-	"os"
-	"reflect"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"reflect"
+	"testing"
 )
 
 // jiangguochao666 on X asked the pickers to say which of each provider's

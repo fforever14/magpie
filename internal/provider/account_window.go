@@ -1,17 +1,17 @@
 package provider
 
-// A gateway key's limit can follow one subscription account's own window
-// (ljayic on X): its 5 hours, its week or its month, starting and ending
-// when the vendor says that account's does. Here is where such a window
-// is found: in the account's last good reading (quotas.json, keepLast),
-// never by asking the vendor on the request's path.
-
 import (
 	"context"
 	"strings"
 	"sync/atomic"
 	"time"
 )
+
+// A gateway key's limit can follow one subscription account's own window
+// (ljayic on X): its 5 hours, its week or its month, starting and ending
+// when the vendor says that account's does. Here is where such a window
+// is found: in the account's last good reading (quotas.json, keepLast),
+// never by asking the vendor on the request's path.
 
 // AccountWindow is the window named name of account ("<provider>/<user>",
 // as a key's accounts are written) as the account's last good reading
@@ -33,14 +33,6 @@ func AccountWindow(account, name string, now time.Time) (start, reset time.Time,
 }
 
 var accountWindowVia = accountWindow
-
-// AccountWindowVia has AccountWindow answer with f until restore is
-// called: a test's accounts and windows, with no reading and no vendor.
-func AccountWindowVia(f func(account, name string, now time.Time) (start, reset time.Time, known bool)) (restore func()) {
-	was := accountWindowVia
-	accountWindowVia = f
-	return func() { accountWindowVia = was }
-}
 
 func accountWindow(account, name string, now time.Time) (start, reset time.Time, known bool) {
 	pid, user, ok := strings.Cut(account, "/")
@@ -100,14 +92,6 @@ func AccountWindowUsed(account, name string, stop float64, now time.Time) (used 
 }
 
 var accountWindowUsedVia = accountWindowUsed
-
-// AccountWindowUsedVia has AccountWindowUsed answer with f until restore
-// is called: a test's shares, with no reading and no vendor.
-func AccountWindowUsedVia(f func(account, name string, stop float64, now time.Time) (used float64, reset time.Time, known bool)) (restore func()) {
-	was := accountWindowUsedVia
-	accountWindowUsedVia = f
-	return func() { accountWindowUsedVia = was }
-}
 
 func accountWindowUsed(account, name string, stop float64, now time.Time) (used float64, reset time.Time, known bool) {
 	pid, user, ok := strings.Cut(account, "/")
@@ -230,4 +214,16 @@ var readAccounts = func() {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	SubscriptionUsage(ctx)
+}
+
+func AccountWindowVia(f func(account, name string, now time.Time) (start, reset time.Time, known bool)) (restore func()) {
+	was := accountWindowVia
+	accountWindowVia = f
+	return func() { accountWindowVia = was }
+}
+
+func AccountWindowUsedVia(f func(account, name string, stop float64, now time.Time) (used float64, reset time.Time, known bool)) (restore func()) {
+	was := accountWindowUsedVia
+	accountWindowUsedVia = f
+	return func() { accountWindowUsedVia = was }
 }

@@ -4,14 +4,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // OpenCode's own calls (#680): each assistant message is one, with its

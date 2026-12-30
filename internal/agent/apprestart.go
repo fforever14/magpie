@@ -3,19 +3,19 @@ package agent
 import (
 	"context"
 	"errors"
-	"log"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"regexp"
+
+	"github.com/yetone/magpie/internal/lazyre"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Claude Desktop, WorkBuddy, OpenMausBot and ZCode read what magpie writes
@@ -77,41 +77,12 @@ var restartApps = map[string]restartable{
 	// OpenMausBot reads its engines, magpie's models among them, once at
 	// start (openmausbot.go); its Windows build is electron-builder's
 	// per-user NSIS, OpenMausBot.exe under Programs\openmausbot
-	"openmausbot": {mac: ombApp, winExe: "OpenMausBot.exe", win: func(image string) bool {
-		return winBase(image, "OpenMausBot.exe")
-	}},
+
 	// PI-Desktop's window lists the providers once at start
 	// (pidesktop.go); its Windows build (NSIS to a folder the user picks,
 	// or a portable exe run from a temporary folder) wasn't to hand, so it
 	// has no Restart there
-	"pi-desktop": {mac: piDesktopApp},
-	// Tinycast reads its AI connections at start, and again only when its
-	// own Settings window changes one (tinycast.go); it is macOS only
-	"tinycast": {mac: tinycastApp},
-	// Wox reads its AI providers once and keeps them (wox.go); its
-	// Windows build is a portable exe with no folder of its own, so it
-	// has no Restart there, nor on Linux
-	"wox": {mac: woxMac},
-	// Juggler lists its accounts once, as its server starts (juggler.go);
-	// quitting Juggler.app ends the server it started. Its Windows and
-	// Linux builds weren't tried, so it has no Restart there
-	"juggler": {mac: jugglerMac},
-	// NextAI Translator reads config.json once, as it starts, and writes
-	// what it holds back over it on its next settings save (nextai.go).
-	// Its Windows and Linux builds weren't tried, so it has no Restart there
-	"nextai-translator": {mac: nextaiMac},
-	// DeepTutor resolves its chat model once and keeps it till its own
-	// Settings change one (deeptutor.go). Its Windows and Linux builds
-	// weren't tried, so it has no Restart there
-	"deeptutor": {mac: deeptutorMac},
-	// GitHub Copilot's open window may hold the models it listed
-	// (copilot_app.go); on Windows it is github.exe in a folder GitHub
-	// Copilot, the per-user installer's under %LOCALAPPDATA%\Programs or
-	// the MSI's under Program Files, or in the folder the user picked,
-	// as its installer recorded it (copilotAppWinInstalled)
-	"copilot-app": {mac: copilotAppMac, winExe: "github.exe", win: func(image string) bool {
-		return winBase(image, "github.exe") && (winHas(image, `\GitHub Copilot\`) || copilotAppWinInstalled(image))
-	}},
+
 	// the Antigravity app (2.x) reads agy's sign-in from the keyring at
 	// start, so a switch of agy's account (provider.AgySwitchedAt, #1908)
 	// reaches it once it starts again; on Windows it is electron-builder's
@@ -368,11 +339,6 @@ func (a *Agent) AppBehind() *AppRun {
 	if !a.Wired() && !a.Disconnected() {
 		return nil
 	}
-	if a.ID == "openmausbot" && ombBotsPending(a.Path, a.Dir) { // bots it holds on what its engine no longer takes
-		if c, ok := findRestartable(r); ok {
-			return &AppRun{Since: c.since}
-		}
-	}
 	files, reads := a.appReads()
 	if len(files) == 0 {
 		return nil
@@ -451,22 +417,6 @@ func (a *Agent) appReads() (files []string, reads func() string) {
 		}
 	case "workbuddy", "workbuddy-ai":
 		return []string{a.Path}, func() string { return workbuddyPart(a.Path) }
-	case "openmausbot":
-		return []string{a.Path}, func() string { return ombPart(a.Path) }
-	case "pi-desktop":
-		return []string{a.Path, a.Path + "-wal"}, func() string { return piDesktopPart(a.Dir) }
-	case "tinycast":
-		return []string{a.Path}, func() string { return tinycastPart(a.Path) }
-	case "copilot-app":
-		return []string{a.Path, a.Path + "-wal"}, func() string { return copilotAppPart(a.Path) }
-	case "wox":
-		return []string{a.Path}, func() string { return woxPart(a.Path) }
-	case "juggler":
-		return []string{a.Path}, func() string { return jugglerPart(a.Path) }
-	case "nextai-translator":
-		return []string{a.Path}, func() string { return nextaiPart(a.Path) }
-	case "deeptutor":
-		return []string{a.Path}, func() string { return deeptutorPart(a.Path) }
 	}
 	return nil, nil
 }
@@ -661,11 +611,8 @@ var appQuitDone = func(id string) {
 	switch id {
 	case "codex":
 		provider.CodexAppClosed()
-	case "openmausbot": // its bots' choices, which it writes back while it runs (openmausbot_bots.go)
-		home, _ := homes()
-		o := openMausBot(home)
-		if err := ombMoveBots(o.Path, o.Dir); err != nil {
-			log.Printf("openmausbot: bots: %v", err)
-		}
 	}
 }
+
+// plistExeRe is an app bundle Info.plist's executable name.
+var plistExeRe = lazyre.New(`<key>CFBundleExecutable</key>\s*<string>([^<]+)</string>`)

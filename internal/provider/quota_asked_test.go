@@ -2,6 +2,8 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -9,9 +11,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // dialsOut has magpie's own requests go as netproxy.Install has them, and

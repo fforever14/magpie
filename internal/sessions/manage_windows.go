@@ -1,12 +1,11 @@
 package sessions
 
 import (
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
-
-	"golang.org/x/sys/windows"
 )
 
 const crossDeviceErr = windows.ERROR_NOT_SAME_DEVICE

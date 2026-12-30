@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A reply the vendor's safety filter ended before anything was said in it
@@ -105,7 +104,7 @@ func TestRefusalFailsOverToTheNextMember(t *testing.T) {
 	if _, ok := restOf("a"); ok || s.resting("a") {
 		t.Fatal("a refusal set the member aside")
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 2 || recs[0].Provider != "a" || recs[0].Status != 400 || recs[0].CacheRead != 237000 || recs[0].Output != 2 ||
 		recs[1].Provider != "b" || recs[1].Status != 200 {
 		t.Fatalf("usage: %+v", recs)
@@ -283,7 +282,7 @@ func TestRefusalWithNobodyLeftIsAnError(t *testing.T) {
 	if code != 400 || !strings.Contains(body, "m refused this request (safety filter") || strings.Contains(body, "response.incomplete") || a.n != 1 {
 		t.Fatalf("%d %s (a %d)", code, body, a.n)
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].Status != 400 || recs[0].CacheRead != 237000 {
+	if recs := usageLoad(time.Time{}); len(recs) != 1 || recs[0].Status != 400 || recs[0].CacheRead != 237000 {
 		t.Fatalf("usage: %+v", recs)
 	}
 	if r := s.trace.routes[len(s.trace.routes)-1]; r.Status != 400 || r.Tries[0].Fail != failRefused || r.Tries[0].Rest != nil {

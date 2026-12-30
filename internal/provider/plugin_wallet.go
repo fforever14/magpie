@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/settings"
+	"slices"
+)
+
 // Whether a plugin's account spends its vendor's wallet past its plan.
 // Open Design's Design Plan has a 5 hours and a 7 days window; once one
 // is used up, Open Design goes on serving the account and bills the
@@ -17,12 +22,6 @@ package provider
 // Set per account (SetSpendsWallet), the account is let spend its wallet
 // past the plan: it is then asked once every account with room is used
 // up, as before.
-
-import (
-	"slices"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // walletPastPlan are the plugin providers (PluginProvider) whose vendor
 // bills an account's wallet balance once a plan window is used up,

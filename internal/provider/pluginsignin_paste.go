@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
 	"net"
 	"net/http"
 	"net/url"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin's browser sign-in ("auto") that the plugin finishes at a port of
@@ -178,20 +177,6 @@ func (s *signInFlow) pluginCallback(raw string) error {
 		return errors.New(st.Error)
 	}
 	return errors.New("the sign-in was canceled")
-}
-
-// PastePluginCallback is pluginCallback for the command line, which runs
-// a plugin's sign-in itself: page is the address the sign-in opened.
-func PastePluginCallback(ctx context.Context, page, raw string) (next string, err error) {
-	ports := loopbackPorts(page)
-	if len(ports) == 0 {
-		return "", errors.New("this sign-in can't be finished from a pasted address")
-	}
-	next, status, err := openPastedCallback(ctx, ports, raw)
-	if err == nil && next == "" && status == http.StatusNotFound {
-		err = errors.New("that address isn't from this sign-in: paste the one its browser tab ended on")
-	}
-	return next, err
 }
 
 // PluginPastesCallback says whether a plugin's sign-in that opened page

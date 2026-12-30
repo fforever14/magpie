@@ -3,11 +3,10 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/update"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // #661: the site failing to give the notes (a 503 while GitHub limits it,

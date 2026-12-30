@@ -2,11 +2,10 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // noExtraUsage turns Claude's Extra usage off (ClaudeNoExtraUsage) for

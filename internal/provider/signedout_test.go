@@ -2,13 +2,12 @@ package provider
 
 import (
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Saved accounts of an agent not signed in where magpie looks (a magpie

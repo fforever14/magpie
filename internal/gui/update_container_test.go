@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/update"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // The Docker image runs /magpie as nonroot, in a folder it may not write

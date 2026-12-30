@@ -3,16 +3,15 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/library"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/library"
 )
 
 // Work › Artifacts (docs/subsystems/artifacts.md): the pages agents

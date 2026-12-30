@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // LiveAgent's engine, K-brain, keeps a session in a folder of its own

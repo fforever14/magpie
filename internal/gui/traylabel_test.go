@@ -6,6 +6,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,12 +18,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // ZacLille on X (Windows): Pause Gateway from the tray, then Resume

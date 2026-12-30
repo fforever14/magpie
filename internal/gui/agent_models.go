@@ -3,18 +3,17 @@ package gui
 import (
 	"cmp"
 	"encoding/json"
-	"net/http"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/agentplug"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/lazy"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"time"
 )
 
 // Which of the catalog an agent's lists show, picked one model at a time
@@ -56,8 +55,6 @@ type modelCountJSON struct {
 var agentMenus = map[string]func() int{
 	"codex":       func() int { return 100 },
 	"antigravity": gateway.AntigravityMenuModels,
-	// Infinitary's connection file refuses a connection of more (infinitary.go)
-	"infinitary": func() int { return agent.InfinitaryMaxModels },
 }
 
 // agentMenu is how many models agent id's app's menu takes, 0 for every

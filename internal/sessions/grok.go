@@ -4,17 +4,15 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 	"unicode"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // Grok Build keeps a session in a folder of its own under its sessions

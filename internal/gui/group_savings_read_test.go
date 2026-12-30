@@ -2,15 +2,14 @@ package gui
 
 import (
 	"fmt"
-	"math/rand/v2"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
+	rand "math/rand/v2"
 	"os"
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // savingsCalls logs n calls of the week before now, the last of them its

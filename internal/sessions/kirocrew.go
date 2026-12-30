@@ -3,7 +3,8 @@ package sessions
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/kirocrew"
 	"io"
 	"os"
 	"path/filepath"
@@ -11,9 +12,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/kirocrew"
 )
 
 // Crew saves its own conversation even when the backend writes no
@@ -157,42 +155,4 @@ func parseKiroCrew(f file) *state {
 		s.Models.at(model)
 	}
 	return s
-}
-
-// Read the source on every click, including retries after a folder
-// pick. Validate privacy and authorship before looking up any copy.
-// Fingerprint the very rows read here, not a second open of the file.
-func kiroCrewCarryItems(path string, key *carryKey) (kirocrew.Header, []carryItem, error) {
-	var items []carryItem
-	hash := sha256.New()
-	h, err := readKiroCrew(path, func(b []byte) bool {
-		hash.Write(b)
-		hash.Write([]byte{'\n'})
-		return true
-	}, func(m kirocrew.Message) bool {
-		if m.Carry {
-			items = append(items, carryItem{Kind: m.Role, Text: m.Text, Time: m.At})
-		}
-		return true
-	})
-	if err != nil {
-		return h, nil, err
-	}
-	if h.Type == "" {
-		return h, nil, ErrNotRead
-	}
-	if len(items) == 0 {
-		return h, nil, errors.New("no confirmed human prompt in this Kiro Crew session")
-	}
-	key.crew = [sha256.Size]byte(hash.Sum(nil))
-	return h, items, nil
-}
-
-func kiroCrewTranscript(path string, keep func([]byte) bool, add func(bool, Part) bool) error {
-	_, err := readKiroCrew(path, keep, func(m kirocrew.Message) bool {
-		p := textPart(m.Role, m.Text)
-		p.Model = m.Model
-		return add(m.Role == "user", p)
-	})
-	return err
 }

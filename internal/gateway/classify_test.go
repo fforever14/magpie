@@ -177,7 +177,7 @@ func TestIntentRoutesATurn(t *testing.T) {
 		t.Fatal("the classifier's call isn't recorded as magpie-router's routing")
 	}
 	var recs, agents int
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		switch {
 		case r.Provider == "c":
 			if r.Kind != "routing" || !r.ByMagpie() || usage.PurposeOf(r.Kind) != "kind:routing" {
@@ -385,7 +385,7 @@ func TestReasoningClassifierPastTheWaitIsItsFailure(t *testing.T) {
 	}
 	var cut []usage.Record
 	for i := 0; i < 100 && len(cut) == 0; i++ {
-		for _, rec := range usage.Load(time.Time{}) {
+		for _, rec := range usageLoad(time.Time{}) {
 			if rec.Model == "cls" && rec.Status == usage.StatusCanceled {
 				cut = append(cut, rec)
 			}

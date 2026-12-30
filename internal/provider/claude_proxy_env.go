@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+)
+
 // Claude Code on its own subscription asks Anthropic itself, as the account
 // it is signed in to, through the proxy its env names. An account's own
 // proxy (AccountProxies) was only ever honoured on what the gateway sends,
@@ -16,25 +34,6 @@ package provider
 // it. magpie keeps the values it wrote (claude-proxy-env.json), and a key
 // counts as its own only while it still holds that value; it takes out
 // only those.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"github.com/yetone/magpie/internal/settings"
-	"log"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/netproxy"
-)
 
 // claudeProxyAddr are the keys Claude Code takes its proxy from (Node's
 // and Bun's, each in both cases); one the user set says the route is

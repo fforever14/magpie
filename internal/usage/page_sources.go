@@ -2,10 +2,9 @@ package usage
 
 import (
 	"encoding/binary"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash/maphash"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 var sourcesSeed = maphash.MakeSeed()

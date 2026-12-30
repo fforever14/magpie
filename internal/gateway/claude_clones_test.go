@@ -134,7 +134,7 @@ func TestOmpInClaudeCodeHeadersIsOmp(t *testing.T) {
 		send(c.req)
 		var got []usage.Record
 		for range 200 {
-			if got = usage.Load(time.Time{}); len(got) > i {
+			if got = usageLoad(time.Time{}); len(got) > i {
 				break
 			}
 			time.Sleep(20 * time.Millisecond)
@@ -183,7 +183,7 @@ func TestOmpInClaudeCodeHeadersIsOmp(t *testing.T) {
 		send(c.req)
 		var got []usage.Record
 		for range 200 {
-			if got = usage.Load(time.Time{}); len(got) > len(cases)+i {
+			if got = usageLoad(time.Time{}); len(got) > len(cases)+i {
 				break
 			}
 			time.Sleep(20 * time.Millisecond)

@@ -1,16 +1,14 @@
 package provider
 
-// The standalone Copilot CLI keeps its sign-in apart from the editors: who
-// is signed in in ~/.copilot/config.json, the token in the system keychain
-// (service copilot-cli), or in that file when the user chose plaintext. Its
-// token is not traded for a session token the way an editor's is (that
-// exchange answers 403): the CLI sends it as is, under its own integration.
-
 import (
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"net/http"
 	"os"
@@ -20,13 +18,13 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// The standalone Copilot CLI keeps its sign-in apart from the editors: who
+// is signed in in ~/.copilot/config.json, the token in the system keychain
+// (service copilot-cli), or in that file when the user chose plaintext. Its
+// token is not traded for a session token the way an editor's is (that
+// exchange answers 403): the CLI sends it as is, under its own integration.
 
 // copilotCLIHeaders are what the CLI sends with its token.
 var copilotCLIHeaders = map[string]string{

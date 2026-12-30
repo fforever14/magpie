@@ -2,10 +2,9 @@ package provider
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // peakBill is a vendor that bills DeepSeek's models by the hour a call is

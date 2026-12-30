@@ -56,7 +56,7 @@ data: {"type":"message_stop"}
 					t.Fatalf("%d %s", code, out)
 				}
 				var rows []usage.Record
-				waitFor(t, "the call's row", func() bool { rows = usage.Load(time.Time{}); return len(rows) > 0 })
+				waitFor(t, "the call's row", func() bool { rows = usageLoad(time.Time{}); return len(rows) > 0 })
 				for _, r := range rows {
 					for _, n := range []int{r.Input, r.Output, r.CacheRead, r.CacheWrite, r.CacheWrite1h, r.Reasoning} {
 						if n < 0 || n > most {

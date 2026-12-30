@@ -254,8 +254,8 @@ function renderSearch(s, keep) {
 // (#9030). Seldom changed, so folded, and open while some are mixed or
 // searchFetch is on; with fewer than two on there is nothing to mix, and
 // with no API that reads pages, nothing to read with but magpie's own
-// fetch. A mix of some of them, made with magpie search mix, has neither
-// choice on, and the line names them.
+// fetch. A mix of some of them, set outside the page, has neither choice
+// on, and the line names them.
 function searchMore(s, asked, set) {
   const more = $("#modelsMore"), list = [];
   const readers = (s.searchVendors || []).filter((v) => v.reads && asked.some((a) => a.vendor === v.id));

@@ -136,7 +136,7 @@ func TestUsageDaysToARemoteMagpie(t *testing.T) {
 	}
 	ask(secrets[1], nil)
 	ask(secrets[0], map[string]string{"User-Agent": "magpie/1", AgentHeader: "claude", ViaHeader: "Air"})
-	if n := len(usage.Load(time.Time{})); n != 2 {
+	if n := len(usageLoad(time.Time{})); n != 2 {
 		t.Fatalf("%d calls logged, want 2", n)
 	}
 	remote := provider.Provider{ID: "studio", Name: "Studio", Preset: provider.RemoteMagpiePreset, Anthropic: srv.URL, Key: secrets[0]}

@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/catalog"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -12,9 +14,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Synthetic (dev.synthetic.new/docs/api/overview): OpenAI-compatible chat

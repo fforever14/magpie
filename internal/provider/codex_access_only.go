@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+)
+
 // A ChatGPT account kept "access token only" (EastonXvii on X): magpie
 // sends its requests with the access token it was given and never
 // refreshes the sign-in. A refresh rotates the refresh token, and the
@@ -14,15 +23,6 @@ package provider
 // recovery, a revoked sign-in's check), which never refreshes such an
 // account; the keep-alive passes it over. Codex itself is never signed in
 // to it (switchSavedLogin), as Codex would refresh it as it runs.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"strings"
-	"time"
-)
 
 // errCodexAccessOnlySwitch: Codex is never signed in to an account kept
 // access token only, which it would refresh.

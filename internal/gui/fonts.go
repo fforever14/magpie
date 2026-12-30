@@ -2,13 +2,12 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/fonts"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"slices"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/fonts"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // onFonts updates existing webviews even while the other one has focus.

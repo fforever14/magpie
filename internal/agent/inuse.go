@@ -1,16 +1,14 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Models are magpie's models the agent is set to, as catalog ids
 // (provider/model, group/<id>), each once: the agent's own models aside.
-// Usage stats count them (internal/stats).
 func (a *Agent) Models() []string {
 	var out []string
 	add := func(r string) {

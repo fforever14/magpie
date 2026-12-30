@@ -3,12 +3,11 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/update"
 	"log"
 	"net/http"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A restart of magpie as it is, asked for from the tray menu or Settings'

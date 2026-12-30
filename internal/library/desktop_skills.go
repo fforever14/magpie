@@ -1,5 +1,19 @@
 package library
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/dirent"
+	"github.com/yetone/magpie/internal/edit"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Claude Desktop's Cowork (local-agent-mode) finds the user's skills in a
 // plugin of its own, one for each account it has been signed in with:
 //
@@ -18,22 +32,6 @@ package library
 // Desktop since is left as it is, and set aside rather than deleted when
 // the library stops giving it. Desktop reads the manifest again when its
 // window is reloaded.
-
-import (
-	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/dirent"
-	"github.com/yetone/magpie/internal/edit"
-)
 
 const desktopManifest = "manifest.json"
 

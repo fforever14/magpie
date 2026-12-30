@@ -1,11 +1,10 @@
 package agent
 
 import (
-	"slices"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
-	"gopkg.in/yaml.v3"
+	yaml "gopkg.in/yaml.v3"
+	"slices"
 )
 
 // omp compacts a long conversation itself, a summary its own model writes,

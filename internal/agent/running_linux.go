@@ -2,9 +2,8 @@ package agent
 
 import (
 	"context"
-	"time"
-
 	"github.com/yetone/magpie/internal/proc"
+	"time"
 )
 
 // listRunningNow lists the processes a pgrep -f pattern matches, with how

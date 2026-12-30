@@ -1,6 +1,8 @@
 package sessions
 
-import "time"
+import (
+	"time"
+)
 
 // A request page releases expanded Calls after packing them. Retain only a
 // bounded set of transient parser continuations, so the next append can reuse

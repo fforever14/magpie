@@ -4,15 +4,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // #2785: a start placed the main window before the Screen manager had any

@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"path/filepath"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"path/filepath"
 )
 
 // revealFolder shows the folder's parent, the folder in it to drag from

@@ -4,6 +4,10 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
 	"io"
 	"math"
 	"net/http"
@@ -15,11 +19,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Request details price a call at the key it went out on, as the CSV does
@@ -61,7 +60,8 @@ func TestRouteKeyCostsMatchRequestCSV(t *testing.T) {
 			t.Fatalf("gateway call %d: %d %.200s", i, w.Code, w.Body)
 		}
 	}
-	rows, _, _ := usage.Ledger(usage.All, usage.Filter{Provider: "relay"})
+	ledger := usage.LedgerOfAt(usage.All, usage.Filter{Provider: "relay"}, usage.Clock())
+	rows := ledger.Rows
 	if len(rows) != 2 {
 		t.Fatalf("ledger calls: %+v", rows)
 	}

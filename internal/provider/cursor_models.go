@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"slices"
+	"strings"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Cursor ("cursor") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-cursor-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -16,14 +23,6 @@ package provider
 // effort picks (CursorVariants). Fast stays a model of its own: its context
 // isn't always the same ("GPT-5.5 1M", "GPT-5.5 Fast"), and only Codex has a
 // way to ask for it.
-
-import (
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // cursorEfforts are the effort words of Cursor's ids, the levels magpie
 // names them and the words Cursor's names say them in; extra-high before

@@ -2,13 +2,12 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // An install goes on though the page's connection goes: on magpie web

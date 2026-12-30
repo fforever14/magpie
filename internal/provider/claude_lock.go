@@ -2,12 +2,11 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/claudelock"
 	"os"
 	"path/filepath"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/claudelock"
 )
 
 // Claude Code refreshes its sign-in under two of its own locks, in this

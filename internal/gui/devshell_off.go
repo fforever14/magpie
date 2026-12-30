@@ -2,6 +2,8 @@
 
 package gui
 
-import "net/http"
+import (
+	"net/http"
+)
 
 func devShell(*host) http.Handler { return nil }

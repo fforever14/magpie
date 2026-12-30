@@ -1,14 +1,13 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin tool that asks for skills:read is told the skills the calling

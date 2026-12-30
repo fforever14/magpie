@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // A Copilot account whose GitHub token GitHub refuses is signed out: GitHub
 // revokes a token (signed out on github.com, the OAuth app's access taken
 // back, a token unused for a year), and every request then failed with
@@ -15,15 +24,6 @@ package provider
 // lapse (#1238). The mark is kept with a digest of the token refused, so
 // a new sign-in (magpie's, the editor's or the CLI's) is never called
 // signed out for the old one, and a request served on the account clears it.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"errors"
-	"slices"
-	"strings"
-	"sync"
-)
 
 // copilotLapsedText is what a lapsed Copilot account's row says.
 const copilotLapsedText = "GitHub refused this Copilot sign-in; sign in again"

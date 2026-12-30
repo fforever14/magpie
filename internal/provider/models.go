@@ -6,6 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"log"
 	"math"
@@ -16,12 +21,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 func errorf(format string, a ...any) error { return fmt.Errorf(format, a...) }
@@ -402,11 +401,6 @@ var ErrListOff = errors.New("its model list is off: add each model by its id")
 
 // listsRead counts liveAll's reads (ListsRead).
 var listsRead atomic.Int64
-
-// ListsRead is how many times a provider's saved lists have been asked
-// for whole in this process: a test counts them to say a request reads
-// them once, not once a key (@NetRozee on X).
-func ListsRead() int64 { return listsRead.Load() }
 
 // liveAll is live with the models that draw or make videos too
 // (catalog.LiveAll): which of its keys serves one is said there alone.
@@ -1003,10 +997,6 @@ type newFetch struct {
 	p      Provider
 	decide bool
 }
-
-// newDue is those of ps FetchNew asks for their lists now, and those
-// skipped as they failed less than newFetchRetry ago; newFetches held.
-func newDue(ps []Provider) (due, skipped []newFetch) { return newDueWaiting(ps, false) }
 
 // newDueWaiting is newDue, an account that failed left newFetchWait. ps
 // may be sharedAll's, only read: a due one is fetched from a copy of its
@@ -4340,23 +4330,6 @@ func PriceLikeIn(s *settings.Settings, model string) string {
 	return strings.TrimSpace(s.ModelSameAs[AnyPriceKey(model)])
 }
 
-// EffectivePrice is what a call to a provider's model costs the user: the
-// price they set for that model, or for every model of that provider, or for
-// that model from any provider (settings' ModelPrices), else the provider's own list price, else its
-// maker's, else the maker's of the model the user said it is the same as
-// (SamePriceIn), each at the provider's price rate (PriceRate), and again
-// at the rate of the time-of-day window the call falls in (RateWindows,
-// #2463) — the window's rate on a price the user set as well, the price
-// rate alone leaving it as set. The second return is false only when no
-// price is known at all,
-// which is not the same as a price of zero: that one is set, deliberately.
-//
-// A price here is the provider's tariff, not the model's: the same model
-// through two relays is two prices, and neither is what models.dev lists.
-func EffectivePrice(providerID, model string) (catalog.Price, bool) {
-	return EffectivePriceIn(settings.Ref(), providerID, model)
-}
-
 // EffectivePriceIn is EffectivePrice at the settings given, for a caller
 // pricing a whole list of models at one read of the file rather than one
 // read per model: every model of that list is priced at the same copy, so
@@ -6064,16 +6037,6 @@ func listedBy() map[string][]*Provider {
 	return out
 }
 
-// IDs lists the catalog ids, for error messages.
-func IDs() []string {
-	var out []string
-	for _, e := range Catalog() {
-		out = append(out, e.ID)
-	}
-	sort.Strings(out)
-	return out
-}
-
 // ListedWindow is the window a provider's model takes before the user says
 // one: its vendor's list's, else the one models.dev gives a model of its id.
 // A vendor models.dev doesn't list (a custom provider, a proxy, a plugin
@@ -6231,65 +6194,6 @@ func outputOf(s *settings.Settings, providerID, model string) int {
 	return s.ModelOutputs[providerID+"/*"]
 }
 
-// SetModelOutput is the most a reply of a provider's model may hold, in
-// tokens, over what the vendor's list and models.dev say; 0 takes the user's
-// away, which DropModelOutput does. The id is spelled "provider/model", or
-// "provider/*" for every model of that provider; setting one has to name a
-// model the provider serves, as one no lookup would ever match reads as set
-// and is not. A removal may name a model that has since gone, or a provider
-// that has: that is the entry left to be cleared.
-//
-// The agents are told of it (catalog.Touched), as for any change of the
-// catalog: a reply limit is a number they keep in files of their own — Pi's
-// maxTokens, OpenCode's limit — and read at start-up, so one only the
-// gateway knew would leave every agent a reply limit behind.
-func SetModelOutput(id string, n int) error {
-	if n < 0 {
-		return errorf("an output limit is a number of tokens, not %d", n)
-	}
-	if n == 0 {
-		// a removal is not this function's own work: it has to reach an
-		// entry whose provider is gone, and resolving the ref is the very
-		// step that refuses one
-		_, _, err := DropModelOutput(id)
-		return err
-	}
-	p, model, err := splitRef(id)
-	if err != nil {
-		return err
-	}
-	// the id given is not always the provider's own: an agent still
-	// running on a config written before a rename names its provider by
-	// the id the provider had, and Find takes that id, so a key under it
-	// is a reply limit no lookup will ever match — every read asks for the
-	// id the provider has now (outputOf, entryFor, the gateway's /models).
-	// It would sit in the settings reading as set and answer no reply ever,
-	// and a removal would clear an entry nobody reads instead of the one in
-	// force. The key is the provider's id as it is now, as every other
-	// per-model setter's is.
-	key := p.ID + "/" + model
-	if err := settings.CheckModelKey("an output limit", key); err != nil {
-		return err
-	}
-
-	// a limit for a model the provider does not serve is one that never
-	// applies and nothing later says so; the same refusal `magpie model
-	// name` makes for the same id.
-	if model != "*" && !p.serves(model) {
-		return errorf("%s has no model %s (magpie provider %s lists them)", p.ID, model, p.ID)
-	}
-	s := settings.Load()
-	if s.ModelOutputs == nil {
-		s.ModelOutputs = map[string]int{}
-	}
-	s.ModelOutputs[key] = n
-	if err := settings.Save(s); err != nil {
-		return err
-	}
-	catalog.Touched()
-	return nil
-}
-
 // OutputsOf is the reply limits the user set on a provider's models, by
 // model id, "*" for all of them: what its editor's Max output shows.
 func OutputsOf(providerID string) map[string]int {
@@ -6358,25 +6262,59 @@ func SetModelOutputs(providerID string, outs map[string]int) error {
 	return nil
 }
 
-// DropModelOutput takes a user's reply limit away under the key it is
-// stored at, and hands that key back, so a caller left without a provider
-// to name it by can still say which entry it cleared. It does not ask
-// whether the provider is still there: a reply limit outlives the provider
-// it was set for, and that provider can be deleted — the entry then sits in
-// the settings answering for a model nothing serves, and a removal that
-// resolved the provider first would leave the user no way to take it away,
-// the file being the only other place it is in. Which key that is comes
-// from the spelling as given before anything is looked up (outputKeyOf),
-// so that a provider which has since taken the name of one that is gone is
-// not the one the entry is cleared under. A key holding no limit is no
-// error: there is nothing there to take away, which is the state the entry is
-// left in either way, and writing it out again would rewrite the settings and
-// every agent's model lists over a limit that did not change.
-//
-// It reports whether there was a limit there to take away, as DropModelPrice
-// does, and by neither saving nor telling the agents when there was none:
-// only the caller can put that to the user, and a ✓ over a limit that was
-// never set says the model had one.
+// synthetic says p is Synthetic's own API, whose list's levels are kept
+// over the catalog's (catalog.KeepListedLevels, #7430).
+func (p *Provider) synthetic() bool {
+	return catalog.SyntheticAPI(p.Chat) || catalog.SyntheticAPI(p.Responses) || catalog.SyntheticAPI(p.Anthropic)
+}
+
+func SetModelOutput(id string, n int) error {
+	if n < 0 {
+		return errorf("an output limit is a number of tokens, not %d", n)
+	}
+	if n == 0 {
+		// a removal is not this function's own work: it has to reach an
+		// entry whose provider is gone, and resolving the ref is the very
+		// step that refuses one
+		_, _, err := DropModelOutput(id)
+		return err
+	}
+	p, model, err := splitRef(id)
+	if err != nil {
+		return err
+	}
+	// the id given is not always the provider's own: an agent still
+	// running on a config written before a rename names its provider by
+	// the id the provider had, and Find takes that id, so a key under it
+	// is a reply limit no lookup will ever match — every read asks for the
+	// id the provider has now (outputOf, entryFor, the gateway's /models).
+	// It would sit in the settings reading as set and answer no reply ever,
+	// and a removal would clear an entry nobody reads instead of the one in
+	// force. The key is the provider's id as it is now, as every other
+	// per-model setter's is.
+	key := p.ID + "/" + model
+	if err := settings.CheckModelKey("an output limit", key); err != nil {
+		return err
+	}
+
+	// a limit for a model the provider does not serve is one that never
+	// applies and nothing later says so; the same refusal `magpie model
+	// name` makes for the same id.
+	if model != "*" && !p.serves(model) {
+		return errorf("%s has no model %s (magpie provider %s lists them)", p.ID, model, p.ID)
+	}
+	s := settings.Load()
+	if s.ModelOutputs == nil {
+		s.ModelOutputs = map[string]int{}
+	}
+	s.ModelOutputs[key] = n
+	if err := settings.Save(s); err != nil {
+		return err
+	}
+	catalog.Touched()
+	return nil
+}
+
 func DropModelOutput(id string) (string, bool, error) {
 	key, err := outputKeyOf(id)
 	if err != nil {
@@ -6400,24 +6338,6 @@ func DropModelOutput(id string) (string, bool, error) {
 	return key, true, nil
 }
 
-// outputKeyOf is the "provider/model" a caller spelled, as the key the reply
-// limits are written under, and what the spelling has to be for it to name
-// a model at all. It is half of splitRef, which goes on to resolve the
-// provider's own id: a limit set by a name the provider is listed under
-// needs that, and one removed by the same name has nothing left to resolve
-// it against, so there the key as given is the one the entry is under.
-//
-// The spelling that was given comes first, because a reply limit outlives
-// the provider it was set for and nothing rewrites its key when that
-// provider goes: "b/sol" can still be where a limit is held while a
-// provider of some other id has since been given the display name "b".
-// Resolving that name first would take the second provider's key away
-// instead — a limit of its own is stored under it, so the user is told the
-// entry they asked for has gone, and the entry they meant stays in the
-// settings to go on answering with. Only where nothing is stored under the
-// spelling is the provider looked for, by the id it has or the one it was
-// renamed from: that is where SetModelOutput keeps a limit set through a
-// display name, and the same resolution outputOf reads it back under.
 func outputKeyOf(id string) (string, error) {
 	r := strings.TrimPrefix(strings.TrimSpace(id), "magpie/")
 	if IsGroupRef(r) {
@@ -6446,21 +6366,12 @@ func outputKeyOf(id string) (string, error) {
 	return key, nil
 }
 
-// SetContext is how long a request one of a provider's models takes, in
-// tokens, over what the vendor's list and models.dev say; 0 takes the user's
-// away, which DropContext does, and "*" is every model of that provider. As
-// with a reply limit, setting one has to name a model the provider serves, and
-// a removal may name one it no longer does.
-//
-// This is the provider's own Contexts, kept as the one value both the gateway
-// advertises and the routing rules read — a context is a routing input, not
-// only a number agents are shown: at 95% of a held member's window a request
-// moves to a member that takes more (internal/gateway/rules.go). Saving it
-// tells the agents (catalog.Touched), as for any change of the catalog: a
-// window is a number they keep in files of their own — Pi's contextWindow,
-// OpenCode's limit — and read at start-up, so a session already running
-// keeps the window it began with while the gateway's own /models is right at
-// once.
+func newDue(ps []Provider) (due, skipped []newFetch) { return newDueWaiting(ps, false) }
+
+func EffectivePrice(providerID, model string) (catalog.Price, bool) {
+	return EffectivePriceIn(settings.Ref(), providerID, model)
+}
+
 func SetContext(p Provider, model string, n int) error {
 	if n < 0 {
 		return errorf("a window is a number of tokens, not %d", n)
@@ -6486,17 +6397,17 @@ func SetContext(p Provider, model string, n int) error {
 	return err
 }
 
-// DropContext takes a window off one of a provider's models and reports
-// whether there was one there to take away, as DropModelPrice and
-// DropModelOutput do: a removal over a window that is not there leaves the
-// provider in the state it was already in, but only the caller can tell the
-// user so, and a ✓ over a window that was never set says there was one.
-// Nothing is saved in that case, and so the agents are not told either — a
-// provider saved over a window that did not change rewrites every agent's
-// model lists for nothing, which is the one round the removal itself earns.
-//
-// Save is what tells the agents here (store), so it is the save, and not a
-// Touched of its own, that has to happen exactly once.
+func IDs() []string {
+	var out []string
+	for _, e := range Catalog() {
+		out = append(out, e.ID)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func ListsRead() int64 { return listsRead.Load() }
+
 func DropContext(p Provider, model string) (bool, error) {
 	if _, ok := p.Contexts[model]; !ok {
 		return false, nil
@@ -6506,10 +6417,4 @@ func DropContext(p Provider, model string) (bool, error) {
 		return false, err
 	}
 	return true, nil
-}
-
-// synthetic says p is Synthetic's own API, whose list's levels are kept
-// over the catalog's (catalog.KeepListedLevels, #7430).
-func (p *Provider) synthetic() bool {
-	return catalog.SyntheticAPI(p.Chat) || catalog.SyntheticAPI(p.Responses) || catalog.SyntheticAPI(p.Anthropic)
 }

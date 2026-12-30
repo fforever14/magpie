@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // Antigravity CLI's subagents (invoke_subagent's flash, pro and flash_lite)

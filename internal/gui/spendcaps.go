@@ -2,12 +2,11 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
 	"math"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // spendCap is a spend cap set on an API key, or a provider's budget, as the

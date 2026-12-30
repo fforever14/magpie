@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash/crc32"
 	"io"
 	"io/fs"
@@ -18,8 +19,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The session files' chunks are kept on disk between runs (requests-v1.bin).

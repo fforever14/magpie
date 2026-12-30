@@ -5,13 +5,12 @@ package gui
 import (
 	"bytes"
 	"embed"
+	dbus "github.com/godbus/dbus/v5"
 	"image"
 	"image/color"
 	"image/png"
 	"io/fs"
 	"sort"
-
-	"github.com/godbus/dbus/v5"
 )
 
 // A Linux bar's tray icon is the menu bar's bird alone, in one colour on

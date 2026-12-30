@@ -7,6 +7,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/mcpauth"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/redirect"
+	"github.com/yetone/magpie/internal/tooldefaults"
+	"github.com/yetone/magpie/internal/wslrun"
 	"io"
 	"log"
 	"net"
@@ -20,16 +29,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/mcpauth"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/redirect"
-	"github.com/yetone/magpie/internal/tooldefaults"
-	"github.com/yetone/magpie/internal/wslrun"
 )
 
 // The Library page says of each server whether it works, found the only
@@ -363,11 +362,6 @@ func checkServers(ctx context.Context, names []string, fresh, look bool) (map[st
 	return out, nil
 }
 
-// CheckServer connects to one server and asks it for its tools.
-func CheckServer(ctx context.Context, s *Server) ServerHealth {
-	return checkServer(ctx, s, nil)
-}
-
 // checkServer is CheckServer with the agents' own sign-ins read already,
 // once for every server checked together; nil reads them when a server
 // asks for a sign-in.
@@ -491,26 +485,6 @@ func initializeReq() []byte { return initializeAt(1, mcpProtocol) }
 
 // initializeAt is initialize under id, asking for protocol version v.
 func initializeAt(id int, v string) []byte { return request(id, "initialize", initParamsAt(v)) }
-
-func initParams() map[string]any { return initParamsAt(mcpProtocol) }
-
-// initializeAt is initialize under id at version v, as the session's
-// client asks it.
-func (c *httpSession) initializeAt(id int, v string) []byte {
-	if c.hub {
-		return request(id, "initialize", hubInitParamsAt(v))
-	}
-	return initializeAt(id, v)
-}
-
-// hubInitParamsAt is initialize's params from the hub: it answers a
-// server's questions for the user, asked of the agent of the call
-// (gateway.HubAsked; form mode alone, as an empty elicitation says).
-func hubInitParamsAt(v string) map[string]any {
-	p := initParamsAt(v)
-	p["capabilities"] = map[string]any{"elicitation": map[string]any{}}
-	return p
-}
 
 func initParamsAt(v string) map[string]any {
 	return map[string]any{

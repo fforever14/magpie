@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // IsOpenCode reads its host as OpenCodeURL reads a URL, with no URL
 // parsed for it: it is asked for every model of the providers' page.

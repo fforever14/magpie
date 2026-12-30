@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Showing the classifier the image is the user's say on where their images
 // go: saved and kept by a save that changes something else, never carried

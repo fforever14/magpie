@@ -1,6 +1,8 @@
 package gui
 
-import "math"
+import (
+	"math"
+)
 
 // The text size (Settings → Text size, Ctrl/Cmd +, − and 0) is each
 // webview's own zoom, as a browser zooms a page: the page is laid out in

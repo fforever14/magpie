@@ -3,13 +3,12 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"maps"
 	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A decision API names a request's questions and a choice's options by

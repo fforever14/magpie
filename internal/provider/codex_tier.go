@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // CodexServiceTier is the service tier set for every request Codex sends

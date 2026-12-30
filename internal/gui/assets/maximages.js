@@ -18,7 +18,8 @@ window.maxImagesField = function (p) {
 // Image size (loved0ln on X: a relay strict about a request's bytes):
 // every image of the conversation fitted to this long edge and written
 // again smaller before it is sent (provider.ImageSide, image_shrink.go),
-// full size by default. A size set by hand from the CLI shows as its own.
+// full size by default. A size set by hand, or saved by an older version,
+// shows as its own.
 function imageSideField(p) {
   const cur = String(draft?.imageSide ?? (p?.imageSide || ""));
   const sides = [["", t("Full size")], ...[2048, 1024, 768].map((n) => [String(n), t("{n} px", { n })])];

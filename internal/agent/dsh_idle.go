@@ -1,12 +1,11 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/filememo"
 	"runtime/debug"
 	satomic "sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // dshIdle is how long the parsed dsh entries and patch lists stay in

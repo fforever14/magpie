@@ -1,5 +1,24 @@
 package agent
 
+import (
+	"bytes"
+	"cmp"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The admin of a ChatGPT workspace can name the providers Codex may use
 // (allowed_model_providers). Codex fetches such rules from ChatGPT itself,
 // never through magpie, for the plans below, and keeps a signed copy for an
@@ -15,26 +34,6 @@ package agent
 // (Doctor says only that Codex isn't using magpie). It says so only where
 // Codex itself would take the copy and no rules are set on the device, and
 // nothing where any of that is unsure.
-
-import (
-	"bytes"
-	"cmp"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 const (
 	// codexRulesFrom is the first Codex that knows allowed_model_providers

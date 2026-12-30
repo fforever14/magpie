@@ -2,6 +2,7 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
 	"os"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func codexCompactionCall(at time.Time, responseID string, input, output int, compacted bool) sessions.Call {

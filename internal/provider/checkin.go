@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"maps"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A daily check-in, whichever vendor's: WorkBuddy's (workbuddy_checkin.go)
 // and Trae CN's (trae_checkin.go). Each account in use is checked in once
 // a Beijing day, except Qoder's campaigns and ZCode's gift plans,
@@ -14,21 +28,6 @@ package provider
 // and for an action_required one, which the user may have acted on since.
 // What came of it is kept in the vendor's file by its key for reuse
 // (see workbuddy_checkin.go for when a failure is tried again).
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"fmt"
-	"log"
-	"maps"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // checkinAcct is an account checked in each day.
 type checkinAcct struct {

@@ -1,6 +1,8 @@
 package usage
 
-import "sync"
+import (
+	"sync"
+)
 
 // appendWake is the channel a reader waiting for the next row (the Usage
 // API's stream) waits on: nil until a reader asks for one, closed and

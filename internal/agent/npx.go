@@ -1,6 +1,8 @@
 package agent
 
-import "github.com/yetone/magpie/internal/proc"
+import (
+	"github.com/yetone/magpie/internal/proc"
+)
 
 // npxCopy is the agent's CLI as npx keeps it, for someone who has only ever
 // started it with npx (npx @deepseek-ai/dsh@alpha web): the newest version

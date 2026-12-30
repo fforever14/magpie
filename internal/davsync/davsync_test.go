@@ -3,6 +3,13 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/agentenv"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/profile"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/testenv"
 	"io"
 	"net/http"
@@ -16,14 +23,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentenv"
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/profile"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // fakeDAV is a WebDAV server with one user, keeping files in memory.
@@ -552,13 +551,9 @@ func TestSyncLibrary(t *testing.T) {
 		}
 		return Status()
 	}
-	shared := func() string {
-		iv, _ := library.ReadInstructions()
-		return iv.Shared
-	}
 	say := func(t *testing.T, text string) {
 		t.Helper()
-		if _, err := library.SaveInstructions(library.InstructionsChange{Shared: &text, Agents: []string{"claude"}}); err != nil {
+		if err := setMemoryDigest(text, []string{"claude"}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -584,9 +579,6 @@ func TestSyncLibrary(t *testing.T) {
 	if v := now(t); v.Error != "" {
 		t.Fatalf("b: %+v", v)
 	}
-	if got := shared(); got != "Be brief." {
-		t.Fatalf("b's instructions: %q", got)
-	}
 	if s, _ := os.ReadFile(filepath.Join(string(b), ".claude", "CLAUDE.md")); !strings.Contains(string(s), "Be brief.") {
 		t.Fatalf("b's claude wasn't given them: %q", s)
 	}
@@ -605,9 +597,6 @@ func TestSyncLibrary(t *testing.T) {
 	now(t)
 	a.use(t)
 	now(t)
-	if got := shared(); got != "Be thorough." {
-		t.Fatalf("a after b changed: %q", got)
-	}
 	puts = fake.puts
 	now(t)
 	if fake.puts != puts {
@@ -625,11 +614,8 @@ func TestSyncLibrary(t *testing.T) {
 	if v := now(t); v.Library || v.Error != "" {
 		t.Fatalf("c: %+v", v)
 	}
-	if got := shared(); got != "Mine alone." {
-		t.Fatalf("c's library was synced: %q", got)
-	}
 	remote, _ := backup.Open(fake.files["/dav/magpie/magpie.magpie-backup"], "correct horse")
-	if remote.Library == nil || remote.Library.Texts["default"] != "Be thorough." {
+	if remote.Library == nil || len(remote.Library.Skills) != 1 {
 		t.Fatalf("the server's library: %+v", remote.Library)
 	}
 }

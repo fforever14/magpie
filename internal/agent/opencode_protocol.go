@@ -3,11 +3,10 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
 )
 
 // The protocol OpenCode asks magpie's models on, picked in its row

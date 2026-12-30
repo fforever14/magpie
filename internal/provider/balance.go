@@ -1,15 +1,5 @@
 package provider
 
-// What is left on an API key, as the vendor's own balance endpoint tells
-// it: DeepSeek, Kimi, OpenRouter, StepFun, Command Code, Ollama Cloud,
-// Xiaomi MiMo, Vercel AI Gateway,
-// AiHubMix and Zhipu/Z.ai pay-as-you-go keys are known by their hosts
-// (AiHubMix tells the whole account's to its access token, BalanceToken;
-// SiliconFlow's query is gone, siliconFlowRetired);
-// any other provider can name an endpoint and where the amount sits in its
-// reply (BalanceURL, BalancePath), the way a relay's own usage query does,
-// with {key} where it wants the key in the URL (withBalanceKey).
-
 import (
 	"bytes"
 	"cmp"
@@ -17,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"io"
 	"maps"
 	"math"
@@ -27,9 +18,17 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
+
+// What is left on an API key, as the vendor's own balance endpoint tells
+// it: DeepSeek, Kimi, OpenRouter, StepFun, Command Code, Ollama Cloud,
+// Xiaomi MiMo, Vercel AI Gateway,
+// AiHubMix and Zhipu/Z.ai pay-as-you-go keys are known by their hosts
+// (AiHubMix tells the whole account's to its access token, BalanceToken;
+// SiliconFlow's query is gone, siliconFlowRetired);
+// any other provider can name an endpoint and where the amount sits in its
+// reply (BalanceURL, BalancePath), the way a relay's own usage query does,
+// with {key} where it wants the key in the URL (withBalanceKey).
 
 // balanceSource is where one provider's balance is asked and how the
 // reply reads.
@@ -525,68 +524,6 @@ const (
 	// grants (readOpenRouterSplit), with no amount and why as its Error
 	SplitGrants = "Grants not included"
 )
-
-// SplitWords is a balance's split on one line, in English, for the TUI
-// and the CLI: "granted ¥10.00 · topped up ¥100.00".
-func SplitWords(split []BalancePart) string {
-	out := make([]string, 0, len(split))
-	for _, p := range split {
-		if p.Expires != nil {
-			// through the last day it counts: "¥20.00 until Nov 13"
-			out = append(out, p.Text+" until "+p.Expires.Add(-time.Second).Format("Jan 2"))
-			continue
-		}
-		if p.Error != "" {
-			// a part not told: "grants not included"
-			out = append(out, strings.ToLower(strings.TrimSpace(p.Label+" "+p.Text)))
-			continue
-		}
-		out = append(out, strings.ToLower(p.Label)+" "+p.Text)
-	}
-	return strings.Join(out, " · ")
-}
-
-// BalanceRepeated is whether q's Balance is what one of its windows has
-// left, the same money told twice (FrankYa25198244 on X: a custom
-// provider's balance beside the quota group read from it; Copilot's
-// premium requests): a window's Limit less its Amount, or a wallet
-// window's Balance, at the balance's decimals and in its currency when
-// both name one; never a window told Apart. The TUI leaves such a
-// balance out, as the GUI does
-// (balanceRepeated, plugins/usage/page.js); routing reads it as before.
-func BalanceRepeated(q SubscriptionQuota) bool {
-	m := balanceFigure.FindStringSubmatch(q.Balance)
-	if q.Error != "" || len(q.BalanceParts) > 0 || m == nil || balanceScaled.MatchString(m[4]) {
-		return false
-	}
-	n, err := strconv.ParseFloat(strings.ReplaceAll(m[2], ",", "")+"."+cmp.Or(m[3], "0"), 64)
-	if err != nil {
-		return false
-	}
-	near := 0.5/math.Pow(10, float64(len(m[3]))) + 1e-9
-	cur := map[string]string{"$": "USD", "¥": "CNY", "€": "EUR", "£": "GBP"}[strings.TrimSpace(m[1]+m[4])]
-	for _, w := range q.Windows {
-		if w.Apart {
-			continue // other money in the same currency (Token Pass)
-		}
-		left := math.NaN()
-		if w.Balance != nil {
-			left = *w.Balance
-		} else if w.Limit > 0 && !w.Text && !w.Unlimited {
-			left = w.Limit - w.Amount
-		}
-		money := w.Unit == "USD" || w.Unit == "CNY" || w.Unit == "EUR" || w.Unit == "GBP"
-		if cur != "" && w.Unit == "requests" {
-			// requests left are never money: OpenRouter's $0.00 beside
-			// its free models' 50 of 50 used is no repeat (#4599)
-			continue
-		}
-		if math.Abs(left-n) <= near && (cur == "" || !money || w.Unit == cur) {
-			return true
-		}
-	}
-	return false
-}
 
 var (
 	balanceFigure = lazyre.New(`^([^\d-]*)(-?\d[\d,]*)(?:\.(\d+))?(\D*)$`)
@@ -2008,31 +1945,11 @@ func balanceSegmentOf(raw, path string) (balanceSegment, error) {
 	return s, nil
 }
 
-// Balance asks the vendor what is left on the provider's key in use. ok is
-// false when there is no way to ask it. A key given limits and no quota of
-// its own has what its fullest window has left: what it can spend now.
-func Balance(ctx context.Context, p Provider) (amount string, ok bool, err error) {
-	amount, ok, _, err = BalanceWithGroups(ctx, p)
-	return amount, ok, err
-}
-
 // BalanceWithGroups is Balance, and the windows of p's quota groups as
 // read (quota_groups.go), for the editor's check.
 func BalanceWithGroups(ctx context.Context, p Provider) (amount string, ok bool, groups []QuotaWindow, err error) {
 	amount, _, ok, groups, err = balanceWithAll(ctx, p)
 	return amount, ok, groups, err
-}
-
-// BalanceUntold is Balance, and what the vendor's API leaves out of the
-// amount (OpenRouter's grants), as the card says it under the figure.
-func BalanceUntold(ctx context.Context, p Provider) (amount string, untold []BalancePart, ok bool, err error) {
-	amount, split, ok, _, err := balanceWithAll(ctx, p)
-	for _, s := range split {
-		if s.Error != "" {
-			untold = append(untold, s)
-		}
-	}
-	return amount, untold, ok, err
 }
 
 func balanceWithAll(ctx context.Context, p Provider) (amount string, split []BalancePart, ok bool, groups []QuotaWindow, err error) {
@@ -2722,4 +2639,71 @@ func balanceAuthorization(token string) string {
 		return "Bearer " + token
 	}
 	return token
+}
+
+func BalanceRepeated(q SubscriptionQuota) bool {
+	m := balanceFigure.FindStringSubmatch(q.Balance)
+	if q.Error != "" || len(q.BalanceParts) > 0 || m == nil || balanceScaled.MatchString(m[4]) {
+		return false
+	}
+	n, err := strconv.ParseFloat(strings.ReplaceAll(m[2], ",", "")+"."+cmp.Or(m[3], "0"), 64)
+	if err != nil {
+		return false
+	}
+	near := 0.5/math.Pow(10, float64(len(m[3]))) + 1e-9
+	cur := map[string]string{"$": "USD", "¥": "CNY", "€": "EUR", "£": "GBP"}[strings.TrimSpace(m[1]+m[4])]
+	for _, w := range q.Windows {
+		if w.Apart {
+			continue // other money in the same currency (Token Pass)
+		}
+		left := math.NaN()
+		if w.Balance != nil {
+			left = *w.Balance
+		} else if w.Limit > 0 && !w.Text && !w.Unlimited {
+			left = w.Limit - w.Amount
+		}
+		money := w.Unit == "USD" || w.Unit == "CNY" || w.Unit == "EUR" || w.Unit == "GBP"
+		if cur != "" && w.Unit == "requests" {
+			// requests left are never money: OpenRouter's $0.00 beside
+			// its free models' 50 of 50 used is no repeat (#4599)
+			continue
+		}
+		if math.Abs(left-n) <= near && (cur == "" || !money || w.Unit == cur) {
+			return true
+		}
+	}
+	return false
+}
+
+func SplitWords(split []BalancePart) string {
+	out := make([]string, 0, len(split))
+	for _, p := range split {
+		if p.Expires != nil {
+			// through the last day it counts: "¥20.00 until Nov 13"
+			out = append(out, p.Text+" until "+p.Expires.Add(-time.Second).Format("Jan 2"))
+			continue
+		}
+		if p.Error != "" {
+			// a part not told: "grants not included"
+			out = append(out, strings.ToLower(strings.TrimSpace(p.Label+" "+p.Text)))
+			continue
+		}
+		out = append(out, strings.ToLower(p.Label)+" "+p.Text)
+	}
+	return strings.Join(out, " · ")
+}
+
+func BalanceUntold(ctx context.Context, p Provider) (amount string, untold []BalancePart, ok bool, err error) {
+	amount, split, ok, _, err := balanceWithAll(ctx, p)
+	for _, s := range split {
+		if s.Error != "" {
+			untold = append(untold, s)
+		}
+	}
+	return amount, untold, ok, err
+}
+
+func Balance(ctx context.Context, p Provider) (amount string, ok bool, err error) {
+	amount, ok, _, err = BalanceWithGroups(ctx, p)
+	return amount, ok, err
 }

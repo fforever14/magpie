@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/catalog"
+	rand "math/rand/v2"
+	"slices"
+	"time"
+)
+
 // A key's own models when it is added (Young on Discord): a provider of
 // several keys, each of a group of the relay's that serves some of its
 // models, had every new key take every model (AccountModels' "all"), and
@@ -14,15 +22,6 @@ package provider
 // key of a vendor with no list to ask (Preset.NoList, a plan's preset
 // models), and a key whose list has every model the others have, which a
 // list would only hold back from what the vendor adds later.
-
-import (
-	"context"
-	"math/rand/v2"
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // prefillWait is the longest an add waits for the keys' lists.
 const prefillWait = 8 * time.Second

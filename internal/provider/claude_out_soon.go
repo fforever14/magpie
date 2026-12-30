@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/dirent"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Claude Code on its own login asks Anthropic itself, so magpie learns the
 // account it is on is out only from a /usage run, which unasked comes
 // claudeUsageWait (5 to 15 minutes) after the last, and the switch looked
@@ -18,24 +35,6 @@ package provider
 //     Claude Code on the account is taken as that account's: it is kept
 //     out till the reset the refusal names (keepClaudeRefusal), and the
 //     read cues; a read that comes out well since ends it.
-
-import (
-	"bufio"
-	"bytes"
-	"encoding/json"
-	"io"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/dirent"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // claudeLookEvery is how often Claude's sign-in is looked at between
 // KeepOnAnAccountWithRoom's full looks, while it has an account to move to.

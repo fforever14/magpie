@@ -304,7 +304,7 @@ func TestAppUpdateTakesThePatch(t *testing.T) {
 		src := filepath.Join(root, "src")
 		fakeApp(t, filepath.Join(src, "magpie.app"), "2.0")
 		zip := filepath.Join(root, "a.zip")
-		cmd := exec.Command("ditto", "-c", "-k", "--keepParent", "magpie.app", zip)
+		cmd := exec.Command("ditto", "-c", "-k", "--norsrc", "--noextattr", "--noacl", "--keepParent", "magpie.app", zip)
 		cmd.Dir = src
 		if b, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("ditto: %v: %s", err, b)

@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A Max output or Compact at the user set on a model the provider has

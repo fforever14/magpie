@@ -81,7 +81,7 @@ func TestClaudeRunWithoutClaudeCodeStartsTheDownload(t *testing.T) {
 	// a download that failed says why, and the command that does it by hand
 	fetching, fetchErr = false, errors.New("downloads.claude.ai: 403 Forbidden")
 	w = post("claude/claude-sonnet-5")
-	if w.Code != 503 || !strings.Contains(w.Body.String(), "403 Forbidden") || !strings.Contains(w.Body.String(), "magpie claude-code install") {
+	if w.Code != 503 || !strings.Contains(w.Body.String(), "403 Forbidden") || !strings.Contains(w.Body.String(), "Download Claude Code automatically") || strings.Contains(w.Body.String(), "magpie claude-code install") {
 		t.Fatalf("failed: %d %s", w.Code, w.Body)
 	}
 	noneRested(t, "claude")

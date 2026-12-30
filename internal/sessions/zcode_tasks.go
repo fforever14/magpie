@@ -1,13 +1,12 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
 	"strconv"
 	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // ZCode's desktop app names its sessions in an index of its own,

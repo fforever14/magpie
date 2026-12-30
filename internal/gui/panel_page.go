@@ -19,7 +19,6 @@ import (
 // Routing page's own draws the panel's Routing tab too, and is read as that
 // tab is wanted; the rest, before a page of the window's opens in the panel.
 var windowScripts = []string{
-	"plugins/sessions/client.js",
 	"plugins/library/artifacts.js",
 	"plugins/library/abouts.js",
 	"plugins/library/client.js",
@@ -61,7 +60,6 @@ var sharedStyles = []string{
 var pageStyles = []string{
 	"plugins/routing/routing.css",
 	"plugins/library/library.css",
-	"plugins/sessions/sessions.css",
 	"plugins/redact/redact.css",
 	"plugins/skydive/page.css",
 }

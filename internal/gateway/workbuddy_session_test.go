@@ -13,7 +13,6 @@ import (
 
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // WorkBuddy 5.8.2's bundled ModelProvider sends the session as
@@ -119,7 +118,7 @@ func TestWorkBuddySessionThroughGateway(t *testing.T) {
 		t.Fatalf("sessions with the same first message shared affinity: first=%+v again=%+v other=%+v", first.Affinity, again.Affinity, other.Affinity)
 	}
 	counts := map[string]int{}
-	for _, record := range usage.Load(time.Time{}) {
+	for _, record := range usageLoad(time.Time{}) {
 		if record.Agent == "workbuddy" {
 			if record.NativeSession != record.Session {
 				t.Errorf("usage lost the native session: %+v", record)

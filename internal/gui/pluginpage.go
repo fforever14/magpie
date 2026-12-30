@@ -11,6 +11,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"log"
 	"net/http"
 	"net/url"
@@ -21,11 +25,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A community plugin's own page in magpie's window (P4 of
@@ -598,29 +597,6 @@ func pluginPageRoutes(mux *http.ServeMux, web bool) {
 				s.NavFolded = nil
 			}
 		}
-		if err := settings.Save(s); err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, settingsState())
-	})
-	// the Plugins group's alone, what a window before nav/fold sends
-	mux.HandleFunc("POST /api/plugin-pages/fold", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Folded *bool }
-		if err := json.NewDecoder(http.MaxBytesReader(rw, r.Body, 4<<10)).Decode(&in); err != nil {
-			fail(rw, err)
-			return
-		}
-		if in.Folded == nil {
-			http.Error(rw, `send "folded"`, http.StatusBadRequest)
-			return
-		}
-		s, err := settings.LoadChecked()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		s.PluginPagesFolded = *in.Folded
 		if err := settings.Save(s); err != nil {
 			fail(rw, err)
 			return

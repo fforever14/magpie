@@ -2,16 +2,15 @@ package agent
 
 import (
 	"cmp"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
+	"sync"
+	"time"
 )
 
 // Every agent's model picker has two halves: the models the agent reaches
@@ -698,7 +697,7 @@ func entryInteractions(e provider.Entry) bool {
 }
 
 func isDshList(agent string) bool {
-	return agent == "dsh" || agent == dsbotID || agent == dshDesktopID
+	return agent == "dsh"
 }
 
 func entryAPIs(agent string, e provider.Entry, members func(string) []provider.Member) ([]string, bool) {

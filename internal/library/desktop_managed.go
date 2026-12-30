@@ -1,5 +1,19 @@
 package library
 
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"net/url"
+	"reflect"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+)
+
 // Claude Desktop on magpie's gateway (its 3p mode) runs only commands from
 // its claude_desktop_config.json, and its Connectors' "Add custom
 // connector" needs a claude.ai sign-in it doesn't have there. What it
@@ -22,24 +36,6 @@ package library
 // (127.0.0.1, localhost, [::1]: the url rule q({allowLoopbackHttp})).
 // A server magpie is signed in to is given as the gateway's
 // http://127.0.0.1:<port>/mcp/<name> (through), which that rule takes.
-
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"maps"
-	"net/url"
-	"reflect"
-	"slices"
-	"sort"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 const desktopManagedKey = "managedMcpServers"
 
@@ -312,36 +308,5 @@ func (p *seenProfiles) note(id, paths string, keep bool) {
 		p.m[id] = paths
 	} else {
 		delete(p.m, id)
-	}
-}
-
-// moved is whether a Desktop noted has other profiles now.
-func (p *seenProfiles) moved() bool {
-	p.Lock()
-	seen := maps.Clone(p.m)
-	p.Unlock()
-	h := home()
-	for id, was := range seen {
-		if strings.Join(agent.DesktopProfiles(h, id == agent.DesktopTwinID), "\n") != was {
-			return true
-		}
-	}
-	return false
-}
-
-// keepDesktopManaged is KeepLinked's: Claude Desktop, put on magpie's
-// gateway, gets the remote servers ticked for it, and a profile of
-// magpie's it was given back loses those it no longer has.
-func keepDesktopManaged() {
-	if !desktopSeen.moved() {
-		return
-	}
-	res, err := changeMCP(func(*Library) error { return nil })
-	if err != nil {
-		log.Println("library: Claude Desktop's gateway:", err)
-		return
-	}
-	for _, p := range Failed(res.Problems) {
-		log.Println("library: Claude Desktop's gateway:", p.Agent, p.What, p.Error)
 	}
 }

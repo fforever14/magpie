@@ -1,12 +1,5 @@
 package provider
 
-// A saved Claude account in use beside the one Claude Code is signed in to
-// runs Claude Code in a config directory of its own (CLAUDE_CONFIG_DIR): its
-// sign-in is put there once, from logins.json, and from then on Claude Code
-// keeps it, refreshing it as it does its own. magpie never refreshes a
-// Claude sign-in nor asks Anthropic anything with one; it only reads back
-// what Claude Code left, so logins.json follows.
-
 import (
 	"bytes"
 	"context"
@@ -16,18 +9,24 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/claudelock"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/text/unicode/norm"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudelock"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/settings"
-	"golang.org/x/text/unicode/norm"
 )
+
+// A saved Claude account in use beside the one Claude Code is signed in to
+// runs Claude Code in a config directory of its own (CLAUDE_CONFIG_DIR): its
+// sign-in is put there once, from logins.json, and from then on Claude Code
+// keeps it, refreshing it as it does its own. magpie never refreshes a
+// Claude sign-in nor asks Anthropic anything with one; it only reads back
+// what Claude Code left, so logins.json follows.
 
 // claudeDirsRoot holds the saved Claude accounts' config directories, and
 // the sign-ins being made.

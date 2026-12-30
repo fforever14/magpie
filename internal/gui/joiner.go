@@ -1,6 +1,8 @@
 package gui
 
-import "unsafe"
+import (
+	"unsafe"
+)
 
 // joiner writes strings joined by "/" into one buffer that a list's
 // strings share: a provider's model refs ("relay/gpt-5.5"), one

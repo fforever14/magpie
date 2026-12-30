@@ -2,6 +2,7 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"path/filepath"
 	"reflect"
 	"runtime"
@@ -9,8 +10,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // threadRows are the rows of a whole ledger that carry a Codex thread.

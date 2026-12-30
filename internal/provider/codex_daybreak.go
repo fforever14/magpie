@@ -3,12 +3,11 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
-	"strings"
-
 	"github.com/tidwall/gjson"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
 )
 
 // OpenAI's Daybreak, as Codex turns it on and off (IcyLiqu1d on X: an

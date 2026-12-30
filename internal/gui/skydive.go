@@ -4,6 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/fonts"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/skydive"
+	"github.com/yetone/magpie/internal/skydive/live"
+	"github.com/yetone/magpie/internal/skydive/memory"
+	"github.com/yetone/magpie/internal/skydive/turn"
+	"github.com/yetone/magpie/internal/uilang"
 	"io"
 	"log"
 	"net/http"
@@ -14,16 +23,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/fonts"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/skydive"
-	"github.com/yetone/magpie/internal/skydive/live"
-	"github.com/yetone/magpie/internal/skydive/memory"
-	"github.com/yetone/magpie/internal/skydive/turn"
-	"github.com/yetone/magpie/internal/uilang"
 )
 
 // Skydive in the app: a small window over everything, opened by a shortcut,

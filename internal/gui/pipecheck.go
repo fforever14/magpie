@@ -3,10 +3,9 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"slices"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // Settings › Models' Check (EV_John_Liu on X): each pipeline besides chat

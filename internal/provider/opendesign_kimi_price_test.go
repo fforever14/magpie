@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
+	"testing"
 )
 
 // Open Design's Kimi K3.2 Flash is at the price Kimi publishes, the one Open

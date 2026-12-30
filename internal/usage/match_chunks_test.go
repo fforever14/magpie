@@ -2,13 +2,12 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"math/rand"
 	"reflect"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Matching the gateway's calls to the session files' decodes only the

@@ -193,7 +193,7 @@ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
 		}
 	}
 	wg.Wait()
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	for ai, a := range agents {
 		for i, sh := range kimiShapes {
 			var rec *usage.Record

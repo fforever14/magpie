@@ -216,6 +216,24 @@ function rangeSignal(kind, key) {
   return ctl.signal;
 }
 
+// readOnce reads path, once while a read of it is under way: each asker
+// gets that read's answer. Over a long history each read is a long one,
+// and every one held another of the six calls a browser sends to one
+// address at a time.
+// signal, when given, stops the read; a read stopped is no longer one
+// to join, from the moment it is stopped.
+const pageReads = new Map();
+function readOnce(path, signal) {
+  let read = pageReads.get(path);
+  if (!read) {
+    const gone = () => { if (pageReads.get(path) === read) pageReads.delete(path); };
+    read = api(path, undefined, undefined, signal).finally(gone);
+    pageReads.set(path, read);
+    signal?.addEventListener("abort", gone, { once: true });
+  }
+  return read;
+}
+
 // asked: the reader opened the page, so a Claude account's usage is read
 // at once, by running Claude Code's own /usage, rather than when its last
 // reading is due (every 5 to 15 minutes, at random, once Claude Code was used).
@@ -232,7 +250,6 @@ async function loadUsage(asked, range) {
   if (asked && usageTab === "usage") quotasOpened();
   // the Requests' read waiting left for another tab: the head's sum is that tab's
   if (usageTab !== "requests") ledPending(false);
-  if (usageTab === "sessions") return loadSessions();
   if (usageTab === "requests") return loadLedger(asked && ledger && ledgerWant === ledParams({ offset: ledOffset, limit: LED_PAGE }) ? "open" : false);
   if (usageTab === "context") return window.loadContext?.();
   // the figures on hand are this period's: opened again (its tab pressed
@@ -360,14 +377,14 @@ function renderPeriod() {
   slide(seg, "period");
 }
 
-// On a phone the head's period, Sessions' range and Context's days are
+// On a phone the head's period and Context's days are
 // one menu, "7 days ⌄", over whichever of them the tab shows, so the tabs
 // are the head's one strip there (app.css hides the strips). It follows
 // that strip as each tab redraws its own, and a pick clicks the strip's
 // option, so every choice keeps the one handler it has.
 {
   const b = $("#usageRangeMenu");
-  const strips = ["#period", "#sessRange", "#ctxRange"].map((q) => $(q));
+  const strips = ["#period", "#ctxRange"].map((q) => $(q));
   const shown = () => {
     const box = strips.find((x) => !x.hidden);
     const seg = box && (box.matches(".segs") ? box : box.querySelector(".segs"));
@@ -467,8 +484,8 @@ function typedTime(v, end) {
 // readsNote: on an empty page, whether magpie is not yet allowed to read the
 // agents' session files, the only reason Claude Code's and Codex's own calls
 // (tokens, time, speed) are missing with no provider set up (simonzyzy on X).
-// It asks once what the Sessions page's consent knows, and says so with the
-// one button that grants it for the agents found.
+// It asks once what the consent knows, and says so with the one button that
+// grants it for the agents found. Settings › Privacy & Security changes it later.
 async function readsNote(host) {
   let r;
   try { r = await api("sessions/reads"); } catch { return; }
@@ -780,7 +797,6 @@ const unpricedCallsWhy = (n) => n ? t(n === 1 ? "{n} call had no known price and
 function renderCosts() {
   if (usage) renderUsage();
   if (ledger && usageTab === "requests") renderLedger();
-  if (sessions) renderSessions();
   document.dispatchEvent(new Event("magpie-costs-changed"));
 }
 // sharedBalances (keyCards): the keys magpie found to read one account's
@@ -1155,7 +1171,7 @@ function usageParts(texts) {
 // The Usage pages' token totals count what went in and out; the cache's
 // tokens, read and written, can be counted in them too (#2378), as the
 // Requests tab's total always has them — the Overview's tiles, chart and
-// lists and, since #2591, the Sessions tab's alike. Kept as the reader
+// lists. Kept as the reader
 // left it (magpie.usageWithCache).
 let usageWithCache = false;
 try { usageWithCache = localStorage.getItem("magpie.usageWithCache") === "1"; } catch {}
@@ -1178,10 +1194,10 @@ function usageTokensPick() {
       usageWithCache = v === "1";
       try { localStorage.setItem("magpie.usageWithCache", usageWithCache ? "1" : "0"); } catch {}
       // the tab it was picked on follows; the pick lives on the Overview's
-      // and the Sessions tab's tokens tiles (#2591)
-      (usageTab === "sessions" ? renderSessions : renderUsage)();
+      // tokens tiles (#2591)
+      renderUsage();
       // and the account cards' whole-window estimates (holdsLine)
-      if (usageTab !== "sessions" && quotas) renderQuotas();
+      if (quotas) renderQuotas();
     }, "Token totals", "sess-menu");
   };
   return b;
@@ -1380,6 +1396,73 @@ function usageSum(groups) {
     return s;
   };
   return groups.reduce(add, {});
+}
+
+// every bar of a Usage list starts at one place and is one width, as a bar
+// chart's do (Guanran928 on X). A row is a grid of its own (.us-bars): the
+// logo, the name's column, the bar, the figures, the cost and the actions.
+// Laid out one by one, each row's bar ended where its own figures began,
+// so a long "… cached · hit rate" line had a short bar. The figures' columns
+// are now as wide as the list's widest (--us-num, --us-cost, --us-act),
+// measured here once the rows are drawn and again when the list's width
+// changes; the Agents list and the hidden ones opened under it are one.
+// A list with no room for the name's column, a bar of 5em and the figures
+// in one line, and magpie web on a phone, puts the figures and the bar
+// under the name (.us-stack): there each bar is the row's width
+const USAGE_BAR_LISTS = [["#usageAgents", "#usageAgentsHid .list"], ["#usageModels"], ["#usageAccounts"], ["#usageKeys"]];
+const USAGE_PHONE = "(max-width: 760px), (pointer: coarse) and (max-width: 1024px)";
+const usageBarsResized = new ResizeObserver((es) => {
+  if (es.some((e) => Math.abs(e.contentRect.width - (e.target.usW || 0)) > 0.5)) usageLineUp();
+});
+function usageLineUp() {
+  const groups = USAGE_BAR_LISTS.map((g) => g.map((s) => $(s)).filter((b) => b?.isConnected));
+  for (const b of groups.flat()) usageBarsResized.observe(b);
+  lineUpBars(groups);
+}
+// lineUpBars lines up each group of lists as one, the Overview's and the
+// year in review's (recap.js)
+function lineUpBars(groups) {
+  // every list's columns unset, then all read, then all set: a layout or
+  // two for all of them, not one for each row
+  for (const b of groups.flat()) {
+    b.classList.remove("us-stack", "us-under");
+    for (const v of ["--us-num", "--us-cost", "--us-act"]) b.style.removeProperty(v);
+  }
+  const phone = document.body.classList.contains("web") && matchMedia(USAGE_PHONE).matches;
+  const set = groups.map((boxes) => {
+    const w = { num: 0, cost: 0, act: 0 }, rows = [];
+    let act = Infinity; // the first list's own, with another under it
+    for (const b of boxes) {
+      if (b === boxes[1]) act = w.act;
+      b.usW = b.offsetWidth;
+      if (!b.usW) continue;
+      const own = [...b.querySelectorAll(".row.us-bars")];
+      rows.push(...own.slice(0, 1));
+      for (const r of own) {
+        for (const c of r.children) {
+          const k = c.classList.contains("num") ? "num" : c.classList.contains("cost") ? "cost" : getComputedStyle(c).gridColumnStart === "6" ? "act" : "";
+          if (k) w[k] = Math.max(w[k], c.getBoundingClientRect().width);
+        }
+      }
+    }
+    return { boxes, w, rows, act };
+  }).filter((g) => g.rows.length);
+  for (const { boxes, w } of set) for (const b of boxes) for (const k in w) b.style.setProperty("--us-" + k, Math.ceil(w[k]) + "px");
+  // a row wider than its list has no room for its bar's 5em
+  const over = ({ rows }) => rows.some((r) => r.scrollWidth > r.clientWidth + 0.5);
+  for (const g of set) {
+    // the hidden rows opened under the Agents list bring a wide Unhide: where
+    // only that has no room it goes under their names, so opening them
+    // doesn't make each row above it taller (#2276)
+    if (!phone && g.act < g.w.act && over(g)) for (const b of g.boxes) {
+      b.style.setProperty("--us-act", Math.ceil(g.act) + "px");
+      b.classList.add("us-under");
+    }
+    if (phone || over(g)) for (const b of g.boxes) {
+      b.classList.remove("us-under");
+      b.classList.add("us-stack");
+    }
+  }
 }
 
 function renderUsage() {
@@ -1742,7 +1825,7 @@ async function setModelPrice(model) {
   const ed = el("div", "editor price-ask");
   const head = el("div", "ehead");
   head.append(el("b", "", t("Price of {model}", { model })));
-  ed.append(head, el("p", "lib-confirm", t("What {model} costs from every provider that has no price of its own for it. The Usage and Sessions pages count its calls at it, past ones too.", { model })));
+  ed.append(head, el("p", "lib-confirm", t("What {model} costs from every provider that has no price of its own for it. The Usage page counts its calls at it, past ones too.", { model })));
   const box = el("div", "price-ask-parts");
   box.append(el("span", "price-ask-unit", t("Price, $ / 1M tokens")));
   // what an empty box counts at, shown greyed: the maker's list price,
@@ -1855,8 +1938,8 @@ function priceLikeRow(model, now, shown, link) {
 // first: one opens its price, more a list of them to pick from, each to
 // Set price… Each is priced at the id it is given, the one its page looks
 // the price up by: the Overview's a model's own, namespace and all
-// (qa-a/paperclip-qa, #9116), the Sessions page's the id after its last
-// "/". The same id twice, the same model from two providers, is one.
+// (qa-a/paperclip-qa, #9116). The same id twice, the same model from two
+// providers, is one.
 function unpricedPick(b, models) {
   const byId = new Map();
   for (const m of models) {
@@ -1978,8 +2061,8 @@ function pickCountAs(anchor, g) {
   const opts = (state.clients || []).filter((a) => a.id !== "magpie").map((a) => ({ v: a.id, name: a.name, literalName: true, note: "" }));
   openProtoMenu(anchor, opts, "", (v) => countClientAs(g.id, v), "Count this client's calls as", "", "left", false, opts.length > 8 ? "Search agents…" : "");
 }
-// countClientAs counts a client's calls as an agent's on the Usage and
-// Sessions pages, or on its own again (as ""), and draws the page again
+// countClientAs counts a client's calls as an agent's on the Usage page,
+// or on its own again (as ""), and draws the page again
 // from the ledger read anew: the history is counted the new way too.
 async function countClientAs(client, as) {
   try {
@@ -2753,7 +2836,6 @@ async function bindQuotaCard(from, to) {
 
 let ledger = null; // the page shown: { rows, offset, total, agents, …totals }
 let ledgerWant = ""; // the ledParams it was read with
-let ledLabel = ""; // the label its session is under
 let ledOffset = 0, ledPurpose = "", ledAgent = "", ledProvider = "", ledAccount = "", ledCallerKey = "", ledFailed = false, ledRetried = false, ledQuery = "", ledModel = "", ledRoute = 0, ledComputer = "", ledDay = "", ledVia = "";
 
 const LED_PAGE = 100;
@@ -2792,11 +2874,11 @@ const ledOwn = (k) => ledLent.delete(k);
 
 let ledRouteInfo = null, ledBeforeRoute = null;
 window.openUsageRoute = (route) => {
-  if (!ledBeforeRoute) ledBeforeRoute = { period, ledOffset, ledLabel, ledPurpose, ledAgent, ledProvider, ledAccount, ledCallerKey, ledFailed, ledRetried, ledQuery, ledModel, ledComputer, ledDay, ledVia, lent: [...ledLent] };
+  if (!ledBeforeRoute) ledBeforeRoute = { period, ledOffset, ledPurpose, ledAgent, ledProvider, ledAccount, ledCallerKey, ledFailed, ledRetried, ledQuery, ledModel, ledComputer, ledDay, ledVia, lent: [...ledLent] };
   ledRoute = route.id;
   ledRouteInfo = route;
   ledReq = null;
-  ledOffset = 0; ledLabel = ""; ledPurpose = ""; ledAgent = ""; ledProvider = ""; ledAccount = ""; ledCallerKey = ""; ledFailed = false; ledRetried = false; ledQuery = ""; ledModel = ""; ledComputer = ""; ledVia = "";
+  ledOffset = 0; ledPurpose = ""; ledAgent = ""; ledProvider = ""; ledAccount = ""; ledCallerKey = ""; ledFailed = false; ledRetried = false; ledQuery = ""; ledModel = ""; ledComputer = ""; ledVia = "";
   ledDay = "";
   ledLent.clear();
   $("#ledQ").value = "";
@@ -2832,7 +2914,7 @@ window.openUsageMCP = (p) => {
 function ledRouteOff() {
   ledRoute = 0; ledRouteInfo = null;
   if (ledBeforeRoute) {
-    ({ period, ledOffset, ledLabel = "", ledPurpose = "", ledAgent, ledProvider, ledAccount = "", ledCallerKey, ledFailed, ledRetried = false, ledQuery, ledModel, ledComputer = "", ledDay = "", ledVia = "" } = ledBeforeRoute);
+    ({ period, ledOffset, ledPurpose = "", ledAgent, ledProvider, ledAccount = "", ledCallerKey, ledFailed, ledRetried = false, ledQuery, ledModel, ledComputer = "", ledDay = "", ledVia = "" } = ledBeforeRoute);
     ledLent.clear();
     for (const k of ledBeforeRoute.lent || []) ledLent.add(k);
   }
@@ -2866,7 +2948,6 @@ function ledParams(extra) {
   if (ledDay) q.set("day", ledDay);
   if (ledAgent) q.set("agent", ledAgent);
   if (ledPurpose) q.set("purpose", ledPurpose);
-  if (ledLabel) q.set("label", ledLabel);
   if (ledProvider) q.set("provider", ledProvider);
   if (ledAccount) q.set("account", ledAccount);
   if (ledComputer) q.set("computer", ledComputer);
@@ -3213,7 +3294,7 @@ function ledDetail(r) {
     add("Agent", who);
     // a caller magpie doesn't know is given a name and an icon here
     // (TJHHHH on Discord: an Edge extension's and an app's calls were
-    // "other"), which Usage, Requests, Sessions and Routing then show
+    // "other"), which Usage, Requests and Routing then show
     if (nameable(r)) {
       const dd = dl.lastElementChild;
       const go = el("button", "text led-name", t("Rename…"));
@@ -3329,7 +3410,6 @@ function ledDetail(r) {
   // the provider an aggregator (OpenRouter …) said answered behind it
   add("Upstream provider", r.upstream);
   add("Title", r.title);
-  add("Labels", (r.labels || []).join(" · "));
   add("Session ID", r.session);
   // a call that isn't a turn of the conversation says what it was for, as
   // the agent named it: a subagent's, a title, an approval check… — a
@@ -3455,8 +3535,6 @@ function ledContentBox(c) {
   if (!c.found) {
     const agents = listNames(c.readers || []);
     box.append(el("p", "cx-none", t(LED_WHY[c.why] || LED_WHY.read, { agents })));
-    // its whole conversations are read, on the Sessions page
-    if (c.why === "agent" && c.sessions) box.append(el("p", "cx-none", t("This agent's conversations are on the Sessions page")));
     return box;
   }
   for (const [name, parts] of [["Input", c.input || []], ["Output", c.output || []]]) {
@@ -4936,7 +5014,6 @@ function renderLedger() {
   sessPick($("#ledKey"), "All gateway keys", ledCallerKey, callers.map((k) => ({
     v: k.id, name: k.name, note: "",
   })).concat(noKey ? [{ v: "none", name: t("No gateway key"), note: "" }] : []), "Gateway keys", (v) => { ledCallerKey = v; ledOwn("callerKey"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
-  labelPick($("#ledLabel"), l.labels, ledLabel, (v) => { ledLabel = v; ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
   const seg = $("#ledStatus");
   seg.replaceChildren();
   // every request, those the agent got an error for, and those answered
@@ -5058,7 +5135,7 @@ function renderLedger() {
   const pager = $("#ledPager");
   if (!l.total) {
     wrap.classList.add("none");
-    const filtered = ledLabel || ledPurpose || ledDay || ledRoute || ledAgent || ledProvider || ledAccount || ledComputer || ledCallerKey || ledModel || ledVia || ledFailed || ledRetried || ledQuery.trim();
+    const filtered = ledPurpose || ledDay || ledRoute || ledAgent || ledProvider || ledAccount || ledComputer || ledCallerKey || ledModel || ledVia || ledFailed || ledRetried || ledQuery.trim();
     const none = noCallsIn(period);
     wrap.replaceChildren(el("div", "led-none", untold ? ledUntold(untold) : l.unread ? logUnread(l.unread) : filtered ? t("No requests match these filters.") : t(none, { n: periodHours(period) })));
     if (!filtered && !l.unread) readsNote(wrap.firstChild);
@@ -5344,143 +5421,6 @@ function renderLedger() {
   };
 }
 
-// ---------- sessions ----------
-//
-// The agents' own sessions, read from their session files: what each cost,
-// and the command that picks it up again. A segment of the Usage page.
-
-// A session's row and details, as this list and the Sessions page's
-// (plugins/sessions/client.js) both draw them.
-
-// sessModelNames lists models for a cost note, one an agent recorded no
-// name for told as such: joined bare, the note read "Not counted: , with
-// no known price" (tony, Discord)
-const sessModelNames = (models) => [...new Set(models.map((m) => m || t("a model with no name")))].join(", ");
-
-// wslBadge marks a session an agent ran in a WSL distro, read through
-// \\wsl.localhost; its resume command runs it there through wsl.exe
-function wslBadge(s) {
-  const b = el("span", "badge wsl", "WSL " + s.wsl);
-  b.title = t("In WSL {distro}: resumed there through wsl.exe", { distro: s.wsl });
-  return b;
-}
-
-// sessModelsText: a session's models, the first two and how many more, and
-// where magpie's gateway sent its calls, the most first: a routing group's
-// member and the reasoning it was asked for
-function sessModelsText(s) {
-  const via = s.via?.length ? "→ " + [s.via[0].model, s.via[0].effort].filter(Boolean).join(" · ") + (s.via.length > 1 ? " +" + (s.via.length - 1) : "") : "";
-  return sessModelNames(s.models.slice(0, 2).map((m) => m.model)) + (s.models.length > 2 ? " +" + (s.models.length - 2) : "") + (via ? " " + via : "");
-}
-
-// A session's line in its details, on the Sessions page and in the Usage
-// page's Sessions list (liang_yongxiang on Discord: Routing tells how full
-// one request's window was, the Sessions page told it of no turn): its
-// prompts request by request against its window, drawn as the Context tab
-// draws its sessions (context.js), and the fullest one's share. A point
-// opens its request in Routing, with its card. Asked of the server for a
-// session the gateway sent calls of (s.via) when its details are drawn,
-// kept a while so a redraw draws it at once; shown(false) when the gateway
-// kept none of its prompts.
-const sessCtxLines = new Map(); // agent/id -> { at, c, wait }
-const SESS_CTX_AGAIN = 30000;
-function sessCtxLine(s, shown) {
-  const box = el("span", "ctx-line");
-  const k = s.agent + "/" + s.id;
-  const draw = (c) => {
-    if (!c?.points?.length) { shown(false); return; }
-    const fmtK = window.ctxFmt, fill = c.window ? c.peak / c.window : 0;
-    const [tone] = window.ctxHealth(fill);
-    const peak = el("span", "ctx-sess-peak " + tone, c.window ? Math.round(fill * 100) + "%" : fmtK(c.peak));
-    peak.dataset.tt = t("Its largest prompt: {tokens} of {window}", { tokens: fmtK(c.peak), window: fmtK(c.window) });
-    box.replaceChildren(window.ctxSpark(c.points, c.latestId, c.window, (pt) => {
-      if (!featuresOff.has("routing")) window.openRoute(pt.id, pt.time, { context: true }).catch(statusErr);
-    }), peak);
-    shown(true);
-  };
-  let got = sessCtxLines.get(k);
-  if (got?.c !== undefined) draw(got.c);
-  else shown(false);
-  if (!got || (!got.wait && Date.now() - got.at > SESS_CTX_AGAIN)) {
-    got = { at: Date.now(), c: got?.c, wait: null };
-    const q = new URLSearchParams({ agent: s.agent, id: s.id, from: s.start || s.last || "", to: s.last || "" });
-    got.wait = api("context/session?" + q).then((d) => { got.c = d?.session || null; }, () => {}).finally(() => { got.wait = null; got.at = Date.now(); });
-    sessCtxLines.set(k, got);
-  }
-  got.wait?.then(() => { if (box.isConnected) draw(got.c); });
-  return box;
-}
-
-// sessWorkLines adds what a session did to its details (cheez_ai on X): how
-// many requests it made, and its tool calls by tool, the most called first.
-// Asked of the server when the details are drawn, and again once the session
-// went on; what was answered before is drawn at once. A line with nothing
-// to say isn't shown: a session only the gateway saw has no tools, and
-// some agents' files don't say each request.
-const sessWorks = new Map(); // agent/id -> { at, w, wait }
-const SESS_TOOLS = 8; // named in the line; every one is in its title
-function sessWorkLines(d, s) {
-  const row = (label) => {
-    const l = el("div", "sess-line sess-work");
-    l.append(el("span", "k", label), el("span", "v"));
-    l.hidden = true;
-    d.append(l);
-    return (text, title) => { l.hidden = !text; l.lastChild.textContent = text; l.lastChild.title = title; };
-  };
-  const requests = row(t("Requests")), tools = row(t("Tool calls"));
-  const draw = (w) => {
-    requests(w.requests ? ledNum(w.requests) : "", "");
-    const all = (w.tools || []).map((x) => x.name + " " + ledNum(x.calls));
-    const more = all.length > SESS_TOOLS + 1 ? all.length - SESS_TOOLS : 0;
-    const named = more ? [...all.slice(0, SESS_TOOLS), t("+{n} more", { n: more })] : all;
-    tools(all.length ? ledNum(w.tool_calls) + " · " + named.join(", ") : "", more ? all.join(", ") : "");
-  };
-  const k = s.agent + "/" + s.id, via = (s.via || []).reduce((n, v) => n + v.calls, 0), at = s.last + "|" + via;
-  let got = sessWorks.get(k);
-  if (got?.w) draw(got.w);
-  if (got?.at !== at) {
-    const ask = got = { at, w: got?.w, wait: null };
-    ask.wait = api("sessions/work?" + new URLSearchParams({ agent: s.agent, id: s.id, via })).then((w) => { ask.w = w; }, () => { ask.at = ""; });
-    sessWorks.set(k, ask);
-  }
-  got.wait.then(() => { if (got.w) draw(got.w); });
-}
-
-// sessUsageDetail adds to a session's details what it spent by model, and
-// what the gateway sent its calls to, at what reasoning; line(label, value)
-// adds a line of the details
-function sessUsageDetail(d, s, line) {
-  // a conversation with subagents of its own sessions: the row's whole,
-  // then the session's own share, whose models follow
-  if (s.whole) {
-    const spent = (x) => [t("{n} tokens", { n: fmtN(usageTokens(x)) }), x.cache_read ? t("{n} cached", { n: fmtN(x.cache_read) }) : "", sessCost(x)].filter(Boolean).join(" · ");
-    line(t("Total"), spent(s.whole));
-    line(t(s.role === "subagent" ? "Subagent" : "Main agent"), spent(s));
-  }
-  if (s.models?.length) {
-    const m = el("div", "sess-models");
-    for (const x of s.models) {
-      m.append(el("span", "model", x.model || t("a model with no name")),
-        el("span", "n", t("{a} in · {b} out", { a: fmtN(x.input), b: fmtN(x.output) }) + (x.cache_read ? " · " + t("{n} cached", { n: fmtN(x.cache_read) }) : "") + (x.cache_write ? " · " + t("{n} written", { n: fmtN(x.cache_write) }) : "")),
-        el("span", "c" + (x.priced ? "" : " none"), x.priced ? fmtCost({ cost: x.cost }) : "—"));
-    }
-    d.append(m);
-  }
-  (s.via || []).forEach((v, i) => line(i ? "" : t("Routed"), viaText(v) + " · " + t("{n} tokens", { n: fmtN(v.tokens) }) + (v.credited ? " · " + ledCredits(v).textContent : "")));
-  sessWorkLines(d, s);
-  // how full its context was, request by request
-  if (s.via?.length && window.ctxSpark) {
-    const l = el("div", "sess-line sess-ctx");
-    l.append(el("span", "k", t("Context")), sessCtxLine(s, (on) => { l.hidden = !on; }));
-    d.append(l);
-  }
-}
-
-// one place a session's calls went through magpie, in words
-function viaText(v) {
-  return `${v.provider}/${v.model}` + (v.effort ? " · " + v.effort : "") + " · " + t("{n} calls", { n: v.calls });
-}
-
 const ledExpanded = new WeakSet();
 const LED_KINDS = { tool_use: "Tool call", tool_result: "Tool result", thinking: "Thinking", context: "Context", image: "Image" };
 const LED_ROLES = { user: "You", assistant: "Assistant", tool: "Tool" };
@@ -5523,104 +5463,9 @@ function ledSaid(p, model) {
   return part;
 }
 
-const USAGE_TABS = [["usage", "Overview"], ["requests", "Requests"], ["sessions", "Sessions"], ["context", "Context"]];
+const USAGE_TABS = [["usage", "Overview"], ["requests", "Requests"], ["context", "Context"]];
 let usageTab = "usage";
 try { const k = localStorage.getItem("magpie.usageTab"); if (USAGE_TABS.some(([id]) => id === k)) usageTab = k; } catch {}
-let sessAgent = "all";
-let sessQuery = "";
-// The list is drawn in pages: every session is read (so the count beside it
-// and the list agree), but a filter click or a keystroke in Search draws
-// SESS_PAGE rows and no more, and "Show N more" appends the next page. A
-// history of thousands rebuilt whole on every keystroke took ~300ms a
-// keystroke on a fast Mac (yetone, #1019). sessShown resets to one page
-// whenever the filters change, so what is drawn never grows with the history.
-const SESS_PAGE = 200;
-let sessShown = SESS_PAGE;
-// What the last draw put in the list, for the note under it to say: drawn is
-// the rows drawn and total the rows the filters kept — the same list, so a
-// search that matches one session says "1 session", never "1 of 2600" (the
-// note is about the list, not about every session on the computer).
-let sessDrawn = null, sessTotal = null;
-// what the drawn list was filtered by, so a redraw from the same filters
-// keeps the pages opened and a changed one starts again at the first
-let sessListKey = null;
-// The totals and the chart are every session's, by day, over a range; the
-// list is the latest sessions within it. [id, name, days (0: all)]
-const SESS_RANGES = [["today", "Today", 1], ["7d", "7 days", 7], ["30d", "30 days", 30], ["90d", "90 days", 90], ["all", "All", 0]];
-let sessRange = "30d";
-// what the activity chart counts each day
-const SESS_METRICS = [["tokens", "Tokens"], ["output", "Output tokens"], ["messages", "Messages"], ["sessions", "Sessions"], ["cost", "Cost"], ["active", "Active"]];
-let sessMetric = "tokens";
-// what the top sessions are the top by
-const SESS_TOPS = [["tokens", "Tokens"], ["cost", "Cost"], ["active", "Active"]];
-let sessTopBy = "tokens";
-try {
-  const r = localStorage.getItem("magpie.sessRange");
-  if (SESS_RANGES.some(([id]) => id === r)) sessRange = r;
-  const m = localStorage.getItem("magpie.sessMetric");
-  if (SESS_METRICS.some(([id]) => id === m)) sessMetric = m;
-  const b = localStorage.getItem("magpie.sessTop");
-  if (SESS_TOPS.some(([id]) => id === b)) sessTopBy = b;
-} catch {}
-let sessStats = null; // { from, to, days: [{ date, usage, active }], agents } for sessRange
-let sessModel = ""; // "" for every model
-let sessFolder = ""; // "" for every folder; a folder's place (sessPlace)
-let sessLabel = ""; // "" for every session; a label of the user's own, which the server sums by
-// the repository (host/owner/name) each folder seen is in: a session counts
-// under it, whichever clone or worktree of it it ran in (cheez_ai on X). The
-// range's stats say it of the folders in them (st.repos).
-const sessRepos = new Map();
-let sessReposOf = null; // the stats sessRepos has taken in
-const sessPlace = (x) => sessRepos.get(x.cwd) || x.cwd;
-const sessIsRepo = (v) => [...sessRepos.values()].includes(v);
-function takeSessRepos(st) {
-  if (st === sessReposOf) return;
-  sessReposOf = st;
-  for (const d of st.days) for (const x of [...d.usage, ...d.active]) if (!st.repos?.[x.cwd]) sessRepos.delete(x.cwd);
-  for (const [d, k] of Object.entries(st.repos || {})) sessRepos.set(d, k);
-  // the folder picked turned out to be in a repository, or another of its
-  // clones spells it another way
-  if (!sessFolder) return;
-  const low = sessFolder.toLowerCase();
-  sessFolder = sessRepos.get(sessFolder) || Object.values(st.repos || {}).find((k) => k.toLowerCase() === low) || sessFolder;
-}
-// sessPlaces is what each place is called and where it is. A repository goes
-// by its own name, with as much of its owner and host before it as tells it
-// from another of that name; where is its address and the folders of the
-// range that are of it, a line each. A folder goes by its last part.
-const SESS_DIRS = 6;
-function sessPlaces(st) {
-  const names = new Map(), dirs = new Map();
-  let left = [...new Set([...sessRepos.values(), ...(st.others || []).map((x) => x.repo)])];
-  for (let n = 1; left.length; n++) {
-    const tail = (k) => k.split("/").slice(-n).join("/");
-    const times = new Map();
-    for (const k of left) times.set(tail(k).toLowerCase(), (times.get(tail(k).toLowerCase()) || 0) + 1);
-    left = left.filter((k) => {
-      if (tail(k) !== k && times.get(tail(k).toLowerCase()) > 1) return true;
-      names.set(k, tail(k));
-      return false;
-    });
-  }
-  for (const [d, k] of Object.entries(st.repos || {})) dirs.set(k, [...(dirs.get(k) || []), d]);
-  return {
-    name: (v) => names.get(v) || baseName(v),
-    tip: (v) => {
-      const of = (dirs.get(v) || []).sort();
-      return [v, ...of.slice(0, SESS_DIRS), of.length > SESS_DIRS ? t("+{n} more", { n: of.length - SESS_DIRS }) : ""].filter(Boolean).join("\n");
-    },
-  };
-}
-// the sessions of the range summed up under the filters, by the server:
-// { count, median, p90, days, top: { tokens, cost, active } }, and the
-// query it answers
-let sessOver = null;
-let sessOverAt = "";
-let sessOverLoading = "";
-let sessTopOpen = ""; // the top session opened to its details
-let sessListOpen = ""; // with the Sessions page switched off, the listed session opened here to its details (#2311)
-const sessFull = new Map(); // a top session's key → the session read whole, or "…" while it is read
-
 // What the Overview counts, said where its figures begin, with a switch
 // between all calls (including local agents' own session files, matching
 // Requests: ming_li52905 on X) and calls through magpie alone (Langanpaibian on X)
@@ -5686,390 +5531,17 @@ function renderUsageTab() {
     seg.append(b);
   }
   slide(seg, "usageTab");
-  const on = usageTab === "sessions";
   // the Context tab has its own range, in its pane
-  $("#period").hidden = on || usageTab === "context";
-  $("#sessRange").hidden = !on;
+  $("#period").hidden = usageTab === "context";
   $("#ctxRange").hidden = usageTab !== "context";
   $("#usagePane").hidden = usageTab !== "usage";
   $("#ledgerPane").hidden = usageTab !== "requests";
-  $("#sessionsPane").hidden = !on;
   ledReqShown();
   $("#contextPane").hidden = usageTab !== "context";
 }
 
-const sessDays = () => SESS_RANGES.find(([id]) => id === sessRange)[2];
-// loadSessions reads the Sessions afresh. A first read under way for the
-// same range and filters is joined, not asked again: the page's open and
-// the window's first refresh each began one, five long reads and two
-// watches of the indexing beside the page's other calls, and a browser
-// sends six at a time to one address, so the watch's next look waited
-// behind them and its hero sat on its last figures (yyhhyyyyyy on X)
-let sessFirstRead = null;
-function loadSessions() {
-  if (sessions && sessStats) return readSessions();
-  const key = sessRange + "?" + sessOverQ();
-  if (sessFirstRead?.key === key) return sessFirstRead.read;
-  const read = readSessions().finally(() => { if (sessFirstRead?.read === read) sessFirstRead = null; });
-  sessFirstRead = { key, read };
-  return read;
-}
-async function readSessions() {
-  const first = !sessions || !sessStats;
-  if (first) renderSessionsLoading();
-  const range = sessRange, label = sessLabel, q = sessOverQ();
-  const stop = first ? sessWatchIndex() : () => {};
-  // the list is every range's; the stats and overview are this range's,
-  // and a range picked meanwhile stops them (rangeSignal)
-  const signal = rangeSignal("sessions", range);
-  let s, st, o;
-  try {
-    [s, st, o] = await Promise.all([readOnce("sessions?effort=0"), readOnce("sessions/stats?days=" + sessDays() + (label && "&label=" + encodeURIComponent(label)), signal), sessOverview(q, signal)]);
-  } catch (e) {
-    if (range !== sessRange || label !== sessLabel || ledAborted(e)) return;
-    throw e;
-  } finally { stop(); }
-  if (range !== sessRange || label !== sessLabel) return; // another range or label was picked meanwhile; its load draws
-  const fresh = q === sessOverQ(); // no filter changed meanwhile
-  // an answer the same as the last is the object read then (api's sameReads)
-  if (sessions && sessStats && sameRead(s, sessions) && sameRead(st, sessStats) &&
-    (!fresh || JSON.stringify(o) === JSON.stringify(sessOver))) return;
-  sessions = s;
-  sessStats = st;
-  if (fresh) { sessOver = o; sessOverAt = q; }
-  if (view === "usage" && usageTab === "sessions") renderSessions();
-}
-
-// readOnce reads path, once while a read of it is under way: each asker
-// gets that read's answer. Over a long history each read is a long one,
-// and every one held another of the six calls a browser sends to one
-// address at a time.
-// signal, when given, stops the read; a read stopped is no longer one
-// to join, from the moment it is stopped.
-const pageReads = new Map();
-function readOnce(path, signal) {
-  let read = pageReads.get(path);
-  if (!read) {
-    const gone = () => { if (pageReads.get(path) === read) pageReads.delete(path); };
-    read = api(path, undefined, undefined, signal).finally(gone);
-    pageReads.set(path, read);
-    signal?.addEventListener("abort", gone, { once: true });
-  }
-  return read;
-}
-// sessOverview reads a query's overview, once while a read of it is under
-// way: the page's reload, a filter's and a range's each asked for their
-// own (#2278)
-const sessOverview = (q, signal) => readOnce("sessions/overview?" + q + "&effort=0", signal);
-
-// the overview's query: the range and the filters
-const sessOverQ = () => new URLSearchParams({ days: sessDays(), agent: sessAgent === "all" ? "" : sessAgent, model: sessModel, [sessIsRepo(sessFolder) ? "repo" : "cwd"]: sessFolder, ...(sessLabel && { label: sessLabel }) }).toString();
-// loadSessOverview reads the overview again when a filter changes, and draws
-// the page once it is in; one read at a time for a query
-function loadSessOverview() {
-  const q = sessOverQ();
-  if (sessOverLoading === q) return;
-  sessOverLoading = q;
-  const done = () => { if (sessOverLoading === q) sessOverLoading = ""; };
-  sessOverview(q, rangeSignal("sessions", sessRange)).then((o) => {
-    done();
-    if (q !== sessOverQ()) return;
-    sessOver = o;
-    sessOverAt = q;
-    if (view === "usage" && usageTab === "sessions" && sessions && sessStats) renderSessions();
-  }, (e) => { done(); if (!ledAborted(e)) status(e.message, "err"); });
-}
-
-function renderSessionsLoading() {
-  const view = $("#view-usage");
-  view.classList.add("loading");
-  view.setAttribute("aria-busy", "true");
-  $("#usageCost").replaceChildren(el("span", "skeleton sk-cost"));
-  renderSessRange();
-  $("#sessAgent").hidden = $("#sessModel").hidden = $("#sessFolder").hidden = true;
-  // a label's totals are a pass of their own: it can be let go of meanwhile
-  $("#sessLabel").hidden = !sessions?.labels?.length;
-  $("#sessChart").hidden = true;
-  $("#sessGrid").hidden = true;
-  $("#sessListHead").hidden = true;
-  const stats = $("#sessStats");
-  stats.classList.remove("empty");
-  stats.classList.add("six");
-  stats.replaceChildren();
-  for (let i = 0; i < 6; i++) {
-    const tile = el("div", "kpi loading-kpi");
-    tile.append(el("span", "skeleton sk-number"), el("span", "skeleton sk-label"));
-    stats.append(tile);
-  }
-  const list = $("#sessList");
-  list.hidden = false;
-  list.replaceChildren();
-  for (let i = 0; i < 4; i++) {
-    const r = el("div", "row sess-sk");
-    r.append(el("span", "skeleton sk-title"), el("span", "skeleton sk-line short"));
-    list.append(r);
-  }
-  $("#sessNote").textContent = t("Reading the agents' session files…");
-}
-
-const SESS_INDEX_SHOW = 700;
-
-// sessWatchIndex asks how far the reading of the session files has got
-// while the page waits on it; a read of the kept index, over in a moment,
-// shows the skeleton alone, and one that takes a while the indexing show.
-// It returns the stop.
-function sessWatchIndex() {
-  let on = true, timer = 0, shown = false, since = 0;
-  const tick = async () => {
-    if (!on) return;
-    let p = null;
-    try { p = await api("sessions/progress"); } catch {}
-    if (!on) return;
-    // only a real indexing run is shown: a read of the kept index, however
-    // long, keeps the skeleton, and so does the catch-up read of the few
-    // files the agents wrote to since (every reload has some, while an agent
-    // is at work), over well before SESS_INDEX_SHOW; the show would play
-    // again from nought for it
-    since = p?.indexing ? since || Date.now() : 0;
-    const long = since && Date.now() - since >= SESS_INDEX_SHOW;
-    if (p && (long || shown) && view === "usage" && usageTab === "sessions") {
-      const stats = $("#sessStats");
-      let hero = stats.querySelector(".sess-indexing");
-      if (!hero) {
-        hero = sessIndexHero();
-        stats.replaceChildren(hero);
-      }
-      // an earlier watch's stop may have taken the class off the hero kept
-      stats.classList.add("indexing");
-      shown = true;
-      hero.update(p);
-    }
-    timer = setTimeout(tick, 350);
-  };
-  timer = setTimeout(tick, 150);
-  return () => {
-    on = false;
-    clearTimeout(timer);
-    if (shown) $("#sessStats").classList.remove("indexing");
-  };
-}
-
-// sessIndexHero is the show put on while the session files are read: the
-// words and how far it has got on the left, on the right a field of dots, the
-// heatmap's cells, that light up as the files land, a wave running through
-// them. Still with reduced motion.
-const SESS_TIPS = [
-  "Read once, kept: after this the page opens from the index in a blink",
-  "Every session is read on this computer; nothing leaves it",
-];
-function sessIndexHero() {
-  const hero = el("div", "sess-indexing");
-  hero.setAttribute("role", "status");
-  const field = el("div", "si-field");
-  const cv = el("canvas", "si-canvas");
-  cv.setAttribute("aria-hidden", "true");
-  field.append(cv);
-  const words = el("div", "si-words");
-  const head = el("div", "si-head");
-  head.append(el("i", "si-spin"), el("span", "si-title", t("Indexing your sessions")));
-  const pct = el("div", "si-pct");
-  const num = el("b", "", "");
-  pct.append(num, el("span", "", "%"));
-  const line = el("div", "si-line", t("Looking for session files…"));
-  const tip = el("div", "si-tip", t(SESS_TIPS[0]));
-  words.append(head, pct, line, tip);
-  hero.append(words, field);
-
-  const reduced = calm();
-  let frac = 0, shown = 0, known = false, tipAt = Date.now(), tipI = 0, rate = 0, last = null;
-  let done = false;
-  hero.update = (p) => {
-    if (!(p.indexing && p.bytes > 0) && known) {
-      // the run is over while the page is put together: held full, never
-      // back to the unknown state or a second run from nought
-      if (!done) {
-        done = true;
-        frac = 1;
-        hero.classList.add("done");
-        line.textContent = t("Indexed · putting the page together…");
-      }
-      return;
-    }
-    if (done) return;
-    known = !!p.indexing && p.bytes > 0;
-    const f = known ? Math.min(1, p.read / p.bytes) : 0;
-    // a steady speed, for the time left
-    if (known && last && p.read > last.read) {
-      const r = (p.read - last.read) / ((Date.now() - last.at) / 1000);
-      rate = rate ? rate * 0.8 + r * 0.2 : r;
-    }
-    if (known) last = { read: p.read, at: Date.now() };
-    frac = Math.max(frac, f);
-    hero.classList.toggle("known", known);
-    if (known) {
-      line.textContent = t("{done} of {files} files · {read} of {bytes}", { done: fmtN(p.done), files: fmtN(p.files), read: fmtBytes(p.read), bytes: fmtBytes(p.bytes) });
-      const left = rate > 0 ? (p.bytes - p.read) / rate : 0;
-      if (left > 3) line.textContent += " · " + t("about {t} left", { t: left < 60 ? t("{n}s", { n: Math.ceil(left) }) : t("{n} min", { n: Math.ceil(left / 60) }) });
-    } else line.textContent = t("Reading the kept index…");
-    if (Date.now() - tipAt > 4500) {
-      tipAt = Date.now();
-      tipI = (tipI + 1) % SESS_TIPS.length;
-      tip.classList.remove("in");
-      void tip.offsetWidth;
-      tip.textContent = t(SESS_TIPS[tipI]);
-      tip.classList.add("in");
-    }
-    if (reduced) paint(0);
-  };
-
-  // the drawing: each dot has its turn, mostly left to right, a little
-  // scattered, so the edge of what is read is ragged like rain landing
-  const ctx = cv.getContext("2d");
-  const GAP = 14;
-  let W = 0, H = 0, dpr = 1, dots = [], ink = "#1c1c21", accent = "#4f46e5", frame = 0;
-  const colours = () => {
-    const c = getComputedStyle(hero);
-    ink = c.getPropertyValue("--fg").trim() || ink;
-    accent = c.getPropertyValue("--accent").trim() || accent;
-  };
-  const size = () => {
-    dpr = devicePixelRatio || 1;
-    const r = cv.getBoundingClientRect();
-    if (!r.width || !r.height) return false;
-    if (r.width !== W || r.height !== H) {
-      W = r.width; H = r.height;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      const cols = Math.max(1, Math.floor((W - 4) / GAP)), rows = Math.max(1, Math.floor((H - 4) / GAP));
-      const ox = (W - (cols - 1) * GAP) / 2, oy = (H - (rows - 1) * GAP) / 2;
-      dots = [];
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-        const seed = Math.random();
-        dots.push({ x: ox + i * GAP, y: oy + j * GAP, nx: cols > 1 ? i / (cols - 1) : 0, ny: rows > 1 ? j / (rows - 1) : 0, seed, turn: (cols > 1 ? i / (cols - 1) : 0) * 0.86 + seed * 0.14 });
-      }
-    }
-    return true;
-  };
-  function paint(now) {
-    if (!size()) return;
-    if (frame++ % 30 === 0) colours();
-    const T = now / 1000;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    shown += (frac - shown) * (reduced ? 1 : 0.06);
-    // unknown: a band of light sweeps across and on again
-    const scan = ((T * 0.32) % 1.4) - 0.2;
-    // a faint glow where the reading is
-    const gx = (known ? shown * 0.86 + 0.07 : scan) * W;
-    const glow = ctx.createRadialGradient(gx, H / 2, 0, gx, H / 2, H * 0.9);
-    glow.addColorStop(0, hexA(accent, reduced ? 0.06 : 0.1));
-    glow.addColorStop(1, hexA(accent, 0));
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-    for (const d of dots) {
-      const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(d.nx * 7 + d.ny * 2.4 - T * 1.5 + d.seed * 0.8);
-      let a = 0.08 + 0.05 * wave, r = 1.05 + 0.2 * wave, c = ink;
-      if (known) {
-        const since = shown - d.turn;
-        if (since >= 0) {
-          // read: resting in the accent, just landed brighter and bigger
-          const fresh = Math.max(0, 1 - since / 0.07);
-          c = accent;
-          a = 0.4 + 0.32 * wave * (0.3 + d.seed) + 0.5 * fresh;
-          r = 1.25 + 0.25 * wave + 1.1 * fresh * fresh;
-        } else if (since > -0.035 && !reduced) {
-          // about to land: a flicker
-          const near = 1 + since / 0.035;
-          if (Math.sin(T * 9 + d.seed * 40) > 0.3) { c = accent; a = 0.1 + 0.35 * near; }
-        }
-      } else if (!reduced) {
-        const g = Math.exp(-(((d.nx - scan) / 0.07) ** 2));
-        if (g > 0.02) { c = accent; a = Math.max(a, 0.9 * g * (0.55 + 0.45 * d.seed)); r += 1 * g; }
-      }
-      ctx.globalAlpha = Math.min(1, a);
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    num.textContent = known ? String(Math.floor(shown * 100)) : "";
-  }
-  // it runs while it is in sight
-  let raf = 0;
-  const loop = (now) => { paint(now); raf = requestAnimationFrame(loop); };
-  if (reduced) requestAnimationFrame(() => paint(0));
-  else onSight(hero, (on) => {
-    cancelAnimationFrame(raf);
-    if (on) raf = requestAnimationFrame(loop);
-  });
-  return hero;
-}
-// hexA is a #rrggbb colour at an alpha
-function hexA(hex, a) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return `rgba(79,70,229,${a})`;
-  const n = parseInt(m[1], 16);
-  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-}
-const sessKey = (s) => s.agent + ":" + s.id;
-// what a row shows a session spent: the whole conversation, its subagents
-// that are sessions of their own (Codex's threads) summed in (s.whole,
-// shangyuan0818 on X), else its own. The page's totals never add rows up:
-// they are the stats' calls, each spent once.
-const sessWhole = (s) => s.whole || s;
-// sessConversations is the conversations of list: a subagent that is a
-// session of its own (Codex's threads) is in the row of the conversation
-// over it, which shows it summed in (sessWhole), when that one is listed
-// too, so the rows and the count beside them are conversations, as the
-// stats count them and as Claude Code's are (shangyuan0818 on X: a
-// conversation with 86 subagents was 87 sessions). One found alone, its
-// conversation filtered out, stays; a chain that loops stays on top.
-function sessConversations(list) {
-  const byKey = new Map(list.map((s) => [sessKey(s), s]));
-  return list.filter((s) => {
-    const seen = new Set([s]);
-    for (let p = s; p.role === "subagent" && p.parent_session;) {
-      const up = byKey.get(p.agent + ":" + p.parent_session);
-      if (!up) return p === s;
-      if (seen.has(up) || seen.size > 64) return true;
-      seen.add(up);
-      p = up;
-    }
-    return seen.size === 1;
-  });
-}
-// counted the way the tokens tiles count, cache and all when the reader
-// asked for it (#2591); both lists' rows spend it (sessSpent), the whole
-// conversation's
-const sessTokens = (s) => usageTokens(sessWhole(s));
-// a session's cost: "—" when none of its models has a known price
-function sessCost(s) {
-  if (!s.models.some((m) => m.priced && (m.input || m.output || m.cache_read || m.cache_write))) return "—";
-  return fmtCost({ cost: s.cost, unpriced: s.unpriced });
-}
-// the range picker, in the page's head where the Overview's period is;
-// live while the page loads (rangeSignal)
-function renderSessRange() {
-  const seg = $("#sessRange");
-  seg.replaceChildren();
-  for (const [id, name] of SESS_RANGES) {
-    const b = el("button", "opt" + (id === sessRange ? " on" : ""), t(name));
-    b.onclick = () => {
-      if (id === sessRange) return;
-      sessRange = id;
-      try { localStorage.setItem("magpie.sessRange", id); } catch {}
-      sessStats = null;
-      loadSessions().catch((e) => status(e.message, "err"));
-    };
-    seg.append(b);
-  }
-  slide(seg, "sessRange");
-}
-
 // a "YYYY-MM-DD" as a local date, and back
-const sessDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
 const sessISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const sessDay = (d) => d.toLocaleDateString(intlLang(), { month: "short", day: "numeric" });
 // a length of time, as hours and minutes
 function fmtDur(sec) {
   const m = Math.round(sec / 60);
@@ -6077,268 +5549,6 @@ function fmtDur(sec) {
   if (m < 1) return t("<1m");
   if (m < 60) return t("{m}m", { m });
   return t("{h}h {m}m", { h: Math.floor(m / 60), m: m % 60 });
-}
-
-// labelPick: the filter by a label the user put on sessions, there once one
-// has any
-function labelPick(b, labels, value, choose) {
-  labels ||= [];
-  sessPick(b, "All labels", value, labels.map((l) => ({ v: l.name, name: l.name, note: t(l.n === 1 ? "{n} session" : "{n} sessions", { n: l.n }) })), "Labels", choose);
-  b.hidden = !labels.length && !value;
-}
-
-function renderSessions() {
-  const view = $("#view-usage");
-  view.classList.remove("loading");
-  view.removeAttribute("aria-busy");
-  renderSessRange();
-  const all = sessions?.sessions || [];
-  const st = sessStats || { from: "", to: "", days: [], agents: {} };
-  takeSessRepos(st);
-  const rows = st.days.flatMap((d) => d.usage.map((u) => ({ ...u, date: d.date, place: sessPlace(u) })));
-  const acts = st.days.flatMap((d) => d.active.map((a) => ({ ...a, date: d.date })));
-  const places = sessPlaces(st);
-
-  // the agent filter is a menu, as the model and folder ones beside it: a
-  // strip of a segment per agent ran past the window with a dozen of them
-  // in range, and scrolled sideways to reach the last
-  // a session is under the agent it ran in: s.app, when its files are
-  // another's (Claude Desktop's Code tab's, in Claude Code's folder)
-  const agents = [...new Map([...all.map((s) => [s.app || s.agent, s.name]), ...Object.entries(st.agents || {})]).entries()];
-  if (sessAgent !== "all" && !agents.some(([id]) => id === sessAgent)) sessAgent = "all";
-
-  // the model and folder filters offer what the range has, under the other filters
-  const byAgent = (x) => sessAgent === "all" || (x.app || x.agent) === sessAgent;
-  const byModel = (x) => !sessModel || x.model === sessModel;
-  const byFolder = (x) => !sessFolder || sessPlace(x) === sessFolder;
-  const spent = (list, key) => {
-    const m = new Map();
-    for (const r of list) if (r[key]) m.set(r[key], (m.get(r[key]) || 0) + usageTokens(r));
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  };
-  const models = spent(rows.filter((r) => byAgent(r) && byFolder(r)), "model").map(([v, n]) => ({ v, name: v, note: t("{n} tokens", { n: fmtN(n) }) }));
-  const folders = spent(rows.filter((r) => byAgent(r) && byModel(r)), "place").map(([v, n]) => ({ v, name: places.name(v), title: places.tip(v), note: v + " · " + t("{n} tokens", { n: fmtN(n) }) }));
-  const agentSpent = new Map(spent(rows.filter((r) => byModel(r) && byFolder(r)), "agent"));
-  const agentIcons = new Map(all.map((s) => [s.app || s.agent, s.icon]));
-  const agentOpts = agents.map(([v, name]) => ({ v, name: name || v, note: agentSpent.has(v) ? t("{n} tokens", { n: fmtN(agentSpent.get(v)) }) : "", icon: agentIcons.get(v) || (state.agents || []).find((a) => a.id === v)?.icon || "generic" }))
-    .sort((a, b) => (agentSpent.get(b.v) || 0) - (agentSpent.get(a.v) || 0));
-  sessPick($("#sessAgent"), "All agents", sessAgent === "all" ? "" : sessAgent, agentOpts, "Agent", (v) => { sessAgent = v || "all"; renderSessions(); });
-  sessPick($("#sessModel"), "All models", sessModel, models, "Model", (v) => { sessModel = v; renderSessions(); });
-  sessPick($("#sessFolder"), "All folders", sessFolder, folders, "Folder", (v) => { sessFolder = v; renderSessions(); });
-  if (sessFolder) $("#sessFolder").title = places.tip(sessFolder);
-  labelPick($("#sessLabel"), sessions?.labels, sessLabel, (v) => {
-    sessLabel = v;
-    sessStats = null;
-    loadSessions().catch((e) => status(e.message, "err"));
-  });
-
-  // the list: the sessions at work in the range, under every filter. Which
-  // ones were at work is the range's own answer (st.keys, the sessions
-  // stats counted), not a guess from s.last: a session's file goes on being
-  // written after its last call — a fork's seed, a setting — so one whose
-  // last line falls in the range spent nothing in it, and it was listed but
-  // not counted, the note beside the list saying more than the KPI above it.
-  const inRange = st.keys ? new Set(st.keys) : null;
-  const from = !inRange && sessDays() && st.from ? sessDate(st.from) : null;
-  const q = sessQuery.trim().toLowerCase();
-  const list = sessConversations(all.filter((s) => byAgent(s) && byFolder(s) && (!sessLabel || s.labels?.includes(sessLabel)) &&
-    (!sessModel || s.models.some((m) => m.model === sessModel)) &&
-    (inRange ? inRange.has(s.agent + ":" + s.id) : !from || new Date(s.last) >= from) &&
-    (!q || [s.title, s.cwd, s.id, s.name, ...s.models.map((m) => m.model), ...(s.labels || [])].some((x) => (x || "").toLowerCase().includes(q)))));
-
-  // the range's totals, of every session under the filters
-  const used = rows.filter((r) => byAgent(r) && byModel(r) && byFolder(r));
-  const tot = { input: 0, output: 0, cache_read: 0, cache_write: 0, cost: 0, unpriced: 0 };
-  const unpriced = new Map();
-  for (const r of used) {
-    for (const k of ["input", "output", "cache_read", "cache_write", "cost"]) tot[k] += r[k];
-    if (!r.priced) unpriced.set(r.model, (unpriced.get(r.model) || 0) + usageTokens(r));
-  }
-  tot.unpriced = unpriced.size;
-  // priced from any provider by the id after its last "/", as a session's
-  // model is looked up (sessions' priceOf) and the bars' Set price… is
-  const unpricedList = [...unpriced].map(([model, n]) => ({ model: model.slice(model.lastIndexOf("/") + 1), n }));
-  // active time isn't told apart by model
-  const active = sessModel ? null : acts.filter((a) => byAgent(a) && byFolder(a)).reduce((n, a) => n + a.seconds, 0);
-
-  const c = tot.cost ? fmtCost(tot) : "";
-  const unpricedNote = tot.unpriced ? t("Not counted: {models}, with no known price", { models: sessModelNames([...unpriced.keys()]) }) : t("Estimated at effective model prices. A model's price at one provider is set in that provider's Model settings and counts over its list price");
-  // a session's models are counted, not its calls: the agents' files price by model
-  const unpricedModels = tot.unpriced ? t(tot.unpriced === 1 ? "{n} model unpriced" : "{n} models unpriced", { n: tot.unpriced }) : "";
-  costHead(c, unpricedModels, unpricedNote, unpricedList);
-
-  // the overview is read again for the filters as they are now; until it is
-  // in, the last one stands, dimmed
-  if (sessOverAt !== sessOverQ()) loadSessOverview();
-  const ov = sessOver || {};
-  const stale = sessOverAt !== sessOverQ();
-
-  const stats = $("#sessStats");
-  stats.replaceChildren();
-  const box = $("#sessList");
-  box.replaceChildren();
-  const chart = $("#sessChart");
-  const grid = $("#sessGrid");
-  const head = $("#sessListHead");
-  if (!used.length && !list.length) {
-    stats.classList.remove("six");
-    stats.classList.add("empty");
-    const filtered = sessAgent !== "all" || sessModel || sessFolder || sessLabel || q;
-    stats.append(el("div", "none", !all.length && !rows.length ? t("No sessions yet. Claude Code's, Codex's, Hermes, OpenCode's and Pi's sessions on this computer show up here, with what each cost and the command that resumes it.") : filtered ? t("No session matches.") : t("Nothing in this range.")));
-    if (from && all.some((s) => byAgent(s) && byFolder(s) && (!sessLabel || s.labels?.includes(sessLabel)) &&
-      (!sessModel || s.models.some((m) => m.model === sessModel)) &&
-      (!q || [s.title, s.cwd, s.id, s.name, ...s.models.map((m) => m.model)].some((x) => (x || "").toLowerCase().includes(q))))) {
-      stats.firstChild.textContent = t("No sessions in this range");
-      const history = el("button", "text sess-show-history", t("All sessions"));
-      history.onclick = () => {
-        sessRange = "all";
-        try { localStorage.setItem("magpie.sessRange", sessRange); } catch {}
-        sessStats = null;
-        loadSessions().catch((e) => status(e.message, "err"));
-      };
-      stats.append(history);
-    }
-    box.hidden = true;
-    chart.hidden = true;
-    grid.hidden = true;
-    sessDrawn = 0;
-    sessTotal = 0;
-    // the search stays where it was typed, to be cleared
-    head.hidden = !q;
-  } else {
-    stats.classList.remove("empty");
-    stats.classList.add("six");
-    const tile = (n, label, sub, title, cls) => {
-      const e = el("div", "kpi" + (cls ? " " + cls : ""));
-      if (title) e.title = title;
-      // a figure never wraps: a tile a line taller moves the page when a
-      // filter shortens it; a time's units step down, as the Health app's do
-      const b = el("b", "");
-      if (cls?.includes("dur")) for (const part of n.split(/(\d+)/)) part && b.append(/^\d+$/.test(part) ? part : el("i", "u", part.trim()));
-      else b.textContent = n;
-      b.title = n;
-      e.append(b, typeof label === "string" ? el("span", "", label) : label);
-      // a line in parts keeps each whole, wrapping between them rather
-      // than cutting the last off, as the Overview's tiles do
-      if (Array.isArray(sub)) {
-        const s = el("small", "parts");
-        s.append(...usageParts(sub));
-        e.append(s);
-      } else if (sub instanceof Node) {
-        const s = el("small", "");
-        s.append(sub);
-        e.append(s);
-      } else if (sub) e.append(el("small", "", sub));
-      stats.append(e);
-    };
-    const days = new Set(used.map((r) => r.date)).size;
-    // how many sessions, and what the middle one and the one in ten spent
-    tile(ov.count == null ? "—" : fmtN(ov.count), t("sessions"), ov.count ? t("median {m} · p90 {p}", { m: fmtN(ov.median), p: fmtN(ov.p90) }) : "",
-      t("Tokens in and out per session: the middle session's, and what nine in ten stay under"), stale ? "stale" : "");
-    // counted as the Overview's tokens tile is, by the same pick (#2591)
-    tile(fmtN(usageTokens(tot)), usageTokensPick(), [t("{a} in · {b} out", { a: fmtN(tot.input), b: fmtN(tot.output) }), ...(usageWithCache && cacheOf(tot) ? [t("{a} cache", { a: fmtN(cacheOf(tot)) })] : [])]);
-    // the models it couldn't price, each to set a price for
-    let priceThem = "";
-    if (unpricedModels) {
-      priceThem = el("button", "kpi-unpriced", unpricedModels);
-      priceThem.type = "button";
-      unpricedPick(priceThem, unpricedList);
-    }
-    tile(c || "—", t("cost"), priceThem || t("at effective prices"), unpricedNote);
-    // input leaves out what was read from the cache and written to it
-    const prompt = tot.input + tot.cache_read + tot.cache_write;
-    tile(fmtN(tot.cache_read), t("cache read"), tot.cache_read && prompt ? t("hit rate {p}", { p: hitPct(tot.cache_read / prompt) }) : "", tipOf(tot.cache_read && hitTip(tot.cache_read, prompt), tot.cache_write ? t("{n} written", { n: fmtN(tot.cache_write) }) : ""));
-    tile(active == null ? "—" : fmtDur(active), t("active"), active == null ? t("not kept by model") : t(days === 1 ? "on {n} day" : "on {n} days", { n: days }),
-      t("The time the sessions were at work: the pauses between one message and the next, each under five minutes"), "dur");
-    // how many repositories, and folders in none, and how much of it the
-    // first took; this computer's, as every other tile
-    const byPlace = sessSums(used, "place");
-    const lead = byPlace[0], spentAll = byPlace.reduce((n, f) => n + f.n, 0);
-    tile(String(byPlace.length), t("projects"), !lead ? "" : byPlace.length > 1 && spentAll ? t("{p} in {name}", { p: Math.round(100 * lead.n / spentAll) + "%", name: places.name(lead.v) }) : places.name(lead.v), lead ? places.tip(lead.v) : "");
-
-    const actsIn = sessModel ? null : acts.filter((a) => byAgent(a) && byFolder(a));
-    renderSessChart(chart, st, used, ov, actsIn);
-    grid.hidden = false;
-    // the folders and models to pick from, as the pickers offer them
-    const projects = sessProjects(rows.filter((r) => byAgent(r) && byModel(r)), (st.others || []).filter((x) => byAgent(x) && (!sessModel || x.model === sessModel.toLowerCase())));
-    sessBars($("#sessProjects"), "Projects", projects.items, sessFolder, (v) => { sessFolder = v; renderSessions(); }, { ...places, of: projects.all && "All computers" });
-    sessBars($("#sessModels"), "Models", sessSums(rows.filter((r) => byAgent(r) && byFolder(r)), "model"), sessModel, (v) => { sessModel = v; renderSessions(); }, { menu: (r, v) => openRowMenu(r, [{ name: "Set price…", icon: PRICE_TAG, run: () => setModelPrice(v.slice(v.lastIndexOf("/") + 1)) }]) });
-    renderSessHours($("#sessHours"), actsIn);
-    renderSessTop();
-    renderSessShape();
-    renderSessTools();
-    renderSessSkills();
-    head.hidden = !list.length && !q;
-    box.hidden = !list.length && !q;
-    // a page of the list, not all of it: the same filters keep the pages
-    // opened, a changed one starts at the first (see sessListKey)
-    const key = [sessAgent, sessModel, sessFolder, sessLabel, sessRange, q].join("\0");
-    if (key !== sessListKey) { sessListKey = key; sessShown = SESS_PAGE; }
-    const page = list.slice(0, sessShown);
-    sessDrawn = page.length;
-    sessTotal = list.length;
-    for (const s of page) box.append(sessionItem(s));
-    if (list.length > page.length) {
-      const more = el("button", "text sess-page-more");
-      more.textContent = t("Show {n} more", { n: Math.min(SESS_PAGE, list.length - page.length) });
-      more.onclick = () => { sessShown += SESS_PAGE; renderSessions(); };
-      box.append(more);
-    }
-    if (!list.length && q) box.append(el("div", "empty-state", t("No session matches.")));
-  }
-  const dirs = (sessions?.dirs || []).join(" · ");
-  // The list is every session the filters keep, drawn in pages, so the note
-  // counts that list and not every session on the computer: a search that
-  // matches one session says "1 session", not "1 of 2600", which read as if
-  // the rest were behind a "Show more" that isn't there (yetone, #1019).
-  // Nothing left to draw, the note is just the list's length, in words a
-  // reader uses: one session is a session, not "1 sessions". What the
-  // totals count is said over them (#sessScope), as each tab says its own.
-  const parts = [];
-  if (sessDrawn !== null) {
-    parts.push(sessDrawn < sessTotal
-      ? t("showing {drawn} of {n}", { drawn: sessDrawn, n: sessTotal })
-      : t(sessTotal === 1 ? "{n} session" : "{n} sessions", { n: sessTotal }));
-  }
-  if (dirs) parts.push(dirs);
-  $("#sessNote").textContent = parts.join(" · ");
-}
-
-// sessProjects is what each place took, this computer's rows (here) and what
-// the other computers spent in each repository (away): of one they had a
-// part in, the tip says each computer's; one only they had is away. all is
-// whether they had any.
-function sessProjects(here, away) {
-  const items = sessSums([...here, ...away.map((x) => ({ ...x, place: x.repo }))], "place");
-  if (!away.length) return { items, all: false };
-  const ours = new Map(sessSums(here, "place").map((x) => [x.v, x.n]));
-  const theirs = new Map();
-  for (const x of away) {
-    const m = theirs.get(x.repo) || new Map();
-    m.set(x.computer, (m.get(x.computer) || 0) + usageTokens(x));
-    theirs.set(x.repo, m);
-  }
-  for (const x of items) {
-    const m = theirs.get(x.v);
-    if (!m) continue;
-    x.away = !ours.has(x.v);
-    x.on = [...(x.away ? [] : [[t("This computer"), ours.get(x.v)]]), ...[...m].sort((a, b) => b[1] - a[1])];
-  }
-  return { items, all: true };
-}
-
-// sessSums adds up usage rows by one of their fields, the most tokens first
-function sessSums(list, key) {
-  const m = new Map();
-  for (const r of list) {
-    if (!r[key]) continue;
-    const s = m.get(r[key]) || { v: r[key], n: 0, cost: 0, unpriced: 0 };
-    s.n += usageTokens(r);
-    s.cost += r.cost;
-    if (!r.priced) s.unpriced++;
-    m.set(r[key], s);
-  }
-  return [...m.values()].sort((a, b) => b.n - a.n);
 }
 
 // sessLevels grades values 0 (none) to 4 by the quartiles of those above 0,
@@ -6369,11 +5579,6 @@ function sessWeekdays() {
   const loc = intlLang();
   return Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: "short" }));
 }
-function sessCardHead(title, of) {
-  const h = el("div", "sess-card-head");
-  h.append(el("span", "label", t(title) + (of ? " · " + t(of) : "")));
-  return h;
-}
 function sessSegs(opts, cur, choose) {
   const seg = el("div", "segs");
   for (const [id, name, off] of opts) {
@@ -6385,754 +5590,6 @@ function sessSegs(opts, cur, choose) {
   return seg;
 }
 
-// renderSessChart draws the range's activity: day by day as bars up to a
-// hundred days, as a calendar up to a year, week by week past that. It counts
-// tokens (output on top of input, as on the Overview), output tokens alone,
-// messages, sessions at work, cost or active time.
-function renderSessChart(chart, st, used, ov, acts) {
-  const perDay = ov.days, msgs = ov.messages;
-  const first = sessDate(st.from), last = sessDate(st.to);
-  const n = Math.round((last - first) / 864e5) + 1;
-  chart.hidden = !(n >= 2);
-  if (chart.hidden) { chart.dataset.drawn = ""; return; }
-  const days = [], at = new Map();
-  for (let i = 0, d = new Date(first); i < n; i++, d.setDate(d.getDate() + 1)) {
-    const x = { day: new Date(d), input: 0, output: 0, cache_read: 0, cache_write: 0, cost: 0, unpriced: 0, sessions: perDay?.length === n ? perDay[i] : 0,
-      messages: msgs?.length === n ? msgs[i] : 0, active: 0 };
-    days.push(x);
-    at.set(sessISO(d), x);
-  }
-  for (const r of used) {
-    const x = at.get(r.date);
-    if (!x) continue;
-    x.input += r.input; x.output += r.output; x.cost += r.cost;
-    x.cache_read += r.cache_read || 0; x.cache_write += r.cache_write || 0;
-    if (!r.priced) x.unpriced++;
-  }
-  for (const a of acts || []) { const x = at.get(a.date); if (x) x.active += a.seconds; }
-  const off = { sessions: perDay?.length === n ? "" : t("Still counting"), messages: msgs?.length === n ? "" : t("Still counting"), active: acts ? "" : t("not kept by model") };
-  const metric = off[sessMetric] ? "tokens" : sessMetric;
-  const value = (x) => metric === "cost" ? x.cost : metric === "sessions" ? x.sessions : metric === "messages" ? x.messages :
-    metric === "active" ? x.active : metric === "output" ? x.output : usageTokens(x);
-  const show = (v) => metric === "cost" ? fmtCost({ cost: v }) : metric === "active" ? fmtDur(v) : fmtN(v);
-  const tip = (x, when) => {
-    const parts = [usageTokens(x) ? t("{n} tokens", { n: fmtN(usageTokens(x)) }) : "", x.cost && fmtCost(x) || "",
-      x.messages ? t(x.messages === 1 ? "{n} message" : "{n} messages", { n: fmtN(x.messages) }) : "",
-      x.sessions ? t(x.sessions === 1 ? "{n} session" : "{n} sessions", { n: x.sessions }) : "", x.active ? t("{d} active", { d: fmtDur(x.active) }) : ""].filter(Boolean);
-    return parts.length ? when + " · " + parts.join(" · ") : t("{when} · nothing", { when });
-  };
-  const shape = n <= 100 ? "day" : n <= 371 ? "calendar" : "week";
-  // the page reads the sessions again every few seconds, and while an agent
-  // is at work today's numbers change each time: the same days by the same
-  // metric keep their bars, filled in again where they are, so the one under
-  // the pointer — today's, as often as not — keeps its tooltip (#309)
-  const drawn = [shape, metric, st.from, n, locale, ...Object.values(off).map(Boolean)].join("|");
-  const same = chart.dataset.drawn === drawn;
-  chart.dataset.drawn = drawn;
-  chart.redraw = () => renderSessChart(chart, st, used, ov, acts); // the metrics kept draw what is in now
-
-  if (same && shape === "calendar") {
-    const lv = sessLevels(days.map(value));
-    chart.querySelectorAll(".sess-cal > i").forEach((c, i) => {
-      c.className = "l" + lv(value(days[i]));
-      c.title = tip(days[i], sessDay(days[i].day));
-    });
-    chart.querySelector(".sess-cal-side").replaceWith(sessCalSide(days, value, show));
-    chart.fitCal = () => sessCalFit(chart, days, value, tip);
-    return;
-  }
-  chart.fitCal = null;
-  if (shape === "calendar") {
-    chart.replaceChildren();
-    chart.classList.add("cal");
-    drawHead();
-    const wrap = el("div", "sess-cal-wrap");
-    wrap.append(sessCalendar(days, value, tip), sessCalSide(days, value, show));
-    chart.append(wrap);
-    chart.querySelector(".sess-chart-head").append(sessLegend());
-    chart.fitCal = () => sessCalFit(chart, days, value, tip);
-    chart.fitCal();
-    sessCalWidth.observe(chart);
-    return;
-  }
-
-  // bars: a day each, or a week
-  const step = shape === "week" ? 7 : 1;
-  const buckets = [];
-  for (let i = 0; i < n; i += step) {
-    const b = { day: days[i].day, input: 0, output: 0, cache_read: 0, cache_write: 0, cost: 0, unpriced: 0, sessions: 0, messages: 0, active: 0 };
-    for (const x of days.slice(i, i + step)) for (const k of ["input", "output", "cache_read", "cache_write", "cost", "unpriced", "sessions", "messages", "active"]) b[k] += x[k];
-    buckets.push(b);
-  }
-  const peak = Math.max(metric === "cost" ? 0.001 : 1, ...buckets.map(value));
-  const fill = (bar, b) => {
-    const [top, low] = bar.children;
-    if (metric === "tokens") {
-      top.style.height = (100 * b.output / peak).toFixed(1) + "%";
-      // the input's bar carries the cache's tokens too, as the Overview's
-      // chart does (#2591)
-      low.style.height = (100 * (usageTokens(b) - b.output) / peak).toFixed(1) + "%";
-    } else top.style.height = (100 * value(b) / peak).toFixed(1) + "%";
-    const label = sessDay(b.day);
-    bar.title = tip(b, step === 7 ? t("week of {label}", { label }) : label);
-  };
-  if (same) {
-    chart.querySelector(".sess-chart-head .peak").textContent = show(peak);
-    const bars = chart.querySelectorAll(".bars > .bar");
-    buckets.forEach((b, i) => fill(bars[i], b));
-    return;
-  }
-  chart.replaceChildren();
-  chart.classList.remove("cal");
-  drawHead().append(el("span", "peak", show(peak)));
-  const bars = el("div", "bars");
-  const labels = el("div", "labels");
-  const k = buckets.length;
-  const every = k <= 8 ? 1 : k <= 31 ? Math.ceil(k / 6) : Math.ceil(k / 5);
-  buckets.forEach((b, i) => {
-    const bar = el("div", "bar");
-    if (metric === "tokens") bar.append(el("i", "out"), el("i", "in"));
-    else bar.append(el("i", "out"));
-    fill(bar, b);
-    bars.append(bar);
-    const label = sessDay(b.day);
-    const end = i === k - 1 && (k - 1) % every >= every / 2;
-    labels.append(el("span", "", i % every === 0 || end ? label : ""));
-  });
-  chart.append(bars, labels);
-  fitChartLabels();
-
-  function drawHead() {
-    const head = el("div", "sess-chart-head");
-    const seg = sessSegs(SESS_METRICS.map(([id, name]) => [id, name, off[id]]), metric, (id) => {
-      sessMetric = id;
-      try { localStorage.setItem("magpie.sessMetric", id); } catch {}
-      chart.redraw();
-    });
-    head.append(el("span", "label", t(shape === "week" ? "By week" : shape === "day" ? "By day" : "Activity")), seg, el("span", "grow"));
-    chart.append(head);
-    slide(seg, "sessMetric");
-    return head;
-  }
-}
-
-// a week's column in the calendar, cell and gap: as wide as weeks are counted
-// by, and as wide as one may grow to take what is left over
-const SESS_WEEK = 20, SESS_WEEK_MAX = 24;
-
-// sessCalFit lays the calendar across its card (John on Discord: 这个活跃度怎么
-// 没有铺满全部宽度呢？): a range of a few months took a few hundred pixels of a
-// wide card and left the rest empty. The weeks before the range come in as
-// empty cells, GitHub's way, up to a year in all, and the cells grow a little
-// to take what is left; a narrow card gets none and its cells shrink.
-// It fits on the next frame: a calendar put again changes the card's height,
-// which this would be told of in the same call, a ResizeObserver loop.
-const sessCalWidth = new ResizeObserver((es) => {
-  for (const { target: chart } of es) {
-    if (!chart.fitFrame) chart.fitFrame = requestAnimationFrame(() => { chart.fitFrame = 0; chart.fitCal?.(); });
-  }
-});
-function sessCalFit(chart, days, value, tip) {
-  const wrap = chart.querySelector(".sess-cal-wrap"), cal = wrap?.querySelector(".sess-cal");
-  if (!cal || !wrap.clientWidth) return;
-  const ws = getComputedStyle(wrap), side = wrap.querySelector(".sess-cal-side");
-  const wd = Math.max(0, ...[...cal.querySelectorAll(".wd")].map((l) => l.getBoundingClientRect().width));
-  const room = wrap.clientWidth - wd - (ws.flexDirection === "row" ? side.getBoundingClientRect().width + (parseFloat(ws.columnGap) || 0) : 0);
-  const weeks = Math.ceil(((days[0].day.getDay() + 6) % 7 + days.length) / 7);
-  const pad = Math.max(0, Math.min(53, Math.floor(room / SESS_WEEK)) - weeks);
-  if (String(pad) !== cal.dataset.pad) cal.replaceWith(sessCalendar(days, value, tip, pad));
-}
-
-// sessCalendar is the range as weeks of days, Monday on top, each day as
-// dark as it is busy among the others, after pad empty weeks before it
-function sessCalendar(days, value, tip, pad = 0) {
-  const lv = sessLevels(days.map(value));
-  const lead = (days[0].day.getDay() + 6) % 7 + 7 * pad;
-  const weeks = Math.ceil((lead + days.length) / 7);
-  const cal = el("div", "sess-cal");
-  cal.dataset.pad = pad;
-  cal.style.gridTemplateColumns = `auto repeat(${weeks}, minmax(0, 1fr))`;
-  cal.style.maxWidth = `calc(2.6em + ${weeks * (pad ? SESS_WEEK_MAX : SESS_WEEK)}px)`;
-  const names = sessWeekdays();
-  for (const i of [0, 2, 4]) {
-    const l = el("span", "wd", names[i]);
-    l.style.gridArea = `${i + 2} / 1`;
-    cal.append(l);
-  }
-  const loc = intlLang();
-  let month = -1, labelAt = -9;
-  // the days before the range, from the Monday it is laid out from: their
-  // months named as the range's are, the days themselves left blank
-  const before = Array.from({ length: pad ? lead : 0 }, (_, i) => {
-    const d = new Date(days[0].day);
-    d.setDate(d.getDate() - lead + i);
-    return { day: d, before: true };
-  });
-  [...before, ...days].forEach((x, i) => {
-    const k = (pad ? 0 : lead) + i, w = Math.floor(k / 7), wd = k % 7;
-    if ((wd === 0 || i === 0) && x.day.getMonth() !== month) {
-      month = x.day.getMonth();
-      // a month mostly gone when the weeks before begin is left unnamed, so
-      // as not to crowd out the next one's name
-      if (w - labelAt >= 3 && !(x.before && x.day.getDate() > 14)) {
-        const m = el("span", "mo", x.day.toLocaleDateString(loc, month === 0 && weeks > 20 ? { month: "short", year: "numeric" } : { month: "short" }));
-        m.style.gridArea = `1 / ${w + 2}`;
-        cal.append(m);
-        labelAt = w;
-      }
-    }
-    const c = x.before ? el("s") : el("i", "l" + lv(value(x)));
-    c.style.gridArea = `${wd + 2} / ${w + 2}`;
-    if (!x.before) c.title = tip(x, sessDay(x.day));
-    cal.append(c);
-  });
-  return cal;
-}
-
-// beside the calendar: the days at work, the longest run of them, the busiest
-function sessCalSide(days, value, show) {
-  const side = el("div", "sess-cal-side");
-  const fact = (label, v, sub) => {
-    const f = el("div", "fact");
-    f.append(el("b", "", v), el("span", "", label));
-    if (sub) f.append(el("small", "", sub));
-    side.append(f);
-  };
-  const busy = (x) => usageTokens(x) || x.active || x.sessions;
-  let run = 0, streak = 0, best = null;
-  for (const x of days) {
-    run = busy(x) ? run + 1 : 0;
-    streak = Math.max(streak, run);
-    if (value(x) > 0 && (!best || value(x) > value(best))) best = x;
-  }
-  fact(t("days at work"), `${days.filter(busy).length} / ${days.length}`);
-  fact(t("longest streak"), t(streak === 1 ? "{n} day" : "{n} days", { n: streak }));
-  if (best) fact(t("busiest day"), sessDay(best.day), show(value(best)));
-  return side;
-}
-
-// renderSessHours lays the range's active time out by day of the week and
-// hour of the day, in this computer's time zone
-function renderSessHours(box, acts) {
-  box.replaceChildren();
-  const head = sessCardHead("By hour");
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  head.append(el("span", "grow"), el("span", "tz", tz));
-  box.append(head);
-  if (!acts) return box.append(el("div", "sess-none", t("Active time isn't kept by model.")));
-  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
-  let total = 0;
-  for (const a of acts) {
-    if (!a.hours) continue;
-    const wd = (sessDate(a.date).getDay() + 6) % 7;
-    a.hours.forEach((s, h) => { grid[wd][h] += s; total += s; });
-  }
-  if (!total) return box.append(el("div", "sess-none", t("No active time in this range.")));
-  const lv = sessLevels(grid.flat());
-  const names = sessWeekdays();
-  const hh = (h) => String(h).padStart(2, "0") + ":00";
-  const map = el("div", "sess-hours");
-  let best = [0, 0];
-  grid.forEach((row, wd) => {
-    map.append(el("span", "wd", names[wd]));
-    row.forEach((s, h) => {
-      const c = el("i", "l" + lv(s));
-      c.title = `${names[wd]} ${hh(h)} · ` + (s ? fmtDur(s) : t("nothing"));
-      if (s > grid[best[0]][best[1]]) best = [wd, h];
-      map.append(c);
-    });
-  });
-  map.append(el("span", ""));
-  for (let h = 0; h < 24; h++) map.append(el("span", "hr", h % 6 === 0 ? String(h) : ""));
-  box.append(map);
-  const foot = el("div", "sess-card-foot");
-  foot.append(el("span", "", t("Busiest at {when}", { when: `${names[best[0]]} ${hh(best[1])}` })), el("span", "grow"), sessLegend());
-  box.append(foot);
-}
-
-// renderSessTop lists the sessions that spent the most in the range, under
-// the filters; a click opens one to its details, read whole from its files
-function renderSessTop() {
-  const box = $("#sessTop");
-  const ov = sessOver || {};
-  box.replaceChildren();
-  box.classList.toggle("stale", sessOverAt !== sessOverQ());
-  const head = sessCardHead("Top sessions");
-  const seg = sessSegs(SESS_TOPS, sessTopBy, (id) => {
-    sessTopBy = id;
-    try { localStorage.setItem("magpie.sessTop", id); } catch {}
-    renderSessTop();
-  });
-  head.append(el("span", "grow"), seg);
-  box.append(head);
-  slide(seg, "sessTop");
-  let list = ov.top?.[sessTopBy] || [];
-  if (sessTopBy === "tokens" && usageWithCache) {
-    // Only older servers need the best-effort reordering of the first eight.
-    list = ov.top?.tokens_with_cache ?? [...list].sort((a, b) => usageTokens(b) - usageTokens(a));
-  }
-  const body = el("div", "sess-tops");
-  if (!list.length) body.append(el("div", "sess-none", ov.top ? t("Nothing in this range.") : "…"));
-  const icons = new Map((sessions?.sessions || []).map((s) => [s.app || s.agent, s.icon]));
-  const names = sessStats?.agents || {};
-  for (const s of list) {
-    const open = sessTopOpen === s.key;
-    const item = el("div", "sess-item" + (open ? " open" : ""));
-    const r = el("div", "row sess sess-top");
-    r.append(icon(icons.get(s.agent) || "generic"));
-    const who = el("div", "who");
-    // a session magpie saw only through the gateway (#2285: a Pi
-    // subagent's, its file in a temp folder) has no folder and no prompt
-    // unless gateway conversations are recorded: say so, not "(no prompt)"
-    who.append(el("div", "name", s.title || t(s.gateway ? "(prompt not recorded)" : "(no prompt)")));
-    const sub = el("div", "sub", [s.cwd ? baseName(s.cwd) : s.gateway ? t("Gateway session") : "", names[s.agent] || s.agent, s.models?.[0], ago(s.last)].filter(Boolean).join(" · "));
-    sub.title = s.cwd || (s.gateway ? t("Seen only through the gateway: the agent kept no session file magpie can read. Turn on Record gateway conversations in Sessions to keep its prompts.") : "");
-    who.append(sub);
-    r.append(who);
-    const fc = fmtCost({ cost: s.cost, unpriced: !s.priced });
-    const v = sessTopBy === "cost" ? (fc || "—") : sessTopBy === "active" ? fmtDur(s.active) : fmtN(usageTokens(s));
-    r.append(el("div", "v", v));
-    r.onclick = () => {
-      if (window.getSelection()?.toString()) return;
-      sessTopOpen = open ? "" : s.key;
-      const had = sessFull.get(s.key);
-      if (!open && (!had || had.error)) {
-        sessFull.set(s.key, "…");
-        api("sessions/one?key=" + encodeURIComponent(s.key) + "&effort=0").then((full) => sessFull.set(s.key, full), (e) => sessFull.set(s.key, { error: e.message }))
-          .then(() => { if (sessTopOpen === s.key && view === "usage" && usageTab === "sessions") renderSessTop(); });
-      }
-      renderSessTop();
-    };
-    item.append(r);
-    if (open) {
-      const full = sessFull.get(s.key);
-      item.append(!full || full === "…" ? el("div", "sess-detail sess-wait", t("Reading the session…")) : full.error ? el("div", "sess-detail sess-wait", full.error) : sessionDetail(full));
-    }
-    body.append(item);
-  }
-  box.append(body);
-}
-
-// the ways a session's shape is told, and the one shown
-const SESS_SHAPES = [["messages", "Messages"], ["minutes", "Length"], ["autonomy", "Tool calls"]];
-let sessShapeBy = "messages";
-try { const v = localStorage.getItem("magpie.sessShape"); if (SESS_SHAPES.some(([id]) => id === v)) sessShapeBy = v; } catch {}
-
-// renderSessShape counts the range's sessions by how long they ran: by
-// messages, by minutes at work, or by tool calls a prompt
-function renderSessShape() {
-  const box = $("#sessShape");
-  const ov = sessOver || {};
-  box.replaceChildren();
-  box.classList.toggle("stale", sessOverAt !== sessOverQ());
-  const sh = ov.shape?.[sessShapeBy];
-  const head = sessCardHead("Session shape");
-  const seg = sessSegs(SESS_SHAPES, sessShapeBy, (id) => {
-    sessShapeBy = id;
-    try { localStorage.setItem("magpie.sessShape", id); } catch {}
-    renderSessShape();
-  });
-  head.append(seg, el("span", "grow"), el("span", "tz", sh ? t(sh.total === 1 ? "{n} session" : "{n} sessions", { n: fmtN(sh.total) }) : ""));
-  box.append(head);
-  slide(seg, "sessShape");
-  if (!sh?.total) return box.append(el("div", "sess-none", ov.shape ? t("Nothing in this range.") : "…"));
-  const label = (i) => {
-    const lo = sh.edges[i], hi = sh.edges[i + 1];
-    if (sessShapeBy === "autonomy" && lo === 0) return "<1";
-    const r = hi == null ? lo + "+" : hi - 1 === lo ? String(lo) : `${lo}–${hi - 1}`;
-    return sessShapeBy === "minutes" ? t("{r}m", { r }) : r;
-  };
-  const what = { messages: "{r} messages", minutes: "{r} minutes at work", autonomy: "{r} tool calls a prompt" }[sessShapeBy];
-  const peak = Math.max(1, ...sh.counts);
-  const bars = el("div", "sess-shape");
-  sh.counts.forEach((c, i) => {
-    const col = el("div", "col");
-    const pct = Math.round(100 * c / sh.total);
-    col.title = t(what, { r: label(i) }) + " · " + t(c === 1 ? "{n} session" : "{n} sessions", { n: fmtN(c) }) + ` (${pct}%)`;
-    // a bar as tall as its share of the busiest bin, on a baseline; an
-    // empty bin a stub, so no grey column reads as a bar of its own
-    const plot = el("div", "plot");
-    const fill = el("i", c ? "" : "none");
-    fill.style.height = c ? `max(4px, calc((100% - 20px) * ${(c / peak).toFixed(3)}))` : "";
-    plot.append(el("b", c ? "" : "zero", fmtN(c)), fill);
-    // the busiest bin in full, when one is busiest
-    col.classList.toggle("peak", c === peak && c > 0 && sh.counts.filter((n) => n === peak).length === 1);
-    col.append(plot, el("span", "", label(i)));
-    bars.append(col);
-  });
-  box.append(bars);
-  // what the two axes are, said plainly
-  const axis = { messages: "messages in a session, prompts and replies", minutes: "minutes a session was at work", autonomy: "tool calls the agent made on its own for each prompt" }[sessShapeBy];
-  const foot = el("div", "sess-card-foot");
-  foot.append(el("span", "", t("Across: {axis} · Height: sessions", { axis: t(axis) })));
-  box.append(foot);
-}
-
-// the colours of the kinds of tool, as the calls are told apart
-const TOOL_CATS = { Bash: "#e0823d", Edit: "#4f8cf0", Read: "#2fb087", Write: "#9b6cf0", Grep: "#e0608f", Glob: "#d4a72c", Task: "#35a9c7", Tool: "#7c83f2", Other: "#9aa0a8" };
-const toolColor = (c) => TOOL_CATS[c] || TOOL_CATS.Other;
-// a kind's name, as its tools are named, "Other" aside
-const toolKind = (c) => c === "Other" ? t("Other") : c;
-function toolDot(c) {
-  const d = el("i", "dot");
-  d.style.background = toolColor(c);
-  return d;
-}
-
-// renderSessTools is what the sessions called their tools for: the most
-// called, by kind, and week by week
-function renderSessTools() {
-  const box = $("#sessTools");
-  const tu = sessOver?.tools;
-  box.replaceChildren();
-  box.classList.toggle("stale", sessOverAt !== sessOverQ());
-  const head = sessCardHead("Tool use");
-  head.append(el("span", "grow"));
-  if (tu?.calls) head.append(el("span", "tz", t("{n} calls", { n: fmtN(tu.calls) }) + " · " + t(tu.sessions === 1 ? "{n} session" : "{n} sessions", { n: fmtN(tu.sessions) })));
-  box.append(head);
-  if (!tu?.calls) return box.append(el("div", "sess-none", tu ? t("No tool calls in this range.") : "…"));
-  const cols = el("div", "sess-tools-cols");
-
-  // the most called, each with its kind's dot, calls, sessions and share
-  const top = el("div", "sess-bars tools");
-  const peak = Math.max(1, ...tu.top.map((x) => x.calls));
-  for (const x of tu.top) {
-    const r = el("div", "sess-bar tool");
-    r.title = `${x.name} · ${toolKind(x.category)}`;
-    const n = el("span", "n");
-    n.append(toolDot(x.category), el("span", "", x.name));
-    const track = el("span", "track");
-    const fill = el("i");
-    fill.style.width = Math.max(1.5, 100 * x.calls / peak).toFixed(1) + "%";
-    fill.style.background = toolColor(x.category);
-    track.append(fill);
-    r.append(n, track, el("span", "v", fmtN(x.calls)), el("span", "s", t(x.sessions === 1 ? "{n} session" : "{n} sessions", { n: fmtN(x.sessions) })),
-      el("span", "p", Math.round(100 * x.calls / tu.calls) + "%"));
-    top.append(r);
-  }
-  cols.append(top);
-  queueMicrotask(() => sessLineUp(top));
-
-  const side = el("div", "sess-tools-side");
-  // by kind: one bar of every call, and each kind's count
-  const mix = el("div", "sess-mix");
-  const kinds = el("div", "sess-kinds");
-  for (const c of tu.categories) {
-    const seg = el("i");
-    seg.style.flexGrow = c.calls;
-    seg.style.background = toolColor(c.name);
-    seg.title = `${toolKind(c.name)} · ${t("{n} calls", { n: fmtN(c.calls) })} (${Math.round(100 * c.calls / tu.calls)}%)`;
-    mix.append(seg);
-    const k = el("span", "kind");
-    k.title = seg.title;
-    k.append(toolDot(c.name), el("span", "", toolKind(c.name)), el("b", "", fmtN(c.calls)));
-    kinds.append(k);
-  }
-  side.append(mix, kinds);
-
-  // week by week, the last sixteen, each kind stacked
-  const weeks = tu.weeks.slice(-16);
-  if (weeks.length > 1) {
-    side.append(el("div", "sess-sub", t("By week")));
-    const order = tu.categories.map((c) => c.name);
-    const total = (w) => Object.values(w.calls).reduce((a, b) => a + b, 0);
-    const wpeak = Math.max(1, ...weeks.map(total));
-    const bars = el("div", "sess-weeks");
-    for (const w of weeks) {
-      const bar = el("div", "bar");
-      const n = total(w);
-      bar.title = t("week of {label}", { label: sessDay(sessDate(w.start)) }) + " · " + t("{n} calls", { n: fmtN(n) });
-      const stack = el("div", "stack");
-      stack.style.height = (n ? Math.max(2, 100 * n / wpeak) : 0).toFixed(1) + "%";
-      for (const c of order) {
-        if (!w.calls[c]) continue;
-        const part = el("i");
-        part.style.flexGrow = w.calls[c];
-        part.style.background = toolColor(c);
-        stack.append(part);
-      }
-      bar.append(stack);
-      bars.append(bar);
-    }
-    const labels = el("div", "sess-weeks-labels");
-    labels.append(el("span", "", sessDay(sessDate(weeks[0].start))), el("span", "", sessDay(sessDate(weeks[weeks.length - 1].start))));
-    side.append(bars, labels);
-  }
-  cols.append(side);
-  box.append(cols);
-}
-
-// renderSessSkills lists the skills the sessions called up, the most first
-function renderSessSkills() {
-  const box = $("#sessSkills");
-  const su = sessOver?.skills;
-  box.replaceChildren();
-  box.classList.toggle("stale", sessOverAt !== sessOverQ());
-  const head = sessCardHead("Top skills");
-  head.append(el("span", "grow"));
-  if (su?.calls) head.append(el("span", "tz", t("{n} calls", { n: fmtN(su.calls) }) + " · " + t(su.count === 1 ? "{n} skill" : "{n} skills", { n: fmtN(su.count) })));
-  box.append(head);
-  if (!su?.calls) return box.append(el("div", "sess-none", su ? t("No skill was called up in this range.") : "…"));
-  const names = sessStats?.agents || {};
-  const peak = Math.max(1, ...su.top.map((x) => x.calls));
-  const body = el("div", "sess-skills");
-  for (const x of su.top) {
-    const r = el("div", "sess-skill");
-    const line = el("div", "line");
-    const track = el("span", "track");
-    const fill = el("i");
-    fill.style.width = Math.max(1.5, 100 * x.calls / peak).toFixed(1) + "%";
-    track.append(fill);
-    line.append(el("span", "n", x.name), track, el("span", "v", fmtN(x.calls)));
-    const agents = Object.entries(x.agents || {}).sort((a, b) => b[1] - a[1]);
-    const share = agents.map(([a, c]) => `${names[a] || a} ${Math.round(100 * c / x.calls)}%`).join(" · ");
-    const where = (x.projects || []).map((p) => baseName(p.name)).join(", ");
-    const sub = el("div", "sub", [t(x.sessions === 1 ? "{n} session" : "{n} sessions", { n: fmtN(x.sessions) }),
-      x.last ? t("last {when}", { when: sessDay(sessDate(x.last)) }) : "", share, where].filter(Boolean).join(" · "));
-    sub.title = (x.projects || []).map((p) => `${p.name} · ${t("{n} calls", { n: fmtN(p.calls) })}`).join("\n");
-    r.append(line, sub);
-    body.append(r);
-  }
-  if (su.count > su.top.length) body.append(el("div", "sess-more", t("+{n} more", { n: su.count - su.top.length })));
-  box.append(body);
-  sessLineUp(body);
-}
-
-// every bar of a Usage list starts at one place and is one width, as a bar
-// chart's do (Guanran928 on X). A row is a grid of its own (.us-bars): the
-// logo, the name's column, the bar, the figures, the cost and the actions.
-// Laid out one by one, each row's bar ended where its own figures began,
-// so a long "… cached · hit rate" line had a short bar. The figures' columns
-// are now as wide as the list's widest (--us-num, --us-cost, --us-act),
-// measured here once the rows are drawn and again when the list's width
-// changes; the Agents list and the hidden ones opened under it are one.
-// A list with no room for the name's column, a bar of 5em and the figures
-// in one line, and magpie web on a phone, puts the figures and the bar
-// under the name (.us-stack): there each bar is the row's width
-const USAGE_BAR_LISTS = [["#usageAgents", "#usageAgentsHid .list"], ["#usageModels"], ["#usageAccounts"], ["#usageKeys"]];
-const USAGE_PHONE = "(max-width: 760px), (pointer: coarse) and (max-width: 1024px)";
-const usageBarsResized = new ResizeObserver((es) => {
-  if (es.some((e) => Math.abs(e.contentRect.width - (e.target.usW || 0)) > 0.5)) usageLineUp();
-});
-function usageLineUp() {
-  const groups = USAGE_BAR_LISTS.map((g) => g.map((s) => $(s)).filter((b) => b?.isConnected));
-  for (const b of groups.flat()) usageBarsResized.observe(b);
-  lineUpBars(groups);
-}
-// lineUpBars lines up each group of lists as one, the Overview's and the
-// year in review's (recap.js)
-function lineUpBars(groups) {
-  // every list's columns unset, then all read, then all set: a layout or
-  // two for all of them, not one for each row
-  for (const b of groups.flat()) {
-    b.classList.remove("us-stack", "us-under");
-    for (const v of ["--us-num", "--us-cost", "--us-act"]) b.style.removeProperty(v);
-  }
-  const phone = document.body.classList.contains("web") && matchMedia(USAGE_PHONE).matches;
-  const set = groups.map((boxes) => {
-    const w = { num: 0, cost: 0, act: 0 }, rows = [];
-    let act = Infinity; // the first list's own, with another under it
-    for (const b of boxes) {
-      if (b === boxes[1]) act = w.act;
-      b.usW = b.offsetWidth;
-      if (!b.usW) continue;
-      const own = [...b.querySelectorAll(".row.us-bars")];
-      rows.push(...own.slice(0, 1));
-      for (const r of own) {
-        for (const c of r.children) {
-          const k = c.classList.contains("num") ? "num" : c.classList.contains("cost") ? "cost" : getComputedStyle(c).gridColumnStart === "6" ? "act" : "";
-          if (k) w[k] = Math.max(w[k], c.getBoundingClientRect().width);
-        }
-      }
-    }
-    return { boxes, w, rows, act };
-  }).filter((g) => g.rows.length);
-  for (const { boxes, w } of set) for (const b of boxes) for (const k in w) b.style.setProperty("--us-" + k, Math.ceil(w[k]) + "px");
-  // a row wider than its list has no room for its bar's 5em
-  const over = ({ rows }) => rows.some((r) => r.scrollWidth > r.clientWidth + 0.5);
-  for (const g of set) {
-    // the hidden rows opened under the Agents list bring a wide Unhide: where
-    // only that has no room it goes under their names, so opening them
-    // doesn't make each row above it taller (#2276)
-    if (!phone && g.act < g.w.act && over(g)) for (const b of g.boxes) {
-      b.style.setProperty("--us-act", Math.ceil(g.act) + "px");
-      b.classList.add("us-under");
-    }
-    if (phone || over(g)) for (const b of g.boxes) {
-      b.classList.remove("us-under");
-      b.classList.add("us-stack");
-    }
-  }
-}
-
-// sessLineUp gives every row of a card of bars the columns of the widest:
-// each row is a grid of its own (#3955), so each column's width is read
-// with the rows at their natural width and set on the card as --sb<i>. The
-// widths don't change with the window's, so a card is measured once, when
-// it is first shown
-const sessSeen = new ResizeObserver((es) => es.forEach((e) => { if (e.contentRect.width) { sessSeen.unobserve(e.target); sessLineUp(e.target); } }));
-function sessLineUp(box) {
-  if (!box.isConnected) return;
-  if (!box.offsetWidth) return sessSeen.observe(box);
-  const rows = [...box.querySelectorAll(box.classList.contains("sess-skills") ? ":scope > .sess-skill > .line" : ":scope > .sess-bar")];
-  for (const p of [...box.style]) if (p.startsWith("--sb")) box.style.removeProperty(p);
-  box.classList.add("fit");
-  const w = [];
-  for (const r of rows) [...r.children].forEach((c, i) => { w[i] = Math.max(w[i] || 0, c.getBoundingClientRect().width); });
-  box.classList.remove("fit");
-  w.forEach((x, i) => box.style.setProperty("--sb" + i, Math.ceil(x) + "px"));
-}
-
-// sessBars is a card of projects or models as bars of the tokens each took;
-// a click shows that one alone, and a click on it again every one. A project
-// only the other computers had (away) has no sessions here to show.
-const SESS_BARS = 6;
-function sessBars(box, title, items, cur, choose, { name = (v) => v, tip = name, menu, of }) {
-  box.replaceChildren();
-  box.append(sessCardHead(title, of));
-  const body = el("div", "sess-bars");
-  let shown = items.slice(0, SESS_BARS);
-  const picked = cur && items.find((x) => x.v === cur);
-  if (picked && !shown.includes(picked)) shown = [...shown.slice(0, SESS_BARS - 1), picked];
-  const peak = Math.max(1, ...items.map((x) => x.n));
-  for (const x of shown) {
-    const r = el(x.away ? "div" : "button", "sess-bar" + (x.v === cur ? " on" : "") + (x.away ? " away" : ""));
-    if (!x.away) r.type = "button";
-    r.title = [name(x.v) !== tip(x.v) ? tip(x.v) : "", ...(x.on || []).map(([who, n]) => who + " · " + t("{n} tokens", { n: fmtN(n) })),
-      x.away ? "" : x.v === cur ? t("Click again to show every one") : t("Click to show only this")].filter(Boolean).join("\n");
-    const track = el("span", "track");
-    const fill = el("i");
-    fill.style.width = Math.max(1.5, 100 * x.n / peak).toFixed(1) + "%";
-    track.append(fill);
-    const fc = x.cost ? fmtCost(x) : "";
-    r.append(el("span", "n", name(x.v)), track, el("span", "v", fmtN(x.n)), el("span", "c", fc || ""));
-    if (!x.away) r.onclick = () => choose(x.v === cur ? "" : x.v);
-    // a model's bar: its price, on a right-click
-    if (menu) r.oncontextmenu = (e) => { e.preventDefault(); menu(r, x.v); };
-    body.append(r);
-  }
-  if (!items.length) body.append(el("div", "sess-none", t("Nothing in this range.")));
-  if (items.length > shown.length) body.append(el("div", "sess-more", t("+{n} more", { n: items.length - shown.length })));
-  box.append(body);
-  sessLineUp(body);
-}
-
-// sessSpent is a session's tokens and cost, as the two right-hand columns
-// of its row: the Usage page's list and the Sessions page's (#752)
-function sessSpent(s) {
-  const tokens = sessTokens(s);
-  const w = sessWhole(s);
-  const num = el("div", "num" + (tokens ? "" : " none"));
-  num.append(el("b", "", tokens ? fmtN(tokens) : "—"));
-  if (tokens) num.append(el("small", "", t("{a} in · {b} out", { a: fmtN(w.input), b: fmtN(w.output) }) + (w.cache_read ? " · " + t("{n} cached", { n: fmtN(w.cache_read) }) : "")));
-  const sc = sessCost(w);
-  const cost = el("div", "cost" + (sc === "—" ? " none" : ""), sc);
-  if (sc === "—") cost.title = t("No known price for {models}", { models: sessModelNames(w.models.map((m) => m.model)) || "—" });
-  else if (w.unpriced) cost.title = t("Not counted: {models}, with no known price", { models: sessModelNames(w.models.filter((m) => !m.priced).map((m) => m.model)) });
-  return [num, cost];
-}
-
-// A row of the Usage page's list: what the session spent. It opens on the
-// Sessions page, where it is resumed, read in full and deleted (#752: the
-// two lists were one done twice, each lacking half).
-// A row opens its session on the Sessions page. With that page switched off
-// (Plugins › Built-in) there is nowhere to open it, so the row unfolds the
-// session's details in place, as a top session's do, instead of looking like
-// a link and doing nothing when clicked (#2311, betacatZ).
-function sessionItem(s) {
-  const item = el("div", "sess-item");
-  item.sess = s;
-  const r = el("div", "row sess sess-link");
-  const key = s.agent + ":" + s.id;
-  const here = featuresOff.has("sessions");
-  const unfolded = here && sessListOpen === key;
-  r.tabIndex = 0;
-  if (here) {
-    r.setAttribute("role", "button");
-    r.setAttribute("aria-expanded", String(unfolded));
-  } else {
-    r.setAttribute("role", "link");
-    r.title = t("Open in Sessions");
-  }
-  r.append(icon(s.icon || "generic"));
-  const who = el("div", "who");
-  who.append(el("div", "name", s.title || t("(no prompt)")));
-  const sub = el("div", "sub", [s.cwd ? baseName(s.cwd) : "", sessModelsText(s), ago(s.last)].filter(Boolean).join(" · "));
-  sub.title = [s.cwd, ...(s.via || []).map(viaText)].filter(Boolean).join("\n");
-  if (s.wsl) sub.prepend(wslBadge(s), " ");
-  for (const l of [...(s.labels || [])].reverse()) sub.prepend(el("span", "sm-label", l), " ");
-  who.append(sub);
-  r.append(who, ...sessSpent(s));
-  const go = el("span", "sess-go");
-  go.append(svg(here ? CHEV : CHEV_R, 12, 1.6));
-  if (unfolded) go.classList.add("up");
-  r.append(go);
-  const open = (e) => {
-    if (window.getSelection()?.toString()) return;
-    if (!featuresOff.has("sessions")) return magpie.call("sessions", "reveal", s, e);
-    // Sessions is switched off: there is no page to open it on
-    sessListOpen = sessListOpen === key ? "" : key;
-    // one open at a time: the one that was folds
-    for (const o of item.parentElement?.querySelectorAll(":scope > .sess-item.open") || []) if (o !== item) o.replaceWith(sessionItem(o.sess));
-    const next = sessionItem(s);
-    item.replaceWith(next);
-    next.querySelector(".row.sess").focus({ preventScroll: true });
-  };
-  r.onclick = open;
-  r.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } };
-  item.append(r);
-  if (unfolded) {
-    item.classList.add("open");
-    item.append(sessionDetail(s));
-  }
-  return item;
-}
-
-function sessionDetail(s) {
-  const d = el("div", "sess-detail");
-  const line = (label, value, extra) => {
-    const l = el("div", "sess-line");
-    l.append(el("span", "k", label));
-    const v = el("span", "v", value);
-    l.append(v);
-    if (extra) l.append(extra);
-    d.append(l);
-  };
-  line(t("Time"), stamp(s.start) + " – " + stamp(s.last));
-  if (s.wsl) line("WSL", s.wsl);
-  if (s.cwd) line(t("Folder"), s.cwd);
-  line(t("Session ID"), s.id, copyBtn(s.id, t("Session id")));
-  if (s.resume) {
-    const code = el("code", "", s.resume);
-    const l = el("div", "sess-line");
-    l.append(el("span", "k", t("Resume")), code, copyBtn(s.resume, t("Resume command")));
-    d.append(l);
-  }
-  sessUsageDetail(d, s, line);
-  if (s.path) line(t("File"), s.path);
-  return d;
-}
-
-// All sessions: the Sessions page, on the agent picked here if one is
-$("#sessAll").onclick = (e) => magpie.call("sessions", "reveal", sessAgent === "all" ? {} : { agent: sessAgent }, e);
-// Search filters once typing pauses, at Enter, and never while an input
-// method is still composing its words (suetfungsit on X: pinyin filtered
-// a long history before its characters were picked)
-{
-  const q = $("#sessQ");
-  let typing = 0, composing = false;
-  const by = () => { clearTimeout(typing); if (sessQuery === q.value) return; sessQuery = q.value; if (sessions) renderSessions(); };
-  const later = () => { clearTimeout(typing); typing = setTimeout(by, 200); };
-  q.oninput = (e) => { if (e.isComposing || composing) clearTimeout(typing); else later(); };
-  q.addEventListener("compositionstart", () => { composing = true; clearTimeout(typing); });
-  q.addEventListener("compositionend", () => { composing = false; later(); });
-  q.onkeydown = (e) => {
-    if (e.isComposing || e.keyCode === 229) return; // the input method's own Enter or Escape
-    if (e.key === "Enter") by();
-    else if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; by(); }
-  };
-}
-
 // ---------- settings ----------
 //
 // Three choices (palette, language, what the tray icon opens) and the facts
@@ -7142,7 +5599,7 @@ $("#sessAll").onclick = (e) => magpie.call("sessions", "reveal", sessAgent === "
 // The Usage page reads its numbers again while it is looked at, as often as
 // the reader says — off, or every 5 s to half an hour (a request through the
 // gateway shows within that; the subscriptions' windows each minute at most, the
-// vendors' answers being cached behind them, and the sessions each 15 s) —
+// vendors' answers being cached behind them) —
 // redrawn only on a change. The button beside it reads them now. The longer
 // ones are for a page left open all day (114514 on Discord).
 const USAGE_EVERY = [[0, "Off"], [5, "5 s"], [10, "10 s"], [30, "30 s"], [60, "1 min"], [300, "5 min"], [900, "15 min"], [1800, "30 min"]];
@@ -7151,7 +5608,7 @@ try {
   const v = localStorage.getItem("magpie.usageEvery");
   if (USAGE_EVERY.some(([n]) => String(n) === v)) usageEvery = Number(v);
 } catch {}
-let usageLast = 0, usageReadAt = 0, sessionsAt = 0, quotasAsked = 0;
+let usageLast = 0, usageReadAt = 0, quotasAsked = 0;
 
 function renderUsageEvery() {
   const cur = USAGE_EVERY.find(([n]) => n === usageEvery);
@@ -7182,7 +5639,7 @@ function renderUsageEvery() {
 }
 
 // refreshUsage reads what the tab shown draws; now is the reader asking, which
-// reads the page it is on too, and the sessions and the allowances.
+// reads the page it is on too, and the allowances.
 // A read that outlives its interval must not have another started behind it:
 // one is in flight at a time, and a read asked for while one is (the timer, or
 // the reader's button, which may not be swallowed) is served when it is done,
@@ -7192,7 +5649,6 @@ let usageFlight = null, usageQueued = false, usageQueuedNow = false;
 // usageDrawn: the tab shown has its figures on the page already, which a
 // quiet read (refreshUsage) only replaces when they changed
 function usageDrawn() {
-  if (usageTab === "sessions") return !!(sessions && sessStats);
   if (usageTab === "requests") return !!ledger;
   if (usageTab === "context") return true; // loadContext keeps what it drew when nothing changed
   return !!usage && !$("#view-usage").classList.contains("loading");
@@ -7207,13 +5663,7 @@ function refreshUsage(now = false) {
   const run = async (want) => {
     try {
       pinNow();
-      if (usageTab === "sessions") {
-        if (sessions && (want || performance.now() - sessionsAt > 15e3)) { sessionsAt = performance.now(); await loadSessions(); }
-        // a first read that failed is read again, by the timer or the
-        // reload: nothing else asked again, and the page stayed on its
-        // skeleton until it was opened anew
-        else if (!sessions || !sessStats) await loadSessions();
-      } else if (usageTab === "requests") {
+      if (usageTab === "requests") {
         // the newest page takes the requests as they come; an older one stays put
         if (ledger && (want || !ledOffset)) await loadLedger(true);
       } else if (usageTab === "context") {

@@ -1,12 +1,5 @@
 package provider
 
-// A provider can hold several accounts, as a subscription can: several API
-// keys — a personal one and the team's, a paid plan and a free one. Any
-// number of them can be on at once: requests go to the first, and when it
-// is out of quota or rate limited the gateway moves on to the next one
-// that's on (see gateway/fallback.go). Key stays the first, so everything
-// else that talks to the vendor reads it as before.
-
 import (
 	"cmp"
 	"context"
@@ -21,6 +14,13 @@ import (
 	"time"
 	"unsafe"
 )
+
+// A provider can hold several accounts, as a subscription can: several API
+// keys — a personal one and the team's, a paid plan and a free one. Any
+// number of them can be on at once: requests go to the first, and when it
+// is out of quota or rate limited the gateway moves on to the next one
+// that's on (see gateway/fallback.go). Key stays the first, so everything
+// else that talks to the vendor reads it as before.
 
 // KeyAccount is a saved key after the first. Off keeps it without using it.
 type KeyAccount struct {
@@ -367,11 +367,6 @@ func (p *Provider) KeysOn() []KeyAccount {
 
 // keysListed counts KeysOn's lists (KeysListed).
 var keysListed atomic.Int64
-
-// KeysListed is how many times a provider's keys on have been listed in
-// this process: a test counts them, not the time a page or request took,
-// to say they are listed once and not once a key (@NetRozee on X).
-func KeysListed() int64 { return keysListed.Load() }
 
 // AddKey saves one more key for a provider, on: it takes requests after
 // the ones before it. It becomes the first when the provider has none.

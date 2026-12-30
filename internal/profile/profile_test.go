@@ -93,13 +93,11 @@ func TestOldProfiles(t *testing.T) {
 	if s := read(t, Path()); s != old {
 		t.Errorf("written back as\n%s", s)
 	}
-	shared := "Use tabs."
-	must[*library.Result](t)(library.SaveInstructions(library.InstructionsChange{Shared: &shared, Agents: []string{"claude"}}))
 	a := must[Applied](t)(Apply(p))
 	if a.Library != nil || len(Report(a)) != 0 {
 		t.Errorf("applied %+v", a)
 	}
-	if !strings.Contains(read(t, filepath.Join(h, ".claude/CLAUDE.md")), "Use tabs.") {
+	if strings.Contains(read(t, filepath.Join(h, ".claude/CLAUDE.md")), "Use tabs.") {
 		t.Error("an old profile changed the library")
 	}
 }
@@ -114,14 +112,10 @@ func TestProfileCarriesLibrary(t *testing.T) {
 
 	must[*library.Result](t)(library.SaveServer("", library.Server{Name: "fs", Transport: "stdio", Command: "npx", Agents: []string{"claude"}}))
 	must[*library.Result](t)(library.SaveServer("", library.Server{Name: "gone", Transport: "stdio", Command: "gone", Agents: []string{"codex"}}))
-	shared := "Use tabs."
-	must[*library.Result](t)(library.SaveInstructions(library.InstructionsChange{Shared: &shared, Agents: []string{"claude", "codex"}}))
 	if err := Save("a", must[Profile](t)(Snapshot())); err != nil {
 		t.Fatal(err)
 	}
 
-	other := "Use spaces."
-	must[*library.Result](t)(library.SaveInstructions(library.InstructionsChange{Shared: &other, Agents: []string{"codex"}}))
 	must[*library.Result](t)(library.ServerAgents("fs", []string{"codex"}))
 	if err := Save("b", must[Profile](t)(Snapshot())); err != nil {
 		t.Fatal(err)
@@ -138,7 +132,7 @@ func TestProfileCarriesLibrary(t *testing.T) {
 	}
 
 	ps := must[map[string]Profile](t)(Load())
-	if s := LongSummary(ps["a"]); s != "+ library: 2 servers, instructions" {
+	if s := LongSummary(ps["a"]); s != "+ library: 2 servers" {
 		t.Errorf("summary %q", s)
 	}
 	a := must[Applied](t)(Apply(ps["a"]))
@@ -147,10 +141,6 @@ func TestProfileCarriesLibrary(t *testing.T) {
 	}
 	if r := Report(a); len(r) == 0 || !strings.Contains(strings.Join(r, "\n"), "skipped, no longer in the library: mcp:gone") {
 		t.Errorf("report %q", r)
-	}
-	cl := read(t, filepath.Join(h, ".claude/CLAUDE.md"))
-	if !strings.Contains(cl, "Use tabs.") {
-		t.Errorf("claude:\n%s", cl)
 	}
 	if !strings.Contains(read(t, filepath.Join(h, ".claude.json")), `"fs"`) {
 		t.Error("claude has no fs again")
@@ -162,9 +152,6 @@ func TestProfileCarriesLibrary(t *testing.T) {
 	must[Applied](t)(Apply(ps["b"]))
 	if s := read(t, filepath.Join(h, ".claude/CLAUDE.md")); strings.Contains(s, "Use") {
 		t.Errorf("claude after b:\n%s", s)
-	}
-	if !strings.Contains(read(t, filepath.Join(h, ".codex/AGENTS.md")), "Use spaces.") {
-		t.Error("codex after b")
 	}
 	if !strings.Contains(read(t, filepath.Join(h, ".codex/config.toml")), "mcp_servers.fs") {
 		t.Error("codex has no fs after b")

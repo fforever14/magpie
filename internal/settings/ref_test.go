@@ -251,8 +251,8 @@ func TestNobodyWritesWhatRefGives(t *testing.T) {
 	for _, src := range []string{
 		"s := settings.Ref(); s.Proxy = \"\"",
 		"s, err := settings.RefChecked(); _ = err; s.Models[\"a\"]++",
-		"s := provider.HeldSettings(); f(&s.OTel)",
-		"settings.Ref().OTel.Headers[\"k\"] = \"v\"",
+		"s := provider.HeldSettings(); f(&s.Proxies)",
+		"settings.Ref().ModelHeaders[\"m\"][\"k\"] = \"v\"",
 		"s := heldSettings(); *s = x",
 		"s := heldSettings(); (*s).A, b = 1, 2",
 	} {
@@ -261,7 +261,7 @@ func TestNobodyWritesWhatRefGives(t *testing.T) {
 		}
 	}
 	for _, src := range []string{
-		"s := settings.Ref(); m := s.Models; use(m, s.OTel)",
+		"s := settings.Ref(); m := s.Models; use(m, s.Proxy)",
 		"s := settings.Load(); s.Proxy = \"\"",
 		"s := *settings.Ref(); s.Proxy = \"\"",
 	} {

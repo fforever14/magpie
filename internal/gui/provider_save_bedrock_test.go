@@ -1,21 +1,20 @@
 package gui
 
-// Amazon Bedrock takes an AWS access key in place of its API key (#7687).
-// The editor adds one with no key at all; the listing says the vendor is
-// "aws" and whether a Secret and a session token are saved, never either.
-// A blank token keeps the saved one while the key's ID is the same, a new
-// ID drops it, and clearSessionToken or Remove drop it.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// Amazon Bedrock takes an AWS access key in place of its API key (#7687).
+// The editor adds one with no key at all; the listing says the vendor is
+// "aws" and whether a Secret and a session token are saved, never either.
+// A blank token keeps the saved one while the key's ID is the same, a new
+// ID drops it, and clearSessionToken or Remove drop it.
 
 func TestProviderSaveBedrockAccessKey(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

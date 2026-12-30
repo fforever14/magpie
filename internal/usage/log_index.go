@@ -1,8 +1,5 @@
 package usage
 
-// The JSONL file remains the ledger. This disposable index keeps immutable,
-// compressed blocks of its metadata; appending copies at most the last block.
-// Readers decode only blocks which can overlap their time window.
 import (
 	"bufio"
 	"crypto/sha256"
@@ -22,6 +19,10 @@ import (
 	"time"
 	"weak"
 )
+
+// The JSONL file remains the ledger. This disposable index keeps immutable,
+// compressed blocks of its metadata; appending copies at most the last block.
+// Readers decode only blocks which can overlap their time window.
 
 const (
 	logBlockRows   = 512

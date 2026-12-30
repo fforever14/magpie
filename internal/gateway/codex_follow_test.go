@@ -73,7 +73,7 @@ func TestCodexMemoriesFollowTheSession(t *testing.T) {
 		t.Fatalf("trace: model %q moved %+v", r.Model, r.Moved)
 	}
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	if last.Requested != "gpt-5.5" || last.Provider != "third" || !isMemoryKind(last.Kind) {

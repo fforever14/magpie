@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // busyThenAnswers holds its first request for hold and answers it 503, as
@@ -44,7 +43,7 @@ func TestSentTellsMagpieFromEarlierTries(t *testing.T) {
 	if code != 200 || !strings.Contains(body, "from b") || up.n.Load() != 2 {
 		t.Fatalf("%d %s (tries %d)", code, body, up.n.Load())
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 {
 		t.Fatal("no record")
 	}
@@ -133,7 +132,7 @@ func TestSentTellsMagpieFromResend(t *testing.T) {
 	if len(tries) != 1 || tries[0].Net == nil || tries[0].Net.Asks != 2 {
 		t.Fatalf("want two sends in one try: %+v", tries)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 1 {
 		t.Fatalf("got %d records", len(recs))
 	}

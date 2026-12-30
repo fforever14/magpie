@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"slices"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
+	"slices"
 )
 
 // The subscriptions and official plugins, by id, whose saved model list is
@@ -30,8 +29,7 @@ var (
 // (vendorLists, pluginLists). An id the user typed, or gave one of p's
 // models (SetModelID), isn't, in p's saved models or not, and neither is
 // a listed one with a word or a path before it. Nothing is when no list
-// reads. The usage count (internal/stats) sends an id only when this
-// holds.
+// reads.
 func (p *Provider) PublicModel(id string) bool {
 	if p.OwnModelID(id) != id {
 		return false

@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"time"
+)
+
 // What a Fetch models changed in a provider's list: the models it lists
 // now that the list before didn't, and those it listed before and no
 // longer does. A count alone ("OpenRouter: 312 models") left the user to
@@ -7,13 +13,6 @@ package provider
 // editor lists it (Available, the models the count counts: a model's
 // thinking levels as one, a model by the id the user gave it), not the
 // picks; a first fetch, with no list before it, says nothing.
-
-import (
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // ListChange is how a fetched list differs from the one before it.
 type ListChange struct {

@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"os"
 	"path/filepath"
@@ -8,8 +9,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A restart magpie makes by itself (Settings' AutoRestart, or `magpie

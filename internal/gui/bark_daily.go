@@ -4,17 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
-	"os"
-	"path/filepath"
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/bark"
 	"github.com/yetone/magpie/internal/chatpush"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
 )
 
 // barkLate is how long after its time of day a summary is still pushed: a

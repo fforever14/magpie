@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A search magpie asked a search API for (axelburks on Discord: 用量-请求

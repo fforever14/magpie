@@ -1,5 +1,14 @@
 package usage
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
+	"math"
+	"slices"
+	"strings"
+	"time"
+)
+
 // What a window holds in money, where its vendor tells only a share used
 // (chen on Discord: OpenCode Go's and Command Code's plans had their
 // Routing Tokens row say "not reckoned yet" for good). The share falls as
@@ -11,16 +20,6 @@ package usage
 // told only where the readings bear it out: enough of them, a fall large
 // enough for a rounded percent, little use outside magpie, and the fall
 // following the spend along the way, not only from end to end.
-
-import (
-	"math"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 const (
 	// spendReadings is the fewest readings since the window started again

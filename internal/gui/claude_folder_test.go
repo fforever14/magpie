@@ -2,6 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,11 +14,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Another Claude Code's row (FremontDango on Discord) starts as the user
@@ -98,17 +98,22 @@ func TestClaudeFolderRoute(t *testing.T) {
 	if row == nil {
 		t.Fatal("no claude#work row")
 	}
-	if row.Command != "CLAUDE_CONFIG_DIR=~/.claude-work claude" {
-		t.Fatalf("claude#work starts as %q", row.Command)
+	// The row menu's Open asks the backend for the line (agent_open.go);
+	// the state no longer carries the command itself.
+	var start string
+	for _, a := range agent.Detected() {
+		if a.ID == "claude#work" {
+			start = agentCommand(a)
+		}
 	}
-	if row.Terminal != terminalHere() {
-		t.Fatalf("Open in terminal is %v", row.Terminal)
+	if start != "CLAUDE_CONFIG_DIR=~/.claude-work claude" {
+		t.Fatalf("claude#work starts as %q", start)
 	}
 	out := filepath.Join(t.TempDir(), "out")
-	cmd := proc.Command("/bin/sh", "-c", row.Command)
+	cmd := proc.Command("/bin/sh", "-c", start)
 	cmd.Env = append(os.Environ(), "OUT="+out)
 	if b, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("%s: %v %s", row.Command, err, b)
+		t.Fatalf("%s: %v %s", start, err, b)
 	}
 	if b, _ := os.ReadFile(out); strings.TrimSpace(string(b)) != dir {
 		t.Fatalf("claude ran on %q, want %s", b, dir)

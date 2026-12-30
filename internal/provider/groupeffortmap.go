@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
 // A group's member may send another level than the one asked for
 // (Group.EffortMaps, LuckymanJC on Discord): a group relaying a task
 // between vendors' models finds one vendor's "high" is another's
@@ -10,13 +17,6 @@ package provider
 // Weights is, so a group without one reads and routes as before, and a
 // member fixed at an effort (or following the agent among several) has
 // none: its own effort already says what it is sent.
-
-import (
-	"fmt"
-	"maps"
-	"slices"
-	"strings"
-)
 
 // MemberEffortMap is the levels the group's member id sends in place of
 // the ones asked for; nil when it sends them as asked.

@@ -3,17 +3,15 @@ package sessions
 import (
 	"cmp"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/settings"
 	"net"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Factory Droid's own calls (_meouwu on X: Droid's sessions were listed but

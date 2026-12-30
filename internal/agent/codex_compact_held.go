@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"cmp"
+	"github.com/yetone/magpie/internal/edit"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
 // Codex reads a model_context_window or model_auto_compact_token_limit in
 // its config.toml before the window and threshold magpie's catalog gives
 // each model (codexcat: context_window, auto_compact_token_limit, from
@@ -11,15 +19,6 @@ package agent
 // conversations said 544K (zgjfjfl on Discord, 10-31). The value is the
 // user's, so magpie never takes it out on its own: Long conversations
 // names it, and takes it out when the user asks (DropCodexCompactHolds).
-
-import (
-	"cmp"
-	"path/filepath"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // codexCompactKeys are the config keys Codex reads before the catalog's
 // window and threshold.

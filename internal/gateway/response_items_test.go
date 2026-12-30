@@ -77,14 +77,14 @@ func TestRespItemIsWrittenAsItsMap(t *testing.T) {
 			t.Fatal(err)
 		}
 		got, err := appendJSONValue(nil, &it)
-		if err != nil || !bytes.Equal(got, want) {
+		if err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 			t.Fatalf("written %s (%v), want %s", got, err, want)
 		}
-		if n, ok := jsonSize(&it); !ok || n != len(want) {
-			t.Fatalf("size %d (%v), want %d of %s", n, ok, len(want), want)
+		if n, ok := jsonSize(&it); !ok || n != len(got) {
+			t.Fatalf("size %d (%v), want %d of %s", n, ok, len(got), got)
 		}
 		// and where json.Marshal writes the body
-		if got, err = json.Marshal([]any{&it}); err != nil || !bytes.Equal(got[1:len(got)-1], want) {
+		if got, err = json.Marshal([]any{&it}); err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got[1:len(got)-1]), jsonWithInvalidUTF8Normalized(want)) {
 			t.Fatalf("marshalled %s (%v), want %s", got, err, want)
 		}
 	}
@@ -100,13 +100,13 @@ func TestDataTextIsDataURL(t *testing.T) {
 		want, _ := json.Marshal(dataURL(p))
 		d := dataText(p)
 		got, err := appendJSONValue(nil, d)
-		if err != nil || !bytes.Equal(got, want) {
+		if err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 			t.Errorf("%+v: %s (%v), want %s", p, got, err, want)
 		}
-		if n, ok := jsonSize(d); !ok || n != len(want) {
-			t.Errorf("%+v: size %d (%v), want %d", p, n, ok, len(want))
+		if n, ok := jsonSize(d); !ok || n != len(got) {
+			t.Errorf("%+v: size %d (%v), want %d", p, n, ok, len(got))
 		}
-		if got, err = json.Marshal(d); err != nil || !bytes.Equal(got, want) {
+		if got, err = json.Marshal(d); err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(got), jsonWithInvalidUTF8Normalized(want)) {
 			t.Errorf("%+v: marshalled %s (%v), want %s", p, got, err, want)
 		}
 	}
@@ -138,7 +138,7 @@ func TestRespSlabKeepsItemsApart(t *testing.T) {
 			want = append(want, string(b))
 		}
 		for i, it := range made {
-			if b, _ := json.Marshal(it); string(b) != want[i] {
+			if b, _ := json.Marshal(it); !bytes.Equal(jsonWithInvalidUTF8Normalized(b), jsonWithInvalidUTF8Normalized([]byte(want[i]))) {
 				t.Fatalf("guess %d, item %d: %s, want %s", guess, i, b, want[i])
 			}
 			parts := it.parts

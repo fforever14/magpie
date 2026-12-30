@@ -191,16 +191,6 @@ func ccUUIDSave() {
 	clear(ccUUIDDirty)
 }
 
-// ccUUIDDrop lets the kept uuids of the file at path go, as when it is
-// moved to the trash. Under mu.
-func ccUUIDDrop(path string) {
-	delete(ccUUIDMemo, path)
-	delete(ccUUIDDirty, path)
-	fp := ccUUIDFile(ccUUIDDir(), path)
-	ccUUIDWriter(fp).Wait()
-	os.Remove(fp)
-}
-
 // ccUUIDPruned is the folder of kept uuids last pruned: once a start.
 // Under mu.
 var ccUUIDPruned string
@@ -269,56 +259,6 @@ func ccUUIDPathOf(fp string) (string, bool) {
 // rests (cc-rest.json), by the same key: without them, a keeper that grew
 // after a start had every copy of it read whole again.
 
-func ccRestIDsPath() string { return filepath.Join(filepath.Dir(CachePath()), "cc-rest-ids.bin") }
-
 const ccRestIDsMagic = "ccr1"
 
 var ccRestIDWrites keptWriter
-
-func encodeRestIDs(ids map[string][][16]byte) []byte {
-	var b bytes.Buffer
-	b.WriteString(ccRestIDsMagic)
-	var n [binary.MaxVarintLen64]byte
-	keys := make([]string, 0, len(ids))
-	for k := range ids {
-		keys = append(keys, k)
-	}
-	slices.Sort(keys)
-	for _, k := range keys {
-		b.Write(n[:binary.PutUvarint(n[:], uint64(len(k)))])
-		b.WriteString(k)
-		b.Write(n[:binary.PutUvarint(n[:], uint64(len(ids[k])))])
-		for _, id := range ids[k] {
-			b.Write(id[:])
-		}
-	}
-	return b.Bytes()
-}
-
-func decodeRestIDs(b []byte) map[string][][16]byte {
-	if !bytes.HasPrefix(b, []byte(ccRestIDsMagic)) {
-		return nil
-	}
-	b = b[len(ccRestIDsMagic):]
-	out := map[string][][16]byte{}
-	for len(b) > 0 {
-		l, k := binary.Uvarint(b)
-		if k <= 0 || l > uint64(len(b)-k) {
-			return nil
-		}
-		key := string(b[k : k+int(l)])
-		b = b[k+int(l):]
-		c, k := binary.Uvarint(b)
-		if k <= 0 || c > uint64(len(b)-k)/16 {
-			return nil
-		}
-		b = b[k:]
-		ids := make([][16]byte, c)
-		for i := range ids {
-			copy(ids[i][:], b[i*16:])
-		}
-		b = b[c*16:]
-		out[key] = ids
-	}
-	return out
-}

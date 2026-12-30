@@ -40,9 +40,9 @@ const (
 )
 
 // Hidden are the settings whose values are never read here: a proxy's
-// address may carry its password, OpenTelemetry's headers a token, and
-// the words to mask are the user's secrets by design.
-var Hidden = []string{"proxy", "pluginProxy", "updateProxy", "syncProxy", "otel", "redactWords"}
+// address may carry its password, and the words to mask are the user's
+// secrets by design.
+var Hidden = []string{"proxy", "pluginProxy", "updateProxy", "syncProxy", "redactWords"}
 
 // Writable are the settings set_setting changes, each with what it is:
 // Settings › Models' choices, which the gateway reads on each request and

@@ -1,13 +1,12 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A plugin's package.json declares that its provider's vendor may ban an

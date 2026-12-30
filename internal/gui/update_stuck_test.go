@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/update"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/yetone/magpie/internal/update"
 )
 
 // #1277: a magpie.exe kept at C:\ may not write there, so it can't replace

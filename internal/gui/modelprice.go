@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
-	"net/http"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"strings"
 )
 
 // modelPriceJSON is a model's price from any provider (*/model), the one
@@ -138,8 +137,6 @@ func modelPriceRoutes(mux *http.ServeMux) {
 				}
 			}
 		}
-		// the Sessions tab's stats are priced when they are read
-		forgetStats()
 		writeJSON(rw, anyModelPrice(model))
 	})
 }

@@ -2,11 +2,10 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // billAt is a provider of preset id sitting at its region rid's endpoints.

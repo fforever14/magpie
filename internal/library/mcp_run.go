@@ -1,5 +1,31 @@
 package library
 
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
+	"io"
+	"log"
+	"maps"
+	"net/http"
+	"net/url"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // A server run by a command is given to Codex, while Codex is on magpie,
 // as the gateway's /mcp/run/<name>, which magpie serves over streamable
 // HTTP by running the command itself. Codex starts every server of its
@@ -19,33 +45,6 @@ package library
 // direct one reads its project from the folder it starts in, which Codex
 // makes the thread's (codex-mcp's LocalStdioServerLauncher, with no `cwd`
 // in the entry), and magpie's would be home (#4382, cuipengcx90).
-
-import (
-	"bufio"
-	"bytes"
-	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"log"
-	"maps"
-	"net/http"
-	"net/url"
-	"os"
-	"runtime"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // RunPath is where the gateway serves a server magpie runs for Codex.
 const RunPath = "/mcp/run/"

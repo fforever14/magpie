@@ -2,11 +2,10 @@ package usage
 
 import (
 	"crypto/sha256"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
+	"time"
 )
 
 // Queries reading at once hold one priced copy of a gateway block between

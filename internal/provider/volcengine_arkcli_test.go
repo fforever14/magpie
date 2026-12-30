@@ -3,18 +3,16 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
-
-	"net/http"
-	"net/http/httptest"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 const volcFakeTeamKey = "ark-team-test-key"

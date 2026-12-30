@@ -2,19 +2,19 @@ package gui
 
 import (
 	"context"
-	"log"
-	"sync"
-	"sync/atomic"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/codexrelay"
 	"github.com/yetone/magpie/internal/egress"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // served is the gateway this process serves, nil while another magpie
@@ -77,6 +77,10 @@ func startBackend() (gw *gateway.Server) {
 	// the Antigravity app on Windows, switched into WSL mode, finds the
 	// distro's config.json on magpie as its own row is (Windows only)
 	go agent.KeepAntigravityWSLFollowed(backendCtx)
+	// the memory digest published again when a day has passed, for what
+	// agents saved meanwhile — the desktop backend's own loop, the same
+	// pass KeepBorrowing runs for magpie serve and the web entries
+	go library.KeepPublishedMemory(backendCtx, 30*time.Second)
 	// memory kept here as the app keeps it, magpie web's and magpie serve
 	// --web's backend too (#7399): read from conversations by the one
 	// serving the gateway

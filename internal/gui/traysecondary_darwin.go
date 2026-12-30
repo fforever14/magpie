@@ -66,7 +66,6 @@ func traySecondary() (bool, string) {
 	return ok, fmt.Sprintf("event %d %.2fs old, a right mouse-down seen %.2fs ago, buttons %d", int(typ), float64(age), float64(seen), uint64(pressed))
 }
 
-// secondaryClick is mpSecondary for tests.
 func secondaryClick(eventType int, eventAge, seenAge float64, pressed uint64) bool {
 	return C.mpSecondary(C.int(eventType), C.double(eventAge), C.double(seenAge), C.ulong(pressed)) != 0
 }

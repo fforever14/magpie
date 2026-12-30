@@ -47,7 +47,7 @@ func TestAgyAgent(t *testing.T) {
 		}
 		var got []usage.Record
 		for range 100 {
-			if got = usage.Load(time.Time{}); len(got) > i {
+			if got = usageLoad(time.Time{}); len(got) > i {
 				break
 			}
 			time.Sleep(20 * time.Millisecond)
@@ -147,7 +147,7 @@ func TestGooseAgentByKey(t *testing.T) {
 	}
 	var got []usage.Record
 	for range 100 {
-		if got = usage.Load(time.Time{}); len(got) > 0 {
+		if got = usageLoad(time.Time{}); len(got) > 0 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)

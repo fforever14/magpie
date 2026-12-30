@@ -1,5 +1,17 @@
 package usage
 
+import (
+	"cmp"
+	"github.com/yetone/magpie/internal/sessions"
+	"hash/fnv"
+	"math"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
 // What the feed reads again when something changed (#8752, saltbo: 2.1M
 // calls in usage.jsonl and 2.8M ids in the feed). Each poll that came
 // after a change read the whole ledger: every call of every session file,
@@ -30,19 +42,6 @@ package usage
 // the ledger is read under (the names, prices, settings, clears: the
 // request state's meta) changes rows of any time, and is read whole, as
 // is the first read after a start.
-
-import (
-	"cmp"
-	"hash/fnv"
-	"math"
-	"reflect"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
-)
 
 const (
 	// feedSkew: the rows read again begin this much before the earliest

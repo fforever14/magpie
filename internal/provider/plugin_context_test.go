@@ -2,13 +2,12 @@ package provider
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // clinePlugin is Cline's plugin signed in, its models as its feed lists

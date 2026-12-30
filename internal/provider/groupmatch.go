@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/dlclark/regexp2"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+)
+
 // A routing group may name its members by pattern as well as by id (#766):
 // "openrouter/*:free" is every free model OpenRouter lists, today's and
 // next week's, where a list of ids goes stale as the vendor's catalog
@@ -15,16 +24,6 @@ package provider
 // those the patterns match, in the catalog's order, or in the order the
 // user put them in (Group.Placed). A model named and matched both keeps
 // the place it was named at.
-
-import (
-	"fmt"
-	"regexp"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/dlclark/regexp2"
-)
 
 // RegexpPrefix starts a member that is a regular expression over the whole
 // "provider/model" id, in any case as a glob is: "re:openrouter/.*:(free|beta)".

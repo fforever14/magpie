@@ -404,8 +404,8 @@ function gatewayUsageButton() {
 // in (alextjy on Discord), dragged by a row anywhere off its buttons, or
 // moved with Alt+↑/↓ on it, as the search APIs are (searchArrange); the
 // grip that says so shows on the row under the pointer. The order is kept
-// with the keys (move-key), so `magpie gateway-key list`, Connect's key
-// picker and the Requests page's key filter list them the same way. The
+// with the keys (move-key), so Connect's key picker and the Requests
+// page's key filter list them the same way. The
 // new order shows at once, and the list is read again when it can't be
 // saved.
 let gatewayKeysArranging = false, gatewayKeysRenderPending = false;
@@ -625,7 +625,7 @@ function gatewayKindsPick(k, anchor) {
 // the efforts a key's requests may use (Yi_timeL on X), the lowest and the
 // highest, either open: seldom set, so under Advanced, and its badge
 // shows once it is. The menus have the levels between the two ends, and one
-// set elsewhere (magpie gateway-key levels) that isn't among KEY_LEVELS.
+// set elsewhere (in the saved key) that isn't among KEY_LEVELS.
 const LEVELS_GLYPH = "M3.5 13V9.5M8 13V6.5M12.5 13V3";
 const KEY_LEVELS = ["low", "medium", "high", "xhigh", "max"];
 const LEVELS_RANK = ["minimal", ...KEY_LEVELS, "ultra"];
@@ -709,7 +709,7 @@ function gatewayMemoryPick(k, anchor) {
   }, "Magpie Memory", "sess-menu");
 }
 // a key whose agents elsewhere read and save Magpie Memory says so in its
-// row, always: what it saves goes into every agent's instructions here
+// row, always: what it saves goes into every agent's files here
 function gatewayMemoryTag() {
   const tag = el("span", "amodels key-readonly key-memory set", t("Memory from any computer"));
   tag.title = t("This key's agents on other computers can read and save Magpie Memory, and are given the Library's skills, while magpie is shared");
@@ -730,7 +730,7 @@ async function gatewayAdminPick(k, anchor) {
   }, "Management API", "sess-menu");
 }
 const LIBRARY_GLYPH = "M3 3h3v10H3zM7 3h3v10H7zM11 4.2l2-.5 2 8.3-2 .5z";
-// gatewayLibraryPick sets how the key may write the Library's instructions
+// gatewayLibraryPick sets how the key may write the Library's MCP servers
 // and skills through the management API's /library/ routes, and nothing
 // else there (new_niu_ma on X): not at all, from this computer, or from any
 function gatewayLibraryPick(k, anchor) {
@@ -742,7 +742,7 @@ function gatewayLibraryPick(k, anchor) {
   openProtoMenu(anchor, opts, k.library || "", async (v) => {
     if (v === (k.library || "")) return;
     const out = await gatewayKeyAction("library-key", { key: k.id, library: v });
-    if (out) status(t(v === "any" ? "{name} can write the Library's instructions and skills from any computer" : v ? "{name} can write the Library's instructions and skills from this computer" : "{name} can't write the Library", { name: k.name }), "ok");
+    if (out) status(t(v === "any" ? "{name} can write the Library's MCP servers and skills from any computer" : v ? "{name} can write the Library's MCP servers and skills from this computer" : "{name} can't write the Library", { name: k.name }), "ok");
   }, "Library API", "sess-menu");
 }
 const USAGE_GLYPH = "M3 13.5V8.5M8 13.5v-11M13 13.5v-8";
@@ -767,10 +767,10 @@ function gatewayUsageTag() {
   return tag;
 }
 // a key that can write the Library says so in its row, always: what it
-// writes goes into every agent's instructions and skills here
+// writes goes into every agent's MCP servers and skills here
 function gatewayLibraryTag(k) {
   const tag = el("span", "amodels key-readonly key-library set", t("Writes the Library"));
-  tag.title = t(k.library === "any" ? "This key can change the Library's instructions and skills through the management API, from any computer" : "This key can change the Library's instructions and skills through the management API, from this computer");
+  tag.title = t(k.library === "any" ? "This key can change the Library's MCP servers and skills through the management API, from any computer" : "This key can change the Library's MCP servers and skills through the management API, from this computer");
   return tag;
 }
 // a key that can manage magpie says so in its row, always
@@ -1212,7 +1212,7 @@ function gatewayModelsBadge(k) {
     // the account groups, each its accounts as they are now (LeiWang_2000
     // on X): after every account
     for (const o of groupOptions(groups)) accountsSet.add(o.v), opts.push(o);
-    // what the CLI kept that the list hasn't, a pattern, a model gone or
+    // what an older key kept that the list hasn't, a pattern, a model gone or
     // an account signed out: behind every live entry, a model gone
     // before an account signed out
     for (const v of ms) if (!opts.some((o) => o.v === v)) opts.push({ v, name: v, note: /^re:/i.test(v) ? "Pattern: models whose name it matches" : "Not served now", literalName: true });
@@ -1297,7 +1297,7 @@ async function gatewayKeptOutPick(k, anchor) {
   }
   // a group kept out, each of its accounts as they are now (LeiWang_2000 on X)
   opts.push(...groupOptions(groups, true));
-  // one kept out and signed out since stays kept out, as the CLI kept it
+  // one kept out and signed out since stays kept out, as saved
   for (const v of out) if (!opts.some((o) => o.v === v)) opts.push({ v, name: keptIn(v), note: v.startsWith("!@") ? "Account group removed" : "Not signed in now", literalName: true });
   openProtoMenu(anchor, opts, [...out], (picked) => {
     if (picked.length === out.length && picked.every((v) => out.includes(v))) return;
@@ -1344,7 +1344,7 @@ async function gatewayMCPPick(k, anchor) {
     opts.push({ v: sv.name, name: sv.title || sv.name, note: sv.title && sv.title !== sv.name ? sv.name : "", literalName: true });
     for (const tool of sv.tools || []) opts.push({ v: sv.name + "/" + tool, name: tool, note: sv.name + "/" + tool, literalName: true });
   }
-  // what the CLI kept that the list hasn't: a server gone, or a tool it
+  // what an older key kept that the list hasn't: a server gone, or a tool it
   // no longer lists
   for (const v of ms) if (!opts.some((o) => o.v === v)) opts.push({ v, name: v, note: /^re:/i.test(v) ? "Pattern: models whose name it matches" : "Not served now", literalName: true });
   openProtoMenu(anchor, opts, [...ms], (picked) => {

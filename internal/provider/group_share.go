@@ -5,15 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/termsafe"
 	"maps"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/termsafe"
 )
 
 // A routing group shared as text (laincatx on X): one group's routing,
@@ -147,7 +146,7 @@ func (e *ShareError) Error() string {
 	case "none_here":
 		return "none of the group's models is in your magpie: " + strings.Join(e.Models, ", ")
 	}
-	return "this is not a routing group shared from magpie: paste its usemagpie.ai/g/ link, or the text from Copy as text in a group's menu"
+	return "this is not a routing group shared from magpie: paste the text from Copy as text in a group's menu on the computer that has it"
 }
 
 func (e *ShareError) Unwrap() error { return e.Err }
@@ -226,32 +225,6 @@ func ReadShared(text string) (SharedGroup, error) {
 	s.readModels(probe.Models, probe.Unnamed)
 	s.Group.Name, s.Group.Note = termsafe.Line(s.Group.Name), termsafe.Text(s.Group.Note)
 	return s, nil
-}
-
-// ImportGroup adds the group a shared text holds as a group of the
-// user's, named as it was shared and numbered past a name or id in use,
-// so it never replaces a group there is. It is listed last. A member this
-// magpie has no provider of is the same model under one it has, where it
-// serves it (Instead), else left out (Missing), and with it the rules that
-// send to it and its place among the fast and off members. Nothing is
-// added when none of its members is left.
-func ImportGroup(text string) (Imported, error) { return importGroup(text, false) }
-
-// ImportGroupOver is ImportGroup that, when the text's group id is a group
-// of the user's own (not one magpie found, not one removed), replaces that
-// group by what the text holds, in its place in the list, rather than
-// adding another. Only that group changes. What the text can't carry stays
-// as the user has it: the group's accounts, its rules that hold by a
-// folder, whether it is switched on and its place among the groups. With
-// no such group it adds one, as ImportGroup does.
-func ImportGroupOver(text string) (Imported, error) { return importGroup(text, true) }
-
-func importGroup(text string, over bool) (Imported, error) {
-	s, err := ReadShared(text)
-	if err != nil {
-		return Imported{}, err
-	}
-	return ImportShared(s, nil, over)
 }
 
 // ImportShared is importGroup of a group already read (ReadShared), with
@@ -896,4 +869,16 @@ func pickClassifier(entries []Entry, members []string) string {
 		return ""
 	}
 	return to
+}
+
+func ImportGroup(text string) (Imported, error) { return importGroup(text, false) }
+
+func ImportGroupOver(text string) (Imported, error) { return importGroup(text, true) }
+
+func importGroup(text string, over bool) (Imported, error) {
+	s, err := ReadShared(text)
+	if err != nil {
+		return Imported{}, err
+	}
+	return ImportShared(s, nil, over)
 }

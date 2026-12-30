@@ -3,10 +3,10 @@ package gui
 import (
 	"encoding/json"
 	"errors"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/memory"
+	"net/http"
+	"strings"
 )
 
 // memoryView is the Library's Memory tab: every memory, newest change
@@ -56,20 +56,43 @@ func readMemory() (*memoryView, error) {
 }
 
 // memoryChanged publishes the user's change to the agents' instructions
-// and answers with the tab as it is now. A publish that fails is the
-// change kept and not yet given out, said beside it.
-func memoryChanged(rw http.ResponseWriter) {
-	_, perr := library.PublishMemory(false)
-	v, err := readMemory()
-	if err != nil {
-		fail(rw, err)
+// at once, then answers with the tab as it is now. The publish follows
+// what the store says now: a delete takes its text out of the agents'
+// files the same moment, an add or edit refreshes the digest without
+// waiting for the day's due read (PublishMemory(false) is the immediate
+// one; the empty-settings protection still holds). Nothing that failed
+// may be dropped — the change's own error, its per-agent problems, the
+// publish's error and its problems are all said beside the view, so an
+// error and problems together read as both.
+func memoryChanged(rw http.ResponseWriter, res *library.Result, err error) {
+	published, perr := library.PublishMemory(false)
+	v, rerr := readMemory()
+	if rerr != nil {
+		fail(rw, rerr)
 		return
 	}
+	var probs []string
+	if err != nil {
+		probs = append(probs, err.Error())
+	}
+	if res != nil {
+		for _, p := range res.Problems {
+			probs = append(probs, p.What+": "+p.Error)
+		}
+	}
 	if perr != nil {
+		probs = append(probs, perr.Error())
+	}
+	if published != nil {
+		for _, p := range published.Problems {
+			probs = append(probs, p.What+": "+p.Error)
+		}
+	}
+	if len(probs) > 0 {
 		writeJSON(rw, struct {
 			*memoryView
 			Problem string `json:"problem"`
-		}{v, perr.Error()})
+		}{v, strings.Join(probs, "; ")})
 		return
 	}
 	writeJSON(rw, v)
@@ -123,7 +146,7 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	mux.HandleFunc("POST /api/memory/remove", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -141,7 +164,7 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	// some memories given one status at once: kept, archived or brought
 	// back from the Memory tab's Select (RealZeroP27 on X)
@@ -162,7 +185,7 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	// a suggestion taken: memories learned in several projects made one
 	// that holds everywhere, or a procedure made a skill of the library's
@@ -178,7 +201,7 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	mux.HandleFunc("POST /api/memory/skill", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -192,7 +215,7 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	mux.HandleFunc("POST /api/memory/decline", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -206,35 +229,76 @@ func memoryRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		memoryChanged(rw)
+		memoryChanged(rw, nil, nil)
 	})
 	mux.HandleFunc("POST /api/memory/digest", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
-			On      *bool `json:"on"`
-			OmitWhy *bool `json:"omitWhy"`
+			On      *bool    `json:"on"`
+			OmitWhy *bool    `json:"omitWhy"`
+			Agents  []string `json:"agents"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 			fail(rw, err)
 			return
 		}
-		if in.On == nil && in.OmitWhy == nil {
-			fail(rw, errors.New("specify on or omitWhy"))
+		if in.On == nil && in.OmitWhy == nil && in.Agents == nil {
+			fail(rw, errors.New("specify on, omitWhy or agents"))
 			return
+		}
+		// which agents the digest is written to (the memory settings page's
+		// agent chips): set, and the agents' files written, before the rest.
+		// A composite request merges every step's result and every step's
+		// error, so an earlier step's failure is neither covered by a later
+		// step's success nor dropped by an early return: a step that fails
+		// hard is recorded and the rest still run, and memoryChanged says
+		// errors and problems together at the end
+		var res *library.Result
+		var errs []error
+		if in.Agents != nil {
+			r, err := library.SetMemoryDigestAgents(in.Agents)
+			if r != nil {
+				res = r
+			}
+			if err != nil {
+				errs = append(errs, err)
+			}
 		}
 		// whether the summary gives each memory's why (#7780): set, and
 		// the agents' instructions written again, before the switch
 		if in.OmitWhy != nil {
-			if _, err := library.SetMemoryDigestOmitWhy(*in.OmitWhy); err != nil {
-				fail(rw, err)
-				return
+			r, err := library.SetMemoryDigestOmitWhy(*in.OmitWhy)
+			if r != nil {
+				if res == nil {
+					res = r
+				} else {
+					res.Problems = append(res.Problems, r.Problems...)
+				}
+			}
+			if err != nil {
+				errs = append(errs, err)
 			}
 		}
 		if in.On != nil {
-			if _, err := library.SetMemoryInInstructions(*in.On); err != nil {
-				fail(rw, err)
-				return
+			r, err := library.SetMemoryInInstructions(*in.On)
+			if r != nil {
+				if res == nil {
+					res = r
+				} else {
+					res.Problems = append(res.Problems, r.Problems...)
+				}
+			}
+			if err != nil {
+				errs = append(errs, err)
 			}
 		}
-		memoryChanged(rw)
+		var serr error
+		if len(errs) > 0 {
+			msgs := make([]string, 0, len(errs))
+			for _, e := range errs {
+				msgs = append(msgs, e.Error())
+			}
+			serr = errors.New(strings.Join(msgs, "; "))
+		}
+		memoryChanged(rw, res, serr)
 	})
 }

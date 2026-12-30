@@ -1,22 +1,21 @@
 package provider
 
-// The last allowance each account reported, kept on disk, so a vendor
-// turning the usage endpoint away for a while (Anthropic's 429s) or not
-// answering shows what was last read, not an error — across restarts too.
-// A reading that comes back replaces it at once.
-
 import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
+
+// The last allowance each account reported, kept on disk, so a vendor
+// turning the usage endpoint away for a while (Anthropic's 429s) or not
+// answering shows what was last read, not an error — across restarts too.
+// A reading that comes back replaces it at once.
 
 var lastQuotas lastQuotasT
 

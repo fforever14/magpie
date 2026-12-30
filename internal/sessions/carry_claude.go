@@ -1,5 +1,15 @@
 package sessions
 
+import (
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/update"
+	"os"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+)
+
 // A Claude Code session is carried on between plain claude, on the user's
 // own account, and claude-magpie (`magpie claude run`: the same Claude
 // Code given magpie's --settings), both ways (baranwang on X). Both keep
@@ -23,17 +33,6 @@ package sessions
 // through the gateway unless it is wired to magpie itself, and then both
 // go through magpie and neither is offered: wired as the session's folder
 // is, Claude Magpie's ~/.claude-magpie-desktop or ~/.claude-work.
-
-import (
-	"os"
-	"slices"
-	"sync"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // ClaudeMagpie is the launcher magpie writes for Claude Code on its
 // gateway (update.Launchers), and the agent id of a carry to it.
@@ -88,13 +87,6 @@ func claudeCarry(s Session) []Carry {
 // agent's own closing lines after it.
 const claudeSideSlack = 5 * time.Minute
 
-// ClaudeSide puts a Claude Code session whose last turn went through
-// magpie's gateway, its last call there at gateway, on claude-magpie's
-// side: Resume is claude-magpie's line, and the carry is plain claude's.
-// A session last run in plain claude, or none of whose calls the gateway
-// sent, is left as listed: Resume plain claude's, the carry
-// claude-magpie's. s's Carry is never written in place: a listing's rows
-// share it.
 func ClaudeSide(s *Session, gateway time.Time) {
 	if s.Agent != "claude" || s.Resume == "" || gateway.IsZero() || gateway.Before(s.Last.Add(-claudeSideSlack)) {
 		return

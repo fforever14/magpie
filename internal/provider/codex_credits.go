@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"slices"
+)
+
 // Whether a Codex account spends its credits. A ChatGPT account that holds
 // credits (#571) keeps answering once a usage window is used up: the vendor
 // spends the credits instead, and a request routed to it goes through. That
@@ -20,13 +26,6 @@ package provider
 // it, credits or not. Unlike the cap, it holds at the vendor's own
 // 100%, so an account that spends its resets by itself spends one there
 // (the gateway's autoReset) where a cap never does.
-
-import (
-	"fmt"
-	"slices"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // CodexCredits says whether the Codex account user spends its credits
 // once a usage window is used up: true unless the user turned it off.
@@ -65,15 +64,6 @@ const (
 	CreditsLast  = "last"  // after everything else
 	CreditsOff   = "off"   // never: held when a window is used up
 )
-
-// SetCodexCredits turns that on or off for user. On is in its place:
-// it clears "first" and "last" too.
-func SetCodexCredits(user string, on bool) error {
-	if on {
-		return SetCodexCreditsMode(user, CreditsOn)
-	}
-	return SetCodexCreditsMode(user, CreditsOff)
-}
 
 // CodexCreditsMode is how user spends its credits: CreditsOn,
 // CreditsFirst, CreditsLast or CreditsOff.
@@ -133,4 +123,11 @@ func HoldCaps(p Provider, agent, user string) WindowCaps {
 		c.Credits = HoldsWallet(p, user)
 	}
 	return c
+}
+
+func SetCodexCredits(user string, on bool) error {
+	if on {
+		return SetCodexCreditsMode(user, CreditsOn)
+	}
+	return SetCodexCreditsMode(user, CreditsOff)
 }

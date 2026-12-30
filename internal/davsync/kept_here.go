@@ -1,10 +1,9 @@
 package davsync
 
 import (
-	"slices"
-
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
 )
 
 // What goes with a provider kept on this computer (Only on this device,

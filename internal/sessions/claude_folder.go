@@ -1,5 +1,14 @@
 package sessions
 
+import (
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
 // A Claude Code session is kept under the config folder it was made with
 // (CLAUDE_CONFIG_DIR: ~/.claude, ~/.claude-work, Claude Magpie's
 // ~/.claude-magpie-desktop, a magpie account's), and `claude --resume
@@ -9,16 +18,6 @@ package sessions
 // names its folder, for plain claude and claude-magpie alike: claude-magpie
 // hands claude the shell's environment, and its --settings go over that
 // folder's own. `codex resume <id>` the same, in its CODEX_HOME.
-
-import (
-	"os"
-	"path/filepath"
-	"runtime"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // claudeFolderOf is the Claude Code config folder a session file at path
 // is kept in: the folder holding the projects folder above it

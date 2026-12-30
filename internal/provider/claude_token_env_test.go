@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/tidwall/gjson"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/tidwall/gjson"
 )
 
 // envTokenOf is CLAUDE_CODE_OAUTH_TOKEN in Claude Code's settings.json.

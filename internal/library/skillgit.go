@@ -1,5 +1,24 @@
 package library
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/gitaddr"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"net/url"
+	"os"
+	"os/exec"
+	slash "path"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+)
+
 // Skills from any git repository (sunset on Discord): GitLab, a company's
 // own GitLab on its intranet, Gitea, a bare repository on this machine.
 // magpie can't ask such a host for a tarball or its commits the way it
@@ -8,26 +27,6 @@ package library
 // in the agent). The address is data: it reaches git as an argument after
 // "--", never through a shell, and what git can't be told apart from an
 // option, or a transport that runs a command, is refused before git runs.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"net/url"
-	"os"
-	"os/exec"
-	slash "path" // a repository's paths, always with /
-	"path/filepath"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-	"unicode"
-
-	"github.com/yetone/magpie/internal/gitaddr"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // gitPath is where git is, "" when it isn't here; a variable for tests.
 var gitPath = func() string { return proc.FindTool("git") }

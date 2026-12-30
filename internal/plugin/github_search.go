@@ -5,14 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/ghtoken"
 	"net/url"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/ghtoken"
 )
 
 // GitHub's search gives one query 1000 results at most, whatever its

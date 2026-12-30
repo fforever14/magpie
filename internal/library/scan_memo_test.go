@@ -1,12 +1,11 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/skillscan"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"testing/synctest"
-
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // the page opened again while the first check runs asks for the same

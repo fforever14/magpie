@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // Lines agy 1.5.21's ACP server logged against a stand-in for Google that

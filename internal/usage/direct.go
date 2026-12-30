@@ -1,57 +1,12 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"slices"
 	"sort"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
-
-// Direct is a period's calls the agents made on their own, which the gateway
-// never saw: those their session files record (Codex, Claude Code, Claude
-// Desktop…), summed up as Summarize sums the gateway's, by agent, model and
-// account. The Usage page's Requests tab and the tray panel count them
-// beside the gateway's; magpie usage and the TUI show them in a part of
-// their own (Kumo31 on Discord: Codex used outside magpie was on the
-// window's Usage tab but not in magpie usage).
-func Direct(p Period) Summary {
-	now := localNow()
-	return directEach(p, now, func(yield func([]Row)) { directRowsEach(p, now, yield) })
-}
-
-// Summaries is Summarize(p) and Direct(p) asked at one moment, for a page
-// that shows the two together: asked one after the other, midnight could
-// fall between them and set one day's calls through magpie beside the next
-// day's calls not through it. The gateway's sessions are its top
-// summaryCacheSessions (SummarizeTop), of its SessionCount: a page lists a
-// few, and the summary of a long history is then kept rather than worked
-// out again.
-func Summaries(p Period) (Summary, Summary) {
-	now := localNow()
-	return topSummary(p, now, summaryCacheSessions), directEach(p, now, func(yield func([]Row)) { directRowsEach(p, now, yield) })
-}
-
-// SummariesWhere is Summaries of the calls f keeps, the gateway's and the
-// agents' own alike (#10921): magpie usage --agent, --key, --model.
-func SummariesWhere(p Period, f Filter) (Summary, Summary) {
-	if f == (Filter{}) {
-		return Summaries(p)
-	}
-	now := localNow()
-	return whereSummary(p, now, f), directEach(p, now, func(yield func([]Row)) {
-		directRowsEach(p, now, func(rows []Row) {
-			kept := rows[:0]
-			for _, r := range rows {
-				if f.keepsRecord(&r.Record, r.SessionRole != "", r.Subagent, r.ParentAgent) {
-					kept = append(kept, r)
-				}
-			}
-			yield(kept)
-		})
-	})
-}
 
 // ownCallsIn is ownCalls of a slice the caller owns, as sessions.Calls
 // hands back: the calls through the gateway are dropped where they lie.
@@ -200,75 +155,6 @@ func directLedgerEach(since, until time.Time, logs []sessions.Call, others []Sha
 		m[k], a[k], c[k] = nil, nil, nil
 		yield(rows)
 	}
-}
-
-func direct(p Period, now time.Time, rows []Row) Summary {
-	return directEach(p, now, func(yield func([]Row)) { yield(rows) })
-}
-
-// directEach is direct of the rows each hands its yield.
-func directEach(p Period, now time.Time, each func(yield func([]Row))) Summary {
-	s := Summary{Period: p, Since: p.Since(now), Bucket: "day", Agents: []Group{}, Models: []Group{}, ProviderKeys: []Group{}, Accounts: []Group{}, CallerKeys: []Group{}, Sessions: []Group{}, Series: []Point{}}
-	s.Period = p.shown()
-	until := p.Until(now)
-	agents, models, accounts, sessions := map[string]*Group{}, map[string]*Group{}, map[string]*Group{}, map[string]*Group{}
-	// each row counted once, and its sum added to its groups' in place,
-	// as mergeDirectEach's
-	own := ownRates{}
-	put := func(m map[string]*Group, k string, g Group, d *Totals) {
-		if m[k] == nil {
-			m[k] = &g
-		}
-		own.plus(&m[k].Totals, d)
-	}
-	alias := provider.UsageAlias() // each row priced by its own id already
-	each(func(rows []Row) {
-		for _, r := range rows {
-			if r.Source != "log" || r.IsRejected() || r.Time.Before(s.Since) || after(until, r.Time) {
-				continue
-			}
-			var d Totals
-			d.addRow(r)
-			own.plus(&s.Totals, &d)
-			id := ReportedAs(r.Agent)
-			put(agents, id, Group{ID: id}, &d)
-			if a := agents[id]; r.Time.After(a.Last) {
-				a.Last = r.Time
-			}
-			key, model := pickedKey(r.Provider, r.Model, r.Served, alias)
-			put(models, key, Group{ID: key, Provider: r.Provider, Model: model}, &d)
-			if who := r.Account(); who != "" {
-				put(accounts, r.Provider+"@"+who, Group{ID: r.Provider + "@" + who, Provider: r.Provider, Account: who}, &d)
-			}
-			if r.Session != "" {
-				put(sessions, id+"|"+r.Session, Group{ID: r.Session, Agent: id}, &d)
-			}
-		}
-	})
-	own.done()
-	list := func(m map[string]*Group) []Group {
-		gs := []Group{}
-		for _, g := range m {
-			gs = append(gs, *g)
-		}
-		sort.SliceStable(gs, func(i, j int) bool {
-			if a, b := gs[i].Tokens(), gs[j].Tokens(); a != b {
-				return a > b
-			}
-			if gs[i].Calls != gs[j].Calls {
-				return gs[i].Calls > gs[j].Calls
-			}
-			return gs[i].ID < gs[j].ID
-		})
-		return gs
-	}
-	s.Agents, s.Models, s.Accounts, s.Sessions = list(agents), list(models), list(accounts), list(sessions)
-	s.SessionCount = len(s.Sessions)
-	return s
-}
-
-func mergeDirect(gw Summary, p Period, now time.Time, rows []Row, n int) Summary {
-	return mergeDirectEach(gw, p, now, func(yield func([]Row)) { yield(rows) }, n)
 }
 
 // mergeDirectEach is mergeDirect of the rows each hands its yield, read

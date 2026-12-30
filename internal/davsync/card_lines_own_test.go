@@ -2,10 +2,9 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The lines a routing group's card shows (its Tokens row, its saving

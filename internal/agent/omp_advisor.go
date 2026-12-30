@@ -2,10 +2,9 @@ package agent
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
 	"slices"
 	"strconv"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // omp's advisor (src/advisor in @oh-my-pi/pi-coding-agent): a second model,

@@ -2,14 +2,13 @@ package plugin
 
 import (
 	"context"
+	"golang.org/x/sys/windows"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 func readPIDPowerThrottling(t *testing.T, pid int) (uint32, uint32) {

@@ -2,14 +2,13 @@ package library
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
 	"log"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // An agent on another computer can use this magpie's MCP router at its own
@@ -190,22 +189,6 @@ func (l *Library) forgetRemote(id string) {
 	}
 }
 
-// ForgetRemote takes a remote agent off the Library's lists now (the
-// page's Remove in MCP servers by agent), its servers with it. It comes
-// back, as new, the next time it connects.
-func ForgetRemote(id string) (*Result, error) {
-	if err := checkAgent(id); err != nil {
-		return nil, err
-	}
-	return changeMCP(func(l *Library) error {
-		if !slices.Contains(l.RemoteAgents, id) {
-			return fmt.Errorf("%s isn't an agent on another computer here", id)
-		}
-		l.forgetRemote(id)
-		return nil
-	})
-}
-
 // meetRemote records id as a remote agent in l, and gives it the router's
 // servers when no server is ticked for it yet.
 func (l *Library) meetRemote(id string) {
@@ -270,4 +253,20 @@ func isRemote(id string) bool {
 	l, err := load()
 	mu.Unlock()
 	return err == nil && slices.Contains(l.remotes(), id)
+}
+
+// ForgetRemote takes a remote agent off the Library's lists now (the
+// page's Remove in MCP servers by agent), its servers with it. It comes
+// back, as new, the next time it connects.
+func ForgetRemote(id string) (*Result, error) {
+	if err := checkAgent(id); err != nil {
+		return nil, err
+	}
+	return changeMCP(func(l *Library) error {
+		if !slices.Contains(l.RemoteAgents, id) {
+			return fmt.Errorf("%s isn't an agent on another computer here", id)
+		}
+		l.forgetRemote(id)
+		return nil
+	})
 }

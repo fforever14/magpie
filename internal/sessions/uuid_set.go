@@ -1,6 +1,8 @@
 package sessions
 
-import "hash/fnv"
+import (
+	"hash/fnv"
+)
 
 // uuidSet is a set of message uuids, each kept as its 16 bytes rather
 // than its 36-character text: Claude Code's sessions that start alike

@@ -3,10 +3,9 @@
 package gui
 
 import (
+	"golang.org/x/sys/windows"
 	"testing"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // The screen coming back, and only that, draws magpie's windows again: an

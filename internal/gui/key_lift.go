@@ -2,11 +2,10 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"log"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A key's rest and its limit notice are kept by its fingerprint

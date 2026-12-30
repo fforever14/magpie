@@ -2,10 +2,9 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Save pressed on a provider's editor left as it was writes nothing and

@@ -6,6 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"os"
 	"strconv"
@@ -13,11 +17,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The request index and the sums of finished days hold the prices they
@@ -123,24 +122,6 @@ func PricesAside(on bool) (was bool) {
 	return was
 }
 
-// HoldRecounts has the asks behind the page wait until let is called: the
-// app's warm-up reads the whole history, and a count of the same history
-// beside it held both at once (~54 MB of 363 MB).
-func HoldRecounts() (let func()) {
-	recountHolds.Lock()
-	defer recountHolds.Unlock()
-	if recountHolds.n++; recountHolds.n == 1 {
-		recountHolds.free = make(chan struct{})
-	}
-	return sync.OnceFunc(func() {
-		recountHolds.Lock()
-		defer recountHolds.Unlock()
-		if recountHolds.n--; recountHolds.n == 0 {
-			close(recountHolds.free)
-		}
-	})
-}
-
 // untilFree waits until nothing holds the counts behind the page, and is
 // false when h was let go first.
 func (h *heldPrices) untilFree() bool {
@@ -155,27 +136,6 @@ func (h *heldPrices) untilFree() bool {
 		case <-h.stop:
 			return false
 		case <-free:
-		}
-	}
-}
-
-// PricesAsked waits until no catalog's prices are being asked behind the
-// page, and what they count again is shown and written.
-func PricesAsked(ctx context.Context) error {
-	for {
-		var h *heldPrices
-		asks.Lock()
-		for h = range asking {
-			break
-		}
-		asks.Unlock()
-		if h == nil {
-			return nil
-		}
-		select {
-		case <-h.over:
-		case <-ctx.Done():
-			return ctx.Err()
 		}
 	}
 }
@@ -653,4 +613,38 @@ func (c *asideCount) show(idx *requestIndex) {
 	}
 	idx.noteBuilt(c.blocks)
 	idx.trim(requestCacheBytes)
+}
+
+func PricesAsked(ctx context.Context) error {
+	for {
+		var h *heldPrices
+		asks.Lock()
+		for h = range asking {
+			break
+		}
+		asks.Unlock()
+		if h == nil {
+			return nil
+		}
+		select {
+		case <-h.over:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+func HoldRecounts() (let func()) {
+	recountHolds.Lock()
+	defer recountHolds.Unlock()
+	if recountHolds.n++; recountHolds.n == 1 {
+		recountHolds.free = make(chan struct{})
+	}
+	return sync.OnceFunc(func() {
+		recountHolds.Lock()
+		defer recountHolds.Unlock()
+		if recountHolds.n--; recountHolds.n == 0 {
+			close(recountHolds.free)
+		}
+	})
 }

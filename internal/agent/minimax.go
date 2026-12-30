@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
+	yaml "gopkg.in/yaml.v3"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 // MiniMax Code — MiniMax's mcode CLI and the desktop app, which run the same
 // runtime (#362) — keeps its settings in config.yaml in its data folder,
 // $MINIMAX_DATA_DIR, the folder the desktop app moved it to, or ~/.minimax
@@ -21,17 +31,6 @@ package agent
 // rewrites the file itself (its /model, its provider commands), so magpie's
 // entry is edited in place: a key the user or MiniMax Code put on it, or on
 // one of its models, stays.
-
-import (
-	"path/filepath"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
-	"gopkg.in/yaml.v3"
-)
 
 // mcodeProvider is magpie's provider id in MiniMax Code, and mcodeEntry its
 // entry in config.yaml.
@@ -83,10 +82,6 @@ const mcodeUA = "minimax-code"
 func MiniMaxDir(home string) string { return appdir.MiniMaxDirIn(home) }
 
 func miniMax(home string) *Agent { return miniMaxAt(here(home), MiniMaxDir(home)) }
-
-// miniMaxIn is MiniMax Code's mcode in a WSL distro (see wsl.go): ~/.minimax,
-// as MINIMAX_DATA_DIR there isn't read.
-func miniMaxIn(at place) *Agent { return miniMaxAt(at, at.join(".minimax")) }
 
 // miniMaxAt is MiniMax Code with its data folder at dir, reaching the
 // gateway as at does.

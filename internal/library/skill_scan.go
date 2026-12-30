@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/skillscan"
 	"io"
 	"io/fs"
 	"os"
@@ -12,8 +13,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/skillscan"
 )
 
 // The skill check (狮子座 on Discord): what a skill's files tell an agent
@@ -216,13 +215,6 @@ func ScanSkills() (map[string]ScanSummary, error) {
 		out[s.Name] = ScanSummary{Warns: w, Notes: len(r.Findings) - w, Kinds: r.Kinds()}
 	}
 	return out, nil
-}
-
-// ScanMarketSkill is the check of a market skill before it is added: its
-// files are downloaded as installing it would (and kept for the install),
-// and read here.
-func ScanMarketSkill(source, id string) (*skillscan.Report, error) {
-	return ScanMarketSkillCtx(context.Background(), source, id)
 }
 
 // ScanMarketSkillCtx is ScanMarketSkill whose download ctx stops.

@@ -1,5 +1,29 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"io/fs"
+	"log"
+	"maps"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): WorkBuddy ("workbuddy") and WorkBuddy AI
 // ("workbuddy-ai") are retired built-in subscriptions served by their
 // plugin, @magpie-community/opencode-workbuddy-auth. The check-in here
@@ -27,31 +51,6 @@ package provider
 // This check-in covers WorkBuddy (China) only. WorkBuddy AI has had the
 // same check-in since its 5.12.5 (2026-12-15), and its plugin presses it
 // itself from 0.2.71 (plugins#2538), through plugin_checkin.go.
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"io/fs"
-	"log"
-	"maps"
-	"net"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 const (
 	// wbCheckinEvery is how often the accounts are looked at.
@@ -99,10 +98,6 @@ const wbCheckinSoon = time.Minute
 // beijing is the day the event counts in, UTC+8 all year; fixed, so it
 // needs no time zone database (Windows has none Go can read without one).
 var beijing = time.FixedZone("CST", 8*60*60)
-
-// CheckinDay is the day (Beijing, "2006-01-02") WorkBuddy's check-in
-// counts t in: a WorkBuddyCheckin of that Day is today's.
-func CheckinDay(t time.Time) string { return wbCheckinDay(t) }
 
 // wbCheckinDay is the Beijing day ("2006-01-02") t falls on.
 func wbCheckinDay(t time.Time) string { return t.In(beijing).Format("2006-01-02") }
@@ -751,3 +746,5 @@ func (l *wbCheckinLoop) tick(ctx context.Context, c checkinRunner) []WorkBuddyCh
 	}
 	return rs
 }
+
+func CheckinDay(t time.Time) string { return wbCheckinDay(t) }

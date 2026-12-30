@@ -42,13 +42,6 @@ func Warm(fn func()) {
 	fn()
 }
 
-// Ask marks a page waiting on sessions until done is called: reading goes
-// at full speed while it waits.
-func Ask() (done func()) {
-	asking.Add(1)
-	return sync.OnceFunc(func() { asking.Add(-1) })
-}
-
 func quiet() bool { return warming.Load() > 0 && asking.Load() == 0 }
 
 // readSlot waits, while only the warm-up reads, for one of the warm-up's

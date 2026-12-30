@@ -5,14 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"maps"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"time"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/davsync"
@@ -20,6 +12,13 @@ import (
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"time"
 )
 
 // backupRoutes are the Settings page's Export and Import, and the WebDAV
@@ -131,7 +130,19 @@ func backupRoutes(mux *http.ServeMux, w Windows) {
 			fail(rw, err)
 			return
 		}
-		writeJSON(rw, map[string]any{"plugins": b.NewPlugins()})
+		// the Library's version gate is shown in the preview, not waited
+		// out at import: a Library of the other format reads as refused,
+		// and the page offers the import with the Library unticked (the
+		// import itself refuses it before anything is applied)
+		lib := "none"
+		if b.Library != nil {
+			if err := b.Library.CheckVersion(); err != nil {
+				lib = "refused: " + err.Error()
+			} else {
+				lib = "ok"
+			}
+		}
+		writeJSON(rw, map[string]any{"plugins": b.NewPlugins(), "library": lib})
 	})
 	mux.HandleFunc("POST /api/backup/import", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {

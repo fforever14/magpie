@@ -190,6 +190,12 @@ func offLoopback(p int) (at string, tried bool) {
 		if ip.IsLinkLocalUnicast() {
 			continue
 		}
+		// 198.18.0.0/15 is the benchmarking/fake-IP range a VPN's TUN
+		// puts on its interface: dialling it reaches the proxy, not a
+		// socket of this computer
+		if b := ip.To4(); b != nil && b[0] == 198 && (b[1] == 18 || b[1] == 19) {
+			continue
+		}
 		tried = true
 		a := net.JoinHostPort(ip.String(), strconv.Itoa(p))
 		if c, err := net.DialTimeout("tcp", a, 2*time.Second); err == nil {

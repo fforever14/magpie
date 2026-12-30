@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"strings"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"time"
 )
 
 // MediaCost is what a call to p's media model (one that draws, films,

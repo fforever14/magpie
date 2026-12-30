@@ -3,12 +3,11 @@ package provider
 import (
 	"cmp"
 	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Which of the catalog an agent is shown. Settings' Visible names, for an
@@ -653,24 +652,6 @@ func SetPickerTiersHidden(agent string, hidden bool) error {
 	}
 	catalog.Touched()
 	return nil
-}
-
-// Families are the families providers and groups are tagged with, sorted.
-func Families() []string {
-	var out []string
-	add := func(f string) {
-		if f != "" && !slices.Contains(out, f) {
-			out = append(out, f)
-		}
-	}
-	for _, p := range All() {
-		add(p.Family)
-	}
-	for _, g := range sharedGroups() {
-		add(g.Family)
-	}
-	slices.Sort(out)
-	return out
 }
 
 // ModelOrder is the order the user put agent's models in (OrderedModels),

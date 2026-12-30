@@ -335,7 +335,7 @@ func TestTraceRecordsTheEffortSent(t *testing.T) {
 		}
 	}
 	var got []string
-	for _, rec := range usage.Load(time.Time{}) {
+	for _, rec := range usageLoad(time.Time{}) {
 		got = append(got, rec.Effort)
 	}
 	if strings.Join(got, ",") != "high,xhigh,high,max," {

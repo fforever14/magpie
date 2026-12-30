@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
 // A provider's budget (#1410): how much a provider of API keys may spend
 // a day, a week or a month, in USD (or typed in yuan) as magpie's usage
 // prices its calls, every key and model of it together. Each period is a
@@ -26,15 +35,6 @@ package provider
 //
 // A subscription has no budget: its own windows are what it spends, and
 // an account's usage cap holds it (account_caps.go).
-
-import (
-	"fmt"
-	"math"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-)
 
 // TokensText is a count of tokens as a budget's line says it, the same
 // in the gateway's reasons, the CLI and the GUI (budget.js budgetTokens):
@@ -140,72 +140,6 @@ func budgetPeriod(s string) (string, error) {
 	return "", fmt.Errorf("a budget is per %s, per %s or per %s, not %q", SpendDay, SpendWeek, SpendMonth, s)
 }
 
-// ParseBudget reads a budget as the CLI takes it: its period (day, week
-// or month) and an amount in USD ("20", "$20") or in yuan ("¥140",
-// "140元"); off for none (nil).
-func ParseBudget(period, amount string) (*SpendCap, error) {
-	per, err := budgetPeriod(period)
-	if err != nil {
-		return nil, err
-	}
-	// the amount as a spend cap reads it, a day's standing in for the
-	// period it doesn't have
-	c, err := ParseSpendCap(amount, SpendDay)
-	if err != nil || c == nil {
-		return nil, budgetWording(err)
-	}
-	c.Period = per
-	return c, nil
-}
-
-// ParseTokenBudget reads a budget of tokens as the CLI takes it: its
-// period and a count (100000000, 100m, 1.5b, 500k, 100_000_000), off for
-// none (nil); cacheReads counts the calls' cache reads too.
-func ParseTokenBudget(period, count string, cacheReads bool) (*SpendCap, error) {
-	per, err := budgetPeriod(period)
-	if err != nil {
-		return nil, err
-	}
-	switch strings.ToLower(strings.TrimSpace(count)) {
-	case "off", "none", "no", "-":
-		return nil, nil
-	}
-	n, err := ParseTokenCount(count)
-	if err != nil {
-		return nil, err
-	}
-	c := &SpendCap{Tokens: n, CacheReads: cacheReads, Period: per}
-	if err := checkBudget(*c); err != nil {
-		return nil, err
-	}
-	return c, nil
-}
-
-// ParseTokenCount reads a count of tokens: 100000000, 100,000,000,
-// 100_000_000, 500k, 100m, 1.5b (or g); "tokens" after it is let be.
-func ParseTokenCount(v string) (int64, error) {
-	s := strings.ToLower(strings.TrimSpace(v))
-	s = strings.TrimSpace(strings.TrimSuffix(strings.TrimSuffix(s, "tokens"), "token"))
-	s = strings.NewReplacer("_", "", ",", "", " ", "").Replace(s)
-	mul := 1.0
-	switch {
-	case strings.HasSuffix(s, "k"):
-		mul, s = 1e3, strings.TrimSuffix(s, "k")
-	case strings.HasSuffix(s, "m"):
-		mul, s = 1e6, strings.TrimSuffix(s, "m")
-	case strings.HasSuffix(s, "b"), strings.HasSuffix(s, "g"):
-		mul, s = 1e9, s[:len(s)-1]
-	case strings.HasSuffix(s, "t"):
-		mul, s = 1e12, strings.TrimSuffix(s, "t")
-	}
-	f, err := strconv.ParseFloat(s, 64)
-	n := math.Round(f * mul)
-	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || !(n >= 1) || n > MaxBudgetTokens {
-		return 0, fmt.Errorf("a budget of tokens is a count above 0 and up to %d (100000000, 100m, 1.5b), not %q", int64(MaxBudgetTokens), v)
-	}
-	return int64(n), nil
-}
-
 // budgetWording is a spend cap's error told as a budget's.
 func budgetWording(err error) error {
 	if err == nil {
@@ -280,4 +214,27 @@ func normalBudgets(bs []SpendCap) []SpendCap {
 		}
 	}
 	return out
+}
+
+func ParseTokenCount(v string) (int64, error) {
+	s := strings.ToLower(strings.TrimSpace(v))
+	s = strings.TrimSpace(strings.TrimSuffix(strings.TrimSuffix(s, "tokens"), "token"))
+	s = strings.NewReplacer("_", "", ",", "", " ", "").Replace(s)
+	mul := 1.0
+	switch {
+	case strings.HasSuffix(s, "k"):
+		mul, s = 1e3, strings.TrimSuffix(s, "k")
+	case strings.HasSuffix(s, "m"):
+		mul, s = 1e6, strings.TrimSuffix(s, "m")
+	case strings.HasSuffix(s, "b"), strings.HasSuffix(s, "g"):
+		mul, s = 1e9, s[:len(s)-1]
+	case strings.HasSuffix(s, "t"):
+		mul, s = 1e12, strings.TrimSuffix(s, "t")
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	n := math.Round(f * mul)
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || !(n >= 1) || n > MaxBudgetTokens {
+		return 0, fmt.Errorf("a budget of tokens is a count above 0 and up to %d (100000000, 100m, 1.5b), not %q", int64(MaxBudgetTokens), v)
+	}
+	return int64(n), nil
 }

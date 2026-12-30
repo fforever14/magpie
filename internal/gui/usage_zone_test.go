@@ -3,15 +3,14 @@ package gui
 import (
 	"encoding/csv"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/usage"
+	"github.com/yetone/magpie/internal/usageapi"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
-	"github.com/yetone/magpie/internal/usageapi"
 )
 
 // The Usage page's routes read days and hours in the zone the page names

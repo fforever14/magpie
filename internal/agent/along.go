@@ -1,6 +1,8 @@
 package agent
 
-import "strings"
+import (
+	"strings"
+)
 
 // An agent that runs others on their own settings (Agent.Runs: Orca runs
 // the user's Codex and Claude Code) is on magpie exactly when they are:

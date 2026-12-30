@@ -366,7 +366,18 @@ func TestWholeBodyReaders(t *testing.T) {
 		wshape, wok := decodedShape(body)
 		same("codexShape", ok, wok)
 		if ok {
-			same("codexShape's fields", shape.fields, wshape.fields)
+			// appendCompactJSON follows Go 1.27's encoding/json, which
+			// escapes U+2028/2029 and writes invalid UTF-8 as U+FFFD;
+			// json.Compact leaves both as they came, which is the same
+			// JSON string once validated and normalized.
+			norm := func(m map[string]string) map[string]string {
+				out := make(map[string]string, len(m))
+				for k, v := range m {
+					out[k] = string(jsonWithInvalidUTF8Normalized([]byte(v)))
+				}
+				return out
+			}
+			same("codexShape's fields", norm(shape.fields), norm(wshape.fields))
 			same("codexShape's items", shape.sums, wshape.sums)
 			acted["codexShape"]++
 		}

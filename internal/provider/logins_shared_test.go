@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"testing"
 )
 
 // Listing an agent's or a plugin's accounts with nothing to change looks

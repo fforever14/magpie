@@ -146,7 +146,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       });
 
       await t.test("a skill removed is no longer marked added", async () => {
-        await view.page().locator(":is(.lib-tabs .opt, .nav-s):visible").nth(3).click();
+        await view.page().locator(":is(.lib-tabs .opt, .nav-s):visible").nth(2).click();
         await card("skills", "acme/skills/pdf").locator(".mk-have").waitFor();
         await seg("skill", "library");
         await view.locator(".lib-row", { hasText: "pdf" }).locator(".lib-icon.danger").click();
@@ -174,7 +174,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         lib.servers = [structuredClone(pw)]; lib.skills = [structuredClone(pdf)];
         await page.reload();
         for (const [kind, id, list] of [["mcp", "playwright", "servers"], ["skills", "acme/skills/pdf", "skills"]]) {
-          if (kind === "skills") await page.locator(":is(.lib-tabs .opt, .nav-s):visible").nth(3).click();
+          if (kind === "skills") await page.locator(":is(.lib-tabs .opt, .nav-s):visible").nth(2).click();
           await card(kind, id).locator(".mk-have").waitFor();
           await card(kind, id).click();
           await sheet.waitFor();

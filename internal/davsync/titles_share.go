@@ -1,5 +1,22 @@
 package davsync
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/masking"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"os"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
 // Shared session titles (cheez_ai on X): with Config.SessionTitles on beside
 // Usage, a computer puts the titles of the sessions its shared calls are of
 // at magpie/usage/<id>.magpie-titles, sealed like the days, so the Usage
@@ -15,24 +32,6 @@ package davsync
 // after until the server no longer lists it; only then is
 // session-titles.json removed. The other computers let the titles go at
 // their next sync.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"os"
-	"slices"
-	"strings"
-	"time"
-	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/masking"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 const titlesExt = ".magpie-titles"
 

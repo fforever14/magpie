@@ -2,7 +2,9 @@
 
 package gui
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // TintTitleBar: the Mac's title bar is hidden in the page, and Linux's is
 // the window manager's.

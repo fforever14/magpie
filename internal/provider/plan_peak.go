@@ -2,10 +2,9 @@ package provider
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A plan's peak hours (kaising00 on X): some plans count a call made in

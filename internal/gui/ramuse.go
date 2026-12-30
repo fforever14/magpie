@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"net/http"
-
 	"github.com/yetone/magpie/internal/ramuse"
+	"net/http"
 )
 
 // GET /api/ram: what this magpie holds in RAM, for Settings › About

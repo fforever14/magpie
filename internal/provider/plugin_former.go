@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/plugin"
+	"maps"
+	"slices"
+)
+
 // A plugin may come to list as one model what it listed before as several,
 // one for each reasoning effort: agy-tui listed claude-opus-5-5-low, -medium
 // and -high, and lists claude-opus-5-5 with low, medium and high as its
@@ -17,13 +23,6 @@ package provider
 //     sends it to the variant it was.
 //
 // The old ids are listed nowhere: no agent, picker or editor offers them.
-
-import (
-	"maps"
-	"slices"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // pluginNowID is the model pp lists now that it listed once as id
 // (Model.Former), ok false when id is one it lists itself or none names.

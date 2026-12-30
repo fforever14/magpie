@@ -2,7 +2,6 @@ package provider
 
 import (
 	"bytes"
-
 	"github.com/yetone/magpie/internal/lazyre"
 )
 

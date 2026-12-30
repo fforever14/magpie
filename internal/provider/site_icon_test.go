@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"net"
 	"net/http"
@@ -16,8 +17,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // The website a server is part of (normalcoder_ on X): its host alone, and

@@ -3,14 +3,13 @@ package gui
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
 	"net/http"
 	"os"
 	"slices"
 	"strconv"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // The Gateway page's button (leslie_luo on Discord): with an older magpie

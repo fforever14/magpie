@@ -1,5 +1,27 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netguard"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Remote magpie whose computer came back at another address
 // (luckymanjc on Discord): computer A's router hands it a new IP now and
 // then, a boot often enough, and B's Remote magpie, saved at the old
@@ -30,29 +52,6 @@ package provider
 // to follow, and a public address isn't looked around: neither is
 // looked for. A look is made at most once a minute for each provider.
 
-import (
-	"bytes"
-	"context"
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"io"
-	"log"
-	"net"
-	"net/http"
-	"net/url"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netguard"
-)
-
 // seekDial is how long each address is given to take the connection.
 var seekDial = 500 * time.Millisecond
 
@@ -80,23 +79,6 @@ var seekLast = map[string]time.Time{}
 // connection at one is sent nothing keyed until it proves it holds the
 // key (isRemote, proves).
 var seekAt = lanNeighbours
-
-// SeekHere has every look made at ats alone, as if any look made before
-// were long ago, until restore: for the gateway's tests, whose Remote
-// magpie is on loopback.
-func SeekHere(ats []string) (restore func()) {
-	seekMu.Lock()
-	old := seekAt
-	seekAt = func(string, string) []string { return ats }
-	clear(seekLast)
-	seekMu.Unlock()
-	return func() {
-		seekMu.Lock()
-		seekAt = old
-		clear(seekLast)
-		seekMu.Unlock()
-	}
-}
 
 // unconnected says err is a connection that was never made: what a
 // computer that moved, or is off, leaves behind.
@@ -466,4 +448,18 @@ func containsIP(ips []net.IP, ip net.IP) bool {
 		}
 	}
 	return false
+}
+
+func SeekHere(ats []string) (restore func()) {
+	seekMu.Lock()
+	old := seekAt
+	seekAt = func(string, string) []string { return ats }
+	clear(seekLast)
+	seekMu.Unlock()
+	return func() {
+		seekMu.Lock()
+		seekAt = old
+		clear(seekLast)
+		seekMu.Unlock()
+	}
 }

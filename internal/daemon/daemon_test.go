@@ -91,7 +91,7 @@ func TestSystemdInstallAndUninstall(t *testing.T) {
 	}
 	unit := string(b)
 	for _, want := range []string{
-		"ExecStart=\"/opt/my magpie/magpie%%1\" serve\n",
+		"ExecStart=\"/opt/my magpie/magpie%%1\" daemon\n",
 		"Restart=on-failure\n",
 		"Environment=\"PATH=" + os.Getenv("PATH") + "\"\n",
 		"Environment=\"HTTPS_PROXY=http://me:p%%ss@proxy:8080\"\n",
@@ -256,7 +256,7 @@ func TestLaunchdInstall(t *testing.T) {
 	p := string(b)
 	for _, want := range []string{
 		"<key>Label</key><string>com.yetone.magpie.serve</string>",
-		"<array><string>/opt/my magpie/magpie%1</string><string>serve</string></array>",
+		"<array><string>/opt/my magpie/magpie%1</string><string>daemon</string></array>",
 		"<key>SuccessfulExit</key><false/>",
 		"<key>ProcessType</key><string>Standard</string>",
 		"<key>HTTP_PROXY</key><string>http://a&amp;b&lt;c&gt;@proxy</string>",
@@ -461,10 +461,10 @@ func TestInstallWithWeb(t *testing.T) {
 	}{
 		{"linux", func() string {
 			return filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "systemd", "user", "magpie.service")
-		}, "ExecStart=\"/opt/my magpie/magpie%%1\" serve \"--web=0.0.0.0:3430\"\n", "Environment=\"MAGPIE_WEB_KEY=" + key + "\"\n"},
+		}, "ExecStart=\"/opt/my magpie/magpie%%1\" daemon \"--web=0.0.0.0:3430\"\n", "Environment=\"MAGPIE_WEB_KEY=" + key + "\"\n"},
 		{"darwin", func() string {
 			return filepath.Join(os.Getenv("HOME"), "Library", "LaunchAgents", "com.yetone.magpie.serve.plist")
-		}, "<array><string>/opt/my magpie/magpie%1</string><string>serve</string><string>--web=0.0.0.0:3430</string></array>", "<key>MAGPIE_WEB_KEY</key><string>" + key + "</string>"},
+		}, "<array><string>/opt/my magpie/magpie%1</string><string>daemon</string><string>--web=0.0.0.0:3430</string></array>", "<key>MAGPIE_WEB_KEY</key><string>" + key + "</string>"},
 	} {
 		t.Run(c.goos, func(t *testing.T) {
 			fakes(t, c.goos)

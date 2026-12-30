@@ -6,6 +6,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"github.com/yetone/magpie/internal/cssslim"
+	"github.com/yetone/magpie/internal/jsascii"
+	"github.com/yetone/magpie/internal/jsslim"
+	"github.com/yetone/magpie/internal/zipzstd"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -15,11 +19,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/cssslim"
-	"github.com/yetone/magpie/internal/jsascii"
-	"github.com/yetone/magpie/internal/jsslim"
-	"github.com/yetone/magpie/internal/zipzstd"
 )
 
 // The packed UI must be the tree's: every file, byte for byte but for the

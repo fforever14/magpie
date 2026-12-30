@@ -1,5 +1,19 @@
 package agent
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"slices"
+	"strings"
+)
+
 // An agent a plugin adds is known to magpie only while the plugin is on:
 // turned off or removed, `magpie <agent> default` said "unknown agent" and
 // the agent's config was left on magpie, with nothing to put it back
@@ -7,21 +21,6 @@ package agent
 // plugin goes (UnwirePlugin, which internal/provider calls), and what it
 // stashed of the file is enough to put it back with the plugin gone
 // (RestoreGone, for a plugin deleted on disk).
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 func init() {
 	provider.PluginAgentGoing = UnwirePlugin
@@ -85,34 +84,6 @@ func pluggedOff(spec string) *Agent {
 type Gone struct {
 	Put, Off  []string
 	PluginOff string
-}
-
-// RestoreGone puts back what the user had in each file magpie wired for
-// the agent id of a plugin that is gone (deleted on disk, or taken out of
-// plugins.json by hand), from the stash alone, for `magpie <id> default`.
-// ok is false when id is an agent here, or nothing is stashed for it and
-// no plugin switched off adds it.
-func RestoreGone(id string) (g Gone, ok bool, err error) {
-	id = strings.ToLower(strings.TrimSpace(id))
-	for _, a := range All() {
-		if strings.EqualFold(a.ID, id) {
-			return g, false, nil
-		}
-	}
-	g.Put, g.Off, err = restoreLeft(func(sid string, _ pluggedStash) bool { return sid == id })
-	if len(g.Put)+len(g.Off) > 0 || err != nil {
-		return g, true, err
-	}
-	for _, e := range plugin.Load().Plugins {
-		if !e.Off {
-			continue
-		}
-		if a := pluggedOff(e.Spec); a != nil && a.ID == id {
-			g.PluginOff = a.Name
-			return g, true, nil
-		}
-	}
-	return g, false, nil
 }
 
 // restoreLeft puts back each agent plugin's file stashed that match

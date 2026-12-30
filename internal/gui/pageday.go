@@ -3,15 +3,14 @@ package gui
 import (
 	"encoding/base64"
 	"errors"
-	"io/fs"
-	"os"
-	"path"
-	"strings"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
 	"github.com/yetone/magpie/internal/usageapi"
+	"io/fs"
+	"os"
+	"path"
+	"strings"
 )
 
 // The usage:day read (plugin.PageReads): a day of usage for a plugin's

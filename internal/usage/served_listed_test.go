@@ -1,11 +1,10 @@
 package usage
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
+	"time"
 )
 
 // listedAs gives ListedAs these lists, provider by model id, for the

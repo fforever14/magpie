@@ -1,6 +1,8 @@
 package gui
 
-import "fmt"
+import (
+	"fmt"
+)
 
 // elevatedNotice is what a launch says when the magpie already running on
 // its config runs as administrator (elevated_windows.go): Windows keeps a

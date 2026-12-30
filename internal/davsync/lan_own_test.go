@@ -2,15 +2,14 @@ package davsync
 
 import (
 	"context"
-	"net/http/httptest"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http/httptest"
+	"slices"
+	"testing"
 )
 
 // Sharing the gateway on the local network is this computer's own (Lullaby

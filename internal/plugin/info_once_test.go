@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/testenv"
 	"io"
 	"net/http"
 	"os"
@@ -10,8 +11,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A request is told the provider as info builds it once for its account,

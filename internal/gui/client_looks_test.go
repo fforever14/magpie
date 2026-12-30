@@ -2,16 +2,15 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/clientapp"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/clientapp"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // A client magpie doesn't know is given a name and an icon from a
@@ -188,8 +187,8 @@ func TestFoundAppIsTheClientsLook(t *testing.T) {
 	sandboxHome(t)
 	clientapp.Remember("Local-Notes", clientapp.App{Name: "Local Notes", Icon: []byte("png")}, func([]byte) (string, error) { return "file:found.png", nil })
 	clientapp.Remember("Chatbox", clientapp.App{Name: "Chatbox"}, nil)
-	clientapp.Remember("codex", clientapp.App{Name: "Not Codex"}, nil)             // written by hand: a known agent keeps its name
-	clientapp.Remember("Cherry-Studio", clientapp.App{Name: "Cherry Studio"}, nil) // so does an app magpie knows as an agent
+	clientapp.Remember("codex", clientapp.App{Name: "Not Codex"}, nil)   // written by hand: a known agent keeps its name
+	clientapp.Remember("Claude", clientapp.App{Name: "Not Claude"}, nil) // so does an app magpie knows as an agent
 	looks := func() map[string][2]string {
 		out := map[string][2]string{}
 		for _, l := range namedClients() {

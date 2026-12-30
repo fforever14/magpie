@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // A switch of agy's account the user picked (Only switch agy's sign-in
 // on) that something running holds back: agy or the Antigravity app in
 // the middle of a turn, or running on agy's sign-in, which it would
@@ -29,17 +40,6 @@ package provider
 // wait: magpie quits the app only for a switch the user asked for. The
 // command line refuses as before (SwitchLogin): nothing of its process
 // stays to make it later.
-
-import (
-	"context"
-	"errors"
-	"log"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-)
 
 // AgyAppQuit, set by the agent package, quits the Antigravity app as ⌘Q
 // does (on Windows its windows are asked to close; one gone to the tray
@@ -291,18 +291,6 @@ func keepAgyPickMade() {
 	}()
 }
 
-// stopAgyPickLoop ends keepAgyPickMade's look and waits for it.
-func stopAgyPickLoop() {
-	agyPickLoop.Lock()
-	stop, done := agyPickLoop.stop, agyPickLoop.done
-	agyPickLoop.stop, agyPickLoop.done = nil, nil
-	agyPickLoop.Unlock()
-	if stop != nil {
-		close(stop)
-		<-done
-	}
-}
-
 // retryAgyPick makes the held pick once nothing holds it back. The
 // processes and conversations are looked at first, so the keyring isn't
 // read every agyWaitEvery while agy runs.
@@ -357,5 +345,16 @@ func retryAgyPick(ctx context.Context) {
 		servedMoved()
 	case pick.Restarted:
 		agyPickDone()
+	}
+}
+
+func stopAgyPickLoop() {
+	agyPickLoop.Lock()
+	stop, done := agyPickLoop.stop, agyPickLoop.done
+	agyPickLoop.stop, agyPickLoop.done = nil, nil
+	agyPickLoop.Unlock()
+	if stop != nil {
+		close(stop)
+		<-done
 	}
 }

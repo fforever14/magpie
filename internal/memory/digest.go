@@ -428,3 +428,14 @@ func partHead(f *file, scope string) string {
 	}
 	return ""
 }
+
+// SetDigest sets the published global digest to text and says it was
+// published now: what a restore of another computer's memory brings, and
+// what the tests set directly.
+func SetDigest(text string) error {
+	return change(func(f *file) error {
+		f.Digest = map[string]string{"": text}
+		f.Published = now()
+		return nil
+	})
+}

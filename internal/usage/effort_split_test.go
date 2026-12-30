@@ -1,14 +1,13 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Codex's effort before the last days is kept in effort-v1.json: a start

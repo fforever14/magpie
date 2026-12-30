@@ -3,12 +3,11 @@ package gui
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/gateway"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A route kept before usage.AgentOf knew Kimi Code 2.x's User-Agent

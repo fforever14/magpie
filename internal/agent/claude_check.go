@@ -1,5 +1,21 @@
 package agent
 
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+)
+
 // Claude Code's Manual mode with its questions checked first by a model the
 // user picked (HSILIN9527 on X; #10377, #9543, #3355): from
 // claudeLocalCheckEnds a Claude Code on another vendor's model has no auto
@@ -19,24 +35,6 @@ package agent
 // (claude.check_was), so turning it off, or Disconnect, leaves the file as
 // it was byte for byte where nothing else in them changed since.
 
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"regexp"
-	"slices"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-)
-
 const (
 	claudeCheckHooks = "hooks.PermissionRequest"
 	claudeModePath   = "permissions.defaultMode"
@@ -55,13 +53,6 @@ var (
 // address the gateway was.
 func IsClaudeCheck(url string) bool {
 	return strings.HasPrefix(url, "http") && strings.HasSuffix(url, gateway.ClaudeCheckPath)
-}
-
-// IsClaudeCheckHere says url is the check at this computer's own gateway,
-// where magpie writes it. The same path at another address isn't magpie's
-// to vouch for: whoever answers there lets Claude Code's actions through.
-func IsClaudeCheckHere(url string) bool {
-	return url == gateway.URL()+gateway.ClaudeCheckPath || url == gateway.SavedURL()+gateway.ClaudeCheckPath
 }
 
 func claudeCheckOurs(h gjson.Result) bool {

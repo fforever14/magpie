@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // The agy plugin's refusal of a model one signed-in account lacks is that
 // account's model, and nothing else that names agy or a model is (#9129).

@@ -107,7 +107,7 @@ func TestVoyageEmbeddingsAndRerank(t *testing.T) {
 	}
 	var recs []usage.Record
 	for i := 0; i < 100; i++ {
-		if recs = usage.Load(time.Time{}); len(recs) >= 3 {
+		if recs = usageLoad(time.Time{}); len(recs) >= 3 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)

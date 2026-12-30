@@ -3,14 +3,13 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
 	"unique"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A page's cells before the last days are kept in page-v1.json: a start

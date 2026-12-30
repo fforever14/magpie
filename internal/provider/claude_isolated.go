@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"errors"
+	"fmt"
+)
+
 // Claude accounts kept apart from Claude Code (#9811). Turned on in the
 // Claude provider's editor (Provider.Isolated), every Claude account lives
 // in magpie's own config directory, claude-accounts/<hash>, the first one
@@ -24,11 +29,6 @@ package provider
 // again, the account is Claude Code's own as before, and the accounts
 // signed in while it was on stay in their directories, as the accounts
 // behind Claude Code's own always have.
-
-import (
-	"errors"
-	"fmt"
-)
 
 // claudeIsolatedLapse is why the account Claude Code itself is signed in
 // to can't be used with the mode on.

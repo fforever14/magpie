@@ -66,7 +66,7 @@ func TestRemoteMagpieAgent(t *testing.T) {
 		t.Helper()
 		for range 100 {
 			var rs []usage.Record
-			for _, r := range usage.Load(time.Time{}) {
+			for _, r := range usageLoad(time.Time{}) {
 				if r.Provider == "fake" {
 					rs = append(rs, r)
 				}
@@ -105,7 +105,7 @@ func TestRemoteMagpieAgent(t *testing.T) {
 		t.Errorf("remote recorded the User-Agent's agent as %q via %q; want opencode", r.Agent, r.Via)
 	}
 	// this computer's own record of it is the agent's, not passed on
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Provider == "office" && r.Via != "" {
 			t.Errorf("the request was made here, not passed on: %+v", r)
 		}
@@ -203,7 +203,7 @@ func TestRemoteMagpieViaIDAndIPFallback(t *testing.T) {
 
 	var served usage.Record
 	for range 100 {
-		for _, r := range usage.Load(time.Time{}) {
+		for _, r := range usageLoad(time.Time{}) {
 			if r.Provider == "fake" {
 				served = r
 				break

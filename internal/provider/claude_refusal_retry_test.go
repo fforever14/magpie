@@ -1,16 +1,5 @@
 package provider
 
-// k0255947 on X: a Claude account signed in through magpie, and nowhere
-// else, had to be signed in again every two or three days, with no error
-// shown. Claude Code refreshes the account's sign-in in its own directory
-// about every eight hours. A refresh that fails for the moment (a network
-// error, a timeout) leaves the sign-in as it was, and the request on the
-// expired access token then ends in "Failed to authenticate. API Error:
-// 401", the same words as a sign-in that is gone. magpie kept that as a
-// refusal for good, and never ran Claude Code there again, so the refresh
-// that would have worked was never tried. Only Claude Code emptying the
-// sign-in says it is gone (claude_auth.go, doubtClaudeLogin).
-
 import (
 	"context"
 	"errors"
@@ -21,6 +10,17 @@ import (
 	"testing"
 	"time"
 )
+
+// k0255947 on X: a Claude account signed in through magpie, and nowhere
+// else, had to be signed in again every two or three days, with no error
+// shown. Claude Code refreshes the account's sign-in in its own directory
+// about every eight hours. A refresh that fails for the moment (a network
+// error, a timeout) leaves the sign-in as it was, and the request on the
+// expired access token then ends in "Failed to authenticate. API Error:
+// 401", the same words as a sign-in that is gone. magpie kept that as a
+// refusal for good, and never ran Claude Code there again, so the refresh
+// that would have worked was never tried. Only Claude Code emptying the
+// sign-in says it is gone (claude_auth.go, doubtClaudeLogin).
 
 // claudeFailedRefresh is Claude Code 2.1.316's line when its refresh
 // failed for the moment and Anthropic then refused the expired access

@@ -2,6 +2,9 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/appdir"
+	xdraw "golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/jpeg"
 	"image/png"
@@ -9,11 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-
-	xdraw "golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // iconSide is the longest side, in pixels, of a picture the window is sent.

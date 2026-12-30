@@ -1,14 +1,13 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // viaLists is what the gateway sent each session's calls to, and when each
@@ -51,89 +50,6 @@ type ViaIndex struct {
 	snapshot *logSnapshot
 	clients  string
 	renames  provider.Renames
-}
-
-// Of is what the gateway sent one session's calls to ("agent|id") since
-// the index's time, the most calls first; nil for a session it sent none
-// of.
-func (x ViaIndex) Of(key string) []Via {
-	return slices.Clone(x.of([]byte(key)))
-}
-
-// of is Of's list as the index holds it, never to be written.
-func (x ViaIndex) of(key []byte) []Via {
-	vs, ok := x.all.m[string(key)]
-	if !ok {
-		return nil
-	}
-	if x.since.IsZero() || !x.all.first[string(key)].Before(x.since) {
-		return vs
-	}
-	return x.window()[string(key)]
-}
-
-// SeenOf is OfSession's list as the index holds it, for one who only reads
-// it: Usage › Sessions' rows look for each session's on every poll, a
-// key made for each and a copy of each found ~0.8 MB of one.
-func (x ViaIndex) SeenOf(s *sessions.Session) (vs []Via) {
-	var room [96]byte
-	key := room[:0]
-	sessions.EachGatewayKey(s, func(agent, id string) bool {
-		key = append(append(append(key[:0], agent...), '|'), id...)
-		vs = x.of(key)
-		return vs == nil
-	})
-	return vs
-}
-
-// Len is how many sessions have a list.
-func (x ViaIndex) Len() int {
-	if x.since.IsZero() {
-		return len(x.all.m)
-	}
-	n := 0
-	for _, vs := range x.all.m {
-		if slices.ContainsFunc(vs, func(v Via) bool { return !v.Last.Before(x.since) }) {
-			n++
-		}
-	}
-	return n
-}
-
-// window is the lists counted from the index's since, for a session that
-// had calls before it.
-func (x ViaIndex) window() map[string][]Via {
-	viasCache.Lock()
-	defer viasCache.Unlock()
-	w := &viasCache.window
-	if w.m != nil && w.version == x.snapshot.version && w.clients == x.clients && w.since.Equal(x.since) {
-		return w.m
-	}
-	m := namedVias(buildVias(x.snapshot, x.since, x.renames)).m
-	if x.snapshot.complete() {
-		w.version, w.clients, w.since, w.m = x.snapshot.version, x.clients, x.since, m
-	}
-	return m
-}
-
-func cachedVias(since time.Time) ViaIndex {
-	derivedUsed()
-	snapshot := readLogSnapshot()
-	// a provider renamed is listed by the id it has now (Renames), so a
-	// rename is another index too
-	renames := provider.UsageRenames()
-	clients := clientAgentsKey() + "\x00" + renames.Key()
-	viasCache.Lock()
-	defer viasCache.Unlock()
-	all := viasCache.all
-	if all == nil || viasCache.version != snapshot.version || viasCache.clients != clients {
-		var prefix *viaPrefix
-		all, prefix = foldVias(snapshot, renames, clients, viasCache.prefix)
-		if snapshot.complete() {
-			viasCache.version, viasCache.clients, viasCache.all, viasCache.prefix = snapshot.version, clients, all, prefix
-		}
-	}
-	return ViaIndex{all: all, since: since, snapshot: snapshot, clients: clients, renames: renames}
 }
 
 // restVias lets go of what a page is answered with, once none has asked for
@@ -218,17 +134,33 @@ type viaPrefix struct {
 	lists   *viaLists         // counted's, listed; nil once at rest (restVias)
 }
 
-func noVias() *viaLists {
-	return &viaLists{m: map[string][]Via{}, first: map[string]time.Time{}}
-}
-
 // viaFolds counts the lists counted on from a prefix, for the tests.
 var viaFolds int
 
-// foldVias is buildVias of the whole log, counted on from pre where it
-// fits, and the prefix of the log's full blocks to count on from next.
-// Its calls are counted in the log's order, as buildVias' are, so every
-// sum is the same to the last bit. Called under viasCache's lock.
+func cachedVias(since time.Time) ViaIndex {
+	derivedUsed()
+	snapshot := readLogSnapshot()
+	// a provider renamed is listed by the id it has now (Renames), so a
+	// rename is another index too
+	renames := provider.UsageRenames()
+	clients := clientAgentsKey() + "\x00" + renames.Key()
+	viasCache.Lock()
+	defer viasCache.Unlock()
+	all := viasCache.all
+	if all == nil || viasCache.version != snapshot.version || viasCache.clients != clients {
+		var prefix *viaPrefix
+		all, prefix = foldVias(snapshot, renames, clients, viasCache.prefix)
+		if snapshot.complete() {
+			viasCache.version, viasCache.clients, viasCache.all, viasCache.prefix = snapshot.version, clients, all, prefix
+		}
+	}
+	return ViaIndex{all: all, since: since, snapshot: snapshot, clients: clients, renames: renames}
+}
+
+func (x ViaIndex) Of(key string) []Via {
+	return slices.Clone(x.of([]byte(key)))
+}
+
 func foldVias(snapshot *logSnapshot, renames provider.Renames, clients string, pre *viaPrefix) (*viaLists, *viaPrefix) {
 	blocks := snapshot.blocks
 	cut := max(len(blocks)-1, 0)
@@ -251,4 +183,57 @@ func foldVias(snapshot *logSnapshot, renames provider.Renames, clients string, p
 	tail := map[string]viaAcc{}
 	countVias(blocks[cut:], time.Time{}, renames, next.counted, tail, keep)
 	return namedVias(listedVias(next.lists, tail)), next
+}
+
+func (x ViaIndex) SeenOf(s *sessions.Session) (vs []Via) {
+	var room [96]byte
+	key := room[:0]
+	sessions.EachGatewayKey(s, func(agent, id string) bool {
+		key = append(append(append(key[:0], agent...), '|'), id...)
+		vs = x.of(key)
+		return vs == nil
+	})
+	return vs
+}
+
+func (x ViaIndex) Len() int {
+	if x.since.IsZero() {
+		return len(x.all.m)
+	}
+	n := 0
+	for _, vs := range x.all.m {
+		if slices.ContainsFunc(vs, func(v Via) bool { return !v.Last.Before(x.since) }) {
+			n++
+		}
+	}
+	return n
+}
+
+func noVias() *viaLists {
+	return &viaLists{m: map[string][]Via{}, first: map[string]time.Time{}}
+}
+
+func (x ViaIndex) of(key []byte) []Via {
+	vs, ok := x.all.m[string(key)]
+	if !ok {
+		return nil
+	}
+	if x.since.IsZero() || !x.all.first[string(key)].Before(x.since) {
+		return vs
+	}
+	return x.window()[string(key)]
+}
+
+func (x ViaIndex) window() map[string][]Via {
+	viasCache.Lock()
+	defer viasCache.Unlock()
+	w := &viasCache.window
+	if w.m != nil && w.version == x.snapshot.version && w.clients == x.clients && w.since.Equal(x.since) {
+		return w.m
+	}
+	m := namedVias(buildVias(x.snapshot, x.since, x.renames)).m
+	if x.snapshot.complete() {
+		w.version, w.clients, w.since, w.m = x.snapshot.version, x.clients, x.since, m
+	}
+	return m
 }

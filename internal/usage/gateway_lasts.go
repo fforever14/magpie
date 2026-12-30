@@ -27,11 +27,6 @@ var gatewayLasts struct {
 // lastsCounted counts the blocks read for GatewayLasts, for the tests.
 var lastsCounted func(blocks int)
 
-// GatewayLasts is GatewaySessions(time.Time{}, nil) for a caller that reads
-// no more than which sessions there are and when each was last used, in the
-// same order. A search and a delete list every session for that, and went
-// through the projection: every session's days, models and costs, ~90 MB
-// over 17k sessions, built for a list of names and then kept.
 func GatewayLasts() []GatewayLast {
 	snapshot := readLogSnapshot()
 	clients := clientAgentsKey()
@@ -71,7 +66,6 @@ func GatewayLasts() []GatewayLast {
 	return out
 }
 
-// lastsOn is a copy of base counted on over blocks, in no order.
 func lastsOn(base []GatewayLast, blocks []*rowChunk) []GatewayLast {
 	if lastsCounted != nil {
 		lastsCounted(len(blocks))

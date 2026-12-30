@@ -1,5 +1,21 @@
 package usage
 
+import (
+	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+	"unicode"
+)
+
 // The days of a Remote magpie's computer, as it told them
 // (remote_days.go), kept in usage-remote beside the ones a sync brings
 // (usage-others), so the Usage pages count them like any other computer's
@@ -14,23 +30,6 @@ package usage
 //
 // They are dropped when the key may no longer see them there or the Remote
 // magpie is removed, and no sync, backup or gateway key carries them on.
-
-import (
-	"cmp"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"maps"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-	"unicode"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // RemoteDir is where the days read through Remote magpies are kept: one
 // folder a computer, a file a day (keptDay) and its remoteAbout.

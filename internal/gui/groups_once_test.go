@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // The Providers page finds each group's members once, however many agents

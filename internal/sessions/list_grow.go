@@ -2,13 +2,12 @@ package sessions
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
 	"maps"
 	"math"
 	"slices"
 	"sort"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // The Sessions page's poll finds one session grown while an agent works,

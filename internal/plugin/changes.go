@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/source"
+	"github.com/yetone/magpie/internal/update"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/source"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // What changed in each version of the community repo's packages, for the

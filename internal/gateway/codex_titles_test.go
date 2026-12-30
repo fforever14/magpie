@@ -130,7 +130,7 @@ func TestCodexTitlesSetting(t *testing.T) {
 	// every title request is in the ledger as one: ChatGPT's, the three
 	// answered here, the magpie model's
 	var kinds []string
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		kinds = append(kinds, u.Provider+":"+u.Kind)
 		if u.Provider == "magpie" && (!u.IsRejected() || u.Status != 200) {
 			t.Errorf("an answered-here title %+v", u)
@@ -240,7 +240,7 @@ func TestCodexTitleOnMagpieProvider(t *testing.T) {
 		t.Fatalf("a call as the title: %d %q", rec.Code, rec.Body.String())
 	}
 	var called usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		called = u
 	}
 	if called.Kind != "thread_title" || !strings.HasPrefix(called.Error, "title: ") || !strings.Contains(called.Error, "<tool_call>") {
@@ -255,7 +255,7 @@ func TestCodexTitleOnMagpieProvider(t *testing.T) {
 		t.Fatalf("no title: %d %q", rec.Code, rec.Body.String())
 	}
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	if last.Kind != "thread_title" || !strings.HasPrefix(last.Error, "title: ") || !last.Failed() {
@@ -503,7 +503,7 @@ func TestCodexDescriptionsSetting(t *testing.T) {
 	}
 
 	var kinds []string
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		kinds = append(kinds, u.Provider+":"+u.Kind)
 		if u.Provider == "magpie" && (!u.IsRejected() || u.Status != 200 || !strings.Contains(u.Error, "descriptions are off in Codex's settings on magpie's Agents page")) {
 			t.Errorf("an answered-here description %+v", u)
@@ -555,7 +555,7 @@ func TestNoDescription(t *testing.T) {
 		t.Fatalf("empty reply: %d %q, %d items", rec.Code, rec.Body.String(), n)
 	}
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	if last.Kind != "thread_description" || !strings.HasPrefix(last.Error, "description: ") || !last.Failed() {

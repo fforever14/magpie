@@ -146,8 +146,11 @@ function renderRedact(s, keep) {
   // what the last requests said, on Routing and Gateway (llxth1 on X);
   // off, the gateway keeps none of it (gateway/request_text.go). In
   // gateway mode off unless turned on here (TuChuan9527 on X)
-  rowIn(share, t("Show request content"), t("What the last requests said, on the Routing and Gateway pages, kept in memory only. Off, magpie keeps none of it"),
-    onOff(!s.requestTextHidden, (on) => savePrefs({ ...keep, hideRequestText: !on, showRequestText: on }))).id = "hideRequestTextRow";
+  const requestTextRow = rowIn(share, t("Show request content"), t("What the last requests said, on the Routing and Gateway pages, kept in memory only. Off, magpie keeps none of it"),
+    onOff(!s.requestTextHidden, (on) => savePrefs({ ...keep, hideRequestText: !on, showRequestText: on })));
+  requestTextRow.id = "hideRequestTextRow";
+  requestTextRow.querySelector(".name").dataset.en = "Show request content";
+  requestTextRow.querySelector(".sub").dataset.en = "What the last requests said, on the Routing and Gateway pages, kept in memory only. Off, magpie keeps none of it";
   rowIn(share, t("Turn off telemetry for all agents"), t("Over each agent's own Telemetry switch, an agent found later too"),
     onOff(s.agentTelemetryOff, (off) => writingPrefs(api("settings/agent-telemetry", { off })).then((ns) => {
       prefs = state.settings = ns;
@@ -156,10 +159,6 @@ function renderRedact(s, keep) {
       renderSettings();
       refreshAfterSync();
     }, settingsErr))).id = "agentTelemetryAllRow";
-  rowIn(share, t("Count me as a user"), t("Once a day, a random id for this computer with magpie's version and system"),
-    onOff(!s.noStats, (on) => savePrefs({ ...keep, noStats: !on })));
-  if (!s.noStats) rowIn(share, t("Share the agents, providers, models and plugins I use"), t("With it, by magpie's own ids: which and how many (your own provider is “custom”), and Plugins page and partner counts. To usemagpie.ai: which of Discover's plugins and market MCP servers are here, and shared groups, rules and instructions you imported. No names, addresses, accounts, keys or usage"),
-    onOff(!s.noUsageStats, (on) => savePrefs({ ...keep, noUsageStats: !on })));
   if (!featureHides($('#nav button[data-view="masking"]'))) {
     const open = el("button", "", t("Open"));
     open.type = "button";
@@ -851,9 +850,8 @@ function privacyModelRow(box, why) {
 // How it's found's Advanced and the page's own were two on one page).
 // It holds each part's rows in the page's order (moreRows): the local
 // model's (pmfolder.js), PP-OCR's (ocrRow), the images' own, how a new
-// routing group is masked (newGroupsRow), then how
-// long recorded gateway conversations are kept (sessions' settings.js),
-// then the skill check's switch (skillcheckpref.js, gandli on X).
+// routing group is masked (newGroupsRow), then the skill check's switch
+// (skillcheckpref.js, gandli on X).
 // It goes when no part has a row. A part says whether a value of its
 // isn't its default (open: it opens, as Advanced does elsewhere) and
 // whether it wants it open while the user hasn't chosen (auto: nothing

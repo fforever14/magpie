@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"strings"
+	"time"
+)
+
 // An account resting out of its allowance is back as soon as a reading of
 // its windows finds the one it was out of started again, rather than when
 // its rest runs out: a Claude account's rest is as long as Claude Code's
@@ -8,11 +13,6 @@ package provider
 // Allowances, which routing reads each account's windows by, tells
 // OnRenewed's hooks so, for every subscription: the built-ins' and a
 // plugin's (as "plugin:<id>") alike.
-
-import (
-	"strings"
-	"time"
-)
 
 // reading is an account's windows as Allowances last read them, and when.
 type reading struct {

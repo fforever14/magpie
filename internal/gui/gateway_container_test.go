@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -8,9 +10,6 @@ import (
 	"strconv"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A magpie in a container holding the gateway's port (leslie_luo on

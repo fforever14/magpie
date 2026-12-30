@@ -3,13 +3,12 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // keepMovedCurrent is an update no one asked for, as the hourly look's

@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"maps"
 	"net/http"
@@ -17,8 +18,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // fakeGoogle is Google's token endpoint and Code Assist, as far as magpie
@@ -205,10 +204,10 @@ func TestGeminiNeedsAProject(t *testing.T) {
 	writeGeminiLogin(t, "")
 	g, _ := geminiOwnLogin()
 	_, err := g.project(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "magpie accounts project gemini me@example.com") ||
+	if err == nil || !strings.Contains(err.Error(), "name it on the web page") ||
 		!strings.Contains(err.Error(), "no longer supported") || !strings.Contains(err.Error(), "~/.gemini/.env") ||
-		!strings.Contains(err.Error(), "magpie accounts add antigravity") || !strings.Contains(err.Error(), "Plugins page") ||
-		!strings.Contains(err.Error(), "Antigravity (agy TUI)") || strings.Contains(err.Error(), "agy CLI") {
+		!strings.Contains(err.Error(), "Plugins page") || !strings.Contains(err.Error(), "Antigravity (agy TUI)") ||
+		strings.Contains(err.Error(), "agy CLI") {
 		t.Fatalf("err = %v", err)
 	}
 	if len(f.onboards) != 0 {

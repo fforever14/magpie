@@ -65,24 +65,6 @@ func HandOverSkills(names []string) (*Result, error) {
 	return res, err
 }
 
-// SharedSkills are the names of the library's skills kept in
-// ~/.agents/skills, which HandOverSkills can move into the library.
-func SharedSkills() ([]string, error) {
-	mu.Lock()
-	defer mu.Unlock()
-	l, err := load()
-	if err != nil {
-		return nil, err
-	}
-	var out []string
-	for _, s := range l.Skills {
-		if sharedHas(s.Name) {
-			out = append(out, s.Name)
-		}
-	}
-	return out, nil
-}
-
 // readsSharedHere are the agents here that read ~/.agents/skills: those
 // that read it besides their own folder, and those whose folder it is.
 func readsSharedHere(ts []*Target) []string {
@@ -242,64 +224,4 @@ func moveIn(from, lib string) (left string, err error) {
 		return "", err
 	}
 	return "", nil
-}
-
-// HandBackSkill puts a skill handed over (HandOverSkills) back into
-// ~/.agents/skills: its folder moves there, and the library links to it,
-// as it did before. Which agents it's ticked for stays as it is; those
-// that read ~/.agents/skills have it again whatever is ticked.
-func HandBackSkill(name string) (*Result, error) {
-	return change(func(l *Library) error {
-		s := l.skill(name)
-		if s == nil {
-			return fmt.Errorf("no skill called %s", name)
-		}
-		lib := skillDir(name)
-		if linked(lib) {
-			return fmt.Errorf("%s isn't kept in the library's folder: it links to %s", name, realDir(lib))
-		}
-		if fi, err := os.Stat(lib); err != nil || !fi.IsDir() {
-			return fmt.Errorf("%s has no folder in the library: %v", name, err)
-		}
-		p := filepath.Join(sharedSkillsDir(), name)
-		if _, err := os.Lstat(p); err == nil {
-			if !ours(p, name) {
-				return fmt.Errorf("%s has a %s of its own", sharedSkillsDir(), name)
-			}
-			// magpie's own link there (for Goose, Kimi Code or Cindy)
-			if err := unlink(p); err != nil {
-				return err
-			}
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
-		if err := os.MkdirAll(sharedSkillsDir(), 0o755); err != nil {
-			return err
-		}
-		if err := os.Rename(lib, p); err != nil {
-			if err := copyDir(lib, p); err != nil {
-				os.RemoveAll(p)
-				return err
-			}
-			if !sameTree(lib, p) {
-				os.RemoveAll(p)
-				return fmt.Errorf("the copy of %s didn't read back the same; it stays in the library", name)
-			}
-			if _, err := setAside("library", lib); err != nil {
-				var lb *leftBehind
-				if !errors.As(err, &lb) {
-					os.RemoveAll(p)
-				}
-				return err
-			}
-		}
-		if err := dirLink(p, lib); err != nil {
-			if rerr := move(p, lib); rerr != nil {
-				return fmt.Errorf("%w; the skill is at %s", err, p)
-			}
-			return err
-		}
-		s.Source = &Source{Kind: "folder", Dir: p}
-		return nil
-	})
 }

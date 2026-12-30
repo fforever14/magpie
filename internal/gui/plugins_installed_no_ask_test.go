@@ -2,12 +2,11 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The Plugins page's Installed list is what was added, each row naming the

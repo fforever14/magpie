@@ -2,13 +2,12 @@ package gui
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/testenv"
 	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // fakeDesktopTools puts update-desktop-database and an xdg-mime that

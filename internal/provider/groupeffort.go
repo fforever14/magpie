@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"cmp"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+	"sync/atomic"
+)
+
 // A group's member may carry a reasoning effort of its own (#189):
 // "provider/model:low". A request routed to that member asks its model for
 // that much reasoning — whatever the agent asked for, and whatever the
@@ -25,16 +34,6 @@ package provider
 // "anthropic.claude-…-v1:0" — so only a last part that is a level's name
 // is taken as an effort, and only when the whole id isn't a model the
 // provider has.
-
-import (
-	"cmp"
-	"fmt"
-	"slices"
-	"strings"
-	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // MemberEfforts are the levels a group's member may be fixed at, lowest
 // first: the words agents and vendors use for reasoning effort.

@@ -1,14 +1,13 @@
 package gui
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // zgjfjfl on Discord (10-31): Codex on a relay's gpt-6-A compacted near

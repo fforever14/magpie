@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A deprecated built-in whose plugin the user installed is handed to it

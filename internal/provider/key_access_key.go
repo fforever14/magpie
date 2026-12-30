@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"maps"
+	"strings"
+)
+
 // Keys of several Volcengine accounts in one provider (HeavenZhi on X:
 // 火山方舟 keys of two accounts, one AccessKey ID and Secret). Ark tells a
 // Coding or Agent Plan's windows only to the account's control plane,
@@ -8,12 +14,6 @@ package provider
 // key of its own account: its plan is read with that pair, on a card of
 // its own. A key without one keeps the provider's (AccessKeyID,
 // SecretAccessKey), as every key did before.
-
-import (
-	"fmt"
-	"maps"
-	"strings"
-)
 
 // KeyAccessKey is the access key of the account one key belongs to,
 // where it isn't the provider's: a Volcengine AccessKey ID and Secret.

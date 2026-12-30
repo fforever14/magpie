@@ -360,7 +360,6 @@ type Settings struct {
 	// ProxyNames remembers each saved proxy's name by id, so a choice that
 	// outlives its proxy can still say which one it was. This computer's own.
 	ProxyNames map[string]string `json:"proxyNames,omitempty"`
-	OTel       OTel              `json:"otel,omitempty"`
 	// GitHubToken is a GitHub token the library's requests to GitHub's
 	// API carry, raising its rate limit from 60 requests an hour to 5,000.
 	// It is a secret: the Settings page is told only a masked one, and a
@@ -928,23 +927,15 @@ type Settings struct {
 	// no install is held back for what it would have found. On, as by
 	// default, they are checked again from what is there then.
 	SkillCheckOff bool `json:"skillCheckOff,omitempty"`
-	// NoStats stops the one event a day that counts magpie's users (see
-	// internal/stats).
-	NoStats bool `json:"noStats,omitempty"`
-	// NoUsageStats keeps which agents, providers and models magpie is
-	// used with out of that event, which then counts the user only.
-	NoUsageStats bool `json:"noUsageStats,omitempty"`
 	// AgentTelemetryOff turns off the telemetry of every agent with a
 	// switch for it, an agent found later too, over each agent's own
 	// Telemetry row (agent/telemetry_all.go; OipsAnthony on X). Set only
 	// by its route, which writes the agents' files as it changes.
 	AgentTelemetryOff bool `json:"agentTelemetryOff,omitempty"`
 	// NoUpdatePill keeps the header's Update pill away when a newer magpie
-	// is out; UpdateSkip is the one version it was hidden for, and a newer
-	// one brings it back. Either way magpie still downloads the version and
+	// is out. Either way magpie still downloads the version and
 	// puts it in as it quits, and Settings' version row still offers it.
-	NoUpdatePill bool   `json:"noUpdatePill,omitempty"`
-	UpdateSkip   string `json:"updateSkip,omitempty"`
+	NoUpdatePill bool `json:"noUpdatePill,omitempty"`
 	// WhatsNew is when the release notes open by themselves (humorce on
 	// Discord): "off" never, "before" in the ask before a restart to
 	// update, "after" once the update has started; "" is not chosen, read
@@ -2267,40 +2258,6 @@ func anArticle(word string) string {
 	return "a"
 }
 
-// Arrange puts items in the order the user gave the agents, those named
-// first and the rest after in the order they came, and splits off the
-// hidden ones, which keep that order too. id names an item's agent.
-func Arrange[T any](s Settings, items []T, id func(T) string) (shown, hidden []T) {
-	rank := map[string]int{}
-	for i, x := range s.AgentOrder {
-		if _, dup := rank[x]; !dup {
-			rank[x] = i
-		}
-	}
-	sorted := slices.Clone(items)
-	slices.SortStableFunc(sorted, func(a, b T) int {
-		ra, oka := rank[id(a)]
-		rb, okb := rank[id(b)]
-		switch {
-		case oka && okb:
-			return ra - rb
-		case oka:
-			return -1
-		case okb:
-			return 1
-		}
-		return 0
-	})
-	for _, x := range sorted {
-		if slices.Contains(s.AgentsHidden, id(x)) {
-			hidden = append(hidden, x)
-		} else {
-			shown = append(shown, x)
-		}
-	}
-	return shown, hidden
-}
-
 // GatewayKeepDaysDefault and GatewayKeepMBDefault are how long and how
 // much recorded gateway conversations are kept while GatewayKeepDays and
 // GatewayKeepMB are 0; the Most are the largest either can be set to.
@@ -3199,18 +3156,6 @@ func RefWhole() *Settings {
 	return s
 }
 
-// Counted is what the user lets magpie send of itself once a day
-// (internal/stats): that it is used, and with it what it is used with.
-// Settings that can't be read may hold their No, so they let neither go:
-// Shared's defaults for such a file would say yes to both.
-func Counted() (used, with bool) {
-	s, err := RefChecked()
-	if err != nil {
-		return false, false
-	}
-	return !s.NoStats, !s.NoStats && !s.NoUsageStats
-}
-
 // SharedModelIDs is Shared().ModelIDs, read for each model a list is
 // built of: only that field is parsed, once per change of the file, and a
 // missing file has none without the defaults Shared builds each time.
@@ -3419,11 +3364,6 @@ func parse(b []byte) (Settings, error) {
 // parses counts settings.json's parses (Parses).
 var parses atomic.Int64
 
-// Parses is how many times settings.json has been parsed in this process,
-// for a test that a look holding the settings doesn't read them again for
-// each thing it looks at.
-func Parses() int64 { return parses.Load() }
-
 // validSettings is settings.json's contents read as Settings.
 func validSettings(b []byte) bool {
 	var s Settings
@@ -3582,15 +3522,6 @@ func SetSessionReads(edit func(*SessionReads) *SessionReads) error {
 	return saveOwn(s, false, true)
 }
 
-// SetGatewayConversations changes local recording consent without overwriting
-// other settings from an earlier snapshot.
-func SetGatewayConversations(on bool) error {
-	defer lockFile()()
-	s := load()
-	s.GatewayConversations = on
-	return save(s, true)
-}
-
 // SetMTLS sets MTLS alone, from what the file holds now. A settings file
 // that can't be read is left as it is, with the error.
 func SetMTLS(on bool) error {
@@ -3720,6 +3651,26 @@ func CleanRouterNote(note string) string {
 	return note
 }
 
+// SetGatewayConversations sets the local recording consent alone, from
+// what the file holds now. The one setter of GatewayConversations: any
+// other save keeps the file's consent.
+func SetGatewayConversations(on bool) error {
+	defer lockFile()()
+	s := load()
+	s.GatewayConversations = on
+	return save(s, true)
+}
+
+func SetMCPTelemetry(on bool) error {
+	defer lockFile()()
+	s, err := loadChecked()
+	if err != nil {
+		return err
+	}
+	s.MCPTelemetry = on
+	return save(s, true)
+}
+
 // SetRouterNote sets RouterNote alone, from what the file holds now. A
 // settings file that can't be read is left as it is, with the error.
 func SetRouterNote(note string) error {
@@ -3756,23 +3707,6 @@ func SetRouterNoCode(off bool) error {
 	return save(s, true)
 }
 
-// SetMCPTelemetry sets MCPTelemetry alone, from what the file holds now.
-// A settings file that can't be read is left as it is, with the error.
-func SetMCPTelemetry(on bool) error {
-	defer lockFile()()
-	s, err := loadChecked()
-	if err != nil {
-		return err
-	}
-	s.MCPTelemetry = on
-	return save(s, true)
-}
-
-// TakeStable puts UpdateChannel on Stable when no channel is set, from
-// what the file holds now: a fresh install of the Stable version (the
-// site's Stable download) stays on Stable. A channel already set is the
-// user's, and is kept. It says whether it changed the channel. A settings
-// file that can't be read is left as it is, with the error.
 func TakeStable() (bool, error) {
 	defer lockFile()()
 	s, err := loadChecked()
@@ -3815,58 +3749,6 @@ func SetGroupDefaults(sink bool, firstToken, patience int) error {
 		return err
 	}
 	s.GroupSink, s.GroupFirstToken, s.GroupPatience = sink, firstToken, patience
-	return save(s, false)
-}
-
-// EditUsageAliases changes UsageAliases alone, as edit returns them from
-// what the file holds now, so a save elsewhere from an older snapshot isn't
-// undone. A settings file that can't be read is left as it is, with the
-// error: what it holds is unknown, not "no aliases". edit is given a copy,
-// and an error from it saves nothing.
-func EditUsageAliases(edit func(map[string]string) (map[string]string, error)) error {
-	defer lockFile()()
-	s, err := loadChecked()
-	if err != nil {
-		return err
-	}
-	m, err := edit(maps.Clone(s.UsageAliases))
-	if err != nil {
-		return err
-	}
-	if len(m) == 0 {
-		m = nil
-	}
-	s.UsageAliases = m
-	return save(s, false)
-}
-
-// EditPluginOptions changes PluginOptions alone, as edit returns them from
-// what the file holds now (provider id → option key → on), as
-// EditUsageAliases does. edit is given a deep copy; an error from it, or a
-// settings file that can't be read, saves nothing.
-func EditPluginOptions(edit func(map[string]map[string]bool) (map[string]map[string]bool, error)) error {
-	defer lockFile()()
-	s, err := loadChecked()
-	if err != nil {
-		return err
-	}
-	cp := make(map[string]map[string]bool, len(s.PluginOptions))
-	for id, o := range s.PluginOptions {
-		cp[id] = maps.Clone(o)
-	}
-	m, err := edit(cp)
-	if err != nil {
-		return err
-	}
-	for id, o := range m {
-		if len(o) == 0 {
-			delete(m, id)
-		}
-	}
-	if len(m) == 0 {
-		m = nil
-	}
-	s.PluginOptions = m
 	return save(s, false)
 }
 
@@ -4170,10 +4052,6 @@ func saveOwn(s Settings, recording, reads bool) error {
 	}
 	if !slices.Contains(TextSizes, s.TextSize) {
 		return fmt.Errorf("text size must be one of %v percent, not %d", TextSizes, s.TextSize)
-	}
-	s.OTel.Endpoint = strings.TrimRight(strings.TrimSpace(s.OTel.Endpoint), "/")
-	if err := s.OTel.Check(); err != nil {
-		return err
 	}
 	if err := checkProxies(s.Proxies); err != nil {
 		return err
@@ -4964,4 +4842,21 @@ func normalWarmAtOf(in map[string]string) map[string]string {
 		}
 	}
 	return of
+}
+
+func EditUsageAliases(edit func(map[string]string) (map[string]string, error)) error {
+	defer lockFile()()
+	s, err := loadChecked()
+	if err != nil {
+		return err
+	}
+	m, err := edit(maps.Clone(s.UsageAliases))
+	if err != nil {
+		return err
+	}
+	if len(m) == 0 {
+		m = nil
+	}
+	s.UsageAliases = m
+	return save(s, false)
 }

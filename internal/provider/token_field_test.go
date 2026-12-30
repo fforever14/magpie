@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/tidwall/gjson"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/tidwall/gjson"
 )
 
 // openAIRefusal is OpenAI's own 400 for max_tokens on its newer models

@@ -1,5 +1,12 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"runtime"
+	"strings"
+)
+
 // A server that drives a Chrome it starts itself, Chrome DevTools' or
 // Playwright's, starts in magpie's container and lists its tools, and then
 // every one of them fails: "Could not find Google Chrome executable for
@@ -9,14 +16,6 @@ package library
 // (Why "nobrowser"), and the page says what works there instead: Magpie
 // Browser, which drives the user's own Chrome through its extension, or
 // the server's own option for a Chrome it can reach (Detail).
-
-import (
-	"os"
-	"runtime"
-	"strings"
-
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 // browserNeed is a package that starts Chrome on its own: the option that
 // points it at a running one instead, and the options that each say where

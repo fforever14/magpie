@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/proc"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 func TestEfficiencyCoordinatorAppliesTransitionsOnce(t *testing.T) {

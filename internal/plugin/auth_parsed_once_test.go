@@ -1,11 +1,10 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/lastgood"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/lastgood"
 )
 
 // plugin-auth.json is parsed once for each version of the file, however

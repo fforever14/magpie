@@ -1,5 +1,20 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"io"
+	"log"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Copilot's Auto: the model Copilot picks for the account, the only one a
 // Student plan (Copilot Student / edu) may choose. Copilot's /models doesn't
 // list it; its clients add it to their pickers themselves (Copilot CLI
@@ -31,22 +46,6 @@ package provider
 // /auto doesn't answer: a pick of /auto's the account was refused has the
 // model it may pick by hand stand in. Each pick a request is sent with is
 // noted on its try in the route (AutoPick).
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"io"
-	"log"
-	"net/http"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // CopilotAuto is the model id that has Copilot pick the model.
 const CopilotAuto = "auto"
@@ -501,12 +500,6 @@ func copilotSeenAPIs(model string) []Protocol {
 	return out
 }
 
-// ForgetCopilotForTest drops what magpie keeps of each Copilot account for
-// the process's life — its session (and the API endpoint it named), Auto's
-// session, the models it was refused, may pick or saw, and the GitHub
-// tokens whose trade was refused — so a test run again (-count), or after
-// another that refused the same token, asks the fake GitHub it serves
-// rather than the last run's.
 func ForgetCopilotForTest() {
 	copilotMu.Lock()
 	copilotSessions = map[string]copilotSession{}

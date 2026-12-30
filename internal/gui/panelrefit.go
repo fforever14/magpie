@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"runtime"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"runtime"
 )
 
 // sizeOpenPanel gives the open panel its new size. On Windows the panel

@@ -2,15 +2,14 @@ package gui
 
 import (
 	"context"
+	"github.com/coder/websocket"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/gateway"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/coder/websocket"
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // Crazybiaobiao on X, after #7890: the browser UI on another computer

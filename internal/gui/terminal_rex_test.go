@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
 	"maps"
 	"os"
 	"os/exec"
@@ -14,8 +15,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 var machO = []byte{0xcf, 0xfa, 0xed, 0xfe, 0, 0, 0, 0}

@@ -2,13 +2,12 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/maskrec"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/maskrec"
 )
 
 // The notification that masking swapped a value (Must2333 on X: "我还希望

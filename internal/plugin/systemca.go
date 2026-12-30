@@ -6,13 +6,12 @@ import (
 	"crypto/x509"
 	"encoding/hex"
 	"encoding/pem"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // caEnv has Bun trust what this machine trusts. Bun checks TLS against

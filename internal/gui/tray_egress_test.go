@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/egress"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/egress"
 )
 
 // The tray's tooltip begins with a warning while the Claude accounts' way

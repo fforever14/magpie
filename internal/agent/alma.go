@@ -1,5 +1,26 @@
 package agent
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
 // Alma (a desktop AI chat app) keeps its providers and settings in the app,
 // not in a file magpie can edit: they are reached through its local REST API
 // (http://localhost:23001, while Alma runs).
@@ -28,28 +49,6 @@ package agent
 // and the model magpie draws with Alma's image generation model when Alma
 // has none picked (almaSetImage).
 // Alma not running is no error: there is nothing to read or keep current.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"sync"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // almaAPI is where Alma's API answers. Under test it is nothing, so no test
 // reaches a real Alma; a test points it at a fake one.
@@ -253,10 +252,6 @@ func (ids *almaModelIDs) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// almaDo sends one request to this computer's Alma's API and decodes its
-// reply into out.
-func almaDo(method, path string, body, out any) error { return almaHere.do(method, path, body, out) }
-
 // do sends one request to the side's Alma's API and decodes its reply into
 // out.
 func (s *almaSide) do(method, path string, body, out any) error {
@@ -300,10 +295,6 @@ var almaReadFor = func() time.Duration {
 	}
 	return 5 * time.Second
 }()
-
-func almaSend(method, path string, body any, recent bool) ([]byte, error) {
-	return almaHere.send(method, path, body, recent)
-}
 
 // send is one request to the side's Alma, its reply's body; s.down when
 // it doesn't answer.
@@ -436,15 +427,6 @@ func (s *almaSide) providers() ([]almaProvider, error) {
 	return ps, err
 }
 
-// almaProvidersSeen is almaProviders as almaLook has them, decoded once
-// per answer: the answer is kept 5s (almaReadFor), and the Agents page's
-// model field, its check and the options each decoded it again, all of
-// Alma's providers with their models, 390MB in 37 minutes of a live
-// magpie. What it gives is shared, only for reading, and holds each
-// provider's id, name, type, baseURL and enabled only: no models and no
-// key, which almaProviders reads for a change.
-func almaProvidersSeen() ([]almaProvider, error) { return almaHere.providersSeen() }
-
 func (s *almaSide) providersSeen() ([]almaProvider, error) {
 	b, err := s.send("GET", "/api/providers", nil, true)
 	if err != nil {
@@ -493,12 +475,6 @@ var almaSeen struct {
 	ps   []almaProvider
 }
 
-// almaMagpie is magpie's provider among Alma's: the one named magpie, or
-// an OpenAI-shaped one at the gateway. Nil if there is none. One named
-// magpie at another machine's address is the user's own, a magpie on a
-// server say (Alex on Discord), and never this magpie's.
-func almaMagpie(ps []almaProvider) *almaProvider { return almaHere.magpie(ps) }
-
 func (s *almaSide) magpie(ps []almaProvider) *almaProvider {
 	for i := range ps {
 		if ps[i].Name == magpieID && (ps[i].Type == "openai" || ps[i].Type == "custom") && s.ours(ps[i].BaseURL) {
@@ -530,42 +506,6 @@ func (s *almaSide) prefix(base string) string {
 // provider in Alma behind: what AlmaURL goes by while Alma is closed, and
 // whether magpie put it there.
 const almaThrough = "alma.through"
-
-// AlmaThrough points magpie's provider in Alma (a, this computer's Alma) at
-// the gateway through prefix, an address a local proxy takes the gateway's
-// after (billion-context's http://127.0.0.1:8787/bili/), or back at the
-// gateway with "". Alma must be running, and on magpie already. A model pick
-// and a sync keep the prefix (JohnWangggg on Discord).
-func AlmaThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "alma" || a.through == nil {
-		return errors.New("not Alma")
-	}
-	return a.through(prefix)
-}
-
-// AlmaURL is the baseURL of magpie's provider in Alma (a, this computer's
-// Alma), "" without one. While Alma is closed, where only Alma can say, it is
-// the one AlmaThrough left there: the proxy is then up when Alma opens.
-func AlmaURL(a *Agent) string {
-	if a == nil || a.ID != "alma" {
-		return ""
-	}
-	return almaHere.url()
-}
-
-func (s *almaSide) url() string {
-	ps, err := s.providersSeen()
-	if err != nil {
-		if p := stashShared()[s.skey(almaThrough)]; p != "" {
-			return p + s.v1()
-		}
-		return ""
-	}
-	if p := s.magpie(ps); p != nil {
-		return p.BaseURL
-	}
-	return ""
-}
 
 // through is AlmaThrough on this side.
 func (s *almaSide) through(prefix string) error {
@@ -885,11 +825,6 @@ const almaWasOff = "alma.wasoff"
 // one of their own pointed at the gateway, magpie uses, and never removes.
 func almaMade(p *almaProvider) bool { return p.Name == magpieID }
 
-// almaKey is the key magpie's provider in Alma is given. Alma's requests
-// carry the AI SDK's User-Agent and nothing of Alma's, so the key is how
-// the gateway knows them for Alma's.
-func almaKey() string { return almaHere.key() }
-
 // almaKeyed gives magpie's provider the key almaKey in place of one magpie
 // gave it before: gateway.Token, from before there was one, or the key
 // named for Alma while the gateway's address beyond loopback wants the LAN
@@ -902,12 +837,6 @@ func (s *almaSide) keyed(p *almaProvider) error {
 	}
 	return s.do("PUT", "/api/providers/"+p.ID, map[string]any{"apiKey": s.key()}, nil)
 }
-
-// almaSettings reads Alma's whole settings, every key kept as it is;
-// seen, as almaLook has them.
-func almaSettings() (map[string]any, error) { return almaHere.settingsOf(false) }
-
-func almaSettingsSeen() (map[string]any, error) { return almaHere.settingsOf(true) }
 
 func (s *almaSide) settingsOf(recent bool) (map[string]any, error) {
 	var m map[string]any
@@ -925,12 +854,6 @@ func almaDefault(s map[string]any) string {
 	v, _ := chat["defaultModel"].(string)
 	return v
 }
-
-// almaDefaultSeen is almaDefault of the settings Alma last answered
-// (almaSettingsSeen), the one member read and an answer of the same bytes
-// read once: every Drift poll decoded all of Alma's settings into maps
-// for it, 2.8 GB in 4.5 hours of a live magpie with Alma on.
-func almaDefaultSeen() (string, error) { return almaHere.defaultSeen() }
 
 func (s *almaSide) defaultSeen() (string, error) {
 	b, err := s.send("GET", "/api/settings", nil, true)

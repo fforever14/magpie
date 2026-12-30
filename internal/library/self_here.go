@@ -1,5 +1,12 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/update"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // magpie's own MCP servers on whichever computer reads the library (#1439).
 // InstallServer gives magpie-image this magpie's binary by full path, and
 // that path is right only here: a library carried to another computer (a
@@ -16,14 +23,6 @@ package library
 // write one's path over the other's each time. A magpie program that is
 // there (another build kept beside this one) is the user's pick and stays;
 // a server run by any other program is never touched.
-
-import (
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/update"
-)
 
 // selfExe is this magpie by a path that stays put; a var for tests.
 var selfExe = update.Program

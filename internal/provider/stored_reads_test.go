@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"testing"
 )
 
 // What only reads providers.json on a poll or a request (the Kiro mover

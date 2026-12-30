@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bufio"
 	"context"
 	"os"
 	"strconv"
@@ -153,4 +154,10 @@ func uninstallData(args []string) error {
 		fmt.Println(l)
 	}
 	return nil
+}
+
+// stdin is the terminal's input, buffered; a var so a test can stand in
+// for it.
+var stdin = func() *bufio.Reader {
+	return bufio.NewReader(os.Stdin)
 }

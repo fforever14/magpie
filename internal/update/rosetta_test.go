@@ -76,7 +76,7 @@ func TestRosettaStagesAppleSiliconsApp(t *testing.T) {
 		fakeApp(t, filepath.Join(src, "magpie.app"), "2.0-"+a)
 		name := "magpie-darwin-" + a + ".zip"
 		zip := filepath.Join(root, name)
-		cmd := exec.Command("ditto", "-c", "-k", "--keepParent", "magpie.app", zip)
+		cmd := exec.Command("ditto", "-c", "-k", "--norsrc", "--noextattr", "--noacl", "--keepParent", "magpie.app", zip)
 		cmd.Dir = src
 		if b, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("ditto: %v: %s", err, b)

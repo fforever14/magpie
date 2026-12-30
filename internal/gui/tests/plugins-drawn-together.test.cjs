@@ -75,7 +75,7 @@ const until = async (f, what) => {
 const still = async (page) => page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
 // an answer let go is in the page once a round trip after it has been
 const settled = async (page) => { for (let i = 0; i < 5; i++) { await page.evaluate(() => fetch("/api/none").then((r) => r.text())); await new Promise((ok) => setTimeout(ok, 40)); } };
-const rest = ["/api/plugins", "/api/plugins/github", "/api/providers", "/api/plugins/npm", "/api/plugins/counts"];
+const rest = ["/api/plugins", "/api/plugins/github", "/api/providers", "/api/plugins/npm"];
 const shows = (page, s) => page.evaluate((s) => document.querySelector("#view-plugins").textContent.includes(s), s);
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
@@ -104,9 +104,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await until(() => asked.has("/api/plugins/npm"), "npm to be asked");
       await page.clock.runFor(100);
       const asking = await draws();
-      release("/api/plugins/counts");
-      await settled(page);
-      assert.equal(await draws(), asking, "the counts don't wait for npm's answer");
       release("/api/plugins/npm");
       await settled(page);
       assert.equal(await draws(), asking + 1, "the last of all isn't drawn at once");
@@ -144,7 +141,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     test(`${engine} ${lang}: the page is drawn by the time loading it is done`, async (t) => {
       // npm's kept answer is old: the new one comes after
       const { page, errors, asked, hold, release, draws } = await open(t, engine, lang, { "/api/plugins/npm": { npm: {}, stale: true } });
-      hold("/api/plugins/github", "/api/plugins/npm?wait=1", "/api/plugins/counts");
+      hold("/api/plugins/github", "/api/plugins/npm?wait=1");
       await still(page);
       // what puts the scroll back waits for this (show, app.js)
       await page.evaluate(() => {
@@ -157,7 +154,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       release("/api/plugins/github"); // the last one; the clock stands still
       await page.evaluate(() => window.loaded);
       assert.ok(await shows(page, "opencode-tagged"), "loaded, and GitHub's plugin isn't drawn");
-      release("/api/plugins/counts");
       await until(() => asked.has("/api/plugins/npm?wait=1"), "npm to be asked again");
       await settled(page);
       const loaded = await draws();

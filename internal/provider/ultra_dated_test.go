@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestOpenAIUltraWithoutCopies: whether OpenAI's API serves a model at
 // Ultra, asked for every model the Providers page and each request look

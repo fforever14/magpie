@@ -1,5 +1,16 @@
 package agent
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"maps"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+)
+
 // Kimi Code's subagents (XiaoLing_Arisa on X): the new Kimi Code (2.x) puts
 // them on its [secondary_model] (docs: kimi-code-cli/configuration/
 // config-files#secondary-model; packages/agent-core-v2 session/subagent/
@@ -20,18 +31,6 @@ package agent
 // assertValidSubagentDefaultEffort). So magpie's model tables going (a
 // disconnect, a model leaving the catalog) take their names out of the
 // section first. kimi-cli (Python) has no such section.
-
-import (
-	"encoding/json"
-	"fmt"
-	"maps"
-	"slices"
-	"sort"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 const kimiSecondary = "secondary_model"
 

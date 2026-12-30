@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
+	"testing"
 )
 
 // ServedFor answers what the gateway takes from an agent, listed for it or

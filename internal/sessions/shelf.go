@@ -87,10 +87,3 @@ func (s *shelf[T]) wait() time.Duration {
 	}
 	return shelfIdle
 }
-
-// size is how many things the shelf holds.
-func (s *shelf[T]) size() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return len(s.held)
-}

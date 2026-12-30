@@ -1,6 +1,8 @@
 package usage
 
-import "time"
+import (
+	"time"
+)
 
 // providerSpendMemo keeps what each provider has spent and used from a
 // start on, for its budgets (provider.Budgets, #1410: of money and of
@@ -66,16 +68,6 @@ func (u *ProviderUse) add(r Record, c float64) {
 // (whose model requests are rows of their own).
 func providerSpendCounts(r Record) bool {
 	return r.Provider != "" && !r.IsRejected() && !r.IsReported() && !r.IsProbe() && r.Computer == ""
-}
-
-// ProviderSpent is what the calls magpie sent to the provider id from
-// start on cost, in USD at the Usage page's prices, every key and model
-// of it together, and how many calls that was. A call with no known price
-// counts nothing. ok is false when the usage log is there but can't be
-// read: what it spent is unknown, never nothing.
-func ProviderSpent(id string, start time.Time) (usd float64, calls int, ok bool) {
-	u, err := ProviderUsed(id, start, time.Time{})
-	return u.USD, u.Calls, err == nil
 }
 
 // ProviderUsed is what the calls magpie sent to the provider id from
@@ -168,4 +160,9 @@ func (m *useMemo) wroteCall(id string, r Record, cost func(Record) float64) {
 		v.add(r, cost(r))
 		m.sums[s] = v
 	}
+}
+
+func ProviderSpent(id string, start time.Time) (usd float64, calls int, ok bool) {
+	u, err := ProviderUsed(id, start, time.Time{})
+	return u.USD, u.Calls, err == nil
 }

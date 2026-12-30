@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"encoding/json"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Xiaomi MiMo ("mimo-app") is a retired
 // built-in subscription, served by its plugin alone,
 // @magpie-community/opencode-mimo-auth (provider.BuiltinRetired). Its
@@ -8,11 +13,6 @@ package provider
 // the plugin (migrate_mimo.go). A fix belongs in the plugin
 // (github.com/magpie-community/plugins, packages/mimo), with the mover's min
 // raised in internal/provider/migrate_mimo.go.
-
-import (
-	"encoding/json"
-	"time"
-)
 
 // MiMoID is the MiMo subscription's id, as a provider and in logins.json.
 const MiMoID = "mimo-app"

@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/plugin"
+	"log"
+	"time"
+)
+
 // Keeping the plugins' sign-ins alive while nothing uses them (#5080). A
 // plugin that renews its sign-ins through magpie (auth.refresh) had each
 // renewed only when something used the account: a request, its models,
@@ -35,15 +43,6 @@ package provider
 // beside the host's, "renewing a sign-in nothing used", and a connection
 // reset now and then through a user's proxy read as a bug twice over
 // (plugins#2001).
-
-import (
-	"context"
-	"errors"
-	"log"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 var (
 	// keepAliveLookFirst is how long after the gateway starts the first

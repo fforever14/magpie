@@ -3,12 +3,11 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"slices"
-
 	"github.com/yetone/magpie/internal/masking"
 	"github.com/yetone/magpie/internal/pii"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"slices"
 )
 
 // privacyModelJSON is Settings → Privacy & Security's local masking model: whether it

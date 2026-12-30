@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // The user's own providers are parsed and normalized once until

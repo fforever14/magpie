@@ -2,10 +2,9 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"maps"
 	"slices"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A model the user added to some of a provider's accounts or keys
@@ -86,20 +85,6 @@ func (p *Provider) addedOnly(model string) bool {
 	})
 }
 
-// AccountAddedOf is the model ids the account or key ref of the provider
-// id added beyond the provider's list.
-func AccountAddedOf(id, ref string) ([]string, error) {
-	p, err := Find(id)
-	if err != nil {
-		return nil, err
-	}
-	r, ok := p.accountRef(ref)
-	if !ok {
-		return nil, fmt.Errorf("%s has no account or key %q", p.Name, ref)
-	}
-	return p.AccountAdded[accountKey(r)], nil
-}
-
 // SetAccountAdded gives the account or key ref of the provider id the
 // model ids it serves beyond the provider's list; none takes them off.
 func SetAccountAdded(id, ref string, models []string) error {
@@ -133,4 +118,16 @@ func SetAccountAdded(id, ref string, models []string) error {
 	// models out serves what it added as well: AccountServes asks
 	// accountAdds first
 	return Save(*p)
+}
+
+func AccountAddedOf(id, ref string) ([]string, error) {
+	p, err := Find(id)
+	if err != nil {
+		return nil, err
+	}
+	r, ok := p.accountRef(ref)
+	if !ok {
+		return nil, fmt.Errorf("%s has no account or key %q", p.Name, ref)
+	}
+	return p.AccountAdded[accountKey(r)], nil
 }

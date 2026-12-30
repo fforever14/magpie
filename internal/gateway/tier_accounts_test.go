@@ -290,7 +290,7 @@ func TestTierRecordedPerTry(t *testing.T) {
 		sr.Tier != "priority" || sr.TierServed != "" || sr.Tries[1].TierServed != "" {
 		t.Errorf("route: %+v", sr)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if n := len(recs); n == 0 || recs[n-1].TierAsked != "ultrafast" || recs[n-1].TierSent != "priority" || recs[n-1].TierServed != "" {
 		t.Fatalf("usage: %+v", recs)
 	}
@@ -306,7 +306,7 @@ func TestTierRecordedPerTry(t *testing.T) {
 	// kept as unknown, which it is there (servedTierAt)
 	postFrom(t, s, "omp", "/v1/responses", `{"model":"codex/gpt-6-luna","input":"ping"}`)
 	tried()
-	recs = usage.Load(time.Time{})
+	recs = usageLoad(time.Time{})
 	if n := len(recs); n < 3 || recs[n-2].TierAsked != "ultrafast" || recs[n-2].TierSent != "ultrafast" || recs[n-2].TierServed != "ultrafast" ||
 		recs[n-1].TierAsked != "" || recs[n-1].TierSent != "" || recs[n-1].TierServed != "" {
 		t.Fatalf("usage: %+v", recs)
@@ -337,7 +337,7 @@ func TestTierRecordedPerTry(t *testing.T) {
 	req.Header.Set("User-Agent", "codex_cli_rs/0.160.1")
 	s.Handler().ServeHTTP(rec, req)
 	tried()
-	recs = usage.Load(time.Time{})
+	recs = usageLoad(time.Time{})
 	if n := len(recs); rec.Code != 200 || recs[n-1].TierAsked != "priority" || recs[n-1].TierSent != "priority" || recs[n-1].TierServed != "priority" {
 		t.Fatalf("codex: %d %+v", rec.Code, recs[len(recs)-1])
 	}

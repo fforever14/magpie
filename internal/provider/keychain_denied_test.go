@@ -1,22 +1,21 @@
 package provider
 
+import (
+	"bytes"
+	"github.com/yetone/magpie/internal/testenv"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
 // A keychain read that can have shown the user a dialog and was refused is
 // not asked again every poll: copilotCLISecret backs one off, and so do
 // the Cursor and Claude Code readers (#2408). A fake `security` answers
 // the way a refused read does (51, not 44, the item not being there), and
 // logs each ask; the reader may reach it once, and then not again inside
 // the denial's pause.
-
-import (
-	"bytes"
-	"os"
-	"path/filepath"
-	"runtime"
-	"testing"
-	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
-)
 
 func fakeSecurityDenied(t *testing.T) func() int {
 	t.Helper()

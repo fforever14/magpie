@@ -3,10 +3,9 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/edit"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // OpenCode's default reasoning effort is a variant of the model, one of

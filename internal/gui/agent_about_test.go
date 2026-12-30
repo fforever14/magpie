@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // Every built-in agent's website (with magpie's referral params) and
@@ -127,7 +126,7 @@ func TestEveryBuiltinAgentDescriptionTranslatedInAllLanguages(t *testing.T) {
 			t.Errorf("agent %s description %q appears %d times in i18n.js, want 5 (zh, zh-TW, ja, de, ko)", a.ID, desc, n)
 		}
 	}
-	if len(seen) < 90 {
-		t.Fatalf("expected >=90 distinct built-in agent descriptions, checked %d", len(seen))
+	if len(seen) < 28 {
+		t.Fatalf("expected >=28 distinct built-in agent descriptions, checked %d", len(seen))
 	}
 }

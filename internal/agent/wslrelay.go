@@ -2,6 +2,9 @@ package agent
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/update"
 	"log"
 	"net"
 	"os"
@@ -9,10 +12,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A relay in a WSL distro under NAT: 127.0.0.1:<the gateway's port> there,
@@ -86,7 +85,7 @@ func (d distro) relayed() bool { return !d.Mirrored && d.Gateway != "" }
 
 // wslRelayRun runs the relay script in distro name; a var for tests.
 var wslRelayRun = func(name string, args ...string) ([]byte, error) {
-	return scienceWSLRun(name, 30*time.Second, wslRelayScript, args...)
+	return wslRun(30*time.Second, args...)
 }
 
 // what is said of a distro's relay, Antigravity's Check its own

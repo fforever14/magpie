@@ -1,18 +1,5 @@
 package usage
 
-// usage.jsonl moved into parts (log_file.go): a gateway that runs for
-// months appended to one file for as long as it ran (abcd___1 on Discord:
-// 476 MB, ~525 bytes a call). Past logRotateAt it is moved into
-// usage-archive/ as the log's next part, and the part is gzipped there
-// (~10x smaller). Every reader reads the parts and then usage.jsonl as
-// the one file they were, so nothing of the history goes.
-//
-// Each step is one rename, so a stop at any point leaves a log that reads
-// whole: usage.jsonl moved to a plain part (a new usage.jsonl is made at
-// once, and again on the next start if a stop came between), a gzipped
-// copy written beside it (the plain part is read while both are there),
-// and the plain part removed once the copy reads back the same bytes.
-
 import (
 	"bufio"
 	"compress/gzip"
@@ -29,6 +16,19 @@ import (
 	"runtime"
 	"time"
 )
+
+// usage.jsonl moved into parts (log_file.go): a gateway that runs for
+// months appended to one file for as long as it ran (abcd___1 on Discord:
+// 476 MB, ~525 bytes a call). Past logRotateAt it is moved into
+// usage-archive/ as the log's next part, and the part is gzipped there
+// (~10x smaller). Every reader reads the parts and then usage.jsonl as
+// the one file they were, so nothing of the history goes.
+//
+// Each step is one rename, so a stop at any point leaves a log that reads
+// whole: usage.jsonl moved to a plain part (a new usage.jsonl is made at
+// once, and again on the next start if a stop came between), a gzipped
+// copy written beside it (the plain part is read while both are there),
+// and the plain part removed once the copy reads back the same bytes.
 
 // logRotateAt is how long usage.jsonl grows before it is moved into a
 // part: ~60k calls. A start hashes what usage.jsonl holds past the last

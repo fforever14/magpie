@@ -2,9 +2,8 @@ package provider
 
 import (
 	"errors"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 var modelIDHooks []func(from, to string) error

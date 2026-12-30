@@ -1,5 +1,23 @@
 package agent
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // Pi Roam (@earendil-works/pi-roam, a server a person's browsers and phone
 // open their Pi sessions from; iwege on X) runs one or more named Pis, each
 // with a config folder of its own. It asks no compatible endpoint which
@@ -42,26 +60,6 @@ package agent
 // folder is made 0700 and the file 0600. Its requests say what Pi's own do,
 // "pi/1.12.0 (…)": pi-ai adds "pi-roam" for pi.dev alone. So its key names
 // it, and its requests aren't counted as Pi's.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 const (
 	piRoamID = "pi-roam"

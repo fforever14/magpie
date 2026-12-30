@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/redact"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/redact"
 )
 
 // Settings lists the kinds of personal data the gateway masks, in

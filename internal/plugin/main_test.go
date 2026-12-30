@@ -1,11 +1,10 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/testenv"
 	"net/http"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // The tests run in a home of their own, never the user's real files, and

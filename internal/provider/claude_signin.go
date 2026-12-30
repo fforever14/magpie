@@ -1,18 +1,15 @@
 package provider
 
-// Adding a Claude account is Claude Code's own `claude auth login`, run by
-// magpie in a config directory of its own: the sign-in page, the tokens and
-// who signed in are all Claude Code's, and magpie asks Anthropic nothing.
-// magpie takes the link Claude Code would open (it is the browser Claude
-// Code is given), hands it to its window, and keeps the account Claude Code
-// signed in to once it is done.
-
 import (
 	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/wslrun"
 	"io"
 	"net/http"
 	"net/url"
@@ -23,12 +20,14 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/wslrun"
 )
+
+// Adding a Claude account is Claude Code's own `claude auth login`, run by
+// magpie in a config directory of its own: the sign-in page, the tokens and
+// who signed in are all Claude Code's, and magpie asks Anthropic nothing.
+// magpie takes the link Claude Code would open (it is the browser Claude
+// Code is given), hands it to its window, and keeps the account Claude Code
+// signed in to once it is done.
 
 // claudeCLISignIn is a `claude auth login` magpie is running.
 type claudeCLISignIn struct {

@@ -1,5 +1,16 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/fx"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
 // A key's balance typed by hand (tenacious_eagle on Discord): for a key
 // whose vendor tells no balance, at no Balance URL magpie knows or finds,
 // the user types what the vendor's own page says is left. The key's card
@@ -30,18 +41,6 @@ package provider
 // card says how much of each is left and in how many days it goes. A
 // balance typed before has none and is counted as it was, and one saved
 // by v0.1.3305 with its one grant (`expiring`) is read with that grant.
-
-import (
-	"encoding/json"
-	"fmt"
-	"math"
-	"slices"
-	"strconv"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/fx"
-)
 
 // OwnBalance is a key's balance as the user typed it: USD left at At, or,
 // with CNY set, that many yuan; with Refill, whole again at each refill.
@@ -711,144 +710,6 @@ func checkOwnBalance(b OwnBalance) error {
 	return nil
 }
 
-// ParseExpiring reads credit that expires as the CLI takes it, an amount
-// and the last day it counts: "20@2026-12-31", the amount in the
-// balance's currency (so no sign of its own); off for none (nil).
-func ParseExpiring(s string) (*Expiring, error) {
-	a := strings.TrimSpace(s)
-	switch strings.ToLower(a) {
-	case "off", "none", "no", "-":
-		return nil, nil
-	}
-	bad := fmt.Errorf("credit that expires is amount@date (20@2026-12-31) or off, not %q", s)
-	amount, until, ok := strings.Cut(a, "@")
-	if !ok {
-		return nil, bad
-	}
-	v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(amount), ",", ""), 64)
-	if err != nil {
-		return nil, bad
-	}
-	x := Expiring{Amount: v, Until: strings.TrimSpace(until)}
-	if err := x.check(); err != nil {
-		return nil, err
-	}
-	return &x, nil
-}
-
-// ParseExpiringDay reads which grants of credit that expires to take off,
-// as the CLI takes it: a day, "2026-12-31", every grant through it, or
-// "20@2026-12-31", the one of that amount.
-func ParseExpiringDay(s string) (*Expiring, error) {
-	a := strings.TrimSpace(s)
-	if !strings.Contains(a, "@") {
-		x := Expiring{Until: a}
-		if _, ok := x.End(time.UTC); !ok {
-			return nil, fmt.Errorf("credit to take off is a day (2026-12-31) or amount@day (20@2026-12-31), not %q", s)
-		}
-		return &x, nil
-	}
-	x, err := ParseExpiring(a)
-	if err != nil || x == nil {
-		return nil, fmt.Errorf("credit to take off is a day (2026-12-31) or amount@day (20@2026-12-31), not %q", s)
-	}
-	return x, nil
-}
-
-// ParseOwnBalance reads a balance as the CLI takes it, an amount in USD
-// ("20", "$20", "12.5 usd") or in yuan ("¥100", "100cny", "100 rmb",
-// "100元"); off for none (nil).
-func ParseOwnBalance(amount string) (*OwnBalance, error) {
-	a := strings.ToLower(strings.TrimSpace(amount))
-	switch a {
-	case "off", "none", "no", "-":
-		return nil, nil
-	}
-	// a sign may come before the currency's: -$1.84, -¥5
-	neg := strings.HasPrefix(a, "-") && len(a) > 1
-	if neg {
-		a = strings.TrimSpace(a[1:])
-	}
-	cny := false
-	for _, s := range []string{"¥", "￥", "cny", "rmb"} {
-		if strings.HasPrefix(a, s) {
-			a, cny = strings.TrimPrefix(a, s), true
-		}
-	}
-	for _, s := range []string{"元", "cny", "rmb", "yuan"} {
-		if strings.HasSuffix(a, s) {
-			a, cny = strings.TrimSuffix(a, s), true
-		}
-	}
-	if !cny {
-		a = strings.TrimSuffix(strings.TrimPrefix(a, "$"), "usd")
-	}
-	v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(a), ",", ""), 64)
-	if err != nil {
-		return nil, fmt.Errorf("a balance is an amount in USD (20, 12.5), in yuan (¥140) or off, not %q", amount)
-	}
-	if neg {
-		if v < 0 { // -$-5: two signs
-			return nil, fmt.Errorf("a balance is an amount in USD (20, 12.5), in yuan (¥140) or off, not %q", amount)
-		}
-		v = -v
-	}
-	b := OwnBalance{USD: v}
-	if cny {
-		b = OwnBalance{CNY: &v}
-	}
-	if err := checkOwnBalance(b); err != nil {
-		return nil, err
-	}
-	return &b, nil
-}
-
-// ParseRefill reads a refill as the CLI takes it: monthly (on the 1st),
-// monthly:15, weekly (on Monday), weekly:fri or weekly:5, daily (each
-// midnight); off or never for none (nil).
-func ParseRefill(s string) (*Refill, error) {
-	a := strings.ToLower(strings.TrimSpace(s))
-	switch a {
-	case "off", "none", "no", "never", "-":
-		return nil, nil
-	}
-	every, day, _ := strings.Cut(a, ":")
-	bad := fmt.Errorf("a refill is monthly[:day 1-31], weekly[:mon…sun], daily or off, not %q", s)
-	var r Refill
-	switch every {
-	case "monthly", "month", "m":
-		r = Refill{Every: RefillMonth, Day: 1}
-		if day != "" {
-			n, err := strconv.Atoi(day)
-			if err != nil {
-				return nil, bad
-			}
-			r.Day = n
-		}
-	case "daily", "day", "d":
-		if day != "" {
-			return nil, bad
-		}
-		r = Refill{Every: RefillDay}
-	case "weekly", "week", "w":
-		r = Refill{Every: RefillWeek, Day: 1}
-		if day != "" {
-			r.Day = 0
-			for i, w := range []string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"} {
-				if strings.HasPrefix(day, w) || day == strconv.Itoa(i+1) {
-					r.Day = i + 1
-				}
-			}
-		}
-	default:
-		return nil, bad
-	}
-	if err := r.check(); err != nil {
-		return nil, err
-	}
-	return &r, nil
-}
-
 // normalKeyOwnBalances is m as it is kept: key ids in lower case, a
 // balance out of bounds left out; nil for none. One written by hand with
 // no date counts from the start of the usage log.
@@ -917,4 +778,130 @@ func ownBalanceKeys(p Provider) []ownKey {
 		out = append(out, ownKey{q, KeyShown(k.Name, k.Key)})
 	}
 	return out
+}
+
+func ParseOwnBalance(amount string) (*OwnBalance, error) {
+	a := strings.ToLower(strings.TrimSpace(amount))
+	switch a {
+	case "off", "none", "no", "-":
+		return nil, nil
+	}
+	// a sign may come before the currency's: -$1.84, -¥5
+	neg := strings.HasPrefix(a, "-") && len(a) > 1
+	if neg {
+		a = strings.TrimSpace(a[1:])
+	}
+	cny := false
+	for _, s := range []string{"¥", "￥", "cny", "rmb"} {
+		if strings.HasPrefix(a, s) {
+			a, cny = strings.TrimPrefix(a, s), true
+		}
+	}
+	for _, s := range []string{"元", "cny", "rmb", "yuan"} {
+		if strings.HasSuffix(a, s) {
+			a, cny = strings.TrimSuffix(a, s), true
+		}
+	}
+	if !cny {
+		a = strings.TrimSuffix(strings.TrimPrefix(a, "$"), "usd")
+	}
+	v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(a), ",", ""), 64)
+	if err != nil {
+		return nil, fmt.Errorf("a balance is an amount in USD (20, 12.5), in yuan (¥140) or off, not %q", amount)
+	}
+	if neg {
+		if v < 0 { // -$-5: two signs
+			return nil, fmt.Errorf("a balance is an amount in USD (20, 12.5), in yuan (¥140) or off, not %q", amount)
+		}
+		v = -v
+	}
+	b := OwnBalance{USD: v}
+	if cny {
+		b = OwnBalance{CNY: &v}
+	}
+	if err := checkOwnBalance(b); err != nil {
+		return nil, err
+	}
+	return &b, nil
+}
+
+func ParseRefill(s string) (*Refill, error) {
+	a := strings.ToLower(strings.TrimSpace(s))
+	switch a {
+	case "off", "none", "no", "never", "-":
+		return nil, nil
+	}
+	every, day, _ := strings.Cut(a, ":")
+	bad := fmt.Errorf("a refill is monthly[:day 1-31], weekly[:mon…sun], daily or off, not %q", s)
+	var r Refill
+	switch every {
+	case "monthly", "month", "m":
+		r = Refill{Every: RefillMonth, Day: 1}
+		if day != "" {
+			n, err := strconv.Atoi(day)
+			if err != nil {
+				return nil, bad
+			}
+			r.Day = n
+		}
+	case "daily", "day", "d":
+		if day != "" {
+			return nil, bad
+		}
+		r = Refill{Every: RefillDay}
+	case "weekly", "week", "w":
+		r = Refill{Every: RefillWeek, Day: 1}
+		if day != "" {
+			r.Day = 0
+			for i, w := range []string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"} {
+				if strings.HasPrefix(day, w) || day == strconv.Itoa(i+1) {
+					r.Day = i + 1
+				}
+			}
+		}
+	default:
+		return nil, bad
+	}
+	if err := r.check(); err != nil {
+		return nil, err
+	}
+	return &r, nil
+}
+
+func ParseExpiring(s string) (*Expiring, error) {
+	a := strings.TrimSpace(s)
+	switch strings.ToLower(a) {
+	case "off", "none", "no", "-":
+		return nil, nil
+	}
+	bad := fmt.Errorf("credit that expires is amount@date (20@2026-12-31) or off, not %q", s)
+	amount, until, ok := strings.Cut(a, "@")
+	if !ok {
+		return nil, bad
+	}
+	v, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(amount), ",", ""), 64)
+	if err != nil {
+		return nil, bad
+	}
+	x := Expiring{Amount: v, Until: strings.TrimSpace(until)}
+	if err := x.check(); err != nil {
+		return nil, err
+	}
+	return &x, nil
+}
+
+func ParseExpiringDay(s string) (*Expiring, error) {
+	a := strings.TrimSpace(s)
+	if !strings.Contains(a, "@") {
+		x := Expiring{Until: a}
+		if _, ok := x.End(time.UTC); !ok {
+			return nil, fmt.Errorf("credit to take off is a day (2026-12-31) or amount@day (20@2026-12-31), not %q", s)
+		}
+		return &x, nil
+	}
+	x, err := ParseExpiring(a)
+	if err != nil || x == nil {
+		return nil, fmt.Errorf("credit to take off is a day (2026-12-31) or amount@day (20@2026-12-31), not %q", s)
+	}
+	return x, nil
 }

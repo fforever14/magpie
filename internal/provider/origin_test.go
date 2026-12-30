@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // UpstreamOrigin is what a middleware is told a try goes to (#8519): the scheme
 // and host every protocol shares, and nothing a URL can hold a secret in.

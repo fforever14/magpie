@@ -1,12 +1,11 @@
 package gui
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
+	"testing"
+	"time"
 )
 
 // The sidebar asks for the month's savings each minute. A reading made

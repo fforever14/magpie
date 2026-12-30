@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Each of Go's URLs a request can go to has Zen's free tier's beside it,
 // where OpenCode 2 asks it; any other URL has none.

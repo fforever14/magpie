@@ -2,6 +2,9 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/daemon"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"log"
 	"os"
@@ -11,10 +14,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/daemon"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // A magpie of another version keeping the gateway's port sends every
@@ -30,7 +29,7 @@ import (
 //     (gateway.ServedBusy), quitting it as the Gateway page's button does
 //     (quitMagpieOnPort: only a magpie of this user's, by its program),
 //     so no request is cut off; looked at again every gatewayWatch;
-//   - any other (magpie serve, a service, magpie web, a TUI, a newer
+//   - any other (the daemon, magpie web, a newer
 //     magpie, a build of its own) is someone's to quit or update: it is
 //     left running and the Agents page says so, with what to do
 //     (gatewayOther, in /api/state).
@@ -105,7 +104,7 @@ func replaceable(o gateway.Served, sk *gatewaySkew) bool {
 // process the service manager runs, and its program is this app's own
 // (the link, or the file itself). A var for the tests.
 var ownDaemon = func(o gateway.Served) bool {
-	if o.Serves != "serve" || o.Pid <= 0 {
+	if o.Serves != "daemon" && o.Serves != "serve" || o.Pid <= 0 { // "serve": a magpie of before #1 (the daemon run was `magpie serve` then)
 		return false
 	}
 	st, err := daemon.Get()

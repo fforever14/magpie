@@ -2,11 +2,10 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http/httptest"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A provider kept on one computer (Provider.ThisDevice) is not sent out,

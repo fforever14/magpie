@@ -2,10 +2,9 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // tmr11235 on X: "Test on account…" was in the GUI and the provider

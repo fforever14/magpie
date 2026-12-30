@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // anthCacheStart reports the writes billed for one Anthropic round.
@@ -43,7 +42,7 @@ func TestStreamCutZeroCacheSplitKeepsWrites(t *testing.T) {
 	if got := details["cache_write_tokens"]; got != 20.0 {
 		t.Fatalf("zero delta after cut try reduced client cache writes: got %v, want the last try's 20; usage %v", got, u)
 	}
-	if r := usage.Load(time.Time{}); len(r) != 1 || r[0].CacheWrite != 50 {
+	if r := usageLoad(time.Time{}); len(r) != 1 || r[0].CacheWrite != 50 {
 		t.Fatalf("ledger %+v, want both tries' writes billed: 50", r)
 	}
 }

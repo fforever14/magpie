@@ -3,15 +3,14 @@ package library
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The MCP servers with no call in 30 days, offered to switch off or take
@@ -90,27 +89,6 @@ func seenNow(names []string, now time.Time) (seenFile, bool) {
 		}
 	}
 	return f, true
-}
-
-// forgetSeen takes names out of the note, for servers taken out of the
-// library: one added again by the name is seen anew. A note that can't
-// be read is left as it is.
-func forgetSeen(names ...string) {
-	seenMu.Lock()
-	defer seenMu.Unlock()
-	b, err := os.ReadFile(seenPath())
-	var f seenFile
-	if err != nil || json.Unmarshal(b, &f) != nil {
-		return
-	}
-	n := len(f.Servers)
-	for _, name := range names {
-		delete(f.Servers, name)
-	}
-	if len(f.Servers) != n {
-		out, _ := json.MarshalIndent(f, "", "  ")
-		_ = edit.WriteAtomic(seenPath(), append(out, '\n'))
-	}
 }
 
 // UnusedServers are the servers magpie sees every call of that had none in

@@ -35,8 +35,6 @@ var apart = map[string]string{
 	"internal/gui/dev_on.go backendClient":                       "the dev build's own backend",
 	"internal/browsermcp/hub.go direct":                          "the gateway, on this computer",
 	"internal/codexrelay/relay.go Leave":                         "a relay of magpie's on this computer",
-	"internal/library/bili_saved.go biliFetch":                   "a bili on this computer",
-	"internal/library/bili_config.go biliAskReload":              "a bili on this computer",
 	"internal/provider/pluginsignin_paste.go openPastedCallback": "127.0.0.1",
 	"internal/skydive/live/live.go loopback":                     "the gateway, on this computer",
 	"internal/artifact/lan.go lanOpenAt":                         "an address of this computer's own (lanHosts)",

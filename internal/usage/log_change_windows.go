@@ -4,13 +4,12 @@ package usage
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"runtime"
 	"time"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // fileBasicInfo mirrors FILE_BASIC_INFO as returned by

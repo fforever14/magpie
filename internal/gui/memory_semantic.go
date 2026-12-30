@@ -3,12 +3,11 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/memembed"
+	"github.com/yetone/magpie/internal/memory"
 	"net/http"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/memembed"
-	"github.com/yetone/magpie/internal/memory"
 )
 
 // keepEmbedding reads new memories for search by meaning while the

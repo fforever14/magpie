@@ -2,14 +2,13 @@ package plugin
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
 	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // RiskNoteMax is the most a plugin's own risk note may say, in

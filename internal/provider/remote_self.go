@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+)
+
 // A Remote magpie that is this magpie itself (hanslin1666 on Discord):
 // computer B uses A through a Remote magpie provider, sync carries that
 // provider to A, and on A it points at A. Each of its models is one of
@@ -20,23 +36,6 @@ package provider
 // fetch tells nothing and changes nothing. The record holds the address
 // it was found at: a provider moved to another address is not this
 // magpie until a fetch there says so.
-
-import (
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"log"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
-)
 
 // LeaveOutSelf is whether a Remote magpie found to be this magpie is left
 // out. The gateway's tests serve their Remote magpie from their own

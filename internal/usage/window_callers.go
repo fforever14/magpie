@@ -1,17 +1,16 @@
 package usage
 
-// Which accounts' calls each block of the log holds, so a pass over the
-// log for the account cards' windows (WithWindowHolds) reads only the
-// blocks with a call one of those windows may count.
-
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"math"
 	"sync"
 	"time"
 	"unique"
-
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// Which accounts' calls each block of the log holds, so a pass over the
+// log for the account cards' windows (WithWindowHolds) reads only the
+// blocks with a call one of those windows may count.
 
 // caller is who a logged call went out as: its provider, by the id the log
 // gives it, and its account, or its key's name when it has none.

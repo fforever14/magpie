@@ -2,15 +2,14 @@ package davsync
 
 import (
 	"context"
-	"net/http/httptest"
-	"reflect"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http/httptest"
+	"reflect"
+	"testing"
 )
 
 // Gateway keys travel with Settings in a backup. Changing just an independent

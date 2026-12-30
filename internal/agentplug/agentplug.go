@@ -390,13 +390,6 @@ func List() ([]*Agent, map[string]string) {
 	return s.list, s.errs
 }
 
-// Reload drops the agents loaded, so the next List loads them again.
-func Reload() {
-	loadMu.Lock()
-	cur.Store(nil)
-	nextCheck.Store(0)
-	loadMu.Unlock()
-}
 
 func current() *set {
 	s := cur.Load()

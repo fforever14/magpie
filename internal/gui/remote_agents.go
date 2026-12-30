@@ -1,14 +1,13 @@
 package gui
 
 import (
-	"net/http"
-	"time"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/usage"
+	"net/http"
+	"time"
 )
 
 // Agents on other computers (#8318, phase 1; AGI_on_the_way on X,

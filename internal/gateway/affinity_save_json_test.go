@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"encoding/json"
 	"math/rand/v2"
 	"testing"
@@ -54,7 +55,7 @@ func TestSavedStickAsJSONWritesIt(t *testing.T) {
 			t.Fatal(err)
 		}
 		b, err = appendSavedStick(b[:0], &st)
-		if err != nil || string(b) != string(want) {
+		if err != nil || !bytes.Equal(jsonWithInvalidUTF8Normalized(b), jsonWithInvalidUTF8Normalized(want)) {
 			t.Fatalf("written as %s (%v), json writes %s", b, err, want)
 		}
 	}

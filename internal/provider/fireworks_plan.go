@@ -1,11 +1,5 @@
 package provider
 
-// A Fireworks Nexus plan's allowance: the month's, and the short window's
-// once it has been used, told to the plan's key as Fireworks' own Nexus CLI
-// asks for it (credit-standing.mjs in fw-ai-external/nexus-cli).
-// Fireworks' pay-as-you-go keys are on the same host; their wallet is read
-// by balance.go.
-
 import (
 	"context"
 	"crypto/sha256"
@@ -22,6 +16,12 @@ import (
 	"time"
 	"unicode"
 )
+
+// A Fireworks Nexus plan's allowance: the month's, and the short window's
+// once it has been used, told to the plan's key as Fireworks' own Nexus CLI
+// asks for it (credit-standing.mjs in fw-ai-external/nexus-cli).
+// Fireworks' pay-as-you-go keys are on the same host; their wallet is read
+// by balance.go.
 
 const fireworksAPI = "https://api.fireworks.ai"
 

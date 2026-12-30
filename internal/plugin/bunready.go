@@ -1,5 +1,17 @@
 package plugin
 
+import (
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
 // Bun while it is being downloaded (#6735). magpie downloads its Bun the
 // first time a plugin is asked for, and a download on a slow or blocked
 // link can take minutes, or stall a minute at a time and go on. A request
@@ -18,18 +30,6 @@ package plugin
 // would run itself: no older than BunVersion, not set aside, passing the
 // try a new release gets. magpie's checksummed build stays the one used
 // whenever it can be had; the user's own Bun is better than no plugins.
-
-import (
-	"context"
-	"fmt"
-	"io"
-	"log"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"sync"
-	"time"
-)
 
 // BunNotReadyError is a call for the plugin host while the Bun it runs on
 // is still downloading, or after its download failed.

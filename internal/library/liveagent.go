@@ -1,5 +1,21 @@
 package library
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+)
+
 // LiveAgent's MCP servers and skills, as its engine K-brain keeps them in
 // its data folder (agent.liveAgentDir: $LIVEAGENT_HOME, $K_BRAIN_HOME, the
 // folder ~/.liveagent/data-dir.json names, else ~/.liveagent). Read in
@@ -28,24 +44,6 @@ package library
 // K-brain refuses a link anywhere in a skill's path (safePath) and walks
 // past one (ScanDetailed's e.IsDir), so LiveAgent gets copies (Copy), and
 // each copy magpie makes is picked for it once (syncLiveAgentPicks).
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"slices"
-	"sort"
-	"strings"
-
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // liveAgentMCP is the file K-brain keeps its MCP servers in, in its folder.
 const liveAgentMCP = "config.json.live-mcp.json"

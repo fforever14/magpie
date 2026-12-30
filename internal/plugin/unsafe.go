@@ -3,7 +3,6 @@ package plugin
 import (
 	"cmp"
 	"fmt"
-
 	"github.com/yetone/magpie/internal/update"
 )
 

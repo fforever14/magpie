@@ -29,17 +29,6 @@ func (s refSet) add(r rowRef) {
 	b[w] |= 1 << (r.Index & 63)
 }
 
-// count is how many rows s holds.
-func (s refSet) count() int {
-	n := 0
-	for _, b := range s {
-		for _, w := range b {
-			n += bits.OnesCount64(w)
-		}
-	}
-	return n
-}
-
 // all is each row s holds, in no order but each chunk's.
 func (s refSet) all() iter.Seq[rowRef] {
 	return func(yield func(rowRef) bool) {
@@ -55,4 +44,14 @@ func (s refSet) all() iter.Seq[rowRef] {
 			}
 		}
 	}
+}
+
+func (s refSet) count() int {
+	n := 0
+	for _, b := range s {
+		for _, w := range b {
+			n += bits.OnesCount64(w)
+		}
+	}
+	return n
 }

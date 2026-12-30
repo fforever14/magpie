@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	"strings"
+)
+
 // A model's own speed (kdajenks on X): the service tier the user gave one
 // model in its Model settings, kept in settings' ModelTiers by "<provider
 // id>/<model id>": "priority" (Codex's Fast) or "ultrafast" (its Ultra
@@ -7,13 +13,6 @@ package provider
 // gateway sends every request for the model so, for each agent that has no
 // pick of its own for it (an agent's fast pick, FastPicks, is that agent's
 // and goes first). A routing group's member is sent as the group says.
-
-import (
-	"fmt"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // ModelTier is the tier the user gave provider pid's model, "" for none. It
 // reads the held settings, as it is asked on every request.
@@ -37,14 +36,6 @@ func CleanModelTier(v string) (string, error) {
 		return "ultrafast", nil
 	}
 	return "", fmt.Errorf("a model's speed is one of usual, fast or ultrafast, not %q", v)
-}
-
-// SetModelTier sends a provider's model, spelt "provider/model", at tier:
-// "" the usual speed, "priority" or "ultrafast" (see CleanModelTier). Only
-// a model with a fast mode magpie can ask for (CanFast) is switched on.
-func SetModelTier(ref, tier string) error {
-	_, err := setModelTier(ref, tier)
-	return err
 }
 
 func setModelTier(ref, tier string) (bool, error) {
@@ -80,4 +71,9 @@ func setModelTier(ref, tier string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func SetModelTier(ref, tier string) error {
+	_, err := setModelTier(ref, tier)
+	return err
 }

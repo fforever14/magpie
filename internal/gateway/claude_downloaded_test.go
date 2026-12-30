@@ -55,7 +55,7 @@ func TestClaudeSubscriptionWithoutClaudeCodeSaysHowToGetIt(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	_ = os.RemoveAll(claudecode.Root())
 	_, err := claudeBinary()
-	if err == nil || !strings.Contains(err.Error(), "magpie claude-code install") {
+	if err == nil || !strings.Contains(err.Error(), "Download Claude Code automatically") {
 		t.Fatalf("claudeBinary() error = %v", err)
 	}
 }

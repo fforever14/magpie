@@ -1,13 +1,12 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // How WebKitGTK draws the pages, set in the environment before the app

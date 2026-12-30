@@ -1,11 +1,10 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/agentplug"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agentplug"
 )
 
 // Look is how an agent of Clients() is named and drawn.
@@ -69,10 +68,4 @@ func forgetLooks() {
 	looksKept.Lock()
 	looksKept.list = nil
 	looksKept.Unlock()
-}
-
-func looksBuilt() int {
-	looksKept.Lock()
-	defer looksKept.Unlock()
-	return looksKept.built
 }

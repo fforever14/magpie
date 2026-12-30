@@ -3,14 +3,12 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/lazyre"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/tidwall/gjson"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // Claude Code writes one line per event: the prompts as "user" lines, each

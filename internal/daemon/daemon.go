@@ -141,12 +141,12 @@ func Removed() bool {
 // serveArgs is what the service runs magpie with.
 func serveArgs(o Options) []string {
 	if o.Web == "" {
-		return []string{"serve"}
+		return []string{"daemon"}
 	}
-	return []string{"serve", webFlag + o.Web}
+	return []string{"daemon", webFlag + o.Web}
 }
 
-// webFlag is `magpie serve`'s, naming the page's address.
+// webFlag names the page's address, as `magpie daemon` takes it.
 const webFlag = "--web="
 
 // webKeyVar is the page's key in the service's environment.

@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/desktopdir"
 	"io"
 	"maps"
 	"os"
@@ -18,9 +20,6 @@ import (
 	"time"
 	"unicode/utf8"
 	"unsafe"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/desktopdir"
 )
 
 // Call is one model call as an agent's own session file records it.
@@ -184,10 +183,6 @@ func desktopReadDirs() []string {
 // arriving together each held a whole read's calls, and the app grew to
 // 85 GB.
 func Calls(since time.Time) []Call { return sharedCalls(since, "") }
-
-// AgentCalls is Calls of one agent's session files only: Codex's model and
-// effort per thread need Codex's calls, not a read of every agent's.
-func AgentCalls(since time.Time, agent string) []Call { return sharedCalls(since, agent) }
 
 type callsKey struct {
 	since int64
@@ -444,13 +439,6 @@ func (s msgCalls) seen(c *Call) bool {
 	}
 	return true
 }
-
-// callFiles are the session files that hold calls: Claude Code's, Cowork's
-// and Desktop's own, and Codex's.
-func callFiles() []file { return callFilesWith(codexFiles()) }
-
-// callFilesWith is callFiles with codex the rollouts codexFiles found.
-func callFilesWith(codex []file) []file { return distinctOf(callFileLists(codex)...) }
 
 // callFileLists are callFilesWith's lists, each path not yet kept once:
 // the callers that list more add theirs and keep each path once, over
@@ -1844,3 +1832,5 @@ func letGoCalls(path string, st *callFile) {
 func desktopEntrypoint(e string) bool {
 	return e == "claude-desktop" || e == "claude-desktop-3p"
 }
+
+func AgentCalls(since time.Time, agent string) []Call { return sharedCalls(since, agent) }

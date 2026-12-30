@@ -1,11 +1,10 @@
 package provider_test
 
 import (
+	"github.com/yetone/magpie/internal/usage"
 	"math"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Days of Open Design's Kimi K3.2 Flash recorded while magpie had no price

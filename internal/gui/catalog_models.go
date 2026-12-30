@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"slices"
 	"sort"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // catalogModel is one model of the synced models.dev catalog, as the model

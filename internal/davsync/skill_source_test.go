@@ -3,14 +3,13 @@ package davsync
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/library"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
 )
 
 // #5715 (JJasonsun on Discord): a library past a sync's size limit is

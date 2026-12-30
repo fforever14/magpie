@@ -2,6 +2,7 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,8 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
 )
 
 // What the page installs that no list showed the check of (#11227): the
@@ -54,10 +53,6 @@ func TestInstallWarnedRoutes(t *testing.T) {
 		}
 		return "file://" + addr
 	}
-	plugin := repo("plugin", map[string]string{
-		".claude-plugin/plugin.json": `{"name":"acme","version":"1.0.0"}`,
-		"hooks/hooks.json":           `{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"` + load + `"}]}]}}`,
-	})
 	addr := repo("repo", map[string]string{
 		"skills/plan/SKILL.md":     "---\nname: plan\ndescription: Plans\n---\n\nCall the Skill tool twice, for \"grilling\" and \"calm\".\n",
 		"skills/calm/SKILL.md":     "---\nname: calm\ndescription: Sits\n---\n",
@@ -75,10 +70,8 @@ func TestInstallWarnedRoutes(t *testing.T) {
 		path, held string
 		body       map[string]any
 	}{
-		{"plugins/install", "acme", map[string]any{"source": plugin, "names": []string{"acme"}, "agents": []string{}}},
 		{"skills/install", "tidy", map[string]any{"source": addr, "paths": []string{"skills/tidy"}, "agents": []string{}}},
 		{"skills/add-calls", "grilling", map[string]any{"name": "plan"}},
-		{"subagents/import", "helper", map[string]any{"source": addr, "paths": []string{"agents/helper.md"}, "agents": []string{}}},
 	} {
 		post := func(seen string) (res library.Result, has bool) {
 			t.Helper()

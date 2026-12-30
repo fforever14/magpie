@@ -3,13 +3,12 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 	"log"
 	"sync/atomic"
 	"time"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
 )
 
 // A WebView2 window shown while the screen is locked or the display off

@@ -1,5 +1,15 @@
 package library
 
+import (
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/wslrun"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // magpie's own servers for an agent in WSL (#900, #7696). The library names
 // it by this machine's binary, a Windows program, which the agent starts
 // through WSL's interop all the same: by the binary's path inside the
@@ -10,17 +20,6 @@ package library
 // distro would need neither the gateway's address from inside WSL nor to be
 // the same version, and isn't looked for. A user's own Windows program is
 // still refused: its paths and variables wouldn't cross over.
-
-import (
-	"errors"
-	"fmt"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/wslrun"
-)
 
 // isSelf is whether s is magpie's own image server, whatever its binary.
 func isSelf(s *Server) bool {

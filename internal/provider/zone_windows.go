@@ -1,6 +1,8 @@
 package provider
 
-import "golang.org/x/sys/windows/registry"
+import (
+	"golang.org/x/sys/windows/registry"
+)
 
 // systemZoneName is Windows' name of this computer's time zone ("China
 // Standard Time"), which LocalZone can't read there; "" when the registry

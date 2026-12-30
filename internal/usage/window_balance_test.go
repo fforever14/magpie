@@ -2,10 +2,9 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // chenMeoo is chen's Meoo card (Discord, v0.1.5874) as /api/quotas told

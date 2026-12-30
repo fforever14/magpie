@@ -1,16 +1,16 @@
 package provider
 
-// Headers of the agent's request passed on to the vendor (PassHeaders,
-// 3jRzfF52Qx on X): a value that changes from request to request or from
-// client to client, which a provider's fixed Headers can't say, goes as the
-// agent sent it. The mirror of ReplyHeaders (replyheaders.go).
-
 import (
 	"context"
 	"net/http"
 	"slices"
 	"strings"
 )
+
+// Headers of the agent's request passed on to the vendor (PassHeaders,
+// 3jRzfF52Qx on X): a value that changes from request to request or from
+// client to client, which a provider's fixed Headers can't say, goes as the
+// agent sent it. The mirror of ReplyHeaders (replyheaders.go).
 
 // requestHeadersNever are never passed on, listed or not: magpie's own key
 // as an agent sends it (Authorization, x-api-key, x-goog-api-key, api-key)
@@ -78,16 +78,6 @@ func cleanRequestHeaders(names []string) []string {
 		}
 	}
 	return out
-}
-
-// RequestHeadersNever are the names and prefixes RequestHeaderPassable
-// refuses, for the GUI's own check of a list typed.
-func RequestHeadersNever() (names, prefixes []string) {
-	for k := range requestHeadersNever {
-		names = append(names, k)
-	}
-	slices.Sort(names)
-	return names, slices.Clone(requestHeadersNeverPrefix)
 }
 
 type agentHeadersKey struct{}

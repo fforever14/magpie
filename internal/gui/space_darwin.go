@@ -178,19 +178,6 @@ func setMovesToActiveSpace(w *application.WebviewWindow, on bool) {
 	}
 }
 
-// movesToActiveSpace says whether it is; on the main thread.
-func movesToActiveSpace(w *application.WebviewWindow) bool {
-	p := w.NativeWindow()
-	return p != nil && C.movesToActiveSpace(p) != 0
-}
-
-// joinsFullScreenSpaces says whether w is on every Space, a full-screen
-// app's too, as the quick panel is (#2141); on the main thread.
-func joinsFullScreenSpaces(w *application.WebviewWindow) bool {
-	p := w.NativeWindow()
-	return p != nil && C.joinsFullScreenSpaces(p) != 0
-}
-
 // setPanelLevel puts the quick panel at a menu bar extra's level, after
 // Wails' PositionWindow put it at a pop-up menu's; on the main thread.
 func setPanelLevel(w *application.WebviewWindow) {
@@ -199,55 +186,10 @@ func setPanelLevel(w *application.WebviewWindow) {
 	}
 }
 
-// panelLevel is w's window level, -1 with no window; on the main thread.
-func panelLevel(w *application.WebviewWindow) int {
-	if p := w.NativeWindow(); p != nil {
-		return int(C.windowLevel(p))
-	}
-	return -1
-}
-
 // sayInputLevel has every page say which level its window is at when an
 // input method asks, for its candidates to be drawn over the window; before
 // the first window above NSFloatingWindowLevel is made, on the main thread.
 func sayInputLevel() { C.sayInputLevel() }
-
-// inputLevelOK says whether an input method typing into w's page is told
-// the level w is at; on the main thread.
-func inputLevelOK(w *application.WebviewWindow) bool {
-	p := w.NativeWindow()
-	return p != nil && C.inputLevel(p) == C.windowLevel(p)
-}
-
-// panelLevelOK says whether w is at a menu bar extra's level; on the
-// main thread.
-func panelLevelOK(w *application.WebviewWindow) bool {
-	return panelLevel(w) == int(C.statusLevel())
-}
-
-// canBeKey says whether w can be made key, take the keyboard; on the
-// main thread.
-func canBeKey(w *application.WebviewWindow) bool {
-	p := w.NativeWindow()
-	return p != nil && C.canBeKey(p) != 0
-}
-
-// sessionKeysPanels says whether this session makes a non-activating
-// panel key when an app that isn't active asks with no input behind it,
-// which decides whether a test can see the quick panel take the keyboard
-// (#2450); on the main thread.
-func sessionKeysPanels() bool { return C.sessionKeysPanels() != 0 }
-
-// nonActivating says whether w shows and takes the keyboard without
-// activating magpie, as the quick panel does (#2141); on the main thread.
-func nonActivating(w *application.WebviewWindow) bool {
-	p := w.NativeWindow()
-	return p != nil && C.nonActivating(p) != 0
-}
-
-// appFrontmost says whether magpie is the frontmost app, the one whose
-// menu bar shows; on the main thread.
-func appFrontmost() bool { return C.appFrontmost() != 0 }
 
 // windowOpen says whether w is open: shown, on any Space, and not
 // minimised; on the main thread.
@@ -280,20 +222,6 @@ func showBehind(w *application.WebviewWindow, show func()) {
 	C.setAlpha(p, was)
 }
 
-// windowAlpha is w's alpha, 0 to 1; on the main thread.
-func windowAlpha(w *application.WebviewWindow) float64 {
-	if p := w.NativeWindow(); p != nil {
-		return float64(C.alphaOf(p))
-	}
-	return 0
-}
-
-// inFrontOf says whether a is in front of b; on the main thread.
-func inFrontOf(a, b *application.WebviewWindow) bool {
-	pa, pb := a.NativeWindow(), b.NativeWindow()
-	return pa != nil && pb != nil && C.above(pa, pb) != 0
-}
-
 // watchHide keeps which windows were open as magpie was hidden, for
 // windowUp; called once, before the app runs.
 func watchHide() { C.watchHide() }
@@ -302,3 +230,55 @@ func watchHide() { C.watchHide() }
 // Dock icon: to the Space its window is on, as the user's Mission Control
 // settings say; on the main thread.
 func activateApp() { C.activateApp() }
+
+func joinsFullScreenSpaces(w *application.WebviewWindow) bool {
+	p := w.NativeWindow()
+	return p != nil && C.joinsFullScreenSpaces(p) != 0
+}
+
+func nonActivating(w *application.WebviewWindow) bool {
+	p := w.NativeWindow()
+	return p != nil && C.nonActivating(p) != 0
+}
+
+func appFrontmost() bool { return C.appFrontmost() != 0 }
+
+func panelLevelOK(w *application.WebviewWindow) bool {
+	return panelLevel(w) == int(C.statusLevel())
+}
+
+func panelLevel(w *application.WebviewWindow) int {
+	if p := w.NativeWindow(); p != nil {
+		return int(C.windowLevel(p))
+	}
+	return -1
+}
+
+func inputLevelOK(w *application.WebviewWindow) bool {
+	p := w.NativeWindow()
+	return p != nil && C.inputLevel(p) == C.windowLevel(p)
+}
+
+func canBeKey(w *application.WebviewWindow) bool {
+	p := w.NativeWindow()
+	return p != nil && C.canBeKey(p) != 0
+}
+
+func sessionKeysPanels() bool { return C.sessionKeysPanels() != 0 }
+
+func inFrontOf(a, b *application.WebviewWindow) bool {
+	pa, pb := a.NativeWindow(), b.NativeWindow()
+	return pa != nil && pb != nil && C.above(pa, pb) != 0
+}
+
+func windowAlpha(w *application.WebviewWindow) float64 {
+	if p := w.NativeWindow(); p != nil {
+		return float64(C.alphaOf(p))
+	}
+	return 0
+}
+
+func movesToActiveSpace(w *application.WebviewWindow) bool {
+	p := w.NativeWindow()
+	return p != nil && C.movesToActiveSpace(p) != 0
+}

@@ -1,11 +1,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"math"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // The Dock tile's flap is the header logo's (assets/app.css, .logo.wag), as

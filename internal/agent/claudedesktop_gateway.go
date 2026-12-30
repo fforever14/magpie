@@ -2,14 +2,13 @@ package agent
 
 import (
 	"fmt"
-	"net/url"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/desktopdir"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/settings"
+	"net/url"
+	"slices"
+	"strings"
 )
 
 // Desktop's built-in SSH remote sessions run its Code tab on another

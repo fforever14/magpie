@@ -15,7 +15,7 @@ func TestPublicGroupLeavesTheNoteOut(t *testing.T) {
 	if err := SaveGroup(Group{ID: "mine", Name: "Mine", Note: "the boss's card", Members: []string{"claude/x"}}); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicGroup("mine")
+	s, err := publicOf("mine")
 	if err != nil || s.Group.Note != "" {
 		t.Errorf("shared with the note %q, %v", s.Group.Note, err)
 	}

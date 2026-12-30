@@ -3,14 +3,13 @@ package provider
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/uncpath"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/uncpath"
 )
 
 // gitCase is a folder and what git finds from there: whether it is in a

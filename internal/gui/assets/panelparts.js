@@ -6,7 +6,7 @@
 // opened (by a key, or because it was the one left open), its styles alone
 // for what the groups saved (saved.js), and every one of them, in the
 // page's order, before a page of the window's opens in the panel, as the
-// Library does for an agent's Add environment variable. What fails to come
+// Library does for an agent's MCP server. What fails to come
 // is asked for again the next time.
 (() => {
   const { late, styles, read } = window.lateParts;

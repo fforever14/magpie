@@ -2,10 +2,9 @@ package gui
 
 import (
 	"encoding/json"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/claudecode"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
 )
 
 // Download Claude Code automatically (Alex on Discord): the Claude

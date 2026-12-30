@@ -2,11 +2,10 @@ package gui
 
 import (
 	"context"
-	"log"
-	"sync/atomic"
-
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
+	"log"
+	"sync/atomic"
 )
 
 // A fresh install of the Stable channel's version stays on Stable

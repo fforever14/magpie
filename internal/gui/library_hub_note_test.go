@@ -2,14 +2,13 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The name the Library gives this computer's MCP router (packinggoodsllc_07668 on Discord) is saved
@@ -103,8 +102,14 @@ func TestHubFindsItselfInTheView(t *testing.T) {
 		t.Fatalf("view says %d, %q; the gateway %d, %q", v.HubOnDemandOver, v.HubFindsItself, gateway.HubOnDemandOver, ids)
 	}
 	for i, id := range ids {
-		a, err := agent.Find(id)
-		named := err == nil && a.ID == id
+		var a *agent.Agent
+		for _, c := range agent.Clients() {
+			if c.ID == id {
+				a = c
+				break
+			}
+		}
+		named := a != nil && a.ID == id
 		if named && v.HubFindsItself[i] != a.Name {
 			t.Fatalf("%s is said as %q, not %q", id, v.HubFindsItself[i], a.Name)
 		}

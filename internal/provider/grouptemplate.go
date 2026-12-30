@@ -4,11 +4,10 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A template is a routing group made of the user's own models for a need

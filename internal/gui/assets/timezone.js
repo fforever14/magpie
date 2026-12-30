@@ -3,7 +3,7 @@
 // magpie on a server and one on the desk show and add up the same days.
 // System is the computer's, as before. It is this magpie's setting, not
 // the reader's: the days are cut where the data is (usage.Zone), for the
-// tray, the CLI and the keys' daily caps too. The page's zone is the one
+// tray and the keys' daily caps too. The page's zone is the one
 // boot.js named (tzshim.js), so a zone other than it, saved here or found
 // set elsewhere when Settings is drawn, is taken by loading the page
 // again. currencyprefs.js imports this when Settings draws its usage

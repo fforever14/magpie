@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // Alibaba Cloud's two Token Plan presets at aliyuncs.com ask for the

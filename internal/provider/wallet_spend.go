@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
 // A wallet's window (QuotaWindow.Balance: AStudio's 通用积分 and 星火积分,
 // SuperMagic's points) tells only what is left: no total, no share used.
 // A usage cap had nothing to hold it at. It read 0% used until the wallet
@@ -27,14 +35,6 @@ package provider
 // The counts are kept in wallet-spend.json beside providers.json, by
 // provider, account and window, so a restart doesn't start a period's
 // count again.
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"sync"
-	"time"
-)
 
 // walletSpend is one wallet window's count for its period.
 type walletSpend struct {

@@ -16,7 +16,13 @@ import (
 	"github.com/yetone/magpie/internal/appdir"
 )
 
-// Arg is what magpie is started with at login: the tray, no window.
+// Arg is what magpie is started with at login: the tray, no window. It is
+// the GUI client's own internal entry (the app relaunching itself without
+// the window, at login and across an update's relaunch), not one of the
+// command line's subcommands: the CLI's face is daemon, web and stop
+// (SLIMMING #1, 修订 A), and this arg is deliberately kept as the app's
+// own so a relaunch under an update handover means the same thing on both
+// sides.
 const Arg = "tray"
 
 // State is whether magpie opens at login, as the system will act on it.

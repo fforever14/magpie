@@ -4,12 +4,11 @@ import (
 	"container/list"
 	"crypto/sha1"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/lazyre"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 var (

@@ -2,14 +2,13 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // When each account's allowance is asked for.
@@ -77,14 +76,6 @@ func Together(ctx context.Context) context.Context {
 func together(ctx context.Context) bool {
 	on, _ := ctx.Value(togetherKey{}).(bool)
 	return on
-}
-
-// PaceForTest gives the accounts turns in a test, gap apart and all within
-// spread.
-func PaceForTest(gap, spread time.Duration) (restore func()) {
-	oldGap, oldSpread := usageGap, usageSpread
-	usageGap, usageSpread = gap, spread
-	return func() { usageGap, usageSpread = oldGap, oldSpread }
 }
 
 type usagePassKey struct{}
@@ -451,4 +442,10 @@ func spaceAsk(ctx context.Context, n int) bool {
 		new(usagePass).wait(ctx, time.Now().Add(min(usageGap, usageSpread/time.Duration(n))))
 	}
 	return ctx.Err() == nil
+}
+
+func PaceForTest(gap, spread time.Duration) (restore func()) {
+	oldGap, oldSpread := usageGap, usageSpread
+	usageGap, usageSpread = gap, spread
+	return func() { usageGap, usageSpread = oldGap, oldSpread }
 }

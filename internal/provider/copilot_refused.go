@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/lazyre"
+	"sync"
+	"time"
+)
+
 // A model Copilot's /models offers an account that the account still can't
 // call. A Copilot Student plan (#371, #256) is listed models it is answered
 // 400 "The requested model is not supported." (code model_not_supported)
@@ -8,14 +15,6 @@ package provider
 // them apart, so Copilot's answer does: a model refused so is left out of
 // the account's models for a while, an agent's pick of it too, and Auto,
 // whose pick it was, picks another and the request is sent again.
-
-import (
-	"context"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // copilotRefusedFor is how long a refused model stays left out: a plan
 // changed (a Student account upgraded) is seen again within it.

@@ -3992,7 +3992,7 @@ function signInKey(provider, account) {
 // nothing saved.
 //
 // again is the account a sign-in is started for from its row ("Sign in
-// again", `magpie plugin login --account`): the sign-in still goes to a new
+// again", the Plugins page): the sign-in still goes to a new
 // account (account "new"), and settle keeps it there only when it is that
 // account. Its plugin is handed a copy of that account's saved sign-in
 // (magpie's own field, which OpenCode doesn't give: authorize(inputs,

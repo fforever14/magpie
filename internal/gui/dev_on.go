@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"io/fs"
 	"log"
@@ -20,8 +21,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // Development build (`make dev`): the UI is read from internal/gui/assets on

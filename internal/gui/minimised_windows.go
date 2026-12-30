@@ -3,10 +3,9 @@
 package gui
 
 import (
-	"unsafe"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/w32"
+	"unsafe"
 )
 
 // showsMinimised: Windows can put a window not shown yet straight onto the

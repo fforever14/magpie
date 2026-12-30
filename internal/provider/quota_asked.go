@@ -3,11 +3,10 @@ package provider
 import (
 	"context"
 	"errors"
-	"strings"
-	"sync"
-
 	"github.com/yetone/magpie/internal/netproxy"
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
+	"sync"
 )
 
 // Allowances read only when asked (#1518, RooobinYe): with Settings →

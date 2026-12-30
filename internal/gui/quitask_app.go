@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"time"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"time"
 )
 
 // askQuitJS has the window's page put the question; askQuitURL opens a

@@ -5,13 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // PluginIcon is the icon a plugin's provider shows: the picture its plugin

@@ -3,12 +3,11 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"slices"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The user's own groups on the Providers page (#7230): a group has a name,

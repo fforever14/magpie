@@ -112,7 +112,7 @@ func TestVisionLimitEndsASlowDescriber(t *testing.T) {
 		t.Fatalf("slow describer: %d %s", code, body)
 	}
 	var vision *usage.Record
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		if r.Kind == "vision" {
 			vision = &r
 		}

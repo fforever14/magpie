@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/klauspost/compress/gzip"
+	"github.com/yetone/magpie/internal/artifact"
 	"io"
 	"net/http"
 	"time"
-
-	"github.com/klauspost/compress/gzip"
-	"github.com/yetone/magpie/internal/artifact"
 )
 
 // readmeMermaid serves the Mermaid a README's diagrams are drawn with

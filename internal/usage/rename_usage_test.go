@@ -2,15 +2,14 @@ package usage
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/probelog"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/probelog"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A provider renamed is shown by the id it has now everywhere usage names

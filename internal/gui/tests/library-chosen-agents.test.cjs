@@ -186,57 +186,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           await ctx.close();
         });
 
-        await t.test(`${lang} ${width} a set's agents`, async () => {
-          // a set given to Claude Code, which every agent reads
-          const st = {
-            servers: [],
-            instructions: {
-              shared: "Be brief.",
-              sets: [{ id: "default", name: "", on: true, text: "Be brief." }, { id: "team", name: "Team", on: true, text: "Team rules", agents: ["claude"] }],
-              agents: IDS.map((id) => ({ agent: id, name: NAMES[id], icon: "generic", path: `${HOME}/.${id}/AGENTS.md`, on: true, extra: "" })),
-            },
-          };
-          const posts = [];
-          const { ctx, page } = await open(browser, lang, width, "instructions", st, posts, errors);
-          const chips = `${view} .lib-set:has(.name:text-is("Team")) > .lib-agents`;
-          await page.locator(chips).waitFor();
-          assert.deepEqual(await chipsOf(page, chips), ["all", "claude", "codex", "+4"]);
-          await page.locator(`${chips} > .lib-ag.more`).click();
-          assert.deepEqual(await chipsOf(page, chips), ["all", ...IDS]);
-          assert.equal(await page.locator(`${view} .lib-set.open`).count(), 0, "the set didn't open");
-          // one of them given it: written, and the row stays open after the redraw
-          await page.locator(`${chips} > .lib-ag[data-agent="gemini"]`).click();
-          for (let i = 0; i < 100 && !posts.length; i++) await page.waitForTimeout(20);
-          assert.deepEqual(posts[0], { setAgents: { team: ["claude", "gemini"] } });
-          await page.locator(`${chips} > .lib-ag[data-agent="gemini"].on`).waitFor();
-          await page.waitForTimeout(300);
-          assert.deepEqual(await chipsOf(page, chips), ["all", ...IDS]);
-          assert.deepEqual(await litOf(page, chips), ["claude", "gemini"]);
-          assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, scrollX]), [true, 0]);
-          await noHandResize(page);
-          await ctx.close();
-        });
-
-        await t.test(`${lang} ${width} Instructions`, async () => {
-          const { ctx, page } = await open(browser, lang, width, "instructions", { servers: [] }, [], errors);
-          const list = page.locator(`${view} .lib-list:has(> .lib-hubfolded)`);
-          await list.waitFor();
-          const names = () => list.evaluate((l) => [...l.children].filter((r) => !r.classList.contains("lib-hubfolded")).map((r) => r.querySelector(".name")?.firstChild?.textContent));
-          // the chosen two, and Windsurf, which reads them
-          assert.deepEqual(await names(), ["Claude Code", "Codex", "Windsurf"]);
-          const fold = list.locator("> .lib-hubfolded");
-          assert.equal((await fold.locator(".name").textContent()).trim(), say(lang, "{first} and {n} more", { first: "Cursor, Gemini CLI", n: 1 }));
-          // folded as the Agents page folds them, and it says so (ggbr)
-          assert.equal(await fold.locator(".lib-foldwhy").textContent(), say(lang, "Not set up", {}));
-          await fold.click();
-          await page.waitForFunction(() => !document.querySelector("#view-library .lib-hubfolded"));
-          const all = page.locator(`${view} .lib-list .lib-row.click .name`);
-          const shown = await all.evaluateAll((ns) => ns.map((n) => n.firstChild?.textContent));
-          for (const id of IDS) assert(shown.includes(NAMES[id]), NAMES[id]);
-          assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, scrollX]), [true, 0]);
-          await noHandResize(page);
-          await ctx.close();
-        });
       }
     }
     assert.deepEqual(errors, []);

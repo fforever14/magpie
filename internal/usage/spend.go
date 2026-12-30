@@ -3,10 +3,9 @@ package usage
 import (
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // a key's balance typed by hand is shown less what this counts spent

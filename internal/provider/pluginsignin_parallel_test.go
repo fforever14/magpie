@@ -3,13 +3,12 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // Both sign-ins start before the first account is saved. Trading the codes
@@ -25,7 +24,6 @@ func TestParallelPluginSignIns(t *testing.T) {
 	defer cancel()
 	marker := filepath.Join(dir, "canceled")
 	src := fmt.Sprintf(`
-import { writeFileSync } from "node:fs"
 const authorize = async ({ name }) => ({
   url: "https://fake.invalid/" + name, method: "code",
   cancel: () => writeFileSync(%q, name),

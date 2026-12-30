@@ -1,11 +1,10 @@
 package gui
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/usage"
+	"testing"
+	"time"
 )
 
 // TestContextLeavesCanceledOutOfErrors: a request its agent canceled — a

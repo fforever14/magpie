@@ -1,17 +1,16 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
 	"hash/maphash"
 	"os"
 	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // The catalog is rebuilt from every provider's files on each Resolve (tens
@@ -436,10 +435,6 @@ func heldEntries(build func() []Entry) []Entry {
 // that counts them.
 var entriesBuilt atomic.Int64
 
-// EntriesBuilt is how many times the catalog was built from every
-// provider's files, for another package's test that counts them.
-func EntriesBuilt() int64 { return entriesBuilt.Load() }
-
 // keptFor is how long what kept has is used while the Stamp stays the
 // same: an account another program signed in to or out of, or a model
 // retired by its date, moves no stamp, and is seen this long after.
@@ -717,3 +712,5 @@ var heldRefLast atomic.Pointer[heldRef]
 // HeldSettings is the settings as heldSettings reads them, for a look
 // outside the package made many times in one request.
 func HeldSettings() *settings.Settings { return heldSettings() }
+
+func EntriesBuilt() int64 { return entriesBuilt.Load() }

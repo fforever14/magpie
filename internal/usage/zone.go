@@ -1,11 +1,10 @@
 package usage
 
 import (
-	"sync"
-	"time"
-
 	"github.com/yetone/magpie/internal/dayzone"
 	"github.com/yetone/magpie/internal/settings"
+	"sync"
+	"time"
 )
 
 // The Usage page buckets its calls by the reader's days and hours, not the

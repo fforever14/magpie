@@ -3,14 +3,13 @@ package gui
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/netproxy"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netproxy"
 )
 
 // proxyCheckRig: a trace page at a name that resolves nowhere

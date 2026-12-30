@@ -1,5 +1,25 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/coder/websocket"
+	"github.com/yetone/magpie/internal/lastgood"
+	"io"
+	"io/fs"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Going on with a Codex task that stopped because its account was used up
 // (AAAblwzw on X). With Provider.CodexContinue set, once magpie's own
 // switch has moved Codex's sign-in off a used-up account (SwitchWhenSpent),
@@ -36,27 +56,6 @@ package provider
 // desktop app's, an editor's, `codex exec`, a TUI run without the daemon)
 // never is: those have no shared app-server magpie can reach, and a
 // headless `codex exec` has ended with its turn.
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"io/fs"
-	"log"
-	"net"
-	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/coder/websocket"
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // CodexContinueWord is what magpie sends when the CLI turns the option on
 // with no word of its own: the reporter's.
@@ -122,17 +121,6 @@ func codexContinueDone(w codexContinueWait) {
 	if codexContinueNext == w {
 		codexContinueNext = codexContinueWait{}
 	}
-}
-
-// CodexContinueOf is the word magpie sends to go on with a Codex task the
-// used-up account stopped, "" when it doesn't (Provider.CodexContinue).
-func CodexContinueOf() string {
-	for _, p := range storedProviders() {
-		if p.ID == "codex" {
-			return strings.TrimSpace(p.CodexContinue)
-		}
-	}
-	return ""
 }
 
 // codexContinueOn is the word to send, "" when magpie sends none: the
@@ -720,4 +708,13 @@ func (ctl *codexControl) call(ctx context.Context, method string, params, out an
 		}
 		return json.Unmarshal(r.Result, out)
 	}
+}
+
+func CodexContinueOf() string {
+	for _, p := range storedProviders() {
+		if p.ID == "codex" {
+			return strings.TrimSpace(p.CodexContinue)
+		}
+	}
+	return ""
 }

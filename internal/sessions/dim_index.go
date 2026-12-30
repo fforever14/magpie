@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"database/sql"
+	"github.com/yetone/magpie/internal/provider"
 	"net/url"
 	"os"
 	"slices"
@@ -11,8 +12,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Dim keeps every session in one database and writes it while a session

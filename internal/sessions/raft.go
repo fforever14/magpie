@@ -1,10 +1,9 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // Raft (the slock app, raft-computer) runs its agents each in a workspace
@@ -90,19 +89,6 @@ func EachGatewayKey(s *Session, each func(agent, id string) bool) {
 	if bare, ok := bareRequestID(s.Agent, s.ID); ok {
 		each(s.Agent, bare)
 	}
-}
-
-// requestIDs are the ids a request through the gateway can name the
-// session id by, id itself first: ZCode's database gives an id a prefix
-// (sess_…, a subagent's sess_subagent_agent_…) its requests leave out
-// (zcodeBareID). GatewayKeys and NativeIDs both read it, so the Sessions
-// list, its spend and the management page agree on which gateway record
-// is a session here (#5754).
-func requestIDs(agent, id string) []string {
-	if bare, ok := bareRequestID(agent, id); ok {
-		return []string{id, bare}
-	}
-	return []string{id}
 }
 
 // bareRequestID is the other id requestIDs gives, when there is one.

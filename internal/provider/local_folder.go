@@ -5,12 +5,11 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/plugin"
 	"io"
 	"net/http"
 	"strconv"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // AskerElsewhere, set by the gateway, is whether the agent whose request

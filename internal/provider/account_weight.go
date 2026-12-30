@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"cmp"
+	"fmt"
+)
+
 // An account's weight (rubbzha on X): a subscription routed by weight
 // spreads its requests over its accounts as a provider's keys are (#841),
 // each by the weight set beside it — a Max account allowing several times
@@ -8,11 +13,6 @@ package provider
 // is kept per account by its name in lower case (AccountWeights), as its
 // other settings are; one with none weighs 1. Nothing sets one for the
 // user, whatever the plan: the plans' allowances aren't told in requests.
-
-import (
-	"cmp"
-	"fmt"
-)
 
 // AccountWeight is the weight of the account user of p under Weighted
 // routing, 1 when it has none. The accounts All and AlsoOn give carry it,

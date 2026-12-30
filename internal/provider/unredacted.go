@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"net"
-
 	"github.com/yetone/magpie/internal/netproxy"
+	"net"
 )
 
 // SkipsRedaction says requests to p go unmasked: the user set Unredacted

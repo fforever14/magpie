@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"os"
-
 	"golang.org/x/sys/windows/registry"
+	"os"
 )
 
 // registerScheme makes magpie:// links open this executable. There is no

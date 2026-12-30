@@ -3,15 +3,14 @@ package gui
 import (
 	"context"
 	"fmt"
-	"net"
-	"os"
-	"strconv"
-	"time"
-
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/settings"
+	"net"
+	"os"
+	"strconv"
+	"time"
 )
 
 // portJSON is what setting the gateway's port did: the port it is on, the

@@ -1,5 +1,15 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/wslrun"
+	"os"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Variables in a command server's command and args (math_milian on
 // Discord): $HOME/bin/x in the library is one value on a Mac (/Users) and
 // on Linux (/home). The library keeps $NAME, ${NAME} and a leading ~ as
@@ -25,17 +35,6 @@ package library
 // it is left as written, as cmd.exe's syntax means nothing there. In a
 // command's environment a leading ~ and %USERPROFILE% or %HOME% are put
 // in as the home for every agent; $NAME and ${NAME} there are envref.go's.
-
-import (
-	"os"
-	"runtime"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/wslrun"
-)
 
 // cmdVar is a variable in a command or an arg: ${NAME}, $NAME, or
 // %NAME% as cmd.exe writes one (ProgramFiles(x86) has parentheses).

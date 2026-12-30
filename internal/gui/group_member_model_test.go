@@ -2,10 +2,9 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The Routing page tests a member from its row, so groupsState says of each

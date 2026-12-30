@@ -5,39 +5,6 @@ import (
 	"strings"
 )
 
-// PublicGroup is group id as ShareGroup shares it, for a link anyone can
-// open on usemagpie.ai (internal/groupshare): a provider the user added
-// themselves (a relay, an endpoint of their own) goes by "custom", as the
-// usage stats name it (stats providerLabel), so the page never names the
-// user's relay or what they called it. Its model ids stay: they are what
-// another magpie matches the same model by (memberHere's AutoGroupOf). A
-// built-in, a preset or a subscription goes by its built-in id. Its note
-// stays here: what the page says of it is the share's description.
-func PublicGroup(id string) (SharedGroup, error) {
-	s, err := sharedGroup(id)
-	s.Group.Note = ""
-	s.Group.mapRefs(publicMember)
-	return s, err
-}
-
-// publicOf is group g as PublicGroup shares it.
-func publicOf(g Group) (SharedGroup, error) {
-	s, err := sharedOf(g)
-	s.Group.mapRefs(publicMember)
-	return s, err
-}
-
-// Publicly is s, a shared group as usemagpie.ai has it, as PublicGroup
-// names it now: a magpie before NG_shiyu's report named the user's own
-// provider in the weights, limits and so on of a pattern's models, and a
-// share made then still does until it is updated. The names alone are no
-// difference between two copies of one group.
-func Publicly(s SharedGroup) (SharedGroup, error) {
-	s, err := copied(s)
-	s.Group.mapRefs(publicMember)
-	return s, err
-}
-
 // mapRefs names every model, pattern and classifier g has as to names it.
 // A pattern's models are named in all fields but Members, so each field is
 // named over itself, not only for the members (NG_shiyu on X: a weight of

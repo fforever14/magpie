@@ -1,21 +1,20 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"net/url"
+	"slices"
+	"strings"
+)
+
 // Search APIs answer a model's web search when no provider can (#419):
 // Tavily, Brave Search, Exa, Firecrawl, You.com, DeepSeek, Ollama,
 // Volcengine's Doubao Search, Tencent Cloud's Yuanbao Search, TinyFish,
 // Jina, Context.dev, Keenable, a SearXNG of the user's. They are kept in
 // providers.json beside the providers, their keys with theirs.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-	"net/url"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // SearchAPI is a web search API the user gave magpie a key to.
 type SearchAPI struct {

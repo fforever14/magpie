@@ -5,13 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"io"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // What OpenCode holding a key sends Zen besides the key (CorrectRoad on X,
@@ -93,22 +92,6 @@ type openCodeConsoleEntry struct {
 var openCodeConsoleKeys struct {
 	sync.Mutex
 	m map[string]*openCodeConsoleEntry // openCodeConsoleID of the key and org → its answer
-}
-
-// OpenCodeConsoleForTests points the Console, its sign-in included, at
-// url, asked through Go's client, with no answer kept, and returns what
-// puts it back.
-func OpenCodeConsoleForTests(url string) (restore func()) {
-	server, do := openCodeConsoleServer, openCodeConsoleDo
-	openCodeConsoleServer, openCodeConsoleDo = url, openCodeConsoleGo
-	openCodeConsoleClear()
-	return func() { openCodeConsoleServer, openCodeConsoleDo = server, do; openCodeConsoleClear() }
-}
-
-func openCodeConsoleClear() {
-	openCodeConsoleKeys.Lock()
-	openCodeConsoleKeys.m = nil
-	openCodeConsoleKeys.Unlock()
 }
 
 // openCodeConsoleForget drops what the Console gave key, with any org: an
@@ -329,4 +312,17 @@ func openCodeConsoleHeader(k, v string) bool {
 		}
 	}
 	return true
+}
+
+func OpenCodeConsoleForTests(url string) (restore func()) {
+	server, do := openCodeConsoleServer, openCodeConsoleDo
+	openCodeConsoleServer, openCodeConsoleDo = url, openCodeConsoleGo
+	openCodeConsoleClear()
+	return func() { openCodeConsoleServer, openCodeConsoleDo = server, do; openCodeConsoleClear() }
+}
+
+func openCodeConsoleClear() {
+	openCodeConsoleKeys.Lock()
+	openCodeConsoleKeys.m = nil
+	openCodeConsoleKeys.Unlock()
 }

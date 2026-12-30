@@ -123,7 +123,7 @@ func IssueKey(in Issue) (Issued, error) {
 		}
 		p := keys[i]
 		if !p.Issues || p.Issuer != "" {
-			return Issued{}, errors.New("This gateway key can't issue keys: turn it on with magpie gateway-key issuer <id> on")
+			return Issued{}, errors.New("This gateway key can't issue keys: turn it on on the web page's Gateway keys tab")
 		}
 		if !p.Expires.IsZero() && expires.After(p.Expires) {
 			expires = p.Expires // never outlives its issuer

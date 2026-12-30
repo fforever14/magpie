@@ -1,5 +1,29 @@
 package usage
 
+import (
+	"bufio"
+	"bytes"
+	"cmp"
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"hash/fnv"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // The request feed (rdsaltbo on X, #6060: a WakaToken plugin keeping its own
 // ledger of what magpie reads). GET /v1/magpie/usage/requests?cursor= reads
 // the ledger as changes, not as pages of a time-sorted list.
@@ -21,31 +45,6 @@ package usage
 // Tombstones are kept FeedKeep; a cursor from before the oldest one pruned,
 // from another journal (epoch) or from other filters is refused with a
 // FeedError, never answered with a gap.
-
-import (
-	"bufio"
-	"bytes"
-	"cmp"
-	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"hash/fnv"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-)
 
 // FeedKeep is how long a tombstone is kept, and so how long a client may be
 // away and still resume. A var for the tests.
@@ -163,14 +162,6 @@ const feedMemoFor = 2 * time.Second
 // FeedPath is the journal.
 func FeedPath() string { return filepath.Join(filepath.Dir(provider.Path()), "usage-feed.jsonl") }
 
-// ResetFeedForTest forgets what is loaded, as a restart does.
-func ResetFeedForTest() {
-	feed.Lock()
-	defer feed.Unlock()
-	feed.loaded, feed.entries, feed.memo = false, nil, nil
-	feed.base, feed.byTime, feed.order = nil, nil, nil
-}
-
 // feedAgent is the agent that made a row's call, as its record had it
 // before the user counted a client as another agent.
 func feedAgent(r *Row) string {
@@ -237,11 +228,6 @@ func feedVersion(r *Row) uint64 {
 }
 
 func hexOf(v uint64) string { return strconv.FormatUint(v, 16) }
-
-// FeedRead answers one read of the feed.
-func FeedRead(req FeedRequest) (FeedPage, error) {
-	return FeedReadContext(context.Background(), req)
-}
 
 // Reads of the feed take turns, one at a time: each read the whole ledger
 // under the feed's lock, and those waiting for it waited on with no end,
@@ -802,4 +788,15 @@ func feedLoad() {
 			feed.failure = err
 		}
 	}
+}
+
+func ResetFeedForTest() {
+	feed.Lock()
+	defer feed.Unlock()
+	feed.loaded, feed.entries, feed.memo = false, nil, nil
+	feed.base, feed.byTime, feed.order = nil, nil, nil
+}
+
+func FeedRead(req FeedRequest) (FeedPage, error) {
+	return FeedReadContext(context.Background(), req)
 }

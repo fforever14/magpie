@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"crypto/tls"
+	"github.com/yetone/magpie/internal/mtls"
 	"io"
 	"log"
 	"net"
@@ -12,8 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/mtls"
 )
 
 // mtlsMagpie is a magpie behind mTLS (#5596, clxsh: an Nginx asking for

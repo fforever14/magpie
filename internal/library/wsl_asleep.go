@@ -2,13 +2,10 @@ package library
 
 import (
 	"encoding/json"
-	"log"
-	"maps"
+	"github.com/yetone/magpie/internal/agent"
 	"slices"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // A stopped WSL distro's agents are no targets (wslTargetOf): their files
@@ -123,71 +120,14 @@ func (l *Library) asleepView(a *agent.Agent) (AgentView, bool) {
 	return av, true
 }
 
-// asleepInstructions is a stopped distro's agent as the Instructions page
-// lists it: at the file magpie last saw it read, switched on as the
-// library has it, with what it gets besides (kept in magpie's own folder);
-// what its file holds isn't read. One switched on whose file magpie never
-// saw is listed as Unseen, to be kept on; false for one the page leaves
-// out.
-func (l *Library) asleepInstructions(a *agent.Agent) (AgentInstructions, bool) {
-	on := slices.Contains(l.Instructions.Agents, a.ID)
-	sh := shapeOf(a)
-	if (sh == nil || sh.Instructions == "") && !on {
-		return AgentInstructions{}, false
-	}
-	ai := AgentInstructions{Agent: a.ID, Name: a.Name, Icon: a.Icon, On: on, Extra: l.extraShown(a.ID), Asleep: a.WSL}
-	if sh != nil && sh.Instructions != "" {
-		ai.Path = sh.Instructions
-	} else {
-		ai.Unseen = true
-	}
-	return ai, true
-}
-
 // names says whether the library gives the agent id anything, or holds
 // something it gave it.
 func (l *Library) names(id string) bool {
-	if a := l.Applied[id]; a != nil && (len(a.Skills) > 0 || len(a.MCP) > 0 || len(a.Hooks) > 0) {
+	if a := l.Applied[id]; a != nil && (len(a.Skills) > 0 || len(a.MCP) > 0) {
 		return true
 	}
 	return slices.ContainsFunc(l.Skills, func(s *Skill) bool { return slices.Contains(s.Agents, id) }) ||
 		slices.ContainsFunc(l.MCP, func(s *Server) bool { return slices.Contains(s.Agents, id) })
-}
-
-// distrosNamed are the WSL distros the library names an agent in: one it
-// gives anything, instructions and subagents included, or holds anything
-// it gave.
-func (l *Library) distrosNamed() []string {
-	in := map[string]bool{}
-	add := func(id string) {
-		if _, d, ok := strings.Cut(id, "@wsl:"); ok && d != "" {
-			in[d] = true
-		}
-	}
-	for id, a := range l.Applied {
-		if l.names(id) || l.namesSubagents(id) || a != nil && a.Instructions {
-			add(id)
-		}
-	}
-	for _, id := range l.Instructions.Agents {
-		add(id)
-	}
-	for _, s := range l.Skills {
-		for _, id := range s.Agents {
-			add(id)
-		}
-	}
-	for _, s := range l.MCP {
-		for _, id := range s.Agents {
-			add(id)
-		}
-	}
-	for _, s := range l.Subagents {
-		for _, id := range s.Agents {
-			add(id)
-		}
-	}
-	return slices.Sorted(maps.Keys(in))
 }
 
 // wake is which distros were last seen stopped (false) or running (true),
@@ -204,58 +144,4 @@ func noteUp(distro string, up bool) {
 		wake.up = map[string]bool{}
 	}
 	wake.up[distro] = up
-}
-
-// Woken writes the library into the agents of each distro it names that
-// was seen stopped and runs now: what was ticked for them while it was
-// stopped, kept in library.json, reaches them once the user starts it.
-// Asking whether a distro runs (wsl.exe -l --running) doesn't start it.
-// nil, nil when no such distro started.
-func Woken() (*Result, error) {
-	mu.Lock()
-	l, err := load()
-	mu.Unlock()
-	if err != nil {
-		return nil, err
-	}
-	started := false
-	for _, d := range l.distrosNamed() {
-		up := agent.WSLRunning(d)
-		wake.Lock()
-		was, seen := wake.up[d]
-		wake.Unlock()
-		noteUp(d, up)
-		if up && seen && !was {
-			started = true
-		}
-	}
-	if !started {
-		return nil, nil
-	}
-	return Sync()
-}
-
-// keepWoken is Woken for KeepLinked's loop, which logs what it couldn't do.
-func keepWoken() {
-	res, err := Woken()
-	if err != nil {
-		log.Println("library: a WSL distro that started:", err)
-		return
-	}
-	if res != nil {
-		for _, p := range res.Problems {
-			log.Println("library: a WSL distro that started:", p.Agent, p.What, p.Error)
-		}
-	}
-}
-
-// AsleepIn is the WSL distro, not running now, of the agent with id; ""
-// for any other. A change the library makes for it is written there the
-// next time it runs.
-func AsleepIn(id string) string {
-	_, d, ok := strings.Cut(id, "@wsl:")
-	if !ok || d == "" || agent.WSLRunning(d) {
-		return ""
-	}
-	return d
 }

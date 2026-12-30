@@ -1,5 +1,25 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"crypto/md5"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // MiniMax Code's daily check-in (签到, #811: a week of daily credits, more
 // on days 4 and 7): MiniMax Code is served only by its community plugin,
 // @magpie-community/opencode-minimax-auth (provider "minimax-code", the
@@ -19,27 +39,6 @@ package provider
 //
 // What came of it is kept in minimax-checkin.json by account id, as
 // WorkBuddy's and Trae CN's are (checkin.go).
-
-import (
-	"cmp"
-	"context"
-	"crypto/md5"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"path/filepath"
-	"sort"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // MiniMaxCodeID is the MiniMax Code plugin's provider (the China site),
 // MiniMaxCodeGlobalID its international site's.

@@ -1,6 +1,8 @@
 package usage
 
 import (
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash/maphash"
 	"maps"
 	"slices"
@@ -8,9 +10,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func codexIdentityRow(row Row, actor string, identities map[string]sessions.CodexIdentity) Row {
@@ -589,17 +588,103 @@ var effortBehind = true
 // effortBuilt, in tests, is told each time CodexModelEffort reads the ledger.
 var effortBuilt func()
 
-// CodexModelEffort reports each Codex thread's own priced ledger consumption.
-// The answer is the kept one, shared by every ask until the next build
-// replaces it: callers read it and copy a thread's slice before keeping it,
-// never write it. A copy of every thread's for each ask was ~230 MB every
-// 80 s of a Sessions page open over a large history (#2278).
+type modelEffortKey struct{ model, effort string }
+
+type effortTotal struct {
+	value  sessions.ModelEffort
+	priced bool
+}
+
+// effortSums adds rows up by Codex thread, model and effort as they are
+// visited, so that no build holds the rows themselves.
+type effortSums map[string]map[modelEffortKey]*effortTotal
+
+func (groups effortSums) add(row *Row) {
+	if row.codexActor == "" || row.IsRejected() ||
+		row.Input+row.Output+row.CacheRead+row.CacheWrite == 0 {
+		return
+	}
+	byModel := groups[row.codexActor]
+	if byModel == nil {
+		byModel = map[modelEffortKey]*effortTotal{}
+		groups[row.codexActor] = byModel
+	}
+	key := modelEffortKey{row.Model, row.Effort}
+	entry := byModel[key]
+	if entry == nil {
+		// the row's strings can be lent (visitActors): what is kept is a copy
+		key = modelEffortKey{strings.Clone(row.Model), strings.Clone(row.Effort)}
+		entry = &effortTotal{value: sessions.ModelEffort{Model: key.model, Effort: key.effort}, priced: true}
+		byModel[key] = entry
+	}
+	entry.priced = entry.priced && row.Priced
+	entry.value.Input += row.Input
+	entry.value.Output += row.Output
+	entry.value.CacheRead += row.CacheRead
+	entry.value.CacheWrite += row.CacheWrite
+	entry.value.CacheWrite1h += row.CacheWrite1h
+	entry.value.Reasoning += row.Reasoning
+	entry.value.Cost += row.Cost
+}
+
+func (groups effortSums) values() map[string][]sessions.ModelEffort {
+	out := make(map[string][]sessions.ModelEffort, len(groups))
+	for actor, byModel := range groups {
+		values := make([]sessions.ModelEffort, 0, len(byModel))
+		for _, entry := range byModel {
+			entry.value.Priced = entry.priced
+			values = append(values, entry.value)
+		}
+		slices.SortFunc(values, func(a, b sessions.ModelEffort) int {
+			if a.Model != b.Model {
+				return strings.Compare(a.Model, b.Model)
+			}
+			return strings.Compare(a.Effort, b.Effort)
+		})
+		out[actor] = values
+	}
+	return out
+}
+
 func CodexModelEffort(p Period) map[string][]sessions.ModelEffort {
 	return namedModelEffort(keptCodexModelEffort(p), provider.UsageAlias())
 }
 
-// namedModelEffort maps only the returned view. The ledger and its kept sums
-// retain their original model ids and prices, as session parses do.
+func codexCalls(since time.Time) []sessions.Call { return sessions.AgentCalls(since, "codex") }
+
+func codexEffortRows(p Period, now time.Time, reader func(time.Time) []sessions.Call) []Row {
+	since := p.Since(now)
+	gatewaySince := since
+	if !since.IsZero() {
+		gatewaySince = since.Add(-24 * time.Hour)
+	}
+	logs := reader(since)
+	if len(logs) == 0 {
+		return nil
+	}
+	recs := matchingRecords(gatewaySince, logs)
+	matched, pairs, actors, compactions := gatewayMatchesDetails(recs, logs)
+	// only a gateway call paired with a session file's call has a thread
+	paired := make([]Record, 0, len(pairs))
+	byRecord := make(map[int]int, len(pairs))
+	for i, r := range recs {
+		if call, ok := pairs[i]; ok {
+			byRecord[len(paired)] = call
+			paired = append(paired, r)
+		}
+	}
+	rows, _, _, _ := ledgerMatched(since, p.Until(now), Filter{}, paired, logs, nil, matched, byRecord, actors, compactions)
+	return slices.DeleteFunc(rows, func(r Row) bool { return r.codexActor == "" })
+}
+
+func codexModelEffort(rows []Row) map[string][]sessions.ModelEffort {
+	sums := effortSums{}
+	for i := range rows {
+		sums.add(&rows[i])
+	}
+	return sums.values()
+}
+
 func namedModelEffort(in map[string][]sessions.ModelEffort, alias func(string) string) map[string][]sessions.ModelEffort {
 	if alias == nil {
 		return in
@@ -675,68 +760,6 @@ func keptCodexModelEffort(p Period) map[string][]sessions.ModelEffort {
 	return buildEffort(e, st, p, now, done)
 }
 
-// buildEffort builds p's answer under st into e, and closes done when it
-// is kept.
-func buildEffort(e *effortEntry, st requestState, p Period, now time.Time, done chan struct{}) (value map[string][]sessions.ModelEffort) {
-	began := time.Now()
-	defer func() {
-		codexEffort.Lock()
-		e.building = nil
-		if value != nil {
-			// kept under the state read before the build: a call written
-			// while it ran changes the state, and the next ask builds again
-			e.key, e.root, e.value, e.have, e.at = st.key, st.root, value, true, began
-		}
-		codexEffort.Unlock()
-		close(done)
-	}()
-	codexEffortBuilding.Lock()
-	defer codexEffortBuilding.Unlock()
-	if effortBuilt != nil {
-		effortBuilt()
-	}
-	return codexEffortOfIndex(st, p, now)
-}
-
-// codexEffortRows are the rows of ledgerOfAt(p, Filter{}, now, reader) that
-// carry a Codex thread, in the same order, without the rest of the ledger.
-// A gateway call is told its thread only by the session file's call it is
-// paired with, and a session file's call is matched (and so not a row of
-// its own) only by a gateway call with its request id, its session or its
-// response id: only those gateway calls are kept from the log, each read
-// and let go as the log is visited. Over ~720k gateway calls a build held
-// every one of them three times over (a record, a packed row and a priced
-// row) at the start's peak (#2776).
-func codexEffortRows(p Period, now time.Time, reader func(time.Time) []sessions.Call) []Row {
-	since := p.Since(now)
-	gatewaySince := since
-	if !since.IsZero() {
-		gatewaySince = since.Add(-24 * time.Hour)
-	}
-	logs := reader(since)
-	if len(logs) == 0 {
-		return nil
-	}
-	recs := matchingRecords(gatewaySince, logs)
-	matched, pairs, actors, compactions := gatewayMatchesDetails(recs, logs)
-	// only a gateway call paired with a session file's call has a thread
-	paired := make([]Record, 0, len(pairs))
-	byRecord := make(map[int]int, len(pairs))
-	for i, r := range recs {
-		if call, ok := pairs[i]; ok {
-			byRecord[len(paired)] = call
-			paired = append(paired, r)
-		}
-	}
-	rows, _, _, _ := ledgerMatched(since, p.Until(now), Filter{}, paired, logs, nil, matched, byRecord, actors, compactions)
-	return slices.DeleteFunc(rows, func(r Row) bool { return r.codexActor == "" })
-}
-
-// matchingRecords are the gateway's calls from since on that can be matched
-// to one of logs, in the log's order: the ones with a response id, a request
-// id or a session one of them has (an agy call by its agent, agy's or the
-// app's whose gateway it follows: agy names no session). Any other gateway
-// call leaves gatewayMatchesDetails' answer for logs as it is.
 func matchingRecords(since time.Time, logs []sessions.Call) []Record {
 	responses, requests, sessionIDs := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	agy := false
@@ -759,74 +782,6 @@ func matchingRecords(since time.Time, logs []sessions.Call) []Record {
 	return out
 }
 
-func codexCalls(since time.Time) []sessions.Call { return sessions.AgentCalls(since, "codex") }
-
-// forgetEffortPeriods drops the answers asked for longest ago, keeping p's
-// entry; codexEffort is held.
-func forgetEffortPeriods(p Period) {
-	for len(codexEffort.periods) > effortPeriodsKept {
-		var oldest Period
-		var at int64 = -1
-		for q, e := range codexEffort.periods {
-			if q != p && e.building == nil && (at < 0 || e.used < at) {
-				oldest, at = q, e.used
-			}
-		}
-		if at < 0 {
-			return
-		}
-		delete(codexEffort.periods, oldest)
-	}
-}
-
-func codexModelEffort(rows []Row) map[string][]sessions.ModelEffort {
-	sums := effortSums{}
-	for i := range rows {
-		sums.add(&rows[i])
-	}
-	return sums.values()
-}
-
-type modelEffortKey struct{ model, effort string }
-
-type effortTotal struct {
-	value  sessions.ModelEffort
-	priced bool
-}
-
-// effortSums adds rows up by Codex thread, model and effort as they are
-// visited, so that no build holds the rows themselves.
-type effortSums map[string]map[modelEffortKey]*effortTotal
-
-func (groups effortSums) add(row *Row) {
-	if row.codexActor == "" || row.IsRejected() ||
-		row.Input+row.Output+row.CacheRead+row.CacheWrite == 0 {
-		return
-	}
-	byModel := groups[row.codexActor]
-	if byModel == nil {
-		byModel = map[modelEffortKey]*effortTotal{}
-		groups[row.codexActor] = byModel
-	}
-	key := modelEffortKey{row.Model, row.Effort}
-	entry := byModel[key]
-	if entry == nil {
-		// the row's strings can be lent (visitActors): what is kept is a copy
-		key = modelEffortKey{strings.Clone(row.Model), strings.Clone(row.Effort)}
-		entry = &effortTotal{value: sessions.ModelEffort{Model: key.model, Effort: key.effort}, priced: true}
-		byModel[key] = entry
-	}
-	entry.priced = entry.priced && row.Priced
-	entry.value.Input += row.Input
-	entry.value.Output += row.Output
-	entry.value.CacheRead += row.CacheRead
-	entry.value.CacheWrite += row.CacheWrite
-	entry.value.CacheWrite1h += row.CacheWrite1h
-	entry.value.Reasoning += row.Reasoning
-	entry.value.Cost += row.Cost
-}
-
-// addValue adds a thread's kept total for one model and effort (effortSplit).
 func (groups effortSums) addValue(actor string, v sessions.ModelEffort) {
 	byModel := groups[actor]
 	if byModel == nil {
@@ -849,21 +804,39 @@ func (groups effortSums) addValue(actor string, v sessions.ModelEffort) {
 	entry.value.Cost += v.Cost
 }
 
-func (groups effortSums) values() map[string][]sessions.ModelEffort {
-	out := make(map[string][]sessions.ModelEffort, len(groups))
-	for actor, byModel := range groups {
-		values := make([]sessions.ModelEffort, 0, len(byModel))
-		for _, entry := range byModel {
-			entry.value.Priced = entry.priced
-			values = append(values, entry.value)
-		}
-		slices.SortFunc(values, func(a, b sessions.ModelEffort) int {
-			if a.Model != b.Model {
-				return strings.Compare(a.Model, b.Model)
+func forgetEffortPeriods(p Period) {
+	for len(codexEffort.periods) > effortPeriodsKept {
+		var oldest Period
+		var at int64 = -1
+		for q, e := range codexEffort.periods {
+			if q != p && e.building == nil && (at < 0 || e.used < at) {
+				oldest, at = q, e.used
 			}
-			return strings.Compare(a.Effort, b.Effort)
-		})
-		out[actor] = values
+		}
+		if at < 0 {
+			return
+		}
+		delete(codexEffort.periods, oldest)
 	}
-	return out
+}
+
+func buildEffort(e *effortEntry, st requestState, p Period, now time.Time, done chan struct{}) (value map[string][]sessions.ModelEffort) {
+	began := time.Now()
+	defer func() {
+		codexEffort.Lock()
+		e.building = nil
+		if value != nil {
+			// kept under the state read before the build: a call written
+			// while it ran changes the state, and the next ask builds again
+			e.key, e.root, e.value, e.have, e.at = st.key, st.root, value, true, began
+		}
+		codexEffort.Unlock()
+		close(done)
+	}()
+	codexEffortBuilding.Lock()
+	defer codexEffortBuilding.Unlock()
+	if effortBuilt != nil {
+		effortBuilt()
+	}
+	return codexEffortOfIndex(st, p, now)
 }

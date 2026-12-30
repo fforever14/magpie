@@ -2,10 +2,9 @@ package gui
 
 import (
 	"context"
-	"time"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/update"
+	"time"
 )
 
 // restartBeside answers the gateway's RestartPath: `magpie update`, run in

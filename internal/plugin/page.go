@@ -3,14 +3,13 @@ package plugin
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // WindowSpec is what a plugin adds to magpie's window: its page

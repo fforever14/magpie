@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A model disabled in Settings → Models (#1867) is still in its provider's

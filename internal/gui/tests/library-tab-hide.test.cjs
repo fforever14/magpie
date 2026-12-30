@@ -1,6 +1,6 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// JiYiice on X: the Library's tabs (Claude plugins, RTK, context-mode, …)
-// are many, and some are never used. A right-click on a tab, in the strip
+// JiYiice on X: the Library's tabs are few, and some are never used. A
+// right-click on a tab, in the strip
 // or the sidebar's list (from 1024 points), opens the app's menu with Hide;
 // the tab goes at once, saved as the plugin's hide setting (the one
 // Plugins › Built-in › Library's Sections writes), and the status line
@@ -31,7 +31,7 @@ const SCHEMA = {
   properties: { hide: { type: "string", title: "Hidden sections", description: "The Library's tabs left out of its page; agents are given what they hold as before", default: "" } },
   "x-order": ["hide"],
 };
-const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins", "rtk", "bili", "ctxmode"];
+const TABS = ["memory", "mcp", "skills"];
 
 function serve(lang, config, posts) {
   const list = () => [{ id: "library", name: "Library", sub: "Instructions, MCP servers, skills and hooks, kept once and given to every agent", on: true, chosen: true, source: "preset", state: "active", inUse: 0, page: "library", schema: SCHEMA, config: { ...config } }];
@@ -52,6 +52,7 @@ function serve(lang, config, posts) {
     if (url.pathname === "/api/plugins/listings") return json({ listings: [] });
     if (url.pathname === "/api/plugins/github") return json({ repos: [] });
     if (url.pathname === "/api/library") return json(view);
+    if (url.pathname === "/api/memory") return json({ agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] });
     if (url.pathname === "/api/library/rtk") return json({ path: "", agents: [] });
     if (url.pathname === "/api/library/market/servers" || url.pathname === "/api/library/market/skills") return json({ items: [] });
     if (url.pathname === "/api/groups") return json({ groups: [], models: [] });
@@ -68,11 +69,11 @@ function serve(lang, config, posts) {
 }
 
 const words = {
-  en: { hooks: "Hooks", rtk: "RTK", instructions: "Instructions", hide: (n) => `Hide ${n}`, show: (n) => `Show ${n}`, said: (n) => `${n} hidden. Right-click a section to show it again`, last: "One section always shows" },
-  zh: { hooks: "Hooks", rtk: "RTK", instructions: "指令", hide: (n) => `隐藏 ${n}`, show: (n) => `显示 ${n}`, said: (n) => `已隐藏 ${n}。右键点按任一分区可以重新显示`, last: "至少保留一个分区" },
-  "zh-TW": { hooks: "Hooks", rtk: "RTK", instructions: "指令", hide: (n) => `隱藏 ${n}`, show: (n) => `顯示 ${n}`, said: (n) => `已隱藏 ${n}。在任一分區上按右鍵可以重新顯示`, last: "至少保留一個分區" },
-  ja: { hooks: "フック", rtk: "RTK", instructions: "指示", hide: (n) => `${n} を非表示`, show: (n) => `${n} を表示`, said: (n) => `${n} を非表示にしました。セクションを右クリックすると再表示できます`, last: "少なくとも 1 つのセクションは表示されます" },
-  de: { hooks: "Hooks", rtk: "RTK", instructions: "Anweisungen", hide: (n) => `${n} ausblenden`, show: (n) => `${n} einblenden`, said: (n) => `${n} ausgeblendet. Ein Rechtsklick auf einen Bereich blendet ihn wieder ein`, last: "Ein Bereich bleibt immer sichtbar" },
+  en: { memory: "Memory", mcp: "MCP servers", skills: "Skills", hide: (n) => `Hide ${n}`, show: (n) => `Show ${n}`, said: (n) => `${n} hidden. Right-click a section to show it again`, last: "One section always shows" },
+  zh: { memory: "记忆", mcp: "MCP 服务器", skills: "技能", hide: (n) => `隐藏 ${n}`, show: (n) => `显示 ${n}`, said: (n) => `已隐藏 ${n}。右键点按任一分区可以重新显示`, last: "至少保留一个分区" },
+  "zh-TW": { memory: "記憶", mcp: "MCP 伺服器", skills: "技能", hide: (n) => `隱藏 ${n}`, show: (n) => `顯示 ${n}`, said: (n) => `已隱藏 ${n}。在任一分區上按右鍵可以重新顯示`, last: "至少保留一個分區" },
+  ja: { memory: "メモリ", mcp: "MCP サーバー", skills: "スキル", hide: (n) => `${n} を非表示`, show: (n) => `${n} を表示`, said: (n) => `${n} を非表示にしました。セクションを右クリックすると再表示できます`, last: "少なくとも 1 つのセクションは表示されます" },
+  de: { memory: "Memory", mcp: "MCP-Server", skills: "Skills", hide: (n) => `${n} ausblenden`, show: (n) => `${n} einblenden`, said: (n) => `${n} ausgeblendet. Ein Rechtsklick auf einen Bereich blendet ihn wieder ein`, last: "Ein Bereich bleibt immer sichtbar" },
 };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
@@ -84,7 +85,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       for (const width of [1100, 800, 420]) {
         const where = `${width}px`, side = width >= 1024;
         const context = await browser.newContext({ viewport: { width, height: 760 }, reducedMotion: "reduce" });
-        await context.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "hooks"); } catch {} });
+        await context.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "memory"); } catch {} });
         const page = await context.newPage();
         page.setDefaultTimeout(5000);
         page.setDefaultNavigationTimeout(60000);
@@ -103,48 +104,48 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const saved = () => page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/plugins/builtin");
         if (side) await page.waitForFunction((n) => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length === n, TABS.length);
 
-        // Hooks, open: its right-click has Hide alone, nothing hidden yet
-        if (side) assert.ok((await tabOf("hooks").textContent()).startsWith(w.hooks), where);
-        await tabOf("hooks").click({ button: "right" });
+        // Memory, open: its right-click has Hide alone, nothing hidden yet
+        if (side) assert.ok((await tabOf("memory").textContent()).startsWith(w.memory), where);
+        await tabOf("memory").click({ button: "right" });
         await menu.waitFor();
-        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.hooks)], where);
+        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.memory)], where);
         await Promise.all([saved(), menu.locator(".rm-item").first().click()]);
-        assert.deepEqual(posts.map(([p, b]) => [p, b.config]), [["/api/plugins/builtin", { hide: "hooks" }]], where);
+        assert.deepEqual(posts.map(([p, b]) => [p, b.config]), [["/api/plugins/builtin", { hide: "memory" }]], where);
         await page.waitForFunction((n) => document.querySelectorAll("#view-library .lib-tabs .opt").length === n, TABS.length - 1);
-        assert.deepEqual(await ids(), TABS.filter((x) => x !== "hooks"), where);
+        assert.deepEqual(await ids(), TABS.filter((x) => x !== "memory"), where);
         // the tab open gave way to the first shown
-        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").getAttribute("data-seg"), "instructions", where);
+        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").getAttribute("data-seg"), "mcp", where);
         if (side) {
           await page.waitForFunction((n) => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length === n, TABS.length - 1);
           const rows = await page.locator(".nav-sub:not(.leaving) .nav-s").allTextContents();
-          assert.ok(!rows.some((r) => r.startsWith(w.hooks)), `${where}: the sidebar still lists Hooks: ${rows}`);
+          assert.ok(!rows.some((r) => r.startsWith(w.memory)), `${where}: the sidebar still lists Memory: ${rows}`);
         }
-        await page.locator("#status", { hasText: w.said(w.hooks) }).waitFor();
+        await page.locator("#status", { hasText: w.said(w.memory) }).waitFor();
         await menu.waitFor({ state: "detached" });
 
-        // RTK hidden too; then any tab's right-click lists them to show
-        await tabOf("rtk").click({ button: "right" });
+        // any shown tab's right-click lists the hidden one to show, and it
+        // comes back and opens
+        if (side) await page.waitForFunction((n) => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length === n, TABS.length - 1);
+        await tabOf("mcp").click({ button: "right" });
         await menu.waitFor();
-        await Promise.all([saved(), menu.locator(".rm-item").first().click()]);
-        await page.waitForFunction((n) => document.querySelectorAll("#view-library .lib-tabs .opt").length === n, TABS.length - 2);
-        await tabOf("instructions").click({ button: "right" });
-        await menu.waitFor();
-        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.instructions), w.show(w.hooks), w.show(w.rtk)], where);
+        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.mcp), w.show(w.memory)], where);
         assert.equal(await menu.locator(".rm-sep").count(), 1, where);
         // the menu is in the window
         const box = await menu.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width + 0.5, `${where}: the menu runs out of the window`);
-        await Promise.all([saved(), menu.locator(".rm-item", { hasText: w.show(w.hooks) }).click()]);
-        assert.deepEqual(posts.at(-1)[1].config, { hide: "rtk" }, where);
-        await page.waitForFunction(() => document.querySelector('#view-library .lib-tabs .opt[data-seg="hooks"]')?.classList.contains("on"));
-        assert.deepEqual(await ids(), TABS.filter((x) => x !== "rtk"), where);
+        await Promise.all([saved(), menu.locator(".rm-item", { hasText: w.show(w.memory) }).click()]);
+        assert.deepEqual(posts.at(-1)[1].config, { hide: "" }, where);
+        await page.waitForFunction(() => document.querySelector('#view-library .lib-tabs .opt[data-seg="memory"]')?.classList.contains("on"));
+        assert.deepEqual(await ids(), TABS, where);
+        if (side) await page.waitForFunction((n) => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length === n, TABS.length);
+        await menu.waitFor({ state: "detached" });
 
         // the last tab shown can't be hidden, and says why
-        config.hide = TABS.filter((x) => x !== "instructions").join(",");
+        config.hide = TABS.filter((x) => x !== "memory").join(",");
         await page.goto("http://magpie.test/?view=library");
         await page.waitForFunction(() => document.querySelectorAll("#view-library .lib-tabs .opt").length === 1);
         if (side) await page.waitForFunction(() => document.querySelectorAll(".nav-sub:not(.leaving) .nav-s").length <= 1);
-        const one = side && (await page.locator(".nav-sub:not(.leaving) .nav-s").count()) === 0 ? null : tabOf("instructions");
+        const one = side && (await page.locator(".nav-sub:not(.leaving) .nav-s").count()) === 0 ? null : tabOf("memory");
         if (one) {
           const before = posts.length;
           await one.click({ button: "right" });

@@ -1,10 +1,9 @@
 package provider
 
 import (
-	"net/http"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/lazyre"
+	"net/http"
 )
 
 // anthropicNoCredit is Anthropic's refusal of a request whose API key's

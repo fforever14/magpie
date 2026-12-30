@@ -1,5 +1,16 @@
 package gui
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
 // Tencent Cloud's Token Plan 企业版 is read with the account's SecretId and
 // SecretKey (#1574): the listing tells the editor the Tencent Cloud preset
 // takes one at its plan regions alone (China's, which Token Plan 个人版
@@ -8,18 +19,6 @@ package gui
 // provider of it, at whatever region, its SecretId and whether a
 // SecretKey is saved, never the SecretKey. Volcengine Ark's take one at
 // all of theirs; another vendor's at none.
-
-import (
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"os"
-	"slices"
-	"strings"
-	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
-)
 
 func TestProviderListTellsTencentAccessKey(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

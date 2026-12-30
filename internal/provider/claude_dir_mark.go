@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // Which sign-in a saved Claude account's config directory came from. An
 // account signed in to again while Claude Code still ran on its old sign-in
 // had the run's end taken for the new one's (#11245): an old sign-in
@@ -9,14 +17,6 @@ package provider
 // sign-in it puts there, and the saved login has the same one (DirMark). A
 // sign-in anew has another mark and an emptied directory, so what an old run
 // writes there afterwards has none, and is nobody's.
-
-import (
-	"crypto/rand"
-	"encoding/hex"
-	"os"
-	"path/filepath"
-	"strings"
-)
 
 func claudeDirMarkPath(dir string) string { return filepath.Join(dir, ".magpie-sign-in") }
 

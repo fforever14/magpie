@@ -1,5 +1,24 @@
 package plugin
 
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
 // Moving sign-ins off this computer. A plugin whose vendor spends a
 // refresh token once (rotating) can't have its sign-in copied: two
 // computers holding one token race to renew it, and the vendor turns the
@@ -22,26 +41,6 @@ package plugin
 //     plugin's memory, and a plugin that renews inside it (WorkBuddy, when
 //     the renewal lock gives it no stored sign-in) would spend the token
 //     the other computer now holds.
-
-import (
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"sync"
-	"syscall"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // renewLockStale is host.js's RENEW_LOCK_STALE: a renewal lock whose holder
 // can't be judged here (another computer's, a magpie's from before it named

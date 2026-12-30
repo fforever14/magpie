@@ -2,14 +2,13 @@ package gui
 
 import (
 	"bufio"
+	"github.com/yetone/magpie/internal/gateway"
 	"html"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // lazyCatDomain is the app's domain a box gives magpie (LAZYCAT_APP_DOMAIN).

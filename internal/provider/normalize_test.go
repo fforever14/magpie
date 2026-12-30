@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 func TestNormalizeAnthropicBase(t *testing.T) {
 	for in, want := range map[string]string{

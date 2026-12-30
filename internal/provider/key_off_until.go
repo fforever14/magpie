@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"slices"
+	"time"
+)
+
 // An API key stopped for a while, as an account is (login_off_until.go;
 // infiniter on Discord: nine keys on one provider, each turned off by hand
 // when its allowance is spent and on again by memory). It is off as any
@@ -8,11 +13,6 @@ package provider
 // (allProviders, wakeKeysDue), and the gateway's loop writes it so
 // (KeepTimedOffWoken). A time that doesn't read is reached, as an
 // account's: a key is never left off for good by a value no one can see.
-
-import (
-	"slices"
-	"time"
-)
 
 // SetKeyOffFor takes a key out of use until the time until, as
 // SetKeyOn(false) does: then it is used again by itself. The last key on

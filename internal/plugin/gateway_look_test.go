@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"path/filepath"
 	"sync"
@@ -8,8 +9,6 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // heldLooks counts the looks at the plugins, and holds each while hold is

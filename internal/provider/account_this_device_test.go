@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestAccountThisDeviceKept: `magpie provider this-device <id> yes` (and the
 // GUI's toggle) must store thisDevice for a signed-in account too, not only

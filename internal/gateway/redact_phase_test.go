@@ -12,7 +12,6 @@ import (
 
 	"github.com/yetone/magpie/internal/gwmw"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // heldMasker masks nothing, and holds each request it is asked about
@@ -135,7 +134,7 @@ func TestMaskingIsAPhaseWithItsTime(t *testing.T) {
 	if rt.Masking < held.Milliseconds() || rt.Masking > rt.Own || rt.Own == 0 {
 		t.Fatalf("route: masking %d ms of own %d, held at least %s", rt.Masking, rt.Own, held)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 {
 		t.Fatal("no usage record")
 	}

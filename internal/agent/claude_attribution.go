@@ -2,9 +2,8 @@ package agent
 
 import (
 	"fmt"
-	"path/filepath"
-
 	"github.com/yetone/magpie/internal/edit"
+	"path/filepath"
 )
 
 // Claude Code adds a Co-Authored-By trailer to the commits it makes

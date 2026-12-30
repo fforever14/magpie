@@ -3,13 +3,12 @@ package gui
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
 	"net/url"
 	"os"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // A plugin's page is framed with sandbox="allow-scripts", so its origin is

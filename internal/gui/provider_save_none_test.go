@@ -1,21 +1,20 @@
 package gui
 
-// #1818: the editor's Select none is saved as noModels with no model
-// picked, kept by a save that doesn't name it, and the card then counts
-// none of the provider's models; a pick clears it.
-
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// #1818: the editor's Select none is saved as noModels with no model
+// picked, kept by a save that doesn't name it, and the card then counts
+// none of the provider's models; a pick clears it.
 
 func TestProviderSaveSelectNone(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

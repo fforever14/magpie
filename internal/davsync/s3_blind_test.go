@@ -2,12 +2,11 @@ package davsync
 
 import (
 	"context"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
+	"time"
 )
 
 // #1776 (tsuixl, Aliyun OSS, which answers a conditional PUT 400

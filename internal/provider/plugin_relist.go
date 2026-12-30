@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/plugin"
+	"log"
+	"slices"
+	"time"
+)
+
 // A plugin's models are listed by its models hook when magpie starts, a
 // sign-in or the plugins change, or Refresh is pressed. A magpie left
 // running listed them no more, so a free model OpenCode Zen dropped stayed
@@ -14,15 +22,6 @@ package provider
 // when a list has it again: Our Free Model's list is short for a while
 // after its service starts and while a free pool is down, and each magpie
 // update left its user to pick every model again (多喝热水 on Discord).
-
-import (
-	"context"
-	"log"
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // relistEvery is how often the gateway's magpie lists the plugins'
 // models again; relistFirst is how long after it starts it first does;

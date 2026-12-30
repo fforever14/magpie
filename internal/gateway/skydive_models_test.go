@@ -27,7 +27,6 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 	skyrelay "github.com/yetone/magpie/internal/skydive/relay"
 	"github.com/yetone/magpie/internal/skydive/turn"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // skydiveEye is a vendor whose model works a screen.
@@ -247,7 +246,7 @@ func TestSkydiveByModel(t *testing.T) {
 			t.Errorf("a step: %+v", c)
 		}
 	}
-	rows := usage.Load(start)
+	rows := usageLoad(start)
 	if len(rows) != 2 {
 		t.Fatalf("%d rows in the ledger, want one a step", len(rows))
 	}

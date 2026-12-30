@@ -2,12 +2,11 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // A provider's model list is weighed model by model (Exposed's NoAPIFor

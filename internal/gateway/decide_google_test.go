@@ -17,7 +17,6 @@ import (
 
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // Google's Decisions API's choice answer, as its reference gives it
@@ -152,7 +151,7 @@ func TestGoogleSystemOne(t *testing.T) {
 	if c["account_access"] != "" || c["billing"] != "Invoices, charges, refunds, or subscription plan changes." {
 		t.Fatalf("criteria %v", c)
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].Provider != "google" || recs[0].Model != provider.GoogleDecision || recs[0].Input+recs[0].CacheRead+recs[0].CacheWrite != 152 {
+	if recs := usageLoad(time.Time{}); len(recs) != 1 || recs[0].Provider != "google" || recs[0].Model != provider.GoogleDecision || recs[0].Input+recs[0].CacheRead+recs[0].CacheWrite != 152 {
 		t.Fatalf("recorded %+v", recs)
 	}
 }

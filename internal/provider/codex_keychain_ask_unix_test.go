@@ -4,14 +4,13 @@ package provider
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/testenv"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // macOS' `security` as magpie runs it: the secret is read with room for

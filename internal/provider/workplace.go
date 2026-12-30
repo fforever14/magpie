@@ -4,15 +4,14 @@ import (
 	"bytes"
 	"encoding/hex"
 	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/uncpath"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/uncpath"
 )
 
 // gitSaidRe is whether the agent's folder is in a git repository, as the

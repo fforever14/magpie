@@ -1,15 +1,15 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // jinpwng (#7244): a plugin Codex installed from a marketplace and a package
-// Pi installed list their skills, MCP servers and hooks in the Library's own
-// tabs, once, with where they came from. A plugin Claude Code installed
-// itself (#7266) too, its subagents on the Subagents tab. Nothing there to switch or remove (an MCP
-// server's row copies it into the library: library-native-copy), and no row twice. In every language, both engines, at a
-// phone's width too. No backend: the API is faked here, with the shapes
-// the Go reader returns for Codex's real cache layout (chrome's inline
-// hooks, codex-app-tools' .mcp.json) and a Pi package. A Codex plugin a
-// project's .codex/config.toml turns on or off says so per project, by
-// whether Codex trusts the project (#7244 follow-up). On Skills and MCP
-// these rows are in the In your agents part.
+// Pi installed list their skills and MCP servers in the Library's own tabs,
+// once, with where they came from. Nothing there to switch or remove (an MCP
+// server's row copies it into the library: library-native-copy), and no row
+// twice. In every language, both engines, at a phone's width too. No
+// backend: the API is faked here, with the shapes the Go reader returns for
+// Codex's real cache layout (chrome's inline hooks, codex-app-tools'
+// .mcp.json) and a Pi package. A Codex plugin a project's .codex/config.toml
+// turns on or off says so per project, by whether Codex trusts the project
+// (#7244 follow-up). On Skills and MCP these rows are in the In your agents
+// part.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -83,8 +83,6 @@ const words = {
 const tabs = {
   skills: ["chrome", "fix-skill", "review"],
   mcp: ["codex_app"],
-  hooks: ["Stop", "SessionStart"],
-  subagents: ["fix-agent"],
 };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
@@ -114,13 +112,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await v.locator(".lib-nativebox .label").textContent(), w.head);
         // each row says where it came from, once, with its scope
         const first = (await rows.first().textContent());
-        if (tab === "subagents") {
-          // Claude Code's, with its plugin id and scope, and its description
-          assert(first.includes("Claude Code · fixture@fixmarket 0.1.0 · " + w.project), first);
-          assert(first.includes("A fixture agent"), first);
-          assert.equal(await rows.first().locator("svg").count(), 1);
-        } else assert(first.includes("Codex · " + (tab === "mcp" ? "codex-app-tools" : "chrome") + " 26.1029.61003"), first);
-        if (tab === "hooks") assert((await rows.nth(1).textContent()).includes("Claude Code · fixture@fixmarket 0.1.0"));
+        assert(first.includes("Codex · " + (tab === "mcp" ? "codex-app-tools" : "chrome") + " 26.1029.61003"), first);
         if (tab === "skills") {
           assert(first.includes(w.user), first);
           assert((await rows.nth(1).textContent()).includes("Claude Code · fixture@fixmarket 0.1.0 · " + w.project), await rows.nth(1).textContent());

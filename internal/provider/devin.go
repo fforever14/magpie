@@ -1,5 +1,27 @@
 package provider
 
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Devin ("devin") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-devin-auth (provider.BuiltinRetired). Its
@@ -12,29 +34,6 @@ package provider
 // min raised in internal/provider/migrate_side.go.
 
 // Here is who the devin CLI's account is and the models it offers.
-
-import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // DevinExecutable finds the devin CLI; a var so tests can fake it.
 var DevinExecutable = func() string {
@@ -215,52 +214,6 @@ func withoutDevinRouters(ids []string) []string {
 	return slices.DeleteFunc(slices.Clone(ids), devinRouter)
 }
 
-// devinModelsFlatten is the family list as a flat catalog: the family's
-// follow-newest id, then each of its variants. Adaptive and Fusion, which
-// route between models inside Devin's own agent, aren't served by the API.
-func devinModelsFlatten(families []DevinFamily) []catalog.Model {
-	var out []catalog.Model
-	for _, f := range families {
-		if devinRouter(f.UID) {
-			continue
-		}
-		// Devin's own numbers, which its list gives each variant and the family
-		// takes from the one its id follows; models.dev's only for a family
-		// Devin gave none for. A pinned variant (claude-opus-5-5-high) has its
-		// family's window: without it Claude Code takes a 1M model for 200K
-		// (no [1m] mark)
-		window, most := f.window(), f.reply()
-		if window == 0 {
-			window = catalog.ContextOf(f.UID)
-		}
-		if most == 0 {
-			most = catalog.OutputOf(f.UID)
-		}
-		// Devin's word on images, as its variants all say it (#417)
-		images := f.images()
-		out = append(out, catalog.Model{ID: f.UID, Name: f.Label, Provider: "devin", Context: window, Output: most, ImageInput: images})
-		// the family's fast run, one model for its fast variants as the
-		// family's id is for the rest; not an id of Devin's, the gateway
-		// asks for the variant at the effort (DevinVariant). One a family
-		// of that name already is (swe-1.6-fast) isn't made up.
-		for _, t := range f.tiers() {
-			if id := f.UID + "-" + t; !slices.ContainsFunc(families, func(g DevinFamily) bool { return g.named(id) }) {
-				out = append(out, catalog.Model{ID: id, Name: f.Label + " " + devinTierLabel(t), Provider: "devin", Context: window, Output: most, ImageInput: images})
-			}
-		}
-		for _, m := range f.Models {
-			if m.Context == 0 {
-				m.Context = window
-			}
-			if m.Output == 0 {
-				m.Output = most
-			}
-			out = append(out, m)
-		}
-	}
-	return out
-}
-
 // window is how long a prompt a family takes, as its own models give it: the
 // family id follows the family's newest, and its variants carry the numbers
 // (swe-2's 262K, which models.dev doesn't have). 0 when Devin didn't say.
@@ -413,189 +366,13 @@ const (
 
 type devinNoWaitKey struct{}
 
-// DevinNoWait marks a context whose caller must not wait on the devin CLI:
-// the window's state, drawn after every click. DevinFamilies then answers
-// with what it knows (or an error while nothing is known) and asks the
-// CLI in the background, so the next state has it.
-func DevinNoWait(ctx context.Context) context.Context {
-	return context.WithValue(ctx, devinNoWaitKey{}, true)
-}
-
 var errDevinAsking = errors.New("devin models list: still being read")
-
-// DevinFamilies is the CLI's model list, kept a few minutes: the picker and
-// the provider ask for it often and `devin models list` spawns a process
-// that takes seconds (switching Claude Code's model took 5–10s while
-// every state asked it anew). A list past its time is served as it is
-// while it is read again in the background; only a caller with nothing
-// known yet waits, and not one marked DevinNoWait.
-func DevinFamilies(ctx context.Context) ([]DevinFamily, error) {
-	c := &devinFamiliesCache
-	c.Lock()
-	if len(c.families) > 0 {
-		if time.Since(c.at) >= devinFamiliesFresh && time.Since(c.failed) >= devinFamiliesRetry {
-			devinAskLocked()
-		}
-		f := c.families
-		c.Unlock()
-		return f, nil
-	}
-	if time.Since(c.failed) < devinFamiliesRetry {
-		err := c.err
-		c.Unlock()
-		return nil, err
-	}
-	done := devinAskLocked()
-	c.Unlock()
-	if ctx.Value(devinNoWaitKey{}) != nil {
-		return nil, errDevinAsking
-	}
-	ended, stop := done.ended()
-	defer stop()
-	select {
-	case <-ended:
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	}
-	c.Lock()
-	defer c.Unlock()
-	if len(c.families) > 0 {
-		return c.families, nil
-	}
-	if c.err == nil {
-		return nil, errDevinAsking
-	}
-	return nil, c.err
-}
-
-// devinAskLocked starts reading the CLI's list, unless a read is under
-// way, and gives that read. devinFamiliesCache is held.
-func devinAskLocked() *inFlight {
-	c := &devinFamiliesCache
-	if c.asking != nil {
-		return c.asking
-	}
-	done := newInFlight()
-	c.asking = done
-	go func() {
-		families, err := askDevinFamilies(context.Background())
-		c.Lock()
-		if err != nil {
-			c.failed, c.err = time.Now(), err
-		} else {
-			c.families, c.at, c.failed, c.err = families, time.Now(), time.Time{}, nil
-		}
-		c.asking = nil
-		done.end()
-		c.Unlock()
-	}()
-	return done
-}
 
 // devinCached is the CLI list last read, without asking it again.
 func devinCached() []DevinFamily {
 	devinFamiliesCache.Lock()
 	defer devinFamiliesCache.Unlock()
 	return devinFamiliesCache.families
-}
-
-// askDevinFamilies is the model list as the accounts signed in give it, the
-// one in use first: an account magpie signed in is asked in its own home,
-// not the CLI's, which may be signed out (蓝猫 on Discord: with only a
-// magpie sign-in every request failed, as the family's id went to Devin
-// unturned into a variant, until `devin auth login`). The CLI's own is
-// asked last when it isn't among them, as it was before there were homes.
-func askDevinFamilies(ctx context.Context) ([]DevinFamily, error) {
-	var homes []string
-	for _, l := range devinLogins() {
-		homes = append(homes, l.Home)
-	}
-	if !slices.Contains(homes, "") {
-		homes = append(homes, "")
-	}
-	var first error
-	for _, home := range homes {
-		families, err := askDevinFamiliesAt(ctx, home)
-		if err == nil {
-			return families, nil
-		}
-		if first == nil {
-			first = err
-		}
-		if ctx.Err() != nil {
-			break
-		}
-	}
-	return nil, first
-}
-
-// askDevinFamiliesAt is the model list of the account signed in in home
-// ("" for the CLI's own).
-func askDevinFamiliesAt(ctx context.Context, home string) ([]DevinFamily, error) {
-	path := DevinExecutable()
-	if path == "" {
-		return nil, errors.New("devin is not installed")
-	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	out, err := devinCommand(ctx, home, path, "models", "list", "--format", "json").Output()
-	if err != nil {
-		return nil, errorf("devin models list: %v", err)
-	}
-	families := parseDevinModels(out)
-	if len(families) == 0 {
-		return nil, errors.New("devin models list: no models")
-	}
-	// which take images, which the list doesn't say
-	return withDevinImages(families, devinImagesAt(ctx, home)), nil
-}
-
-// parseDevinModels reads `devin models list --format json`:
-//
-//	{"families": [{"family_label": "…", "family_uid": "…", "slug": "…",
-//	  "aliases": ["…"], "variants": [{"model_uid": "…", "label": "…", …}]}]}
-func parseDevinModels(b []byte) []DevinFamily {
-	var list struct {
-		Families []struct {
-			FamilyUID   string   `json:"family_uid"`
-			FamilyLabel string   `json:"family_label"`
-			Aliases     []string `json:"aliases"`
-			Variants    []struct {
-				ModelUID string `json:"model_uid"`
-				Label    string `json:"label"`
-				// Devin's own numbers for the variant: how long a prompt it
-				// takes and the most tokens its reply may hold
-				Context int `json:"max_context_tokens"`
-				Output  int `json:"max_output_tokens"`
-			} `json:"variants"`
-		} `json:"families"`
-	}
-	if json.Unmarshal(b, &list) != nil {
-		return nil
-	}
-	var out []DevinFamily
-	for _, f := range list.Families {
-		if f.FamilyUID == "" {
-			continue
-		}
-		fam := DevinFamily{UID: f.FamilyUID, Label: f.FamilyLabel, Aliases: f.Aliases}
-		if fam.Label == "" {
-			fam.Label = f.FamilyUID
-		}
-		for _, v := range f.Variants {
-			if v.ModelUID == "" {
-				continue
-			}
-			name := v.Label
-			if name == "" {
-				name = v.ModelUID
-			}
-			fam.Models = append(fam.Models, catalog.Model{ID: v.ModelUID, Name: name, Provider: "devin",
-				Context: v.Context, Output: v.Output})
-		}
-		out = append(out, fam)
-	}
-	return out
 }
 
 // devinAPIServer is where the CLI's Connect RPCs live; devinExchangeURL is
@@ -633,11 +410,6 @@ func tomlString(s string) string {
 	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(s) + `"`
 }
 
-// DevinAuth is the key the CLI signed in with and the server its API is
-// on, read from credentials.toml; WINDSURF_API_SERVER_URL moves the server,
-// as it does the CLI's.
-func DevinAuth() (key, server string, err error) { return DevinAuthAt("") }
-
 // DevinAuthAt is DevinAuth for the account signed in in home, "" for the
 // CLI's own.
 func DevinAuthAt(home string) (key, server string, err error) {
@@ -670,125 +442,6 @@ func DevinAuthAt(home string) (key, server string, err error) {
 		server = devinAPIServer
 	}
 	return c.Key, server, nil
-}
-
-// DevinVariant is the model to ask Devin's API for: a family's name
-// follows its newest model, which the API takes only as one of its
-// variants — the one at the effort asked for, or at the nearest effort
-// the family has; with none asked, the family's default. A family's fast
-// run (claude-opus-5-5-fast) is likewise its fast variant at that effort
-// (claude-opus-5-5-high-fast). A variant's own id (swe-2-medium, one an
-// agent was set to) goes as it is, whatever effort is asked: its id is the
-// effort it runs at.
-func DevinVariant(ctx context.Context, model, effort string) string {
-	families, err := DevinFamilies(ctx)
-	if err != nil {
-		return model
-	}
-	return devinVariantIn(families, model, effort)
-}
-
-func devinVariantIn(families []DevinFamily, model, effort string) string {
-	for _, f := range families {
-		if !f.named(model) || len(f.Models) == 0 {
-			continue
-		}
-		if effort != "" {
-			if id := f.byLevel("")[devinNearest(effort, f.efforts(""))]; id != "" {
-				return id
-			}
-		}
-		return f.Models[0].ID
-	}
-	// a family's fast run, which isn't an id of Devin's own: its variant
-	// at the effort asked, or at the family's default effort
-	for _, f := range families {
-		for _, tier := range f.tiers() {
-			base, ok := strings.CutSuffix(model, "-"+tier)
-			if !ok || !f.named(base) {
-				continue
-			}
-			if effort == "" {
-				effort = f.defaultLevel()
-			}
-			by, levels := f.byLevel(tier), f.efforts(tier)
-			if id := by[devinNearest(effort, levels)]; id != "" {
-				return id
-			}
-			return by[levels[0]]
-		}
-	}
-	return model
-}
-
-// DevinSplit is an id Devin's config holds taken apart as magpie offers it:
-// the model (a family, or a family's fast run) and the effort the id is at.
-// A family's own id is at none — it follows the family's default — and an id
-// no family has at an effort (glm-5-2-1m, one Devin no longer lists) is
-// itself, at none.
-func DevinSplit(families []DevinFamily, id string) (model, effort string) {
-	for _, f := range families {
-		for _, m := range f.Models {
-			if m.ID != id || m.ID == f.UID {
-				continue
-			}
-			tier, level := devinTierOf(id)
-			if level == "" {
-				return id, ""
-			}
-			if tier != "" {
-				return f.UID + "-" + tier, level
-			}
-			return f.UID, level
-		}
-	}
-	return id, ""
-}
-
-// DevinPick is the id to give Devin's config for a model and effort picked as
-// magpie offers them (DevinSplit the other way round): a family's variant at
-// the effort, or the nearest it has; the family's own id with no effort, so
-// that it keeps following the family's default; a fast run's variant at the
-// effort, or at the family's default one. Any other id goes as it is.
-func DevinPick(families []DevinFamily, model, effort string) string {
-	for _, f := range families {
-		if f.named(model) && effort == "" {
-			return model
-		}
-	}
-	return devinVariantIn(families, model, effort)
-}
-
-// DevinOffered is Devin's list as an agent's picker offers it: each family
-// one model with the efforts its variants are at, as the provider lists it
-// (devinModels), and Adaptive and Fusion — which Devin's own agent runs,
-// though the API doesn't serve them — as the one model each.
-func DevinOffered(families []DevinFamily) []catalog.Model {
-	var out []catalog.Model
-	for _, f := range families {
-		ms := devinModels([]DevinFamily{f})
-		if len(ms) == 0 {
-			ms = []catalog.Model{{ID: f.UID, Name: f.Label, Provider: "devin"}}
-		}
-		out = append(out, ms...)
-	}
-	return out
-}
-
-// named reports whether id is the family's own id or one of its aliases.
-func (f DevinFamily) named(id string) bool {
-	return f.UID == id || slices.Contains(f.Aliases, id)
-}
-
-// defaultLevel is the effort of the variant the family's id asks for when
-// none is asked (its first), medium when that variant names none.
-func (f DevinFamily) defaultLevel() string {
-	if len(f.Models) > 0 {
-		if tier, l := devinTierOf(f.Models[0].ID); tier == "" && l != "" {
-			return l
-		}
-	}
-	return "medium"
 }
 
 // devinLevels are the effort words Devin's variant ids end in (swe-2-high,
@@ -907,41 +560,6 @@ func (f DevinFamily) tiers() []string {
 	return out
 }
 
-// devinTierLabel is how a tier's model is named after its family's.
-func devinTierLabel(tier string) string {
-	for _, t := range devinTiers {
-		if t.word == tier {
-			return t.label
-		}
-	}
-	return tier
-}
-
-// devinNearest is the one of levels nearest the level asked for, a tie
-// going up, as the gateway fits an effort to a model's levels.
-func devinNearest(want string, levels []string) string {
-	at := slices.Index(cursorLevelRank, want)
-	if at < 0 || len(levels) == 0 || slices.Contains(levels, want) {
-		return want
-	}
-	best, dist := want, len(cursorLevelRank)
-	for _, l := range levels {
-		i := slices.Index(cursorLevelRank, l)
-		if d := max(i-at, at-i); d < dist || d == dist && i > at {
-			best, dist = l, d
-		}
-	}
-	return best
-}
-
-// devinModels is Devin's list as magpie offers it: each family one model,
-// whose effort is picked as any model's is and turned into the variant at
-// it by the gateway (DevinVariant), rather than 600-odd ids that are
-// mostly one family at an effort each. See devinCollapse.
-func devinModels(families []DevinFamily) []catalog.Model {
-	return devinCollapse(devinModelsFlatten(families), families, nil)
-}
-
 // devinCollapse is a list of Devin's ids with each family one model: the
 // family's id, with the efforts its variants are at, and its fast run
 // (claude-opus-5-5-fast) with the efforts its fast variants are at. A
@@ -1005,4 +623,311 @@ func devinCollapse(ms []catalog.Model, families []DevinFamily, keep []string) []
 		out = append(out, m)
 	}
 	return out
+}
+
+func askDevinFamiliesAt(ctx context.Context, home string) ([]DevinFamily, error) {
+	path := DevinExecutable()
+	if path == "" {
+		return nil, errors.New("devin is not installed")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	out, err := devinCommand(ctx, home, path, "models", "list", "--format", "json").Output()
+	if err != nil {
+		return nil, errorf("devin models list: %v", err)
+	}
+	families := parseDevinModels(out)
+	if len(families) == 0 {
+		return nil, errors.New("devin models list: no models")
+	}
+	// which take images, which the list doesn't say
+	return withDevinImages(families, devinImagesAt(ctx, home)), nil
+}
+
+func devinModels(families []DevinFamily) []catalog.Model {
+	return devinCollapse(devinModelsFlatten(families), families, nil)
+}
+
+func devinModelsFlatten(families []DevinFamily) []catalog.Model {
+	var out []catalog.Model
+	for _, f := range families {
+		if devinRouter(f.UID) {
+			continue
+		}
+		// Devin's own numbers, which its list gives each variant and the family
+		// takes from the one its id follows; models.dev's only for a family
+		// Devin gave none for. A pinned variant (claude-opus-5-5-high) has its
+		// family's window: without it Claude Code takes a 1M model for 200K
+		// (no [1m] mark)
+		window, most := f.window(), f.reply()
+		if window == 0 {
+			window = catalog.ContextOf(f.UID)
+		}
+		if most == 0 {
+			most = catalog.OutputOf(f.UID)
+		}
+		// Devin's word on images, as its variants all say it (#417)
+		images := f.images()
+		out = append(out, catalog.Model{ID: f.UID, Name: f.Label, Provider: "devin", Context: window, Output: most, ImageInput: images})
+		// the family's fast run, one model for its fast variants as the
+		// family's id is for the rest; not an id of Devin's, the gateway
+		// asks for the variant at the effort (DevinVariant). One a family
+		// of that name already is (swe-1.6-fast) isn't made up.
+		for _, t := range f.tiers() {
+			if id := f.UID + "-" + t; !slices.ContainsFunc(families, func(g DevinFamily) bool { return g.named(id) }) {
+				out = append(out, catalog.Model{ID: id, Name: f.Label + " " + devinTierLabel(t), Provider: "devin", Context: window, Output: most, ImageInput: images})
+			}
+		}
+		for _, m := range f.Models {
+			if m.Context == 0 {
+				m.Context = window
+			}
+			if m.Output == 0 {
+				m.Output = most
+			}
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+func devinVariantIn(families []DevinFamily, model, effort string) string {
+	for _, f := range families {
+		if !f.named(model) || len(f.Models) == 0 {
+			continue
+		}
+		if effort != "" {
+			if id := f.byLevel("")[devinNearest(effort, f.efforts(""))]; id != "" {
+				return id
+			}
+		}
+		return f.Models[0].ID
+	}
+	// a family's fast run, which isn't an id of Devin's own: its variant
+	// at the effort asked, or at the family's default effort
+	for _, f := range families {
+		for _, tier := range f.tiers() {
+			base, ok := strings.CutSuffix(model, "-"+tier)
+			if !ok || !f.named(base) {
+				continue
+			}
+			if effort == "" {
+				effort = f.defaultLevel()
+			}
+			by, levels := f.byLevel(tier), f.efforts(tier)
+			if id := by[devinNearest(effort, levels)]; id != "" {
+				return id
+			}
+			return by[levels[0]]
+		}
+	}
+	return model
+}
+
+func DevinSplit(families []DevinFamily, id string) (model, effort string) {
+	for _, f := range families {
+		for _, m := range f.Models {
+			if m.ID != id || m.ID == f.UID {
+				continue
+			}
+			tier, level := devinTierOf(id)
+			if level == "" {
+				return id, ""
+			}
+			if tier != "" {
+				return f.UID + "-" + tier, level
+			}
+			return f.UID, level
+		}
+	}
+	return id, ""
+}
+
+func DevinPick(families []DevinFamily, model, effort string) string {
+	for _, f := range families {
+		if f.named(model) && effort == "" {
+			return model
+		}
+	}
+	return devinVariantIn(families, model, effort)
+}
+
+func DevinOffered(families []DevinFamily) []catalog.Model {
+	var out []catalog.Model
+	for _, f := range families {
+		ms := devinModels([]DevinFamily{f})
+		if len(ms) == 0 {
+			ms = []catalog.Model{{ID: f.UID, Name: f.Label, Provider: "devin"}}
+		}
+		out = append(out, ms...)
+	}
+	return out
+}
+
+func parseDevinModels(b []byte) []DevinFamily {
+	var list struct {
+		Families []struct {
+			FamilyUID   string   `json:"family_uid"`
+			FamilyLabel string   `json:"family_label"`
+			Aliases     []string `json:"aliases"`
+			Variants    []struct {
+				ModelUID string `json:"model_uid"`
+				Label    string `json:"label"`
+				// Devin's own numbers for the variant: how long a prompt it
+				// takes and the most tokens its reply may hold
+				Context int `json:"max_context_tokens"`
+				Output  int `json:"max_output_tokens"`
+			} `json:"variants"`
+		} `json:"families"`
+	}
+	if json.Unmarshal(b, &list) != nil {
+		return nil
+	}
+	var out []DevinFamily
+	for _, f := range list.Families {
+		if f.FamilyUID == "" {
+			continue
+		}
+		fam := DevinFamily{UID: f.FamilyUID, Label: f.FamilyLabel, Aliases: f.Aliases}
+		if fam.Label == "" {
+			fam.Label = f.FamilyUID
+		}
+		for _, v := range f.Variants {
+			if v.ModelUID == "" {
+				continue
+			}
+			name := v.Label
+			if name == "" {
+				name = v.ModelUID
+			}
+			fam.Models = append(fam.Models, catalog.Model{ID: v.ModelUID, Name: name, Provider: "devin",
+				Context: v.Context, Output: v.Output})
+		}
+		out = append(out, fam)
+	}
+	return out
+}
+
+func DevinAuth() (key, server string, err error) { return DevinAuthAt("") }
+
+func DevinFamilies(ctx context.Context) ([]DevinFamily, error) {
+	c := &devinFamiliesCache
+	c.Lock()
+	if len(c.families) > 0 {
+		if time.Since(c.at) >= devinFamiliesFresh && time.Since(c.failed) >= devinFamiliesRetry {
+			devinAskLocked()
+		}
+		f := c.families
+		c.Unlock()
+		return f, nil
+	}
+	if time.Since(c.failed) < devinFamiliesRetry {
+		err := c.err
+		c.Unlock()
+		return nil, err
+	}
+	done := devinAskLocked()
+	c.Unlock()
+	if ctx.Value(devinNoWaitKey{}) != nil {
+		return nil, errDevinAsking
+	}
+	ended, stop := done.ended()
+	defer stop()
+	select {
+	case <-ended:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	c.Lock()
+	defer c.Unlock()
+	if len(c.families) > 0 {
+		return c.families, nil
+	}
+	if c.err == nil {
+		return nil, errDevinAsking
+	}
+	return nil, c.err
+}
+
+func devinNearest(want string, levels []string) string {
+	at := slices.Index(cursorLevelRank, want)
+	if at < 0 || len(levels) == 0 || slices.Contains(levels, want) {
+		return want
+	}
+	best, dist := want, len(cursorLevelRank)
+	for _, l := range levels {
+		i := slices.Index(cursorLevelRank, l)
+		if d := max(i-at, at-i); d < dist || d == dist && i > at {
+			best, dist = l, d
+		}
+	}
+	return best
+}
+
+func devinAskLocked() *inFlight {
+	c := &devinFamiliesCache
+	if c.asking != nil {
+		return c.asking
+	}
+	done := newInFlight()
+	c.asking = done
+	go func() {
+		families, err := askDevinFamilies(context.Background())
+		c.Lock()
+		if err != nil {
+			c.failed, c.err = time.Now(), err
+		} else {
+			c.families, c.at, c.failed, c.err = families, time.Now(), time.Time{}, nil
+		}
+		c.asking = nil
+		done.end()
+		c.Unlock()
+	}()
+	return done
+}
+
+func devinTierLabel(tier string) string {
+	for _, t := range devinTiers {
+		if t.word == tier {
+			return t.label
+		}
+	}
+	return tier
+}
+
+func (f DevinFamily) named(id string) bool {
+	return f.UID == id || slices.Contains(f.Aliases, id)
+}
+
+func (f DevinFamily) defaultLevel() string {
+	if len(f.Models) > 0 {
+		if tier, l := devinTierOf(f.Models[0].ID); tier == "" && l != "" {
+			return l
+		}
+	}
+	return "medium"
+}
+
+func askDevinFamilies(ctx context.Context) ([]DevinFamily, error) {
+	var homes []string
+	for _, l := range devinLogins() {
+		homes = append(homes, l.Home)
+	}
+	if !slices.Contains(homes, "") {
+		homes = append(homes, "")
+	}
+	var first error
+	for _, home := range homes {
+		families, err := askDevinFamiliesAt(ctx, home)
+		if err == nil {
+			return families, nil
+		}
+		if first == nil {
+			first = err
+		}
+		if ctx.Err() != nil {
+			break
+		}
+	}
+	return nil, first
 }

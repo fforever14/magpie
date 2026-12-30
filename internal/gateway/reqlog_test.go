@@ -18,7 +18,7 @@ import (
 // lastRecord is the newest entry of the usage log.
 func lastRecord(t *testing.T) usage.Record {
 	t.Helper()
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 {
 		t.Fatal("nothing in the usage log")
 	}

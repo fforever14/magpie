@@ -1,5 +1,15 @@
 package library
 
+import (
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // An agent given its skills as copies (#896) may change one of them: the
 // agent itself edits the skill, or the user does in that agent's folder.
 // The copy then differs from the library's skill, as it does when the
@@ -12,16 +22,6 @@ package library
 // (an update, a folder edited by hand). An edit that loses, to the library
 // or to a newer edit in another agent, is never lost: it is kept aside
 // with the backups, as an agent's own skill is.
-
-import (
-	"io/fs"
-	"log"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-)
 
 // blocked is whether the copy at p is one takeEdits couldn't scan. With
 // none, which is nearly always, p isn't followed: a sync asked for each

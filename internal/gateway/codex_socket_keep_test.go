@@ -415,7 +415,7 @@ func TestCodexSocketRowCountsWhatTheSocketSent(t *testing.T) {
 	var rows []usage.Record
 	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
 		rows = rows[:0]
-		for _, r := range usage.Load(start) {
+		for _, r := range usageLoad(start) {
 			if r.Time.After(start) && r.Model == "gpt-5.5-ws" {
 				rows = append(rows, r)
 			}

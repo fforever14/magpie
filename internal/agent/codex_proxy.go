@@ -1,6 +1,10 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
 	"net"
 	"net/http"
 	"net/url"
@@ -9,11 +13,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // Codex sends its requests to magpie's gateway, http://127.0.0.1:3425, the

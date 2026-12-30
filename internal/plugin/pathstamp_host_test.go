@@ -3,6 +3,7 @@ package plugin
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,8 +11,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // livePanelPlugin writes, in a folder of its own, a plugin added by its
@@ -29,9 +28,6 @@ func livePanelPlugin(t *testing.T, gen bool) string {
 		"lib/x.js":      "export const v = 1\n",
 		"lib/gen.js":    "export const at = 0\n",
 		"index.js": `import fs from "node:fs"
-import path from "node:path"
-import { v } from "./lib/x.js"
-import { at } from "./lib/gen.js"
 const here = import.meta.dir
 const stamp = Date.now() + "-" + Math.random()
 fs.mkdirSync(path.join(here, "ui", "state"), { recursive: true })

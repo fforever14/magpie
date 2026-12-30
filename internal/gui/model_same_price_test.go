@@ -1,13 +1,12 @@
 package gui
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 // #2344: the model editor greys in the price a model is costed at. A

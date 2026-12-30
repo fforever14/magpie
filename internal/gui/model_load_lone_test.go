@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
 )
 
 // The provider editor names the account a model's load is from when one

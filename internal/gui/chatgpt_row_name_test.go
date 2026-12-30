@@ -1,6 +1,8 @@
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // tmr11235 on X: the ChatGPT subscription, added from the Add sheet's
 // ChatGPT tile, was listed on the Providers page as "Codex". The page

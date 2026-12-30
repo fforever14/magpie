@@ -1,13 +1,12 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A command server's start can be written for one system only

@@ -276,12 +276,12 @@ func TestPortLineLeavesOthers(t *testing.T) {
 		`{"type":"response_item","payload":{"type":"reasoning","encrypted_content":"magpie1:xyz"}}` + "\n",
 		`not json magpie1:` + "\n",
 	} {
-		if got, ok := portLine([]byte(l)); ok || string(got) != l {
+		if got, ok := portLineText([]byte(l), fullSummary); ok || string(got) != l {
 			t.Errorf("%q became %q", l, got)
 		}
 	}
 	l := `{"type":"response_item","payload":{"type":"compaction_summary","encrypted_content":"` + codexsummary.Encrypted("x") + `"}}` + "\r\n"
-	got, ok := portLine([]byte(l))
+	got, ok := portLineText([]byte(l), fullSummary)
 	if !ok || !bytes.HasSuffix(got, []byte("}\r\n")) || bytes.Contains(got, []byte("magpie1:")) {
 		t.Errorf("compaction_summary: %q", got)
 	}
@@ -297,7 +297,7 @@ func TestPortLineDropsClaudeBlocks(t *testing.T) {
 		`{"type":"response_item","payload":{"type":"reasoning","summary":[],"encrypted_content":"gAAAAopenai"}}` + "\n",
 		`{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"` + sealed + `"}]}}` + "\n",
 	} {
-		if got, ok := portLine([]byte(l)); ok || string(got) != l {
+		if got, ok := portLineText([]byte(l), fullSummary); ok || string(got) != l {
 			t.Errorf("%q became %q", l, got)
 		}
 	}
@@ -305,7 +305,7 @@ func TestPortLineDropsClaudeBlocks(t *testing.T) {
 		`{"type":"response_item","payload":{"type":"reasoning","summary":[{"type":"summary_text","text":"hm"}],"encrypted_content":"` + sealed + `"}}` + "\n",
 		`{"type":"compacted","payload":{"message":"","replacement_history":[{"type":"reasoning","summary":[],"encrypted_content":"` + sealed + `"}]}}` + "\n",
 	} {
-		got, ok := portLine([]byte(l))
+		got, ok := portLineText([]byte(l), fullSummary)
 		if !ok || bytes.Contains(got, []byte(claudeseal.Mark)) || bytes.Contains(got, []byte("encrypted_content")) || !bytes.Contains(got, []byte(`"reasoning"`)) {
 			t.Errorf("%q became %q", l, got)
 		}

@@ -1,15 +1,5 @@
 package provider
 
-// A custom provider's quota groups: the allowances its vendor keeps
-// apart under one key, which the user names and magpie reads beside the
-// balance (FrankYa25198244 on X: a month's total, and the overseas
-// models' share of it). Each is a window on the provider's card, with
-// its used, limit and share, kept in quota history and told by the usage
-// alert like any other window. A group set as statistics only is Aside:
-// it never holds the key. One that isn't holds the key, for the models
-// it counts when it names some (the overseas ones, while the others are
-// still served), for every model when it names none.
-
 import (
 	"context"
 	"encoding/json"
@@ -21,6 +11,16 @@ import (
 	"strings"
 	"time"
 )
+
+// A custom provider's quota groups: the allowances its vendor keeps
+// apart under one key, which the user names and magpie reads beside the
+// balance (FrankYa25198244 on X: a month's total, and the overseas
+// models' share of it). Each is a window on the provider's card, with
+// its used, limit and share, kept in quota history and told by the usage
+// alert like any other window. A group set as statistics only is Aside:
+// it never holds the key. One that isn't holds the key, for the models
+// it counts when it names some (the overseas ones, while the others are
+// still served), for every model when it names none.
 
 // QuotaGroup is one allowance a provider's quota groups name.
 type QuotaGroup struct {

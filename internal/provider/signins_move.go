@@ -3,9 +3,8 @@ package provider
 import (
 	"errors"
 	"fmt"
-	"slices"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"slices"
 )
 
 // SignInsMove is an export moving the sign-ins a copy can't carry into

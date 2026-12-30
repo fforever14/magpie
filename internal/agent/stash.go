@@ -3,17 +3,16 @@ package agent
 import (
 	"encoding/json"
 	"errors"
-	"io/fs"
-	"log"
-	"maps"
-	"os"
-	"path/filepath"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/filelock"
 	"github.com/yetone/magpie/internal/filememo"
 	"github.com/yetone/magpie/internal/lastgood"
 	"github.com/yetone/magpie/internal/provider"
+	"io/fs"
+	"log"
+	"maps"
+	"os"
+	"path/filepath"
 )
 
 // The stash remembers what an agent's config said before magpie pointed it

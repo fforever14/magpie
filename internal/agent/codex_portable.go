@@ -2,14 +2,13 @@ package agent
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/sessions"
 	"log"
 	"os"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A Codex conversation magpie compacted can't go on once Codex talks to

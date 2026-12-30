@@ -1,11 +1,5 @@
 package provider
 
-// Movers for the subscriptions whose agent keeps an account of its own
-// (Devin, Grok, Command Code, Cursor): the plugin takes that one the way
-// its own "CLI's sign-in" method does, reading or copying what the CLI
-// keeps, and the built-in keeps reading it after a move back; magpie's
-// further accounts go over as the plugin keeps a sign-in.
-
 import (
 	"errors"
 	"os"
@@ -13,6 +7,12 @@ import (
 	"strings"
 	"time"
 )
+
+// Movers for the subscriptions whose agent keeps an account of its own
+// (Devin, Grok, Command Code, Cursor): the plugin takes that one the way
+// its own "CLI's sign-in" method does, reading or copying what the CLI
+// keeps, and the built-in keeps reading it after a move back; magpie's
+// further accounts go over as the plugin keeps a sign-in.
 
 func init() {
 	movers["devin"] = &mover{

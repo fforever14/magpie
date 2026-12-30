@@ -3,13 +3,12 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
-	"strconv"
-	"strings"
-
 	"github.com/yetone/magpie/internal/codexcat"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"strconv"
+	"strings"
 )
 
 // TuneCodex is a Codex in a WSL distro, its config.toml as tune reads and

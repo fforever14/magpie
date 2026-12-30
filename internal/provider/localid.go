@@ -4,12 +4,11 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A model can be listed at its provider by an id the user gives it
@@ -283,31 +282,6 @@ func checkModelID(id string) error {
 	return nil
 }
 
-// SetModelID lists a provider's model, spelled "provider/model" by the id
-// it is listed by now or by the provider's own, by id instead, and says
-// which of its models had the id before (replaced) and whether anything
-// changed: what
-// magpie lists, picks, groups, routes and records it by, while the
-// provider is still asked for it by its own id. A blank id, or the
-// provider's own, lists it by its own again.
-//
-// One id is one model of a provider, so an id already given another of its
-// models is that model's no more, which it answers (the latest one given
-// it wins): that model is listed by its own id again. A model of the
-// provider's own id is not listed while another is listed by it, and an
-// agent's or a group's ref to the id reaches the model given it.
-//
-// What the user picked, grouped, set and said of the model goes with it to
-// the new id: its picks, a key's models, its context, the routing groups'
-// refs and fallbacks, the pickers' lists and every per-model setting — but
-// a setting the user already has under the new id, which stays theirs.
-// Agents' own files are not rewritten: a "provider/<own id>" they still
-// name resolves, and is asked for under that id (Resolve).
-func SetModelID(ref, id string) (replaced string, changed bool, err error) {
-	replaced, changed, err = setModelID(ref, id)
-	return replaced, changed, touchedIf(changed, err)
-}
-
 func setModelID(ref, id string) (string, bool, error) {
 	p, model, err := splitRef(ref)
 	if err != nil {
@@ -476,4 +450,9 @@ func moveModelLists(s *settings.Settings, from, to string) {
 			m[k] = out
 		}
 	}
+}
+
+func SetModelID(ref, id string) (replaced string, changed bool, err error) {
+	replaced, changed, err = setModelID(ref, id)
+	return replaced, changed, touchedIf(changed, err)
 }

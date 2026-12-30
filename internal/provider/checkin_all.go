@@ -2,10 +2,9 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Check in all is a press for every vendor's accounts at once: the Usage
@@ -17,12 +16,6 @@ import (
 // account's still check them in.
 
 type checkinAllKey struct{}
-
-// ForCheckinAll marks ctx as Check in all's: a check-in run under it
-// leaves out what the user left out of Check in all.
-func ForCheckinAll(ctx context.Context) context.Context {
-	return context.WithValue(ctx, checkinAllKey{}, true)
-}
 
 // InCheckinAll says whether ctx is Check in all's (ForCheckinAll).
 func InCheckinAll(ctx context.Context) bool {
@@ -82,4 +75,8 @@ func SetCheckinAll(by string, off bool, skip []string) error {
 		s.CheckinAllOff, s.CheckinAllOffBy = keys, bys
 		return nil
 	})
+}
+
+func ForCheckinAll(ctx context.Context) context.Context {
+	return context.WithValue(ctx, checkinAllKey{}, true)
 }

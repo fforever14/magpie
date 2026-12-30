@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // The code a plugin's device sign-in asks to enter or confirm is found in
 // its instructions, as each plugin words them (magpie-community/plugins at

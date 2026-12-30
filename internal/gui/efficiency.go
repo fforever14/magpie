@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"sync"
-
 	"github.com/yetone/magpie/internal/proc"
+	"sync"
 )
 
 // efficiencyCoordinator applies Windows' efficiency mode from power and

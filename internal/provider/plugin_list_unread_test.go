@@ -3,11 +3,10 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // unreadablePluginList leaves plugins.json as a crash can (#1505): there,

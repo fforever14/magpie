@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/probelog"
 	"net/url"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/probelog"
 )
 
 // Which APIs a vendor or relay serves behind the one URL the user typed is

@@ -1,5 +1,28 @@
 package provider
 
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"sync"
+	"time"
+)
+
 // Codex's own sign-in, where Codex keeps it (#2367, #2312, Dony2050).
 //
 // Codex 0.162's config.toml says where (codex-rs/login/src/auth/storage.rs,
@@ -17,30 +40,6 @@ package provider
 // auth.json's JSON on one line. Elsewhere, and for the encrypted
 // storage, the store is one magpie doesn't read: keyring reads as
 // unknown, auto as auth.json, which is what Codex falls back to.
-
-import (
-	"bytes"
-	"cmp"
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io/fs"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
-	"strconv"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 const codexKeychainService = "Codex Auth"
 
@@ -489,16 +488,6 @@ func forgetCodexKeychain() {
 	}
 }
 
-// resetCodexKeychain drops everything kept, and has a read in flight
-// kept nowhere: a test's keychain is another.
-func resetCodexKeychain() {
-	codexKeychainMu.Lock()
-	clear(codexKeychainCache)
-	clear(codexKeychainAsks)
-	codexKeychainGen++
-	codexKeychainMu.Unlock()
-}
-
 // RetryCodexKeychain is Try again beside a sign-in the keychain didn't
 // give (#2367): Codex's item is read once, now, past a refusal or a
 // prompt with no answer kept (a fresh read), and what it gets is kept in
@@ -729,35 +718,12 @@ func CodexSignedInAs(dir string) (user, workspace, plan string) {
 	return cmp.Or(claimString(id, auth, "chatgpt_user_id"), claimString(id, auth, "user_id")), a.Tokens.AccountID, claimString(id, auth, "chatgpt_plan_type")
 }
 
-// CodexKeychainForTest has Codex's keychain item read through find (no
-// item: fs.ErrNotExist) on every system, until restore.
-func CodexKeychainForTest(find func(service, account string) ([]byte, error)) (restore func()) {
-	old, oldHere := codexKeychain, codexKeychainHere
-	codexKeychain, codexKeychainHere = findOnly(find), true
-	resetCodexKeychain()
-	return func() {
-		codexKeychain, codexKeychainHere = old, oldHere
-		resetCodexKeychain()
-	}
-}
-
 type findOnly func(service, account string) ([]byte, error)
 
-func (f findOnly) Find(service, account string) ([]byte, error) { return f(service, account) }
-
-// Stat dates the item by what find gives: it moves when the item
-// changes, as macOS' modification date does.
-func (f findOnly) Stat(service, account string) (string, error) {
-	b, err := f(service, account)
-	if err != nil {
-		return "", err
-	}
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:8]), nil
-}
-func (findOnly) Put(string, string, []byte) error {
-	return errors.New("this test's keychain takes nothing")
-}
-func (findOnly) Remove(string, string) error {
-	return errors.New("this test's keychain removes nothing")
+func resetCodexKeychain() {
+	codexKeychainMu.Lock()
+	clear(codexKeychainCache)
+	clear(codexKeychainAsks)
+	codexKeychainGen++
+	codexKeychainMu.Unlock()
 }

@@ -2,6 +2,8 @@
 
 package sessions
 
-import "errors"
+import (
+	"errors"
+)
 
 func cloneFile(from, to string) error { return errors.ErrUnsupported }

@@ -1,12 +1,11 @@
 package usage
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
+	"time"
 )
 
 func TestUsageFoundGroupNames(t *testing.T) {

@@ -3,14 +3,13 @@ package provider
 import (
 	"context"
 	"fmt"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
-
-	"golang.org/x/sys/windows"
 )
 
 // Devin's installer ends in `devin setup`, whose menu asking how to sign in

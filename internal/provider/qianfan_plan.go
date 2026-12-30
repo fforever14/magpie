@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Baidu Qianfan's Token Plan Personal (qianfan.baidubce.com/v2/tokenplan/
 // personal, bce-v3 keys) tells what is used of its month only to a sign-in
 // on Baidu Cloud's console, never to the plan's key: the console's
@@ -59,25 +77,6 @@ package provider
 // The Enterprise plan (tokenplan/team) is read on the console from its
 // seats' admin pages (tokenPlan/seat/admin/overview), not this one; it
 // isn't read here.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // qianfanConsole is Baidu Cloud's console, a var for tests.
 var qianfanConsole = "https://console.bce.baidu.com"

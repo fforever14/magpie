@@ -3,12 +3,11 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
 )
 
 // framelessTestProc answers as Wails' frameless window does: magpie's

@@ -2,7 +2,9 @@
 
 package agent
 
-import "golang.org/x/sys/windows/registry"
+import (
+	"golang.org/x/sys/windows/registry"
+)
 
 // readWindowsPrograms reads every entry of the list of installed programs,
 // for the current user and for all users, in the 64-bit view and

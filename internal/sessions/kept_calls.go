@@ -4,6 +4,11 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/steady"
 	"io/fs"
 	"log"
 	"math"
@@ -15,12 +20,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/steady"
 )
 
 // The calls of session files that are no longer there. A call an agent made
@@ -338,27 +337,6 @@ func keepCallNumbers(calls []Call, trash string) ([]string, error) {
 	return wrote, nil
 }
 
-// unkeepTrash takes out the calls kept with trash's tag, from the month
-// files named ("<agent>/<month>", as keepCallNumbers gives them).
-func unkeepTrash(trash string, months []string) error {
-	if trash == "" || len(months) == 0 {
-		return nil
-	}
-	defer keptLock()()
-	var errs []error
-	for _, k := range months {
-		agent, month, ok := strings.Cut(k, "/")
-		if !ok || !keptAgent.MatchString(agent) || !keptMonth.MatchString(month+".json") {
-			continue
-		}
-		errs = append(errs, keptChange(keptPath(agent, month), func(had []keptCall) ([]keptCall, bool) {
-			out := slices.DeleteFunc(slices.Clone(had), func(c keptCall) bool { return c.Trash == trash })
-			return out, len(out) < len(had)
-		}))
-	}
-	return errors.Join(errs...)
-}
-
 // keptCallsOf are the kept calls of agent ("" for every agent's) since,
 // of the agents whose files are read.
 func keptCallsOf(since time.Time, agent string) []Call {
@@ -432,9 +410,6 @@ func withKept(live []Call, since time.Time, agent string) []Call {
 	keptDrop(again, 0)
 	return live
 }
-
-// keptSessions are the sessions of the kept calls, by agent.
-func keptSessions() map[string]map[string]bool { return keptSessionsIn(keptMonthFiles()) }
 
 // keptSessionsIn is keptSessions of the month files listed.
 func keptSessionsIn(months []keptListed) map[string]map[string]bool {

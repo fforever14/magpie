@@ -1,11 +1,10 @@
 package agent
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"slices"
+	"strings"
 )
 
 // piLife is how long a model's prompt cache is known to last, in seconds,

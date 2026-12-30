@@ -1,6 +1,8 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -8,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // linuxApp is how a desktop app whose vendor ships no Linux package is
@@ -196,4 +196,85 @@ func appEntryProgram(entry, name, scheme string) string {
 		return ""
 	}
 	return argv[0]
+}
+
+// xdgDataDirs are the folders whose applications/ hold desktop entries,
+// the user's first, as xdg-open reads them.
+func xdgDataDirs() []string {
+	data := appdir.Getenv("XDG_DATA_HOME")
+	if data == "" {
+		if home, err := os.UserHomeDir(); err == nil {
+			data = filepath.Join(home, ".local", "share")
+		}
+	}
+	dirs := []string{data}
+	sys := os.Getenv("XDG_DATA_DIRS")
+	if sys == "" {
+		sys = "/usr/local/share:/usr/share"
+	}
+	for _, d := range filepath.SplitList(sys) {
+		if filepath.IsAbs(d) {
+			dirs = append(dirs, d)
+		}
+	}
+	return dirs
+}
+
+// desktopArgs is the command line a desktop entry's Exec gives for link,
+// its program not looked for yet; nil with no Exec.
+func desktopArgs(entry, link string) []string {
+	line := ""
+	in := false
+	for _, l := range strings.Split(entry, "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "[") {
+			in = l == "[Desktop Entry]"
+			continue
+		}
+		if k, v, ok := strings.Cut(l, "="); in && ok && strings.TrimSpace(k) == "Exec" {
+			line = strings.TrimSpace(v)
+			break
+		}
+	}
+	var argv []string
+	var arg strings.Builder
+	has, quoted, gaveURL := false, false, false
+	for i := 0; i < len(line); i++ {
+		switch c := line[i]; {
+		case quoted && c == '\\' && i+1 < len(line):
+			i++
+			arg.WriteByte(line[i])
+		case c == '"':
+			quoted, has = !quoted, true
+		case !quoted && (c == ' ' || c == '\t'):
+			if has {
+				argv = append(argv, arg.String())
+			}
+			arg.Reset()
+			has = false
+		case c == '%' && i+1 < len(line):
+			i++
+			switch line[i] {
+			case '%':
+				arg.WriteByte('%')
+				has = true
+			case 'u', 'U':
+				arg.WriteString(link)
+				has, gaveURL = true, true
+			}
+		default:
+			arg.WriteByte(c)
+			has = true
+		}
+	}
+	if has {
+		argv = append(argv, arg.String())
+	}
+	if len(argv) == 0 {
+		return nil
+	}
+	if !gaveURL {
+		argv = append(argv, link)
+	}
+	return argv
 }

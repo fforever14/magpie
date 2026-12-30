@@ -4,17 +4,15 @@ package gui
 
 import (
 	"context"
+	"github.com/wailsapp/wails/v3/pkg/w32"
+	"github.com/yetone/magpie/internal/gateway"
+	"golang.org/x/sys/windows"
 	"runtime"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/w32"
-	"golang.org/x/sys/windows"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 var (

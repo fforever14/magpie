@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"maps"
+	"slices"
+	"strings"
+)
+
 // An account's own models (#474): one account of several may be one the
 // user keeps for some of the provider's models only — an account with a
 // small allowance but a verified standing, kept for the cheap models so
@@ -27,15 +35,6 @@ package provider
 // to it when models.dev dates its release after every model in the list,
 // and a model with no date, or a list with none, is read as seen, so
 // nothing the user may have left out is served.
-
-import (
-	"fmt"
-	"maps"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // AccountServes says whether the account or key ref (a signed-in
 // account's name, a key's KeyID) is let serve model: true when it has no
@@ -453,21 +452,6 @@ func SetAccountModels(id, ref string, models []string, offered ...string) error 
 	}
 	p.AccountModelsAll = ma
 	return Save(*p)
-}
-
-// AccountModelsOf is the models the account or key ref of the provider id
-// alone serves, and the account or key as AccountModels knows it; no
-// models when it serves all the provider's.
-func AccountModelsOf(id, ref string) (string, []string, error) {
-	p, err := Find(id)
-	if err != nil {
-		return "", nil, err
-	}
-	r, ok := p.accountRef(ref)
-	if !ok {
-		return "", nil, fmt.Errorf("%s has no account or key %q", p.Name, ref)
-	}
-	return r, p.AccountModels[accountKey(r)], nil
 }
 
 // SetModels gives the provider id the models the user picked for its

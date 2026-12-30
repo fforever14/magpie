@@ -28,7 +28,6 @@ const skills = [
   ...Array.from({ length: 30 }, (_, i) => ({ name: "s" + String(i).padStart(2, "0"), description: "d", agents: i % 2 ? ["claude"] : ["claude", "codex"], kind: "folder", source: `${HOME}/skills/s${i}` })),
 ];
 const problems = [
-  { agent: "claude", what: "instructions", error: `open ${HOME}/.claude/CLAUDE.md: permission denied` },
   { agent: "codex", what: "mcp", error: "config.toml: toml: line 3: expected '=' after a key" },
   { agent: "zcode", what: "skill:" + LONG, error: "ZCode already has a skill of its own called " + LONG },
   { agent: `${HOME}/code/app`, what: "project:", error: "the folder is gone" },
@@ -48,6 +47,7 @@ function server(lang, theme, posts, opts = {}) {
     if (url.pathname === "/api/state") return route.fulfill({ json: { agents: [], profiles: [], settings: { lang, theme } } });
     if (url.pathname === "/api/library") return route.fulfill({ json: { ...base(), problems } });
     if (url.pathname === "/api/library/skill") return route.fulfill({ json: { file: "SKILL.md", files: ["SKILL.md"], text: "# x\n", path: `${HOME}/.magpie/library/skills/x` } });
+    if (url.pathname === "/api/memory") return route.fulfill({ json: { agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] } });
     if (url.pathname === "/api/library/all/sync") {
       posts.push(url.pathname);
       return route.fulfill({ json: { ...base(), result: { changed: ["claude"], problems: [] } } });
@@ -80,13 +80,13 @@ function server(lang, theme, posts, opts = {}) {
 const words = {
   en: {
     title: "Some of the Library couldn't be written", again: "Try again",
-    lines: ["ZCode · Skill " + LONG, "~/code/app · The project"], away: ["Instructions: 1 more", "MCP servers: 1 more"],
-    instr: ["Claude Code · Instructions"], instrAway: ["MCP servers: 1 more", "Skills: 2 more"],
+    lines: ["ZCode · Skill " + LONG, "~/code/app · The project"], away: ["MCP servers: 1 more"],
+    mcp: "MCP servers", mcpLine: ["Codex · MCP servers"], awaySkills: ["Skills: 2 more"],
   },
   zh: {
     title: "资源库有部分内容未能写入", again: "重试",
-    lines: ["ZCode · 技能 " + LONG, "~/code/app · 项目"], away: ["指令：另有 1 项", "MCP 服务器：另有 1 项"],
-    instr: ["Claude Code · 指令"], instrAway: ["MCP 服务器：另有 1 项", "技能：另有 2 项"],
+    lines: ["ZCode · 技能 " + LONG, "~/code/app · 项目"], away: ["MCP 服务器：另有 1 项"],
+    mcp: "MCP 服务器", mcpLine: ["Codex · MCP 服务器"], awaySkills: ["技能：另有 2 项"],
   },
 };
 const lineOf = (ls) => ls.map((l) => [...l.childNodes].filter((c) => !c.classList.contains("lib-problems-err")).map((c) => c.textContent).join(""));
@@ -172,7 +172,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await card.locator(".lib-problems-head b").textContent(), words[lang].title);
         assert.deepEqual(await card.locator("li").evaluateAll(lineOf), words[lang].lines);
         const errs = await card.locator(".lib-problems-err").allTextContents();
-        assert.deepEqual(errs, problems.slice(2).map((p) => p.error));
+        assert.deepEqual(errs, problems.slice(1).map((p) => p.error));
         assert.deepEqual(await card.locator(".lib-problems-away button").allTextContents(), words[lang].away);
         // a dot says it, not a coloured stripe down its side
         const side = await card.evaluate((c) => getComputedStyle(c).borderLeftWidth);
@@ -181,12 +181,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // and scrolls nothing
         const top0 = await page.evaluate(() => document.querySelector("#view-library").scrollTop);
         await card.locator(".lib-problems-away button").first().click();
-        await page.waitForFunction((want) => [...document.querySelectorAll("#view-library > .lib-problems li")].map((l) => l.textContent).join("|").startsWith(want), words[lang].instr[0]);
-        assert.deepEqual(await card.locator("li").evaluateAll(lineOf), words[lang].instr);
-        assert.deepEqual(await card.locator(".lib-problems-away button").allTextContents(), words[lang].instrAway);
-        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").textContent(), lang === "zh" ? "指令" : "Instructions");
+        await page.waitForFunction((want) => [...document.querySelectorAll("#view-library > .lib-problems li")].map((l) => l.textContent).join("|").startsWith(want), "Codex");
+        assert.deepEqual(await card.locator("li").evaluateAll(lineOf), words[lang].mcpLine);
+        assert.deepEqual(await card.locator(".lib-problems-away button").allTextContents(), words[lang].awaySkills);
+        assert.equal(await page.locator("#view-library .lib-tabs .opt.on").textContent(), words[lang].mcp);
         assert.equal(await page.evaluate(() => document.querySelector("#view-library").scrollTop), top0);
-        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(3).click();
+        await page.locator(":is(#view-library .lib-tabs .opt, .nav-s):visible").nth(2).click();
         await page.locator("#view-library .lib-body:not(.lib-skel) .lib-row").first().waitFor();
 
         const again = card.getByRole("button", { name: words[lang].again });

@@ -1,9 +1,8 @@
 package library
 
 import (
-	"path/filepath"
-
 	"github.com/yetone/magpie/internal/plugin"
+	"path/filepath"
 )
 
 func init() { plugin.ToolSkills = toolSkills }

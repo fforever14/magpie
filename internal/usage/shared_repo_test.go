@@ -3,6 +3,9 @@ package usage
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/gitrepo"
+	"github.com/yetone/magpie/internal/gitrepo/repotest"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"os"
 	"path/filepath"
@@ -10,10 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo"
-	"github.com/yetone/magpie/internal/gitrepo/repotest"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // claudeIn writes a Claude Code session of one call, made in the folder cwd.

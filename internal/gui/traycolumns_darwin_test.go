@@ -4,14 +4,13 @@ package gui
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/provider"
 	"image"
 	"image/png"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A card with four windows draws, through AppKit, two columns of two

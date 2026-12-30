@@ -1,6 +1,8 @@
 package provider
 
-import "time"
+import (
+	"time"
+)
 
 // WithHeldWindows is qs with HeldBy set on each window whose remainder an
 // account can't spend: another of its windows that stops it for every

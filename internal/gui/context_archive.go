@@ -1,5 +1,20 @@
 package gui
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/davsync"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // The context window card's text, and the reply beside it, read from the
 // request archive once a request's body has left memory (wangbinyq on
 // Discord: with the archive on, the card still said the text was gone, as
@@ -8,22 +23,6 @@ package gui
 // their secrets taken out; gateway.ArchivedPromptText and
 // gateway.ReplyPieces mask them as the body in memory is, so the archive
 // shows nothing the memory's copy wouldn't.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"io"
-	"net/http"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/davsync"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 // ctxGone says why a request's text can't be shown, for the card to say:
 // "off" when the archive has no copy named for the request (it was off,

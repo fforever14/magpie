@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"os"
@@ -11,9 +13,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // modelsDevZenFree writes models.dev's opencode-go and opencode (Zen)

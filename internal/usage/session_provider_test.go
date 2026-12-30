@@ -5,14 +5,13 @@ import (
 	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 func TestCodexSessionAttributionRequiresRecordedIdentity(t *testing.T) {

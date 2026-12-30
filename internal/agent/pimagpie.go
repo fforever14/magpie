@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"os"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/lazyre"
+	"os"
 )
 
 // piMagpieExt matches a Pi package source for the pi-magpie extension:

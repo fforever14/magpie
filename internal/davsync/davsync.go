@@ -24,17 +24,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
-	"maps"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/artifact"
@@ -49,6 +38,16 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"maps"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // addPlugins is backup.AddPlugins: a var so a test installs nothing.
@@ -760,18 +759,6 @@ func password(old, c Config) (kept, needed bool) {
 	return false, !cleared
 }
 
-// SavedPassword is Configure's look at the saved password for c, with c's
-// own left empty, for a caller to make before asking for one: whether it
-// is kept, or a new one is needed.
-func SavedPassword(c Config) (kept, needed bool) {
-	old, ok := Load()
-	if !ok {
-		return false, false
-	}
-	c.Password = ""
-	return password(old.saved(c), c)
-}
-
 // sameAccount is whether c and o are one user on one server: the password
 // given for one is only ever sent to the other when they are.
 func (c Config) sameAccount(o Config) bool {
@@ -1271,12 +1258,6 @@ const (
 	limitWait = 6 * time.Hour
 )
 
-// backoff is how long Run waits after a sync that ended with err, the last
-// wait having been prev: Every, but longer for a server limiting requests
-// (429, 503) — as long as its Retry-After says, or else twice the last
-// wait, up to maxWait — so that a limit is not run into again and again.
-func backoff(err error, prev time.Duration) time.Duration { return backoffFrom(err, prev, Every) }
-
 // backoffFrom is backoff for a sync every base.
 func backoffFrom(err error, prev, base time.Duration) time.Duration {
 	var rl *rateLimited
@@ -1419,31 +1400,6 @@ func hashes(b backup.Bundle) map[string]string {
 		providers = append(providers, map[string][]settings.NamedProxy{"proxies": *b.Proxies})
 	}
 	lib := b.Library
-	if lib != nil && lib.Subagents != nil && len(*lib.Subagents) == 0 { // as before them, without one
-		c := *lib
-		c.Subagents = nil
-		lib = &c
-	}
-	if lib != nil && lib.Commands != nil && len(*lib.Commands) == 0 { // as before them, without one
-		c := *lib
-		c.Commands = nil
-		lib = &c
-	}
-	if lib != nil && lib.Rules != nil && len(*lib.Rules) == 0 { // as before them, without one
-		c := *lib
-		c.Rules = nil
-		lib = &c
-	}
-	if lib != nil && lib.Hooks != nil && len(*lib.Hooks) == 0 { // as before them, without one
-		c := *lib
-		c.Hooks = nil
-		lib = &c
-	}
-	if lib != nil && lib.Plugins != nil && len(*lib.Plugins) == 0 { // as before them, without one
-		c := *lib
-		c.Plugins = nil
-		lib = &c
-	}
 	if lib != nil && lib.SkillGroups != nil && len(*lib.SkillGroups) == 0 { // as before them, without one
 		c := *lib
 		c.SkillGroups = nil
@@ -1562,29 +1518,11 @@ func unset(b backup.Bundle, p string) bool {
 // TestLibraryUnsetCountsEveryField fails on a field of library.Bundle
 // added without being counted here or said to hold nothing of its own.
 func libraryUnset(l *library.Bundle) bool {
-	blank := func(m map[string]string) bool {
-		for _, t := range m {
-			if strings.TrimSpace(t) != "" {
-				return false
-			}
-		}
-		return true
-	}
-	in := l.Instructions
-	// a set's sub-rules are the user's, empty or not (library/instr_pack.go)
-	for _, m := range l.Subs {
-		if len(m) > 0 {
-			return false
-		}
-	}
-	return blank(l.Texts) && blank(l.Extra) && !in.NoMemory &&
-		!slices.ContainsFunc(in.Sets, func(s library.InstrSet) bool {
-			return s.ID != "" && s.ID != "default" || s.Name != "" || s.File != "" || len(s.Subs) > 0
-		}) &&
-		len(l.MCP) == 0 && len(l.Skills) == 0 && lenOf(l.SkillGroups) == 0 &&
-		lenOf(l.Subagents) == 0 && lenOf(l.Commands) == 0 && lenOf(l.Rules) == 0 && lenOf(l.Hooks) == 0 &&
-		lenOf(l.Env) == 0 && lenOf(l.Plugins) == 0 &&
-		(l.Bili == nil || strings.TrimSpace(*l.Bili) == "") && l.ClaudePlugins == nil
+	// Memory is a pointer: nil is a bundle that names no selection (an
+	// older reader's missing field), which counts as unset — this
+	// computer's own selection is never replaced by nothing
+	return (l.Memory == nil || len(l.Memory.Agents) == 0 && !l.Memory.NoMemory) &&
+		len(l.MCP) == 0 && len(l.Skills) == 0 && lenOf(l.SkillGroups) == 0
 }
 
 // lenOf is how many s holds, none when it is nil.
@@ -1681,10 +1619,6 @@ func take(to *backup.Bundle, from backup.Bundle, part string) {
 			copy.PushoverToken, copy.PushoverUser = to.Settings.PushoverToken, to.Settings.PushoverUser
 			copy.DingTalkWebhook, copy.DingTalkSecret, copy.ServerChanKey = to.Settings.DingTalkWebhook, to.Settings.DingTalkSecret, to.Settings.ServerChanKey
 			copy.NtfyServer, copy.NtfyTopic, copy.NtfyToken = to.Settings.NtfyServer, to.Settings.NtfyTopic, to.Settings.NtfyToken
-			copy.OTel.Headers = nil
-			if strings.TrimRight(strings.TrimSpace(copy.OTel.Endpoint), "/") == to.Settings.OTel.Endpoint {
-				copy.OTel.Headers = to.Settings.OTel.Headers
-			}
 			s = &copy
 		}
 		if s != nil {
@@ -1760,17 +1694,20 @@ func changed(part string, keys bool) time.Time {
 // back: the providers' and groups' orders as the copy had them, none too
 // (ManTouMT, #9123). bring keeps the order here where another computer's
 // says none, which from a copy of this one's is the order never arranged.
-func bringBack(kept backup.Bundle, part string, own map[string]bool) error {
-	if err := bring(kept, part, own); err != nil || part != "providers" {
-		return err
+func bringBack(kept backup.Bundle, part string, own map[string]bool) ([]library.Problem, error) {
+	probs, err := bring(kept, part, own)
+	if err != nil || part != "providers" {
+		return probs, err
 	}
-	return errors.Join(provider.PutBackOrder(kept.Order), provider.PutBackGroupOrder(kept.GroupOrder))
+	return probs, errors.Join(provider.PutBackOrder(kept.Order), provider.PutBackGroupOrder(kept.GroupOrder))
 }
 
 // bring puts the server's part in here: providers and profiles mirrored,
 // so what went elsewhere goes here too. The providers here keep their
-// settings when own has them (withSettings).
-func bring(b backup.Bundle, part string, own map[string]bool) error {
+// settings when own has them (withSettings). A Library part's problems —
+// a digest that couldn't be written, a take-back that failed — come back
+// with the error, for the caller to keep and show.
+func bring(b backup.Bundle, part string, own map[string]bool) ([]library.Problem, error) {
 	switch part {
 	case "providers":
 		// the saved proxies first: the providers' "@id" choices name them,
@@ -1778,7 +1715,7 @@ func bring(b backup.Bundle, part string, own map[string]bool) error {
 		// when the providers' keys came (#8634)
 		if b.Proxies != nil {
 			if err := settings.RestoreProxies(*b.Proxies, providersKeys(b)); err != nil {
-				return fmt.Errorf("putting the saved proxies in: %w", err)
+				return nil, fmt.Errorf("putting the saved proxies in: %w", err)
 			}
 		}
 		for name, data := range b.Icons {
@@ -1794,17 +1731,17 @@ func bring(b backup.Bundle, part string, own map[string]bool) error {
 			mirror = provider.MirrorKeepingSettings
 		}
 		if err := mirror(b.Providers, b.Groups); err != nil {
-			return err
+			return nil, err
 		}
 		if err := provider.MirrorOrder(b.Order); err != nil {
-			return err
+			return nil, err
 		}
 		if err := provider.MirrorGroupOrder(b.GroupOrder); err != nil {
-			return err
+			return nil, err
 		}
 		if b.AutoGroups != nil { // nil from a magpie before them: the choices here stay
 			if err := provider.MirrorAutoGroupChoices(*b.AutoGroups); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// the plugins the providers come from, added here; never taken
@@ -1817,35 +1754,35 @@ func bring(b backup.Bundle, part string, own map[string]bool) error {
 			}
 		}
 		if b.Searches == nil { // from a magpie before them: the ones here stay
-			return nil
+			return nil, nil
 		}
-		return provider.MirrorSearchAPIs(*b.Searches)
+		return nil, provider.MirrorSearchAPIs(*b.Searches)
 	case "settings":
 		_, err := backup.Restore(b, backup.Parts{Settings: true})
-		return err
+		return nil, err
 	case "profiles":
 		here, err := profile.Load()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for name := range here {
 			if _, ok := b.Profiles[name]; !ok {
 				if err := profile.Delete(name); err != nil {
-					return err
+					return nil, err
 				}
 			}
 		}
 		_, err = backup.Restore(b, backup.Parts{Profiles: true})
-		return err
+		return nil, err
 	case "agents":
 		_, err := backup.Restore(b, backup.Parts{Agents: true})
-		return err
+		return nil, err
 	case "library":
-		_, err := bringLibrary(b, own)
-		return err
+		probs, err := bringLibrary(b, own)
+		return probs, err
 	case agentFilesPart:
 		if b.AgentFiles == nil {
-			return nil
+			return nil, nil
 		}
 		r, err := library.PutAgentFiles(*b.AgentFiles)
 		if err == nil && r != nil {
@@ -1853,9 +1790,9 @@ func bring(b backup.Bundle, part string, own map[string]bool) error {
 				log.Printf("sync: %s's settings: %s", p.Agent, p.Error)
 			}
 		}
-		return err
+		return nil, err
 	}
-	return nil
+	return nil, nil
 }
 
 // providersKeys is whether b's providers part carries its credentials.
@@ -1895,6 +1832,11 @@ func takeAgentFiles(to, from *[]library.AgentFile) *[]library.AgentFile {
 func bringLibrary(b backup.Bundle, own map[string]bool) ([]library.Problem, error) {
 	b.Library = b.Library.Leaving(libOf(own)...)
 	r, err := backup.Restore(b, backup.Parts{Library: true})
+	// the take-back a bundle-named digest selection asks for runs inside
+	// backup.Restore, once, and its problems ride back in
+	// r.LibraryProblems — run here again it would find nothing the first
+	// pass left, and the unreachable agents' pending records would be
+	// dropped before they could be kept
 	return r.LibraryProblems, err
 }
 
@@ -1923,13 +1865,6 @@ func leftOut(l *library.Bundle) []string {
 	for _, s := range l.Skills {
 		if len(s.Left) > 0 && !s.Fetch {
 			names = append(names, s.Name)
-		}
-	}
-	if l.Plugins != nil {
-		for _, p := range *l.Plugins {
-			if len(p.Left) > 0 {
-				names = append(names, p.Name)
-			}
 		}
 	}
 	return names
@@ -2184,6 +2119,14 @@ func syncOnce(ctx context.Context, c Config, st *state, pv *Plan) error {
 	if errors.Is(err, backup.ErrPassphrase) {
 		return errors.New("the passphrase doesn't open the file on the server: it was sealed with another one; use the passphrase set on your other computers")
 	}
+	if err == nil && remote.Library != nil {
+		// the version gate before any side is picked: a Library from the
+		// other format fails the sync with why, instead of being applied
+		// as deletions or found half way through the parts
+		if err := remote.Library.CheckVersion(); err != nil {
+			return fmt.Errorf("the library on the server: %w", err)
+		}
+	}
 	if err != nil {
 		// The server's file can't be read as a backup: a write a relay or
 		// tunnel cut short, or one damaged since. Failing here would stop
@@ -2251,6 +2194,11 @@ func syncOnce(ctx context.Context, c Config, st *state, pv *Plan) error {
 		remote, err = backup.Open(good, c.Passphrase)
 		if err != nil {
 			return err
+		}
+		if remote.Library != nil {
+			if err := remote.Library.CheckVersion(); err != nil {
+				return fmt.Errorf("the library on the server: %w", err)
+			}
 		}
 		if len(data) > 0 {
 			keepDamaged(data) // the unreadable body, kept aside before it is replaced
@@ -2450,7 +2398,7 @@ func syncOnce(ctx context.Context, c Config, st *state, pv *Plan) error {
 			}
 			continue
 		}
-		if err := bring(remote, p, afterW); err != nil {
+		if _, err := bring(remote, p, afterW); err != nil {
 			return fmt.Errorf("bringing in the %s: %w", p, err)
 		}
 	}

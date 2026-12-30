@@ -21,7 +21,6 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/skydive/turn"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // skydiveScribe is a vendor that writes down what is said.
@@ -157,7 +156,7 @@ func TestSkydiveVoice(t *testing.T) {
 		t.Errorf("the model was asked %.3000s", asks)
 	}
 	var kinds []string
-	for _, r := range usage.Load(start) {
+	for _, r := range usageLoad(start) {
 		kinds = append(kinds, r.Provider+"/"+r.Model+" "+r.Session)
 	}
 	if want := "scribe/whisper-1 " + m.id; !strings.Contains(strings.Join(kinds, "\n"), want) || !strings.Contains(strings.Join(kinds, "\n"), "plan/m1 "+m.id) {

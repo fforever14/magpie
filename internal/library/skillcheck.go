@@ -6,6 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/ghtoken"
+	"github.com/yetone/magpie/internal/skillscan"
+	"github.com/yetone/magpie/internal/source"
 	"io"
 	"io/fs"
 	"net/http"
@@ -18,10 +21,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/ghtoken"
-	"github.com/yetone/magpie/internal/skillscan"
-	"github.com/yetone/magpie/internal/source"
 )
 
 // ---- which skills GitHub has changed --------------------------------------

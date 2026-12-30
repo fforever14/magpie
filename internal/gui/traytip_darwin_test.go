@@ -2,7 +2,9 @@
 
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // NextCommit on Discord: hovering the Mac's menu bar item showed no
 // tooltip at all, so neither today's tokens split into input, output and

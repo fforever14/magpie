@@ -6,6 +6,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"github.com/yetone/magpie/internal/clientapp"
+	"github.com/yetone/magpie/internal/iconproxy"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netguard"
+	"github.com/yetone/magpie/internal/settings"
+	"golang.org/x/net/idna"
+	"golang.org/x/net/publicsuffix"
 	"io"
 	"mime"
 	"net"
@@ -18,15 +25,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/net/idna"
-	"golang.org/x/net/publicsuffix"
-
-	"github.com/yetone/magpie/internal/clientapp"
-	"github.com/yetone/magpie/internal/iconproxy"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netguard"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A provider's own picture lives in the icons folder beside providers.json,
@@ -309,22 +307,6 @@ func webPage(ctype string, b []byte) bool {
 		return true
 	}
 	return strings.HasPrefix(http.DetectContentType(b), "text/html")
-}
-
-// StoreIconFile is StoreIcon for a picture on disk.
-func StoreIconFile(path string) (string, error) {
-	st, err := os.Stat(path)
-	if err != nil {
-		return "", err
-	}
-	if st.Size() > MaxIcon {
-		return "", errors.New("the picture is over 1 MB; pick a smaller one")
-	}
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
-	}
-	return StoreIcon(b)
 }
 
 func iconExt(b []byte) string {

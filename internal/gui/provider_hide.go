@@ -1,12 +1,11 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/provider"
 	"net"
 	"strings"
 	"sync"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Hide accounts (app.js) hides a provider's own words beside its accounts:
@@ -96,16 +95,6 @@ func vendors() *vendorTables {
 	return c
 }
 
-// presetHosts are every preset's (and partner's) hosts: a custom provider
-// pointed at api.openai.com or a partner's host doesn't hide it, lest
-// every occurrence on the page is hidden with it.
-func presetHosts() map[string]bool { return vendors().hosts }
-
-// vendorWords are the words every preset (and partner) is called by, from
-// its id, its names and its hosts, in lower case: "opencode" and "go" of
-// OpenCode Go, "azure" of Azure OpenAI, "wandapi" of WandAPI.
-func vendorWords() map[string]bool { return vendors().words }
-
 // nameWords are a name's words in lower case: its runs of letters and of
 // digits, whatever stands between them ("azure-prod·eastus 2" is azure,
 // prod, eastus, 2).
@@ -144,15 +133,6 @@ func usersOwn(s string, known func(string) bool) bool {
 		}
 	}
 	return false
-}
-
-// ownName says whether a name or id has a word of the user's own in it:
-// one that is no vendor's and no number. Such a name is hidden whole;
-// one of vendors' words and numbers alone ("DeepSeek 2", "Opencode",
-// "custom-2") says whose provider it is and nothing of the user.
-func ownName(s string) bool {
-	words := vendorWords()
-	return usersOwn(s, func(w string) bool { return words[w] })
 }
 
 // hideWords are the words of p that Hide accounts hides: its name and the
@@ -262,3 +242,10 @@ func mayBeIP(h string) bool {
 	}
 	return h != ""
 }
+
+func ownName(s string) bool {
+	words := vendorWords()
+	return usersOwn(s, func(w string) bool { return words[w] })
+}
+
+func vendorWords() map[string]bool { return vendors().words }

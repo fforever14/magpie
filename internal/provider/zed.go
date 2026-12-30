@@ -1,5 +1,9 @@
 package provider
 
+import (
+	"encoding/json"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Zed ("zed") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-zed-auth (provider.BuiltinRetired). Its sign-in,
@@ -8,8 +12,6 @@ package provider
 // plugin (migrate_zed.go). A fix belongs in the plugin
 // (github.com/magpie-community/plugins, packages/zed), with the mover's min
 // raised in internal/provider/migrate_zed.go.
-
-import "encoding/json"
 
 // zedCreds is what a Zed sign-in left: the account's id and access token
 // (which last until Zed refuses them), the machine id they were issued with,

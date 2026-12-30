@@ -3,6 +3,8 @@ package davsync
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,9 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // usageDAV is fakeDAV with what sharing usage asks of a server besides:
@@ -197,7 +196,7 @@ func TestUsageSharedBetweenComputers(t *testing.T) {
 	}
 	// the ledger read whole (the CSV's, and a reader of session logs given)
 	usage.LogCalls = func(time.Time) []sessions.Call { return nil }
-	l := usage.LedgerOf(usage.All, usage.Filter{})
+	l := usage.LedgerOfAt(usage.All, usage.Filter{}, usage.Clock())
 	q := page(t, usage.Filter{})
 	usage.LogCalls = nil
 	if len(l.Rows) != 4 || q.Total != 4 || len(q.Computers) != 2 {

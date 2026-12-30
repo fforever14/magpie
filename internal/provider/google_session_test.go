@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A request is anyone's JSON: a part that is no object panicked, in the
 // goroutine that sends an Antigravity request (#11727).

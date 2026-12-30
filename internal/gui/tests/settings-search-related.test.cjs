@@ -21,10 +21,7 @@ const { provPrefsProviders, recordNavigationErrors } = require("./reader.cjs");
 
 const assets = path.resolve(process.env.SEARCH_ASSETS || path.join(__dirname, "../assets"));
 
-const row = (id, name, sub, on, more) => ({ id, name, sub, on, chosen: on, source: "preset", state: on ? "active" : "off", inUse: 0, ...more });
-const builtins = [
-  row("otel", "Observability", "Send each request's trace to an OpenTelemetry collector", false, { setAt: "otel #otelList" }),
-];
+const builtins = [];
 
 function server(lang, posts, web) {
   const cur = {
@@ -41,7 +38,7 @@ function server(lang, posts, web) {
     const req = route.request(), url = new URL(req.url());
     const json = (data) => route.fulfill({ json: data });
     if (req.method() !== "GET" && url.pathname !== "/api/update/using" && url.pathname !== "/api/page-away" && url.pathname !== "/api/egress/check") posts.push(url.pathname);
-    if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:${web},textSize:100,featuresOff:["otel"]};` });
+    if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:${web},textSize:100,featuresOff:[]};` });
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light", textSize: 100 }, fx: cur.fx });
     if (url.pathname === "/api/settings") return json(cur);
@@ -131,10 +128,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual(await overflow(page), []);
         shots.push([lang + "-a11y", await page.screenshot()]);
 
-        // monitoring: Observability, a built-in switched off here
+        // monitoring: Show request content, in Privacy & Security
         await type(page, monitor);
-        const feats = await page.locator("#setFeats .feat-find:visible .name").allTextContents();
-        assert(feats.includes(await tr("Observability")), `"${monitor}" finds Observability: ${feats}`);
+        assert(await seen(page, "#hideRequestTextRow"), `"${monitor}" shows Show request content`);
         assert.match(await line(page), /^near: /);
         assert.deepEqual(await overflow(page), []);
         shots.push([lang + "-monitor", await page.screenshot()]);

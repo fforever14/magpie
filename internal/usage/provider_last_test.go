@@ -2,13 +2,12 @@ package usage
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
 	"maps"
 	"os"
 	"runtime"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 func TestProviderLastUsed(t *testing.T) {

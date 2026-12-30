@@ -1,99 +1,34 @@
 package gui
 
 import (
+	"context"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/update"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
-// nnlrl_75403 on Discord: the magpie using this one as its Remote magpie
-// updated, and asks this one to follow. It updates as its own automatic
-// update would, restarting once nothing is in flight, or says why not:
-// already there, the user's updates off, a container, a package
-// manager's copy, a folder it can't write, a build from source.
+// This build takes no update from the official releases (update's
+// OfficialOff): a magpie using this one as its Remote magpie is answered
+// off, an update pushed to it is refused, and no release file is named.
 func TestUpdateAskedByAnotherMagpie(t *testing.T) {
-	was := Version
-	t.Cleanup(func() { Version = was })
-	Version = "v0.1.100"
-
-	busy := &fakeBusy{}
-	busy.set(gateway.Busy{Requests: 1})
-	// a download under way: begin finds it, and the ask waits for it
-	u := &updater{state: "downloading", exe: "/opt/magpie/magpie", latest: &update.Release{Version: "v0.1.200"}}
-	quick(t, busy, u)
-	var restarts atomic.Int32
-	u.autoRestart = func() bool { restarts.Add(1); return true }
-
-	if got := u.updateAsked("v0.1.100"); got.State != "current" {
-		t.Fatalf("same version: %+v", got)
+	u := &updater{exe: "/opt/magpie/magpie"}
+	if got := u.updateAsked("v0.1.200"); got.State != "off" {
+		t.Fatalf("a newer asker: %+v", got)
 	}
-	if got := u.updateAsked("v0.1.99"); got.State != "current" {
-		t.Fatalf("an older asker: %+v", got)
+	if got := u.updateAsked("v0.1.100"); got.State != "off" {
+		t.Fatalf("the same version: %+v", got)
 	}
-	for _, s := range []settings.Settings{{NoAutoUpdate: true}, {NoAutoDownload: true}} {
-		if err := settings.Save(s); err != nil {
-			t.Fatal(err)
-		}
-		if got := u.updateAsked("v0.1.200"); got.State != "off" {
-			t.Fatalf("%+v: %+v", s, got)
-		}
-		if w, _ := u.waitingFor(); w {
-			t.Fatalf("%+v: a restart waits", s)
-		}
+	if asset, out := u.PushAsset(); asset != "" || out.State != "off" {
+		t.Fatalf("PushAsset: %q %+v", asset, out)
 	}
-	if err := settings.Save(settings.Settings{}); err != nil {
-		t.Fatal(err)
+	if err := u.TakePush(context.Background(), &update.Release{Version: "0.1.200"}); err == nil ||
+		!strings.Contains(err.Error(), "off") {
+		t.Fatalf("TakePush: %v", err)
 	}
-
-	if got := u.updateAsked("v0.1.200"); got.State != "updating" {
-		t.Fatalf("newer asker: %+v", got)
-	}
-	if w, _ := u.waitingFor(); !w {
-		t.Fatal("no restart waits for the download")
-	}
-	u.mu.Lock()
-	u.state = "ready"
-	u.mu.Unlock()
-	time.Sleep(100 * time.Millisecond)
-	if restarts.Load() != 0 {
-		t.Fatal("restarted with a request in flight")
-	}
-	busy.set(gateway.Busy{Last: time.Now().Add(-time.Minute)})
-	eventually(t, "never restarted once idle", func() bool { return restarts.Load() == 1 })
-
-	Version = "dev"
-	if got := (&updater{exe: "/x"}).updateAsked("v0.1.200"); got.State != "unsupported" || got.Why != "source" {
-		t.Fatalf("a build from source: %+v", got)
-	}
-	Version = "v0.1.100"
-	restart := func() bool { return true }
-	for _, c := range []struct {
-		u   *updater
-		why string
-	}{
-		{&updater{stuck: "container", autoRestart: restart}, "container"},
-		{&updater{stuck: "not-writable", autoRestart: restart}, "not-writable"},
-		{&updater{stuck: "translocated", autoRestart: restart}, "not-writable"},
-		{&updater{stuck: "package", packaged: &update.Packaged{Manager: "pacman", Package: "magpie-bin"}, autoRestart: restart}, "package"},
-		// magpie serve's place, with nothing that restarts it here
-		{&updater{exe: "/opt/magpie/magpie"}, "not-writable"},
-	} {
-		got := c.u.updateAsked("v0.1.200")
-		if got.State != "unsupported" || got.Why != c.why {
-			t.Errorf("%s: %+v", c.why, got)
-		}
-		if c.why == "package" && got.Manager == "" {
-			t.Errorf("package: no manager named: %+v", got)
-		}
-		if w, _ := c.u.waitingFor(); w {
-			t.Errorf("%s: a restart waits", c.why)
-		}
+	if u.state != "" && u.state != "ready" || u.staged != "" {
+		t.Fatalf("a push was staged: %+v", u.json())
 	}
 }
 

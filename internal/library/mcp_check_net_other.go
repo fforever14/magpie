@@ -2,6 +2,8 @@
 
 package library
 
-import "syscall"
+import (
+	"syscall"
+)
 
 const connectionRefused = syscall.ECONNREFUSED

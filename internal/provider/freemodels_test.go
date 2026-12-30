@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // FreeModels answers as FreeModel does for every model, by any case of
 // its id, one listed twice by its first, one priced or not listed at all,

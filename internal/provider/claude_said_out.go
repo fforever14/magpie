@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // What Claude Code itself said of a Claude account being out ("You've hit
 // your weekly limit · resets Nov 24 at 5am (Asia/Shanghai)"), kept till
 // the reset it named. The switch off a spent account (NextLogin) took a
@@ -10,19 +22,6 @@ package provider
 // onto it, to stop again at its first request. A /usage read that says it
 // and one that reads the account well since (claudeWindows) keep this up
 // to date.
-
-import (
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 func claudeSaidOutPath() string { return filepath.Join(filepath.Dir(Path()), "claude-limits.json") }
 
@@ -63,9 +62,6 @@ func claudeModelFamily(model string) string {
 	}
 	return ""
 }
-
-// ClaudeModelFamily is claudeModelFamily, for the gateway.
-func ClaudeModelFamily(model string) string { return claudeModelFamily(model) }
 
 // claudeFamilyLimitSaid is Claude Code naming one family's limit: "You've
 // hit your Fable limit · resets …", "… Opus limit", "You've reached your
@@ -201,14 +197,6 @@ func noteClaudeSaid(user, s string, now time.Time) {
 	keepClaudeOutFor(user, claudeLimitFamily("", said), claudeSaidUntil(said, now), said, now)
 }
 
-// keepClaudeOut keeps the account user out till until, for said, Claude
-// Code's or Anthropic's words, in claude-limits.json. The latest word
-// stands: a refusal for the session limit after one for the week says the
-// week's is over.
-func keepClaudeOut(user string, until time.Time, said string, now time.Time) {
-	keepClaudeOutFor(user, "", until, said, now)
-}
-
 // keepClaudeOutFor is keepClaudeOut for one model family's limit only
 // (family; empty is the whole account's): the account's entry for that
 // family is kept, and its whole entry, and the other families', stay as
@@ -277,14 +265,6 @@ func clearClaudeSaid(user string, ws []QuotaWindow) {
 		m[key] = claudeSaid{Models: left}
 	}
 	writeClaudeSaid(m)
-}
-
-// claudeSaidOut says Claude Code said the account user is out, and the
-// reset it named hasn't come yet, with the model Claude Code is on not
-// known: a family's limit counts too (claudeSaidOutFor with no
-// families).
-func claudeSaidOut(user string, now time.Time) bool {
-	return claudeSaidOutFor(user, nil, now)
 }
 
 // claudeSaidOutFor says the account user is out for Claude Code on the
@@ -449,4 +429,12 @@ func noteClaudeOutFor(user, family string, until time.Time, said string, named b
 		}
 	}
 	keepClaudeOutFor(user, family, until, said, now)
+}
+
+func claudeSaidOut(user string, now time.Time) bool {
+	return claudeSaidOutFor(user, nil, now)
+}
+
+func keepClaudeOut(user string, until time.Time, said string, now time.Time) {
+	keepClaudeOutFor(user, "", until, said, now)
 }

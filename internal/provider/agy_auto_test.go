@@ -4,14 +4,13 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"log"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // agyRunning has agyRunningOwn see ps, with env as each one's

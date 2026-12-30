@@ -10,6 +10,7 @@ import (
 	"crypto/x509/pkix"
 	"encoding/pem"
 	"fmt"
+	"github.com/yetone/magpie/internal/testenv"
 	"math/big"
 	"net"
 	"net/http"
@@ -20,8 +21,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // crossChain is a server whose chain goes up to a root (root) that

@@ -1,11 +1,10 @@
 package gui
 
 import (
-	"os"
-	"testing"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"testing"
 )
 
 // A refetch's "{p}: {n} models" counts the models the editor lists, not

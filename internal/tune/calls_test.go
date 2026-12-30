@@ -2,16 +2,15 @@ package tune
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // costPlainly is replay.at said plainly: every call of every stream walked

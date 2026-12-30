@@ -148,12 +148,11 @@ func planPatterns(entries []Entry, g Group, use map[string]string, had []string)
 // WithPatterns is use with each pattern of shared group s whose provider
 // isn't here, that use says nothing of, made the one of a provider that is
 // (NG_shiyu on X: "custom/*" matched nothing on the other computer): over
-// the user's group, the pattern that one shares under this name
-// (PublicGroup), or kept, what the user took it as when it was imported;
-// else the one provider here that serves more than half of the models the
-// group names of the missing one, when no other serves as many. With no
-// such provider, or none of its models named, the pattern stays as
-// written.
+// the user's group, the pattern that one shares under this name, or kept,
+// what the caller kept of an earlier import; else the one provider here
+// that serves more than half of the models the group names of the missing
+// one, when no other serves as many. With no such provider, or none of its
+// models named, the pattern stays as written.
 func WithPatterns(s SharedGroup, use, kept map[string]string, over bool) map[string]string {
 	had := replacedPatterns(s.Group, over)
 	kept = maps.Clone(kept)
@@ -165,7 +164,7 @@ func WithPatterns(s SharedGroup, use, kept map[string]string, over bool) map[str
 		names[publicMember(own)]++
 	}
 	for _, own := range had {
-		if as := publicMember(own); names[as] == 1 && as != own {
+		if as := publicMember(own); names[as] == 1 {
 			kept[as] = own
 		}
 	}
@@ -225,13 +224,4 @@ func (g *Group) standIns(entries []Entry, plans []PlanPattern) func(m string) st
 		}
 		return ""
 	}
-}
-
-// PatternOf is pattern p with pid as the provider it takes its models
-// from; p itself when it names none.
-func PatternOf(p, pid string) string {
-	if _, with, ok := patternScope(p); ok {
-		return with(pid)
-	}
-	return p
 }

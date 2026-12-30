@@ -166,27 +166,3 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     }
   }
 }
-
-const SPEED = "Live output speed is measured on requests that go through magpie's gateway. For agents that don't, each call's tokens and time are in Usage › Requests, read from their session files.";
-for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
-  for (const [lang, width] of LANGS) {
-    test(`${engine} ${lang} ${width}px: Sessions say where the output speed is when none was measured`, async (t) => {
-      const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
-      t.after(() => browser.close());
-      const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
-      page.setDefaultTimeout(8000);
-      page.setDefaultNavigationTimeout(60000);
-      const errors = [];
-      page.on("pageerror", (e) => errors.push(e.message));
-      await page.route("**/*", serve(lang, { asked: true }, []));
-      await page.goto("http://magpie.test/?view=sessions");
-      const note = page.locator("#view-sessions .sm-speed-note");
-      await note.waitFor();
-      const want = await page.evaluate((s) => t(s), SPEED);
-      if (lang !== "en") assert.notEqual(want, SPEED, "translated");
-      assert.equal(await note.textContent(), want);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
-      assert.deepEqual(errors, []);
-    });
-  }
-}

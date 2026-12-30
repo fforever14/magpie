@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/update"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
 // agy's usage of the account agy is on, read by magpie itself where agy
 // has its own read-only `agy usage` (agy 1.5.22, run by agy-cli 0.1.204
 // and later). Before it the only read was `agy -p /usage`, agy's print
@@ -28,19 +40,6 @@ package provider
 // allowances not set to "When I ask" (#1518), and the account's sign-in
 // not refused (Lapsed): such a reading can't renew it, only a refresh the
 // user asks for can (plugins#1923).
-
-import (
-	"context"
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // agyUsageCmdMin is the first agy with `agy usage`.
 const agyUsageCmdMin = "1.5.22"

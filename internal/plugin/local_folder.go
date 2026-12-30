@@ -3,11 +3,10 @@ package plugin
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/filememo"
 	"io/fs"
 	"path/filepath"
 	"sync"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // worksHere is the published plugins known to work in a folder on the

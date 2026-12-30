@@ -4,13 +4,12 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"slices"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // The Restart on the Codex app's "still signed in as" notice (nb5p_hQ on

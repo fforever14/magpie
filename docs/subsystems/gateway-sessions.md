@@ -1,5 +1,16 @@
 # Gateway Session Aggregation
 
+> The slim-down (SLIMMING #4, 修订 D) removed the Sessions page and the
+> sessions MCP server: there is no browse, search, show, export or manage
+> API any more (`/api/sessions*` gone but the reads consent below), and
+> `magpie mcp sessions` no longer exists. What stays: the gateway's session
+> aggregation for sticky routing, the session titles the Routing page
+> names routes by (`/api/gateway/session-titles`), the reads consent
+> (`GET/POST /api/sessions/reads`) that gates every native read while it
+> exists (sessions/access.go, settings.SessionReads), Codex thread
+> migration, memdistill's data source and Usage's direct per-session
+> statistics, which read the same listing pipeline (`internal/sessions`).
+
 The Sessions API combines file-backed native sessions with a read-only
 projection of gateway usage records. A gateway session identity is exactly
 `AgentOf(record.Agent) + record.Session`, where the session is the one the
@@ -238,7 +249,7 @@ the row's calls through magpie: Claude Code's, Codex's and Qoder's files
 hold those too, so the higher number stands; the others' leave them to the
 gateway, so they are added. Droid's and Grok Build's files hold a total and
 some agents' have no reader of calls: requests are 0 then, and the page
-leaves the line out. See [`internal/sessions/work.go`](../../internal/sessions/work.go),
+leaves the line out. See [`internal/sessions/work.go``work.go`,
 `TestWorkOf`, `TestWorkOfByWhatFilesSay` and `sessions-work.test.cjs`.
 With `agent=*` (`sessions.EveryAgent`) the page's rows are every agent's, in
 one order (eachg0 on X: the latest session is looked for before one knows
@@ -665,7 +676,7 @@ these grants resume or transcript capabilities. Verification:
 `TestOrcaTitlesPathIsolationAndLastGood`, `TestOrcaTitlesNameGatewaySessions`,
 `TestCodexNamesWithOrca`, `TestOrcaTitleDBPath`; the API's two Codex name
 paths are held by `TestSessionTitlesPreferOrcaForCodex` in
-[`session_names_test.go`](../../internal/gui/session_names_test.go).
+[`session_names_test.go``session_names_test.go`.
 
 Orca's own CLI homes are a source of sessions too
 ([`orca_homes.go`](../../internal/sessions/orca_homes.go), Orca read at
@@ -849,7 +860,7 @@ tab kept its count (handy on Discord). Restore takes those entries out
 `TestDeletedSessionIsNoGatewayRow`.
 Implementation: [`internal/sessions/gateway_delete.go`](../../internal/sessions/gateway_delete.go),
 `Restore` in [`internal/sessions/manage.go`](../../internal/sessions/manage.go), and
-[`internal/gui/sessions_manage.go`](../../internal/gui/sessions_manage.go).
+[`internal/gui/sessions_manage.go``sessions_manage.go`.
 An agent whose sessions magpie cannot delete (OpenCode, Cline, Kimi, Hermes:
 rows in the agent's own database or store) and whose command is found nowhere
 (`cliGone`: not on PATH, in a user's tool folders or, on Windows, on the
@@ -888,7 +899,7 @@ large); Restore puts them back (`INSERT OR IGNORE`, so a row Grok Build wrote
 again meanwhile is kept, and an index that can't be written doesn't stop the
 restore), and a delete that fails after dropping them puts them back too.
 Implementation:
-[`grok_search.go`](../../internal/sessions/grok_search.go), the `grok` branch
+[`grok_search.go``grok_search.go`, the `grok` branch
 of `sessionPaths` and `Delete` in
 [`manage.go`](../../internal/sessions/manage.go); tests
 `TestGrokDeleteRestore`, `TestGrokDeleteLeavesTheSessionWhenItsIndexRowCantGo`,
@@ -920,7 +931,7 @@ intermediate dates; extending the range rebases existing native calendar indices
 
 Implementation: [`internal/usage/gateway_sessions.go`](../../internal/usage/gateway_sessions.go),
 [`internal/sessions/external.go`](../../internal/sessions/external.go), and
-[`internal/gui/sessions.go`](../../internal/gui/sessions.go).
+[`internal/gui/sessions.go``sessions.go`.
 
 ## Which agents' sessions magpie reads
 
@@ -990,7 +1001,7 @@ agent (`sessions.SetEveryRead`): `all`, each agent found, and each one a
 choice was saved for, its folder there or not, since an agent's own
 entry is asked before `all` (#8794,
 `TestSessionsReadAllIncludesAbsentSavedAgents`). While it is not asked,
-`magpie sessions` says so on stderr and the TUI's empty Sessions page
+`magpie sessions` says so on stderr and the web page's empty Sessions page
 says how (`sessNothing`). With no provider set up, Claude Code's and Codex's sessions, and each
 call's tokens and duration, need only this consent: the session files are
 the source (`/api/usage/requests` rows with `source: "log"`, the speed a
@@ -1130,7 +1141,7 @@ reader. A conversation with a confirmed human prompt can be
 Crew credits are not token counts or a USD cost.
 Tests include `TestKiroCrewPrivacy`, `TestKiroCrewHumanTurns`,
 `TestKiroCrewPreservedMtime` and `TestKiroCrewCarry` in
-[`kirocrew_test.go`](../../internal/sessions/kirocrew_test.go).
+[`kirocrew_test.go``kirocrew_test.go`.
 
 LiveAgent's sessions (#6741,
 [`liveagent.go`](../../internal/sessions/liveagent.go)) are K-brain's
@@ -1546,7 +1557,7 @@ The id T3 Code gives a thread (its "Copy thread ID") is no agent's session
 id, so `magpie sessions show` with one said "no session" (target_current_ on
 X). An id no agent has, or `t3code:<id>`, is looked up in T3 Code's
 `statev2.sqlite` (`FindT3Thread` in
-[`t3code_thread.go`](../../internal/sessions/t3code_thread.go)):
+[`t3code_thread.go``t3code_thread.go`):
 `orchestration_v2_projection_provider_threads` gives the driver and the
 agent's own id (Pi's is its session file's path), and that session is shown.
 `read_session` of the Magpie Sessions MCP server takes one too. The folder is
@@ -1628,8 +1639,8 @@ model match at once, adds the sessions the search found with their snippet
 (the match in a `<mark>`, built as text nodes), and says when it is
 searching, cut short or limited to recorded text.
 Implementation: [`internal/sessions/search.go`](../../internal/sessions/search.go),
-`searchSessions` in [`internal/gui/sessions_manage.go`](../../internal/gui/sessions_manage.go),
-[`internal/gui/assets/plugins/sessions/client.js`](../../internal/gui/assets/plugins/sessions/client.js).
+`searchSessions` in [`internal/gui/sessions_manage.go``sessions_manage.go`,
+[`internal/gui/assets/plugins/sessions/client.js``client.js`.
 Verification: `TestSearchSession*` (`TestSearchSessionReadsOnlyLinesWithTheWords`
 for the line filter), `TestFoldWord*`, `TestFoldWordsAreLookedForByTheirRarestBytes`,
 `TestFoldCommonHasEveryASCIIByteOnce`, `TestMayHoldSkipsAFileWithoutTheWords`,
@@ -1763,7 +1774,7 @@ update; turning gateway mode on or off closes the index (`Reset` →
   (`sess-found`), its words marked with the CSS Custom Highlight API where
   the browser has it, and the sheet, never the page, scrolled to it once.
 - The `magpie-sessions` MCP server (`SessionsMCPPath`,
-  `/mcp/magpie/sessions`, [`sessions_mcp.go`](../../internal/gateway/sessions_mcp.go))
+  `/mcp/magpie/sessions`, [`sessions_mcp.go``sessions_mcp.go`)
   gives an agent `search_sessions(query, agent?, days?, limit)` (at most
   50 hits) and
   `read_session(session, find?, from?, max_chars?, full?)`, as text: each hit's
@@ -1784,7 +1795,7 @@ update; turning gateway mode on or off closes the index (`Reset` →
 
 Implementation: [`internal/sessions/said_index.go`](../../internal/sessions/said_index.go),
 `TranscriptAt` in [`transcript.go`](../../internal/sessions/transcript.go),
-the `said` route in [`sessions_manage.go`](../../internal/gui/sessions_manage.go).
+the `said` route in [`sessions_manage.go``sessions_manage.go`.
 Verification: `TestSearchSaid*` (`TestSearchSaidReadsAGrownFileFromWhereItEnded`,
 `TestSearchSaidLeavesOutAgentsNotRead`, `TestSearchSaidLeavesOutNotBeforeTheLimit`),
 `TestSaidRouteLeavesOutNotBeforeTheLimit`, `TestSaidWords`, `TestSaidTerms`,
@@ -1877,7 +1888,7 @@ unavailable. Cancel returns `{canceled: true}` and leaves the clipboard
 and terminal alone. After a pick the server checks consent, the current
 header and the presence of human turns again. The chosen
 folder applies only to the copy. See `TestKiroCrewCarryAPI` in
-[`sessions_kirocrew_test.go`](../../internal/gui/sessions_kirocrew_test.go).
+[`sessions_kirocrew_test.go``sessions_kirocrew_test.go`.
 
 What a conversion carries:
 
@@ -2012,7 +2023,7 @@ each stands (`ok`, `off`, `old`, `away`) and asks, one read a provider at a
 time, for the days `usage.RemoteNext` finds out of date, the newest first.
 `off` (its key may not) and `old` (a magpie without the route) keep and
 claim nothing, and `off` is said on the page with where to turn it on.
-`away` keeps what was read, with its time. The CLI and the TUI ask nothing
+`away` keeps what was read, with its time. The CLI and the web page ask nothing
 and count what is kept.
 
 [`remote_kept.go`](../../internal/usage/remote_kept.go) keeps the days in
@@ -2178,7 +2189,7 @@ covers four refusals on three routes.
 ### The log on disk
 
 `usage.jsonl` is never rewritten, but it no longer grows for as long as a
-gateway runs (abcd___1 on Discord: a systemd `magpie serve` at 476 MB).
+gateway runs (abcd___1 on Discord: a systemd `magpie daemon` at 476 MB).
 `KeepLogRotated` ([`log_rotate.go`](../../internal/usage/log_rotate.go)),
 two minutes after the gateway starts and every 10 minutes, moves it into
 `usage-archive/usage-NNNNNN.jsonl` once it is past 32 MiB (`logRotateAt`)
@@ -3265,7 +3276,7 @@ not listed is an error. See `TestClaudeSubagents`, `TestQoderSubagents`,
 
 A session's listed `resume` line is made on every listing and reads no more
 than the listing did. The line that runs when the user opens it, from the
-GUI's Terminal or the TUI, is `sessions.ResumeNow` ([`codex_resume.go`](../../internal/sessions/codex_resume.go)).
+GUI's Terminal or the TUI, is `sessions.ResumeNow` ([`codex_resume.go``codex_resume.go`).
 Codex 0.166 resumes a thread only on the provider it was saved with (its
 state-database row, else its `session_meta`): on another, `codex resume`
 stops at `modelProviderMismatch`, and at `modelProviderNotConfigured` when
@@ -3350,7 +3361,7 @@ These are fields on the existing API responses; no endpoint or statistics
 structure is added.
 
 The Sessions tab counts a Git repository as one project, whichever clone or
-worktree a session ran in ([`session_repos.go`](../../internal/gui/session_repos.go),
+worktree a session ran in ([`session_repos.go``session_repos.go`,
 cheez_ai on X). The stats answer carries `repos` (folder to `host/owner/name`,
 only for folders whose repository is known) and, with usage synced from other
 computers, `others`: what each used in a repository over the same range
@@ -3383,7 +3394,7 @@ narrows `/api/sessions/stats`, `overview`, `/api/usage/requests`, the heatmap
 and the CSV to the sessions under that label:
 
 - The Sessions tab's stats sum the picked sessions alone in a pass of their
-  own ([`stats_picked.go`](../../internal/sessions/stats_picked.go)), kept until
+  own ([`stats_picked.go``stats_picked.go`), kept until
   the session files or the labels change. With no label picked nothing is
   added to the usual read. `others`, the other computers' use by repository,
   is left out under a label: it isn't kept by session.

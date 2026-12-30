@@ -3,14 +3,13 @@ package sessions
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/filememo"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // desktopTitle is what a Desktop session record (local_<id>.json) says of

@@ -3,6 +3,7 @@ package gui
 import (
 	"bufio"
 	"context"
+	"github.com/yetone/magpie/internal/gateway"
 	"io"
 	"net/http"
 	"os"
@@ -13,8 +14,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // resetSkew forgets what the tests' fakes left of another magpie seen

@@ -1,5 +1,27 @@
 package agent
 
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/fasttools"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/update"
+	"os"
+	"path"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"sort"
+	"strings"
+)
+
 // Antigravity's CLI, agy, keeps its settings in
 // ~/.gemini/antigravity-cli/settings.json. With "modelProvider": "gemini" it
 // asks a Gemini API endpoint rather than Google's own backend, and lists the
@@ -40,30 +62,6 @@ package agent
 // PowerShell doesn't wait for (psReadEnv: the answer is piped on, or
 // PowerShell doesn't read it either). A terminal open before takes the
 // command from the row.
-
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"sort"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/fasttools"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/update"
-)
 
 const agyModels = "customModelsConfig.customModels"
 
@@ -749,3 +747,32 @@ var (
 	noticeAgy      = newNotice("agy takes magpie's gateway and model only from how it is started — start it with {command}")
 	noticeAgyTyped = newNotice("Type agy in a new terminal: magpie added it to {profiles}, to start agy on magpie's gateway and model (in a terminal open now: {command}).")
 )
+
+// unstashPeek is a stashed value, left in the stash.
+func unstashPeek(k string) string {
+	return stashShared()[k]
+}
+
+// pickedEfforts are the levels an agent's effort picked in magpie
+// (provider.AgentEffort: Antigravity, agy) is picked among: the default,
+// its requests going as it asks, then every level a model its list shows
+// has (low, medium and high for models that reason with levels unknown).
+// None when no model it lists reasons.
+func pickedEfforts(agent string) []Option {
+	shown, _ := provider.CatalogFor(agent)
+	has, reasons := map[string]bool{}, false
+	for _, e := range shown {
+		reasons = reasons || e.Reasoning
+		for _, l := range e.Efforts {
+			has[l] = true
+		}
+	}
+	levels := slices.DeleteFunc(slices.Clone(provider.MemberEfforts), func(l string) bool { return !has[l] })
+	if len(levels) == 0 && reasons {
+		levels = []string{"low", "medium", "high"}
+	}
+	if len(levels) == 0 {
+		return nil
+	}
+	return append([]Option{{Value: ""}}, static(levels...)...)
+}

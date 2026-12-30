@@ -5,6 +5,10 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/testenv"
+	"github.com/yetone/magpie/internal/testenv/deafthread"
 	"io"
 	"net/http"
 	"os"
@@ -13,11 +17,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/testenv"
-	"github.com/yetone/magpie/internal/testenv/deafthread"
 )
 
 // recih: Web.Wait re-executed magpie without ending its gateway, so an

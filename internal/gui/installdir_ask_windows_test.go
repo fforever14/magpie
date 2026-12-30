@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/update"
+	"testing"
 )
 
 // TestNoInstallQuestionOnCI: started with CI set, as the release

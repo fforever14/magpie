@@ -3,6 +3,7 @@ package gui
 import (
 	"encoding/csv"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,8 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestUsagePurposeRoutes(t *testing.T) {

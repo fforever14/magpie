@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"database/sql"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/sqlitedb"
 	"io/fs"
 	"maps"
 	"os"
@@ -13,9 +15,6 @@ import (
 	"sync"
 	"time"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/sqlitedb"
 )
 
 // Orca (orca.dev, github.com/stablyai/orca, read at v1.4.304) runs the
@@ -178,14 +177,6 @@ func orcaTitlesAt(path string, keys []string, mask uint8) map[string]orcaName {
 		}
 	}
 	return out
-}
-
-// orcaTitle is the name Orca gives the CLI session id of agent, none when
-// it has none or magpie may not read agent's sessions. The store is read
-// at most once in orcaTitlesHeld, and again only when it or its log
-// changed.
-func orcaTitle(agent, id string) orcaName {
-	return orcaTitleOf()(agent, id)
 }
 
 // orcaTitleOf is orcaTitle for a pass that assembles every session

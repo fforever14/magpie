@@ -1,12 +1,11 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/gateway"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // An agent on another computer is given, through the MCP router, the

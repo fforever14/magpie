@@ -69,7 +69,7 @@ func TestCodexMemoryCallsGoWhereItsTurnsGo(t *testing.T) {
 		}
 	}
 	var last usage.Record
-	for _, u := range usage.Load(time.Time{}) {
+	for _, u := range usageLoad(time.Time{}) {
 		last = u
 	}
 	if usage.PurposeOf(last.Kind) != "kind:memory_consolidation" || last.Provider != "fake" || last.Failed() {

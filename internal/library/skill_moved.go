@@ -1,5 +1,14 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/lazyre"
+	"log"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
 // A skill brought in from a folder an app keeps per version, which the
 // app's update moved (tjhhhh on Discord, after #2635). ego lite keeps its
 // skills in its framework's Versions/<v>; an update puts them in the new
@@ -19,16 +28,6 @@ package library
 // to the version found in the deleted one's place, the steady link is
 // kept as Source.Via, and the library goes back to it once the app
 // points it at a folder that has the skill.
-
-import (
-	"log"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // followMovedSkills re-points each library skill linked into a version
 // folder an app has moved on from: one gone, or one the app's

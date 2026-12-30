@@ -117,16 +117,6 @@
   addEventListener("focus", read);
 })();
 
-// agentEnvActs: an agent row's menu item on the Agents page (app.js
-// openAgentMenu) that adds a variable for that agent alone (SecSummers on
-// X), for an agent magpie can give one (agentJSON.Env); with its settings,
-// as one more of its own. Kept here and not with the Library page's code,
-// which the tray panel, whose agents have the item too, reads late
-// (panelparts.js)
-window.agentEnvActs = (a) => a.env && !gatewayMode && !featuresOff.has("library")
-  ? [{ name: t("Add environment variable"), literal: true, icon: "M5.5 3.5h-1.5v9h1.5 M10.5 3.5h1.5v9h-1.5 M6.5 8h3", sep: !agentPrefsOf(a) && !a.fields.length, run: async () => { if (await show("library") !== false) magpie.call("library", "env", a.id); } }]
-  : [];
-
 // libWay: a row's way to give agents magpie's own server name in the
 // Library, or to turn it on; none in gateway mode (#2091, matrix0487).
 // Settings' rows draw it (app.js, plugins/search), at render time, once
@@ -175,23 +165,9 @@ function libHidden(a) {
 // more what only some have. Here, as the window's sidebar lists them
 // before the Library's own script is read (windowparts.js).
 function libTabs(few, n = () => "", more = []) {
-  const all = [
-    ["instructions", t("Instructions")],
+  return [
     ["memory", t("Memory")],
     ["mcp", t("MCP servers") + n("mcp")],
     ["skills", t("Skills") + n("skills")],
-  ];
-  return few ? all : [
-    ...all,
-    ["hooks", t("Hooks") + n("hooks")],
-    ["env", t("Environment variables") + n("env")],
-    ["subagents", t("Subagents") + n("subagents")],
-    ["commands", t("Slash commands") + n("commands")],
-    ["rules", t("Rules") + n("rules")],
-    ["plugins", t("Claude plugins") + n("plugins")],
-    ["rtk", "RTK"],
-    ["bili", "billion-context"],
-    ["ctxmode", "context-mode"],
-    ...more,
   ];
 }

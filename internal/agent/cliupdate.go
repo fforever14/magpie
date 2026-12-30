@@ -1,19 +1,23 @@
 package agent
 
-// An agent's command-line program is kept up to date from the Agents page
-// (#202): its version, the newest there is, and a click that updates it the
-// way it was installed — with the CLI's own updater where it came from the
-// vendor's installer (claude update, codex update, opencode upgrade, grok update), or by
-// the package manager that owns it (npm, bun, pnpm, Homebrew). How it was
-// installed is read from where its binary is; when that says nothing sure,
-// the version is shown and nothing offered.
-
 import (
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/source"
+	"github.com/yetone/magpie/internal/update"
 	"io"
 	"log"
 	"net/http"
@@ -27,20 +31,15 @@ import (
 	"sync"
 	"time"
 	"unicode/utf16"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/source"
-	"github.com/yetone/magpie/internal/update"
 )
+
+// An agent's command-line program is kept up to date from the Agents page
+// (#202): its version, the newest there is, and a click that updates it the
+// way it was installed — with the CLI's own updater where it came from the
+// vendor's installer (claude update, codex update, opencode upgrade, grok update), or by
+// the package manager that owns it (npm, bun, pnpm, Homebrew). How it was
+// installed is read from where its binary is; when that says nothing sure,
+// the version is shown and nothing offered.
 
 // CLI is what magpie knows of an agent's command-line program.
 type CLI struct {

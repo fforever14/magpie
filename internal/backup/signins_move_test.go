@@ -100,7 +100,7 @@ func TestMovedSignInsGoWithTheFile(t *testing.T) {
 	if want := []string{"Huawei Cloud CodeArts", "MiniMax Code", "Qoder", "WorkBuddy"}; !slices.Equal(moved, want) {
 		t.Fatalf("moved %v, want %v", moved, want)
 	}
-	if v := sealedVersion(t, sealed); v != 3 {
+	if v := sealedVersion(t, sealed); v != 4 {
 		t.Fatalf("a file with moved sign-ins is version %d: an older magpie would drop them unread", v)
 	}
 	here, _ := plugin.AuthEntries()

@@ -2,10 +2,9 @@ package provider
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // ReleaseDate is the day e's model came out (YYYY-MM-DD): its list's

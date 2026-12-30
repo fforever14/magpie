@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+)
+
 // A Claude account's models are the ones models.dev lists under anthropic
 // and the ones Anthropic told Claude Code the account has beyond them.
 // models.dev's list is what every account may call; a gated model, as
@@ -15,17 +25,6 @@ package provider
 // (iebb on Discord: "最好以 claude code 返回为准"). Claude Code 2.1.323
 // and later keep the models in a catalog file too (claude_code_catalog.go),
 // read with the .claude.json of the account it names.
-
-import (
-	"encoding/json"
-	"path/filepath"
-	"slices"
-	"sort"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // claudeCodeModels is what Claude Code keeps of an account's models.
 type claudeCodeModels struct {

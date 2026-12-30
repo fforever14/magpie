@@ -1,7 +1,6 @@
 package library
 
 import (
-	"fmt"
 	"slices"
 )
 
@@ -89,20 +88,4 @@ func (l *Library) settleAway() {
 	if len(l.Away) == 0 {
 		l.Away = nil
 	}
-}
-
-// ServerLocal keeps a server to this computer, or lets a sync carry it
-// again.
-func ServerLocal(name string, on bool) (*Result, error) {
-	return change(func(l *Library) error {
-		s := l.server(name)
-		if s == nil {
-			return fmt.Errorf("no server called %s", name)
-		}
-		s.Local = on
-		if on {
-			s.Shared = nil // its command is this computer's alone now
-		}
-		return nil
-	})
 }

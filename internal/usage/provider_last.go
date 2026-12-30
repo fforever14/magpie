@@ -2,13 +2,12 @@ package usage
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"maps"
 	"os"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // lastCache is one newest-call answer (ProviderLastUsed's, ServerLastUsed's)

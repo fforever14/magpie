@@ -3,10 +3,9 @@ package usage
 import (
 	"context"
 	"errors"
+	"github.com/yetone/magpie/internal/plugin"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // fakeOutside stands in for the plugin host: one plugin that lists its

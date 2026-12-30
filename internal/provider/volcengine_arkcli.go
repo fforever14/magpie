@@ -1,29 +1,27 @@
 package provider
 
-// A Volcengine plan can also be read by the arkcli sign-in on this machine.
-// Its inference key selects the profile: arkcli's usage command is a
-// control-plane read and takes no inference key itself. Matching the whole
-// key, region and plan keeps another profile's account off this card.
-
 import (
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/redact"
+	yaml "gopkg.in/yaml.v3"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"gopkg.in/yaml.v3"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/redact"
 )
+
+// A Volcengine plan can also be read by the arkcli sign-in on this machine.
+// Its inference key selects the profile: arkcli's usage command is a
+// control-plane read and takes no inference key itself. Matching the whole
+// key, region and plan keeps another profile's account off this card.
 
 const volcArkCLITimeout = 20 * time.Second
 

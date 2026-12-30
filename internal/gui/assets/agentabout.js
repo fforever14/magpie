@@ -90,8 +90,8 @@ window.agentAboutPanel = function (a) {
     l.append(...parts);
     return l;
   };
-  // Link-imported agent with a gateway-backed model list (Cindy, #10918):
-  // show the same Model list chips + Pick button as OpenBot / Codex once added,
+  // Link-imported agent with a gateway-backed model list:
+  // show the same Model list chips + Pick button as Codex once added,
   // plus the re-import link so the user can re-send the updated endpoint anytime.
   if (a.import && a.added && listsMenu(a) && a.models) {
     const chips = line();

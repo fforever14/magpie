@@ -3,6 +3,8 @@ package gui
 import (
 	"encoding/base64"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/plugin"
 	"io/fs"
 	"maps"
 	"net/http"
@@ -12,9 +14,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // GenevaVelm7852 on X: Export, Import and the scheduled backups can leave

@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lastgood"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
+)
+
 // A ChatGPT sign-in OpenAI has refused to refresh for good (jjt on
 // Discord, #4308: revoked, or failed for good). Codex keeps such a
 // sign-in's auth.json as it was and remembers the refusal in memory alone
@@ -12,24 +29,6 @@ package provider
 // refresh token refused, which the agent package reads as no sign-in
 // (CodexSignInGone). A sign-in made again has another refresh token, which
 // nothing here names: it counts again with no step of the user's.
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"log"
-	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
-	"sync"
-	"sync/atomic"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // codexGoneMu guards the record's file.
 var codexGoneMu sync.Mutex
@@ -221,11 +220,4 @@ func noteCodexGoneNow() {
 	if codexWasGone.Swap(gone) != gone {
 		catalog.Touched()
 	}
-}
-
-// NoteCodexSignInGoneForTest records refresh as refused for good in dir,
-// as a refresh OpenAI refused would, and says where the record is.
-func NoteCodexSignInGoneForTest(dir, refresh string) (record string) {
-	setCodexGone(dir, codexGoneHash(refresh))
-	return codexGonePath()
 }

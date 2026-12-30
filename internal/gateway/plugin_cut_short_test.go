@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // cutShortVendor answers as a plugin does whose vendor broke the reply off
@@ -107,12 +106,12 @@ func TestPluginReplyCutShortEndsAsTheAgentTakesIt(t *testing.T) {
 
 	// what the vendor was asked and what usage has of it: one more row, a
 	// WebSocket's a moment after its turn's last event
-	rows := len(usage.Load(time.Time{}))
+	rows := len(usageLoad(time.Time{}))
 	asked := func(name, api string, failed bool) {
 		t.Helper()
 		rows++
-		eventually(t, name+": the call was never recorded", func() bool { return len(usage.Load(time.Time{})) >= rows })
-		if n := len(usage.Load(time.Time{})); n != rows {
+		eventually(t, name+": the call was never recorded", func() bool { return len(usageLoad(time.Time{})) >= rows })
+		if n := len(usageLoad(time.Time{})); n != rows {
 			t.Errorf("%s: %d calls recorded; want %d", name, n, rows)
 		}
 		if saw := v.take(); len(saw) != 1 || saw[0] != api {

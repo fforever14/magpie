@@ -40,11 +40,6 @@ var optionNames = map[string]bool{
 	"pass-client": true, "pass_client": true, "passclient": true,
 }
 
-// SplitServerWords takes the options out of the words typed after a
-// server's name and leaves its command or URL. Words after a "--" are the
-// command's, however they look. A word that looks like a setting of
-// magpie's but isn't one it knows is refused rather than handed to the
-// program.
 func SplitServerWords(words []string) (cmd []string, o ServerOpts, err error) {
 	for i, w := range words {
 		if w == "--" {
@@ -140,6 +135,24 @@ func SplitServerWords(words []string) (cmd []string, o ServerOpts, err error) {
 	return cmd, o, nil
 }
 
+func SetServer(name string, o ServerOpts) (*Result, error) {
+	return change(func(l *Library) error {
+		s := l.server(name)
+		if s == nil {
+			return fmt.Errorf("no server called %s", name)
+		}
+		n := *s
+		if err := o.Apply(&n); err != nil {
+			return err
+		}
+		if err := n.check(); err != nil {
+			return err
+		}
+		*s = n
+		return nil
+	})
+}
+
 func headerPair(v string) (string, string, error) {
 	i := strings.IndexAny(v, "=:")
 	if i <= 0 || strings.TrimSpace(v[:i]) == "" {
@@ -156,9 +169,6 @@ func envPair(v string) (string, string, error) {
 	return strings.TrimSpace(k), val, nil
 }
 
-// Apply puts the options on s, which is a command or a URL server: a
-// header on a command, or an env on a URL, is an error rather than
-// dropped.
 func (o ServerOpts) Apply(s *Server) error {
 	if (len(o.Headers) > 0 || len(o.NoHeader) > 0) && !s.Remote() {
 		return fmt.Errorf("%s: header= is for a server by URL; a command takes env=", s.Name)
@@ -226,24 +236,4 @@ func without(m map[string]string, k string) map[string]string {
 		return nil
 	}
 	return m
-}
-
-// SetServer changes settings of a server already in the library, keeping
-// the rest of it as it is.
-func SetServer(name string, o ServerOpts) (*Result, error) {
-	return change(func(l *Library) error {
-		s := l.server(name)
-		if s == nil {
-			return fmt.Errorf("no server called %s", name)
-		}
-		n := *s
-		if err := o.Apply(&n); err != nil {
-			return err
-		}
-		if err := n.check(); err != nil {
-			return err
-		}
-		*s = n
-		return nil
-	})
 }

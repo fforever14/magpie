@@ -2,7 +2,9 @@
 
 package agent
 
-import "errors"
+import (
+	"errors"
+)
 
 // launchSetenv needs launchd's own calls: a build without cgo says so
 // rather than put the key on launchctl's command line (setSessionEnv).

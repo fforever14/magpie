@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"cmp"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 // CodeBuddy Code (Tencent's CLI, npm @tencent-ai/codebuddy-code: codebuddy,
 // cbc) is one package for the international edition (codebuddy.ai) and the
 // China one (codebuddy.cn, CODEBUDDY_INTERNET_ENVIRONMENT=internal). Both
@@ -36,17 +46,6 @@ package agent
 // WorkBuddy's folder is WorkBuddy's too, the one its row writes, so CodeBuddy
 // writes it as WorkBuddy's row does (codebuddyIn's writer): one list, one
 // key, and neither row writes its models over the other's.
-
-import (
-	"cmp"
-	"encoding/json"
-	"path/filepath"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-)
 
 func codebuddy(home string) *Agent { return codebuddyIn(here(home)) }
 

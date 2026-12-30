@@ -23,7 +23,7 @@ const CONCEPTS = [
   "theme dark_mode light_mode darkmode 深色 暗色 夜间 浅色 主题 外观 皮肤 主題 外觀 深色模式 ダーク ライト テーマ 外観 dunkel hell erscheinungsbild | appearance|accent color|background image",
   "zoom font_size bigger smaller 字体 字號 字号 放大 缩小 缩放 字體 縮放 フォント 拡大 縮小 schrift vergrößern | text size|interface font|code font",
   "animation 动画 动效 動畫 アニメーション animation | reduce motion|loading bird",
-  "monitor metrics telemetry tracing trace logging grafana prometheus jaeger 监控 监测 遥测 指标 追踪 链路 日志 監控 監測 遙測 追蹤 監視 モニタ テレメトリ トレース überwach metrik | observability|opentelemetry|otel|requests",
+  "monitor metrics tracing trace logging grafana prometheus jaeger 监控 监测 指标 追踪 链路 日志 監控 監測 追蹤 監視 モニタ トレース überwach metrik | show request content",
   "auto_model autoselect auto_select auto_switch model_routing smart_routing 自动选择 自动选模型 自动切换 自动路由 智能路由 模型路由 智能选择 自動選擇 自動切換 智慧路由 自動選択 自動切替 モデル選択 modellwahl modellauswahl automatische_auswahl | routing|smart|system one|busy models last",
   "notify notification alert remind 通知 提醒 告警 预警 提示 警報 預警 アラート リマインド benachrichtig erinner | alert|reminder|bark",
   "startup launch_at autostart boot 开机 自启 启动 開機 自啟 啟動 起動 自動起動 systemstart | open at login",
@@ -48,9 +48,6 @@ const CONCEPTS = [
   "warmup warm-up 预热 重置 預熱 ウォームアップ | warm up|resets|reset reminder",
   "memory ram usage performance battery 内存 性能 省电 耗电 卡顿 記憶體 效能 メモリ 省電力 speicher akku | lightweight mode",
   "sidebar navigation 侧边栏 侧栏 导航 側邊欄 導覽 サイドバー seitenleiste | sidebar pages",
-  "history chat_log 历史 记录 聊天记录 歷史 紀錄 履歴 verlauf | session history|sessions|recorded gateway conversations",
-  "retention retain disk_space storage forever 保留 永久 天数 磁盘 空间 占用 保留時長 磁碟 空間 保存期間 容量 無期限 aufbewahr speicherplatz | recorded gateway conversations",
-  "terminal iterm ghostty 终端 終端 ターミナル | session terminal",
 ].map((l) => {
   const [say, to] = l.split(" | ");
   return { say: say.split(" ").map((w) => w.replace(/_/g, " ")), to: to.split("|") };
@@ -131,7 +128,7 @@ function setRows(fq) {
   const out = [];
   for (const id of SET_TABS) {
     const page = $("#setPage-" + id), tab = $("#setTab-" + id);
-    const part = setText(tab) + (id === "otel" ? " otel" : ""); // not "usage" for Allowances
+    const part = setText(tab); // not "usage" for Allowances
     let head = "";
     const rows = [];
     for (const n of page.querySelectorAll(".row-head, .row")) {
@@ -231,9 +228,8 @@ async function drawn(sel) {
   }
   return null;
 }
-const LIB_TABS = [["instructions", "Instructions"], ["memory", "Memory"], ["mcp", "MCP servers", "mcp"], ["skills", "Skills"], ["hooks", "Hooks"],
-  ["env", "Environment variables", "env"], ["subagents", "Subagents"], ["plugins", "Claude plugins"]];
-const USE_TABS = [["usage", "Overview", "allowances quota"], ["requests", "Requests", "ledger"], ["sessions", "Sessions"], ["context", "Context"]];
+const LIB_TABS = [["memory", "Memory"], ["mcp", "MCP servers", "mcp"], ["skills", "Skills"]];
+const USE_TABS = [["usage", "Overview", "allowances quota"], ["requests", "Requests", "ledger"], ["context", "Context"]];
 // what a provider's editor sets, and the words a reader may look for it by;
 // when says whether this provider's editor has it
 const PROV_FIELDS = [["Models", "model"], ["Accounts", "keys", (p) => p.account || p.keyList?.length], ["API key", "token", (p) => !p.account && !p.keyList?.length],
@@ -248,7 +244,7 @@ let groupsAsked = false; // Routing's script, for its groups (places)
 // field, not for a group's name alone
 function places() {
   const out = [];
-  for (const v of ["agents", "sessions", "library", "artifacts", "providers", "routing", "groups", "gallery", "gateway", "usage", "masking", "plugins"]) {
+  for (const v of ["agents", "library", "artifacts", "providers", "routing", "groups", "gateway", "usage", "masking", "plugins"]) {
     if (!pageOn(v)) continue;
     out.push({ page: v, key: v, name: t(pageName(v)), own: say(pageName(v)) + " " + v, open: () => goTo(v) });
   }

@@ -2,12 +2,12 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"slices"
 	"sort"
-
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Which agents' session history magpie may read (RustCats on X): the
@@ -59,7 +59,10 @@ func readsNow() readsJSON {
 			}
 		}
 	}
-	looks := agentLooks()
+	looks := map[string]agent.Look{}
+	for _, a := range looksAll() {
+		looks[a.ID] = a
+	}
 	for _, a := range agents {
 		j := readAgentJSON{Agent: a, Name: a, Icon: "generic", On: r.Reads(a)}
 		if r != nil && r.Asked && !j.On {
@@ -94,7 +97,26 @@ func sessionReadsRoutes(mux *http.ServeMux) {
 			fail(rw, err)
 			return
 		}
-		forgetStats()
 		writeJSON(rw, readsNow())
+	})
+	// this machine's own recording consent, kept when the slim-down took
+	// the Sessions page away (settings.GatewayConversations): an upgrade
+	// that had recording on keeps writing until it is turned off here, and
+	// clear wipes what was written and stops the saving of turns captured
+	// before it
+	mux.HandleFunc("POST /api/sessions/recording", func(rw http.ResponseWriter, r *http.Request) {
+		var in struct {
+			On    bool `json:"on"`
+			Clear bool `json:"clear"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(rw, r.Body, 1024)).Decode(&in); err != nil {
+			fail(rw, err)
+			return
+		}
+		if err := sessions.SetGatewayRecording(in.On, in.Clear); err != nil {
+			fail(rw, err)
+			return
+		}
+		writeJSON(rw, map[string]any{"recording": settings.Shared().GatewayConversations, "has": sessions.HasGatewayConversations()})
 	})
 }

@@ -1,6 +1,8 @@
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // A Linux tray's tooltip title is Pango markup in waybar: a bare & or <
 // would lose all of it.

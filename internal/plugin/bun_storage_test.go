@@ -2,12 +2,11 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // On an installed Linux or macOS, Bun and its state move out of the cache

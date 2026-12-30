@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A held list is shared by the request's callers: one that changes a key
 // of its copy (SetKeyOn through Find) leaves the others' as they were.

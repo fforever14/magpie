@@ -3,9 +3,8 @@ package provider
 import (
 	"encoding/json"
 	"errors"
-	"time"
-
 	"github.com/yetone/magpie/internal/qoder"
+	"time"
 )
 
 // Qoder's and Qoder CN's accounts on @magpie-community/opencode-qoder-auth,

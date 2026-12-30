@@ -75,7 +75,7 @@ func TestClaudeFolderHeldToItsOwnAccount(t *testing.T) {
 	// counted as Claude Code's, as with the plain token
 	var recs []usage.Record
 	for range 200 {
-		if recs = usage.Load(time.Time{}); len(recs) >= n {
+		if recs = usageLoad(time.Time{}); len(recs) >= n {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)

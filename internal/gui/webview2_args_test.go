@@ -4,14 +4,13 @@ package gui
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/yetone/magpie/internal/webview2env"
 	"os"
 	"os/exec"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/yetone/magpie/internal/webview2env"
 )
 
 // wailsBrowserArgs is the command line Wails v3.0.0-beta.24 makes from the

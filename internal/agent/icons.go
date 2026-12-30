@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
+	"strings"
 )
 
 // Every model in a picker carries its vendor's real logo. A models.dev

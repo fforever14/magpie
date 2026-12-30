@@ -3,9 +3,8 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
-	"strings"
-
 	"github.com/yetone/magpie/internal/jsonread"
+	"strings"
 )
 
 // ccSaidLine is what claudeContentOf reads of a user's or an assistant's

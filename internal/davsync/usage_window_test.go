@@ -2,12 +2,11 @@ package davsync
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // maoye_eth on X: the Usage page's All went down day by day. A computer

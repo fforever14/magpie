@@ -9,47 +9,40 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/capre"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/capre"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Library is library.json: what magpie keeps, and which agents get it.
 type Library struct {
-	Instructions Instructions `json:"instructions"`
-	MCP          []*Server    `json:"mcp"`
-	Skills       []*Skill     `json:"skills"`
+	// Memory is where the memory digest goes: the agents it is written
+	// to, and whether at all (memory_digest.go). It was kept under the
+	// old "instructions" key beside the shared instruction sets, deleted.
+	Memory MemorySettings `json:"memory,omitempty"`
+	MCP    []*Server      `json:"mcp"`
+	Skills []*Skill       `json:"skills"`
 	// Projects are folders whose agents get some of the skills there
 	Projects []*Project `json:"projects,omitempty"`
-	// Hooks are commands the agents ticked for each run at a point of
-	// their turn (hooks.go, #1790)
-	Hooks []*Hook `json:"hooks,omitempty"`
-	// Env are the environment variables the agents ticked for each are
-	// given in their own settings (env.go)
-	Env []*EnvVar `json:"env,omitempty"`
-	// Subagents are agents of their own the agents ticked for each can
-	// hand a task to (subagents.go, #2283)
-	Subagents []*Subagent `json:"subagents,omitempty"`
-	// Commands are slash commands the agents ticked for each are given
-	// (commands.go)
-	Commands []*Command `json:"commands,omitempty"`
-	// Rules are files of guidance given to the agents ticked for each,
-	// in their own folder of rules (rules.go)
-	Rules []*Rule `json:"rules,omitempty"`
-	// Plugins are the Claude Code plugins kept as one item each: its
-	// skills, servers, hooks and subagents are the items above marked
-	// with its name (plugin.go)
-	Plugins []*Plugin `json:"plugins,omitempty"`
 	// Applied is what magpie wrote into each agent, so that what it takes
 	// away is only ever its own.
 	Applied map[string]*Applied `json:"applied,omitempty"`
+	// MemoryUndo says an explicit memory take-back was asked here (the
+	// page's switch, a bundle's explicit empty selection) and may still
+	// be owed: it stands until every agent's part is verifiably out —
+	// the pending ledger's entries written and no record saying magpie's
+	// part is still in a file. It is what lets a lost or unreadable
+	// ledger be rebuilt from the records, and what the automatic empty
+	// settings must never infer from Applied alone: Applied also records
+	// ordinary writes, and settings that read empty on their own are
+	// protected, not taken for an undo (#5709).
+	MemoryUndo bool `json:"memoryUndo,omitempty"`
 	// Away are other computers' servers by the name of one kept to this
 	// computer here (Server.Local), as a sync last brought them: never
 	// given to an agent here, and carried on as they came, so a sync from
@@ -176,13 +169,6 @@ type Library struct {
 	// them this change, by path, and instrStats those that are there
 	instrFiles map[string]string
 	instrStats []instrStat
-	// draft is the page's texts not saved yet, which a preview reads in
-	// place of those kept (instr_pack.go); nil everywhere else
-	draft *instrDraft
-	// api is the instructions read or saved through the management API,
-	// where the texts kept in a file of the user's stay magpie's to manage
-	// (instr_api.go)
-	api bool
 	// from is the file it was read from, and save writes there: a sync or
 	// a read holds what it read through slow work (an agent's files in
 	// WSL, a remote magpie that doesn't answer), and with the file named
@@ -211,59 +197,6 @@ type Library struct {
 	hasSyncEveryTarget bool
 }
 
-// Instructions are the shared texts, and for each agent whether it gets
-// them and what it gets besides (kept in files beside library.json). The
-// shared texts are sets (#106), each switched on or off and given to all
-// the agents or some of them; an agent gets those on for it, in order.
-type Instructions struct {
-	Agents []string `json:"agents"` // the agents the shared text is written to
-	// Sets are the named texts; with none kept there is the one magpie
-	// always had, "default"
-	Sets []InstrSet `json:"sets,omitempty"`
-	// Active was the one set the agents got before each set had a switch
-	// of its own (Each). It is still written, the first set on, for a
-	// magpie from before to read; "" is "default".
-	Active string `json:"active,omitempty"`
-	// Each says the sets' own switches (InstrSet.On) are what is on. A
-	// library or bundle without it is from before them, and its Active
-	// set is the one on (each).
-	Each bool `json:"each,omitempty"`
-	// NoMemory leaves memory's digest (memory.Digest) out of what the
-	// agents are written; by default it follows the shared text
-	NoMemory bool `json:"noMemory,omitempty"`
-}
-
-// InstrSet is one set of shared instructions: its text is in its own file.
-type InstrSet struct {
-	ID   string `json:"id"`
-	Name string `json:"name"` // "" for the first, which the page calls Default
-	// File is a file of the user's own the set's text is kept in instead,
-	// read each time and written when the set is saved: one shared file
-	// such as ~/.agents/AGENTS.md, kept by hand or by another tool.
-	File string `json:"file,omitempty"`
-	// On is whether the agents get it; Agents, the ones of the agents
-	// switched on that do, none being every one (FremontDango on Discord:
-	// instructions in parts, each with its switch and its agents, as
-	// skills are).
-	On     bool     `json:"on,omitempty"`
-	Agents []string `json:"agents,omitempty"`
-	// Picked says Agents are the agents it was given to, none or every one
-	// switched on among them: an agent switched on later gets it only when
-	// given it (CyberCaius on Discord: a set switched on beside another
-	// went to every agent, and an agent switched on to every set for
-	// every one).
-	Picked bool `json:"picked,omitempty"`
-	// Subs are the set's sub-rules, by their path in the set ("testing.md",
-	// "guides/style.md"): each a file of its own beside its main text,
-	// kept in instruction-sets/<id>/, and written beside the agent's file
-	// rather than into it, linked from the main text (instr_pack.go;
-	// 噜噜噜~ on Discord)
-	Subs []string `json:"subs,omitempty"`
-	// SubLocked names the sub-rules in Subs locked against accidental edits,
-	// moves or removal until unlocked (噜噜噜~ on Discord).
-	SubLocked []string `json:"subLocked,omitempty"`
-}
-
 // Applied is what magpie last wrote into one agent.
 type Applied struct {
 	Instructions bool     `json:"instructions,omitempty"`
@@ -285,24 +218,6 @@ type Applied struct {
 	// to it. The tool is theirs, and no Sync writes the deny again until
 	// the server is no longer ticked for the agent (artifacts.go).
 	ArtifactOwn bool `json:"artifactOwn,omitempty"`
-	// Hooks are the entries magpie wrote into the agent's hooks, each
-	// exactly as written: one changed since is the user's (hooks.go)
-	Hooks []HookEntry `json:"hooks,omitempty"`
-	// Env are the variables magpie wrote into the agent's settings, with
-	// their values: one there with another value since is the user's
-	Env []EnvEntry `json:"env,omitempty"`
-	// Subagents are the files magpie wrote for the subagents, each with
-	// the hash of what it wrote: one changed since is the user's
-	Subagents []SubagentFile `json:"subagents,omitempty"`
-	// Commands are the files magpie wrote for the slash commands, kept as
-	// Subagents are
-	Commands []SubagentFile `json:"commands,omitempty"`
-	// Rules are the files magpie wrote for the rules, kept as Subagents
-	// are
-	Rules []SubagentFile `json:"rules,omitempty"`
-	// InstrFiles are the sub-rules' files magpie wrote beside the agent's
-	// instructions file (instr_pack.go), kept as Subagents are
-	InstrFiles []SubagentFile `json:"instrFiles,omitempty"`
 	// Startup is, for each server, the startup timeout magpie wrote in its
 	// entry (Codex's startup_timeout_sec): one there other than this is
 	// the user's
@@ -329,9 +244,6 @@ type Applied struct {
 	// RouterRules are the rules magpie put in Claude Code's
 	// permissions.allow so it reads a listed skill without asking.
 	RouterRules []string `json:"routerRules,omitempty"`
-	// RouterCommands are the slash commands magpie wrote for the skills
-	// the router lists (routerCommands), kept as Commands are
-	RouterCommands []SubagentFile `json:"routerCommands,omitempty"`
 }
 
 // empty is whether a holds nothing magpie wrote: a sync that only looked
@@ -340,8 +252,7 @@ type Applied struct {
 // it looked at the agent through (#4247).
 func (a *Applied) empty() bool {
 	return !a.Instructions && a.InstrHash == "" && len(a.MCP) == 0 && len(a.Managed) == 0 && len(a.Skills) == 0 &&
-		len(a.ToolsOff) == 0 && len(a.ToolRules) == 0 && !a.ArtifactOwn && len(a.Hooks) == 0 && len(a.Env) == 0 &&
-		len(a.Subagents) == 0 && len(a.Commands) == 0 && len(a.Rules) == 0 && len(a.InstrFiles) == 0 && len(a.Startup) == 0 && len(a.Calls) == 0 && len(a.Own) == 0 && len(a.Picked) == 0 && !a.Router && len(a.RouterRules) == 0 && len(a.RouterCommands) == 0
+		len(a.ToolsOff) == 0 && len(a.ToolRules) == 0 && !a.ArtifactOwn && len(a.Startup) == 0 && len(a.Calls) == 0 && len(a.Own) == 0 && len(a.Picked) == 0 && !a.Router && len(a.RouterRules) == 0
 }
 
 var mu lock // one change at a time, from the page or the CLI's process
@@ -384,6 +295,7 @@ func readSaved() (*Library, error) {
 		return nil, err
 	}
 	if len(b) > 0 {
+		b = migrateMemory(b)
 		if err := json.Unmarshal(b, l); err != nil {
 			return nil, fmt.Errorf("%s: %w", l.from, err)
 		}
@@ -420,16 +332,10 @@ func load() (*Library, error) {
 	if l.Applied == nil {
 		l.Applied = map[string]*Applied{}
 	}
-	// the set on before each had a switch of its own (instructions.go)
-	l.Instructions.each()
-	l.heal()           // magpie's own servers run this computer's magpie (self_here.go)
-	l.carryTwin()      // Claude Magpie keeps what it was given as Claude Desktop (desktop_twin.go)
-	l.healPluginRefs() // a plugin's parts that still name its variables (plugin_env.go)
-	l.healHookArgs()   // a plugin's hooks kept without their args (plugin_hook_args.go)
-	l.strayPiBack()    // a project's Pi sources v0.1.4702 read as "package" and "extension" (project_shapes.go)
-	l.leaveUsersOut()  // a token typed as an address's user name (skill_from.go, #8178)
-	l.liftModels()     // a subagent's model its front matter named (subagent_import.go)
-	l.stampRemote()    // a remote agent recorded before RemoteSeen, seen now (remote_agents.go)
+	l.heal()          // magpie's own servers run this computer's magpie (self_here.go)
+	l.carryTwin()     // Claude Magpie keeps what it was given as Claude Desktop (desktop_twin.go)
+	l.leaveUsersOut() // a token typed as an address's user name (skill_from.go, #8178)
+	l.stampRemote()   // a remote agent recorded before RemoteSeen, seen now (remote_agents.go)
 	for _, p := range l.Projects {
 		l.pruneSkillsOff(p) // a project's off of a skill no longer on for that agent (project_scope.go, #8592)
 	}
@@ -447,26 +353,6 @@ func (l *Library) save() error {
 	}
 	sort.Slice(l.Skills, func(i, j int) bool { return l.Skills[i].Name < l.Skills[j].Name })
 	sort.Slice(l.Projects, func(i, j int) bool { return l.Projects[i].Dir < l.Projects[j].Dir })
-	sort.Slice(l.Hooks, func(i, j int) bool { return l.Hooks[i].Name < l.Hooks[j].Name })
-	for _, h := range l.Hooks {
-		h.Agents = orNone(h.Agents)
-	}
-	sort.Slice(l.Env, func(i, j int) bool { return l.Env[i].Name < l.Env[j].Name })
-	for _, e := range l.Env {
-		e.Agents = orNone(e.Agents)
-	}
-	sort.Slice(l.Subagents, func(i, j int) bool { return l.Subagents[i].Name < l.Subagents[j].Name })
-	for _, s := range l.Subagents {
-		s.Agents = orNone(s.Agents)
-	}
-	sort.Slice(l.Commands, func(i, j int) bool { return l.Commands[i].Name < l.Commands[j].Name })
-	for _, c := range l.Commands {
-		c.Agents = orNone(c.Agents)
-	}
-	sort.Slice(l.Rules, func(i, j int) bool { return l.Rules[i].Name < l.Rules[j].Name })
-	for _, r := range l.Rules {
-		r.Agents = orNone(r.Agents)
-	}
 	// an entry with nothing in it is no record of what magpie wrote, and
 	// is not kept: a sync that only looked at an agent used to leave one
 	// behind, one per agent, and the write its save brought into a file
@@ -489,22 +375,18 @@ func (l *Library) save() error {
 		s.Agents = orNone(s.Agents)
 	}
 	sort.Slice(l.Away, func(i, j int) bool { return l.Away[i].Name < l.Away[j].Name })
-	l.Instructions.Agents = orNone(l.Instructions.Agents)
-	l.Instructions.Active = l.firstOn() // for a magpie from before Each
+	l.Memory.Agents = orNone(l.Memory.Agents)
 	l.leaveUsersOut()
 	b, err := json.MarshalIndent(l, "", "  ")
 	if err != nil {
 		return err
 	}
 	out := append(b, '\n')
-	if len(l.raw) > 0 && bytes.Equal(l.raw, out) && !l.hasReshaped() {
+	if len(l.raw) > 0 && bytes.Equal(l.raw, out) {
 		noteRouterName(l)
 		return nil
 	}
 	to := l.file()
-	if err := l.reshapedCopy(); err != nil {
-		return fmt.Errorf("keeping %s before writing it in magpie's shape: %w", to, err)
-	}
 	savedMu.Lock()
 	defer savedMu.Unlock()
 	if err := writeLibrary(to, out); err != nil {
@@ -580,9 +462,6 @@ func checkAgent(id string) error {
 // Windows has no colon in one, so a WSL agent's is codex@wsl.Ubuntu.
 func fileName(id string) string { return strings.Replace(id, "@wsl:", "@wsl.", 1) }
 
-// agentOfFile is the agent's id a fileName is of.
-func agentOfFile(name string) string { return strings.Replace(name, "@wsl.", "@wsl:", 1) }
-
 // set turns id on or off in a list of agent ids, which stays sorted.
 func set(list []string, id string, on bool) []string {
 	i := slices.Index(list, id)
@@ -629,8 +508,6 @@ func changeLocked(f func(l *Library) error, mcp bool) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	// what a subagent's file says first, for f to change that
-	l.followSubagentFiles()
 	var was []byte
 	if mcp {
 		was = l.beyondMCP()
@@ -651,9 +528,6 @@ func changeLocked(f func(l *Library) error, mcp bool) (*Result, error) {
 	} else {
 		res = l.sync()
 	}
-	// a plugin given to or taken from an agent with plugins of its own
-	// is installed or taken out there in the background (plugin_native.go)
-	l.kickNative()
 	return res, l.save()
 }
 
@@ -685,21 +559,6 @@ func (l *Library) beyondMCP() []byte {
 	restore()
 	if err != nil {
 		return nil
-	}
-	// a subagent's file names the servers it uses that the library has
-	// and that are on (renderSubagent): one removed, renamed or turned
-	// off changes the file, which the whole sync writes
-	for _, s := range l.Subagents {
-		for _, n := range s.MCP {
-			if x := l.server(n); x != nil && !x.Hidden {
-				b = append(b, "\x00"+s.Name+"\x00"+n...)
-			}
-		}
-		// and its tools by the names Claude Code sees (subagent_tools.go),
-		// which a server put in the hub or kept direct changes
-		for _, n := range l.subagentToolNames(append(slices.Clone(s.Tools), s.Disallowed...)) {
-			b = append(b, "\x00"+s.Name+"\x01"+n...)
-		}
 	}
 	return b
 }

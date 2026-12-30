@@ -1,5 +1,23 @@
 package plugin
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/steady"
+	"github.com/yetone/magpie/internal/update"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Bun kept up to date, as the plugins are: every six hours magpie asks
 // GitHub for Bun's newest release and, once it has been out two days (a
 // release with a bad bug is usually followed by a fix within them),
@@ -8,25 +26,6 @@ package plugin
 // BunVersion is the floor: magpie never runs an older Bun. The Bun it ran
 // before stays on disk, and a new one the host won't start on is set
 // aside for the one before, never tried again.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/steady"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // bunSettle is how long a Bun release is out before magpie takes it.
 const bunSettle = 48 * time.Hour

@@ -8,6 +8,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"hash/fnv"
 	"io"
 	"net/http"
@@ -18,8 +19,6 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // FaviconFor finds the site behind a provider's base URL and keeps its icon

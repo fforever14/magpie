@@ -134,7 +134,7 @@ func TestSharedGroupWithEndlessWork(t *testing.T) {
 		}
 	}
 	at := time.Now()
-	if here, of := SharedHere(SharedGroup{Group: Group{Match: []string{endless, "custom/*"}}}); here != 0 || of != 0 {
+	if here, of := sharedHereCount(SharedGroup{Group: Group{Match: []string{endless, "custom/*"}}}); here != 0 || of != 0 {
 		t.Errorf("counted %d of %d", here, of)
 	}
 	if d := time.Since(at); d > time.Second {

@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // #1387: a flat id is taken back only to the one id that flattens to it;
 // two that flatten alike are neither, and an id with a slash, or with no

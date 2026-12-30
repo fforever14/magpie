@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Nous Portal (#392) is a vendor preset at its OpenAI-compatible inference
 // API, chat completions only: its /v1/messages serves just the anthropic/*

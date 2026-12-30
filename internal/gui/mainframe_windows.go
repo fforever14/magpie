@@ -3,12 +3,11 @@
 package gui
 
 import (
-	"sync/atomic"
-	"unsafe"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/w32"
+	"sync/atomic"
+	"unsafe"
 )
 
 // The frameless main window (mainFrameless) keeps Windows' own resize

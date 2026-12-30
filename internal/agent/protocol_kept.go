@@ -2,9 +2,8 @@ package agent
 
 import (
 	"encoding/json"
-	"slices"
-
 	"github.com/yetone/magpie/internal/edit"
+	"slices"
 )
 
 // The protocol an agent asks magpie's provider on, set by hand in the

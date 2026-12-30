@@ -4,14 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/agent"
 	"net/http"
 	"os"
 	"os/exec"
 	"runtime"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // sinkWriter is a ResponseWriter that keeps what is written, or only

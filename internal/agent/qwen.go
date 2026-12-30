@@ -1,5 +1,20 @@
 package agent
 
+import (
+	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+)
+
 // Qwen Code (`qwen`, QwenLM/qwen-code, a Gemini CLI fork) keeps its
 // settings in ~/.qwen/settings.json ($QWEN_HOME when set). 0.x reads the
 // models of the user's own from the modelProviders.<protocol> arrays,
@@ -66,23 +81,6 @@ package agent
 // the effort the user chose (false, or {effort, budget_tokens}), not what
 // the model can do, so magpie writes none. A value the user wrote by hand
 // in one of these on a model of magpie's stays (qwenKept).
-
-import (
-	"encoding/json"
-	"maps"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 const (
 	qwenModels  = "modelProviders.openai"

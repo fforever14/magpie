@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+)
+
 // A model the user said serves Fast (#8107): a relay whose list offers a
 // GPT model no service tier (sub2api's service_tiers: []) may still serve
 // it at priority. In the model's settings the user can say so, kept in
@@ -10,12 +15,6 @@ package provider
 // and a tier the upstream turns away is asked again once without it, at
 // the same effort, which the request's record shows (sent at the usual
 // speed).
-
-import (
-	"fmt"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // FastOffered reports whether the user said provider p serves model at
 // Fast (service tier "priority"). Only a provider magpie asks on an OpenAI
@@ -33,12 +32,6 @@ func FastOffered(p Provider, model string) bool {
 func FastOfferable(p Provider) bool {
 	return p.ID != "" && p.Account == nil && !p.IsPlugin() && !p.IsRemoteMagpie() && !p.IsBedrock() && !p.IsVertex() &&
 		(p.Responses != "" || p.Chat != "")
-}
-
-// SetModelFastOffered says whether a provider's model, spelt
-// "provider/model", serves Fast; false is its vendor's list again.
-func SetModelFastOffered(ref string, on bool) error {
-	return touchedIf(setModelFastOffered(ref, on))
 }
 
 func setModelFastOffered(ref string, on bool) (bool, error) {
@@ -66,4 +59,8 @@ func setModelFastOffered(ref string, on bool) (bool, error) {
 		delete(s.ModelFastOffered, key)
 	}
 	return true, settings.Save(s)
+}
+
+func SetModelFastOffered(ref string, on bool) error {
+	return touchedIf(setModelFastOffered(ref, on))
 }

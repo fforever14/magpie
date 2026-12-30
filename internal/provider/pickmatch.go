@@ -1,5 +1,11 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+)
+
 // A provider's models may be picked by pattern as well as by id
 // (abcd___1 on Discord: "opencode 后续包含 glm 的模型都自动选中", every GLM
 // OpenCode lists, those it lists later too). The patterns are a routing
@@ -14,13 +20,6 @@ package provider
 // gets it — the gateway's lists and routing, agents' pickers, the routing
 // groups (providerEntries) — and ChosenOf gives the ids for the few that
 // read picks alone. A provider with no patterns is read exactly as before.
-
-import (
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // picking says p serves what the user picked: models by id (Models) or by
 // pattern (Match). Without either it serves its vendor's list, or none

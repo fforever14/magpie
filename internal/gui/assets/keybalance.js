@@ -220,7 +220,7 @@ window.keyBalanceFill = function (row, p, k) {
 };
 
 // typedBalances is the editor's Advanced row of p's keys with a balance
-// typed, each with Remove (as `magpie provider key-balance <key> off`).
+// typed, each with Remove (which turns the typed balance off for that key).
 // The pill above is drawn only while magpie reads no balance for the key,
 // so once a Balance URL is set or one is found the typed amount was out of
 // sight, and came back stale when the read stopped (HuAustin, #9603).

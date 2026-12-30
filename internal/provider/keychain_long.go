@@ -6,10 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/proc"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // keychainLongScript writes a secret over an item's old one through the

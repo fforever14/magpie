@@ -140,28 +140,6 @@ func forgetTrayHiddenLater() { C.mpForgetHiddenLater() }
 // the user put it (mpKeepTrayPlaceNow). How many items it kept the place of.
 func keepTrayPlace() int { return int(C.mpTrayItems(1)) }
 
-// trayItems is how many status items this app has up.
-func trayItems() int { return int(C.mpTrayItems(0)) }
-
-// trayPlace is where AppKit keeps the status item named name ("Item-0"),
-// and whether it keeps one.
-func trayPlace(name string) (float64, bool) {
-	k := C.CString(name)
-	defer C.free(unsafe.Pointer(k))
-	x := float64(C.mpTrayPlace(k))
-	return x, x >= 0
-}
-
-func setTrayPlace(name string, x float64) {
-	k := C.CString(name)
-	defer C.free(unsafe.Pointer(k))
-	C.mpSetTrayPlace(k, C.double(x))
-}
-
-// mainSettled waits for the main thread to run what is queued on it. Not
-// on the main thread.
-func mainSettled() { C.mpMainSettled() }
-
 // trayBroughtBackKey marks, in the Mac's defaults (this computer's, never
 // in a backup), that the hidden icon a handover left was brought back.
 const trayBroughtBackKey = "magpie tray brought back after a handover"
@@ -179,4 +157,21 @@ func bringTrayBack() (stillHidden bool) {
 		C.mpSetFlag(k)
 	}
 	return trayHidden() > 0
+}
+
+func mainSettled() { C.mpMainSettled() }
+
+func trayItems() int { return int(C.mpTrayItems(0)) }
+
+func setTrayPlace(name string, x float64) {
+	k := C.CString(name)
+	defer C.free(unsafe.Pointer(k))
+	C.mpSetTrayPlace(k, C.double(x))
+}
+
+func trayPlace(name string) (float64, bool) {
+	k := C.CString(name)
+	defer C.free(unsafe.Pointer(k))
+	x := float64(C.mpTrayPlace(k))
+	return x, x >= 0
 }

@@ -21,7 +21,6 @@ import (
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // skydiveAsk is an offer as a client writes it, spaced so that a body
@@ -682,7 +681,7 @@ func TestSkydiveInTheLedger(t *testing.T) {
 	skydiveOn(t)
 	start := time.Now().Add(-time.Minute)
 	skydiveSend("/realtime/sd", skydiveAsk, "")
-	rows := usage.Load(start)
+	rows := usageLoad(start)
 	if len(rows) != 1 {
 		t.Fatalf("%d rows", len(rows))
 	}

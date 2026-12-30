@@ -3,11 +3,10 @@ package provider
 import (
 	"compress/gzip"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // The Sessions page counts a call's tokens in peak hours apart only for a

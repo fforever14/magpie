@@ -18,7 +18,6 @@ import (
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/memdistill"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // gaubeebangeel on X (Open Design's plugin in a group): "Open Design: an
@@ -171,7 +170,7 @@ func askTurnChat(s *Server, session, model string, limit int) (int, string) {
 func ledgerOut(want int) (got int) {
 	for end := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
 		got = 0
-		for _, r := range usage.Load(time.Time{}) {
+		for _, r := range usageLoad(time.Time{}) {
 			got += r.Output
 		}
 		if got == want || time.Now().After(end) {

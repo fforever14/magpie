@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // #10456: a plugin's provider seals Codex's subagent tasks only when its
 // config hook says so, and only on Responses.

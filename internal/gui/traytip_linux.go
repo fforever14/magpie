@@ -4,6 +4,9 @@ package gui
 
 import (
 	"fmt"
+	dbus "github.com/godbus/dbus/v5"
+	"github.com/godbus/dbus/v5/prop"
+	"github.com/wailsapp/wails/v3/pkg/application"
 	"image"
 	"image/color"
 	"log"
@@ -12,10 +15,6 @@ import (
 	"strings"
 	"time"
 	"unsafe"
-
-	"github.com/godbus/dbus/v5"
-	"github.com/godbus/dbus/v5/prop"
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // setTrayTip puts the tooltip on the tray's StatusNotifierItem. Wails

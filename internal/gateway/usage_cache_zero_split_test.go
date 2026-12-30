@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 const (
@@ -28,7 +27,7 @@ func cacheSplitRoundStart(fields string) string {
 
 func wantCacheLedger(t *testing.T, hour int) {
 	t.Helper()
-	records := usage.Load(time.Time{})
+	records := usageLoad(time.Time{})
 	if len(records) != 1 {
 		t.Fatalf("ledger records = %d, want 1", len(records))
 	}

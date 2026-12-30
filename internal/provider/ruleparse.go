@@ -1,13 +1,5 @@
 package provider
 
-// A rule as it is typed: use=<model>[,<model>…] use-effort=low tokens=200k images effort=high
-// agents=a,b intent="…" compact time=09:00-18:00 days=mon-fri tz=Asia/Shanghai
-// folders=~/work,"~/My Project" except-folders=~/work/old, or
-// when="effort is not off" when="message contains run the tests" (rulecond.go),
-// pause=<model> after=100m [cache-reads] time=… days=… agents=… folders=… except-folders=… — by
-// magpie group rule and the
-// TUI's routing page.
-
 import (
 	"fmt"
 	"math"
@@ -15,6 +7,14 @@ import (
 	"strconv"
 	"strings"
 )
+
+// A rule as it is typed: use=<model>[,<model>…] use-effort=low tokens=200k images effort=high
+// agents=a,b intent="…" compact time=09:00-18:00 days=mon-fri tz=Asia/Shanghai
+// folders=~/work,"~/My Project" except-folders=~/work/old, or
+// when="effort is not off" when="message contains run the tests" (rulecond.go),
+// pause=<model> after=100m [cache-reads] time=… days=… agents=… folders=… except-folders=… — by
+// magpie group rule and the
+// TUI's routing page.
 
 // ParseTokens reads 200000, 200k, 1.5m.
 func ParseTokens(v string) (int, error) {
@@ -37,52 +37,6 @@ func ParseTokens(v string) (int, error) {
 	return int(n), nil
 }
 
-// ParseDays reads days of the week: "mon-fri", "sat,sun", "mon,wed-fri";
-// a range may run past Sunday (fri-mon).
-func ParseDays(v string) ([]string, error) {
-	var out []string
-	for _, part := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' }) {
-		a, b, isRange := strings.Cut(strings.ReplaceAll(part, "–", "-"), "-")
-		from, ok := ParseDay(a)
-		if !ok {
-			return nil, fmt.Errorf("days: %q is not a day of the week (mon … sun)", a)
-		}
-		to := from
-		if isRange {
-			if to, ok = ParseDay(b); !ok {
-				return nil, fmt.Errorf("days: %q is not a day of the week (mon … sun)", b)
-			}
-		}
-		for i := slices.Index(Weekdays, from); ; i = (i + 1) % 7 {
-			if !slices.Contains(out, Weekdays[i]) {
-				out = append(out, Weekdays[i])
-			}
-			if Weekdays[i] == to {
-				break
-			}
-		}
-	}
-	if len(out) == 0 {
-		return nil, fmt.Errorf("days names the days of the week it holds on: days=mon-fri")
-	}
-	return out, nil
-}
-
-// ParseTimeWindow reads hours of the day: 09:00-18:00, 22:00-08:00, and
-// the time zone they are in after an @: 09:00-18:00@Asia/Shanghai.
-func ParseTimeWindow(v string) (*TimeWindow, error) {
-	hours, zone, _ := strings.Cut(v, "@")
-	from, to, ok := strings.Cut(strings.NewReplacer("–", "-", "~", "-", "～", "-").Replace(strings.TrimSpace(hours)), "-")
-	if !ok {
-		return nil, fmt.Errorf("time is hours of the day: time=09:00-18:00 (or 22:00-08:00, past midnight; 09:00-18:00@Asia/Shanghai in a time zone), not %q", v)
-	}
-	w := &TimeWindow{From: strings.TrimSpace(from), To: strings.TrimSpace(to), Zone: strings.TrimSpace(zone)}
-	if err := w.clean(); err != nil {
-		return nil, err
-	}
-	return w, nil
-}
-
 // InZoneHere puts a rule's window typed with no time zone in this
 // computer's (LocalZone), as magpie group rule and the TUI read it: the
 // hours are the ones the person typing them means, and so is the day of an
@@ -98,17 +52,86 @@ func (r *Rule) InZoneHere() {
 	}
 }
 
-// zoneErr is what a time zone magpie doesn't know is answered with.
-func zoneErr(v string) error {
-	return fmt.Errorf("tz: %q is not a time zone magpie knows: an IANA name such as Asia/Shanghai, Europe/Berlin or America/New_York", v)
-}
-
 // UnknownRuleWord starts the error for a word ParseRule doesn't know.
 const UnknownRuleWord = "unknown "
 
-// ParseRule makes a rule of k=v words; the model is resolved among the
-// group's members. classifier is the group's classifier when one was
-// given, at the place asked for (from 1) when one was.
+// Line is the rule as ParseRule reads it back.
+func (r Rule) Line() string {
+	out := []string{"use=" + strings.Join(r.Uses(), ",")}
+	if r.Pause {
+		out[0] = "pause=" + r.Use
+	}
+	if r.After != nil {
+		out = append(out, "after="+tokensWord(r.After.Tokens))
+		if r.After.CacheReads {
+			out = append(out, "cache-reads")
+		}
+	}
+	if r.UseEffort != "" {
+		out = append(out, "use-effort="+r.UseEffort)
+	}
+	if r.Tokens > 0 {
+		out = append(out, fmt.Sprintf("tokens=%d", r.Tokens))
+	}
+	if r.Images {
+		out = append(out, "images")
+	}
+	if r.Effort != "" {
+		out = append(out, "effort="+r.Effort)
+	}
+	if len(r.Agents) > 0 {
+		out = append(out, "agents="+strings.Join(r.Agents, ","))
+	}
+	if r.Intent != "" {
+		out = append(out, `intent="`+strings.ReplaceAll(r.Intent, `"`, "")+`"`)
+	}
+	if r.Compact {
+		out = append(out, "compact")
+	}
+	if r.Time != nil {
+		if r.Time.From != r.Time.To || len(r.Time.Days) == 0 && r.After == nil {
+			out = append(out, "time="+r.Time.From+"-"+r.Time.To)
+		}
+		if len(r.Time.Days) > 0 {
+			out = append(out, "days="+strings.ReplaceAll(strings.ToLower(r.Time.DaysText()), "–", "-"))
+		}
+		if r.Time.Zone != "" {
+			out = append(out, "tz="+r.Time.Zone)
+		}
+	}
+	folders := func(k string, fs []string) {
+		if len(fs) == 0 {
+			return
+		}
+		v := strings.ReplaceAll(strings.Join(fs, ","), `"`, "")
+		if strings.ContainsAny(v, " \t") {
+			v = `"` + v + `"`
+		}
+		out = append(out, k+"="+v)
+	}
+	folders("folders", r.Folders)
+	folders("except-folders", r.ExceptFolders)
+	for _, c := range r.Where {
+		v := strings.ReplaceAll(c.Words(), `"`, "")
+		if strings.ContainsAny(v, " \t") {
+			v = `"` + v + `"`
+		}
+		out = append(out, "when="+v)
+	}
+	return strings.Join(out, " ")
+}
+
+// tokensWord is n as it is typed: 100m, 1500k, 1234.
+func tokensWord(n int64) string {
+	switch {
+	case n >= 1e6 && n%1e6 == 0:
+		return strconv.FormatInt(n/1e6, 10) + "m"
+	case n >= 1e3 && n%1e3 == 0:
+		return strconv.FormatInt(n/1e3, 10) + "k"
+	}
+	return strconv.FormatInt(n, 10)
+}
+
 func ParseRule(g Group, words []string) (r Rule, at int, classifier string, err error) {
 	zone, zoned := "", false // tz=, or time=…@zone
 	cacheReads := false
@@ -299,10 +322,92 @@ func ParseRule(g Group, words []string) (r Rule, at int, classifier string, err 
 	return r, at, classifier, nil
 }
 
-// GroupMember is the group's member a typed model names: its id, its
-// model id without the provider, or the model's last name — each with the
-// effort fixed on the member ("m:high") or, when only one member is of
-// that model, without it.
+func RuleWords(line string) []string {
+	var out []string
+	var w strings.Builder
+	quoted, some := false, false
+	for _, c := range line {
+		switch {
+		case c == '"':
+			quoted, some = !quoted, true
+		case !quoted && (c == ' ' || c == '\t'):
+			if some {
+				out = append(out, w.String())
+			}
+			w.Reset()
+			some = false
+		default:
+			w.WriteRune(c)
+			some = true
+		}
+	}
+	if some {
+		out = append(out, w.String())
+	}
+	return out
+}
+
+func ParseTimeWindow(v string) (*TimeWindow, error) {
+	hours, zone, _ := strings.Cut(v, "@")
+	from, to, ok := strings.Cut(strings.NewReplacer("–", "-", "~", "-", "～", "-").Replace(strings.TrimSpace(hours)), "-")
+	if !ok {
+		return nil, fmt.Errorf("time is hours of the day: time=09:00-18:00 (or 22:00-08:00, past midnight; 09:00-18:00@Asia/Shanghai in a time zone), not %q", v)
+	}
+	w := &TimeWindow{From: strings.TrimSpace(from), To: strings.TrimSpace(to), Zone: strings.TrimSpace(zone)}
+	if err := w.clean(); err != nil {
+		return nil, err
+	}
+	return w, nil
+}
+
+func zoneErr(v string) error {
+	return fmt.Errorf("tz: %q is not a time zone magpie knows: an IANA name such as Asia/Shanghai, Europe/Berlin or America/New_York", v)
+}
+
+func ParseDays(v string) ([]string, error) {
+	var out []string
+	for _, part := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' }) {
+		a, b, isRange := strings.Cut(strings.ReplaceAll(part, "–", "-"), "-")
+		from, ok := ParseDay(a)
+		if !ok {
+			return nil, fmt.Errorf("days: %q is not a day of the week (mon … sun)", a)
+		}
+		to := from
+		if isRange {
+			if to, ok = ParseDay(b); !ok {
+				return nil, fmt.Errorf("days: %q is not a day of the week (mon … sun)", b)
+			}
+		}
+		for i := slices.Index(Weekdays, from); ; i = (i + 1) % 7 {
+			if !slices.Contains(out, Weekdays[i]) {
+				out = append(out, Weekdays[i])
+			}
+			if Weekdays[i] == to {
+				break
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("days names the days of the week it holds on: days=mon-fri")
+	}
+	return out, nil
+}
+
+func parseFolders(v string) ([]string, error) {
+	var out []string
+	for _, p := range strings.Split(v, ",") {
+		if p = strings.TrimSpace(p); p == "" {
+			continue
+		}
+		c, err := cleanFolder(p)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, nil
+}
+
 func GroupMember(g Group, in string) (string, error) {
 	in = strings.TrimPrefix(strings.TrimSpace(in), "magpie/")
 	plain := func(m string) string { model, _ := MemberEffort(m); return model }
@@ -330,124 +435,4 @@ func GroupMember(g Group, in string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("%s is not in %s (its models: %s)", in, g.ID, strings.Join(g.Members, ", "))
-}
-
-// RuleWords splits a typed line into its words, a "quoted" part in one:
-// intent="a quick question".
-func RuleWords(line string) []string {
-	var out []string
-	var w strings.Builder
-	quoted, some := false, false
-	for _, c := range line {
-		switch {
-		case c == '"':
-			quoted, some = !quoted, true
-		case !quoted && (c == ' ' || c == '\t'):
-			if some {
-				out = append(out, w.String())
-			}
-			w.Reset()
-			some = false
-		default:
-			w.WriteRune(c)
-			some = true
-		}
-	}
-	if some {
-		out = append(out, w.String())
-	}
-	return out
-}
-
-// Line is the rule as ParseRule reads it back.
-func (r Rule) Line() string {
-	out := []string{"use=" + strings.Join(r.Uses(), ",")}
-	if r.Pause {
-		out[0] = "pause=" + r.Use
-	}
-	if r.After != nil {
-		out = append(out, "after="+tokensWord(r.After.Tokens))
-		if r.After.CacheReads {
-			out = append(out, "cache-reads")
-		}
-	}
-	if r.UseEffort != "" {
-		out = append(out, "use-effort="+r.UseEffort)
-	}
-	if r.Tokens > 0 {
-		out = append(out, fmt.Sprintf("tokens=%d", r.Tokens))
-	}
-	if r.Images {
-		out = append(out, "images")
-	}
-	if r.Effort != "" {
-		out = append(out, "effort="+r.Effort)
-	}
-	if len(r.Agents) > 0 {
-		out = append(out, "agents="+strings.Join(r.Agents, ","))
-	}
-	if r.Intent != "" {
-		out = append(out, `intent="`+strings.ReplaceAll(r.Intent, `"`, "")+`"`)
-	}
-	if r.Compact {
-		out = append(out, "compact")
-	}
-	if r.Time != nil {
-		if r.Time.From != r.Time.To || len(r.Time.Days) == 0 && r.After == nil {
-			out = append(out, "time="+r.Time.From+"-"+r.Time.To)
-		}
-		if len(r.Time.Days) > 0 {
-			out = append(out, "days="+strings.ReplaceAll(strings.ToLower(r.Time.DaysText()), "–", "-"))
-		}
-		if r.Time.Zone != "" {
-			out = append(out, "tz="+r.Time.Zone)
-		}
-	}
-	folders := func(k string, fs []string) {
-		if len(fs) == 0 {
-			return
-		}
-		v := strings.ReplaceAll(strings.Join(fs, ","), `"`, "")
-		if strings.ContainsAny(v, " \t") {
-			v = `"` + v + `"`
-		}
-		out = append(out, k+"="+v)
-	}
-	folders("folders", r.Folders)
-	folders("except-folders", r.ExceptFolders)
-	for _, c := range r.Where {
-		v := strings.ReplaceAll(c.Words(), `"`, "")
-		if strings.ContainsAny(v, " \t") {
-			v = `"` + v + `"`
-		}
-		out = append(out, "when="+v)
-	}
-	return strings.Join(out, " ")
-}
-
-// parseFolders reads a typed list of folders, comma separated.
-func parseFolders(v string) ([]string, error) {
-	var out []string
-	for _, p := range strings.Split(v, ",") {
-		if p = strings.TrimSpace(p); p == "" {
-			continue
-		}
-		c, err := cleanFolder(p)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, c)
-	}
-	return out, nil
-}
-
-// tokensWord is n as it is typed: 100m, 1500k, 1234.
-func tokensWord(n int64) string {
-	switch {
-	case n >= 1e6 && n%1e6 == 0:
-		return strconv.FormatInt(n/1e6, 10) + "m"
-	case n >= 1e3 && n%1e3 == 0:
-		return strconv.FormatInt(n/1e3, 10) + "k"
-	}
-	return strconv.FormatInt(n, 10)
 }

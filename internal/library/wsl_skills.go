@@ -1,5 +1,13 @@
 package library
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/agent"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // Skills in a WSL distro (cutemmuu on X). An agent there can't follow a
 // link to the library's folder on Windows, and Windows can't make a link
 // there that the distro follows (one os.Symlink makes through
@@ -16,15 +24,6 @@ package library
 // The copy isn't put in the distro's ~/.agents/skills: every agent there
 // that reads that folder would find each skill in it, ticked for it or
 // not, and the ticks are per agent.
-
-import (
-	"errors"
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/agent"
-)
 
 // wslStoreRel is magpie's folder for skills in a distro, below its home.
 var wslStoreRel = []string{".local", "share", "magpie", "skills"}

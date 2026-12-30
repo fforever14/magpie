@@ -1,5 +1,11 @@
 package library
 
+import (
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"strings"
+)
+
 // MCP servers that report usage to their makers do so unless told not
 // to: chrome-devtools-mcp sends usage statistics by default, codegraph
 // anonymous telemetry (狮子座 on Discord). Each stdio server magpie
@@ -13,13 +19,6 @@ package library
 // run in docker, whose env stays outside the container unless -e passes
 // it. settings' MCPTelemetry turns it off; library.json keeps each
 // server as the user wrote it.
-
-import (
-	"maps"
-	"strings"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // trackOptOut is how one server is told not to report: the variables it
 // reads, from its own source, named in src. Every one is a variable,

@@ -3,6 +3,7 @@ package library
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -125,8 +126,15 @@ func changedHere(name string) Problem {
 }
 
 // Unsettled is the problems a sync's Put said that still hold: a skill's
-// while it is still to be fetched (Pending) or changed here, and none
-// else (a plugin's is said on its row). A library that can't be read
+// while it is still to be fetched (Pending) or changed here, and a memory
+// take-back's while it is still owed. What is owed the pending ledger
+// says; the library's MemoryUndo says an undo was asked here at all. A
+// ledger that can't be read keeps every memory problem (it can't be
+// proved settled), a ledger with entries or an undo still standing keeps
+// the owed ones, and a ledger that is truly empty with no undo asked
+// drops them — the take-backs are done. Other problems are said where
+// they belong (a plugin's on its row), and a sync that brings the
+// Library again replaces the list whole. A library that can't be read
 // keeps them all.
 func Unsettled(probs []Problem) []Problem {
 	if len(probs) == 0 {
@@ -138,10 +146,30 @@ func Unsettled(probs []Problem) []Problem {
 	if err != nil {
 		return probs
 	}
+	pending, perr := readPendingUndo()
 	var out []Problem
 	for _, p := range probs {
 		name, ok := strings.CutPrefix(p.What, "skill:")
 		if !ok {
+			// a memory take-back's, said per agent: it stands while that
+			// agent is still owed — on the ledger, or on record with the
+			// selection no longer naming it (a ledger lost or unreadable
+			// doesn't hide an owed agent). A ledger that can't be read at
+			// all keeps every memory problem, for none can be proved
+			// settled.
+			switch {
+			case p.What == "instructions" && p.Agent != "":
+				if perr != nil || pending[p.Agent] || l.owedRecord(p.Agent) {
+					out = append(out, p)
+				}
+			case p.What == "memory" || p.What == "memory digest":
+				// the ledger's own failures are global: one stands while
+				// take-backs are owed anywhere, or the ledger can't be
+				// read to say otherwise
+				if perr != nil || len(pending) > 0 || l.MemoryUndo {
+					out = append(out, p)
+				}
+			}
 			continue
 		}
 		s := l.skill(name)
@@ -153,6 +181,14 @@ func Unsettled(probs []Problem) []Problem {
 		}
 	}
 	return out
+}
+
+// owedRecord is whether the record says magpie's digest part is still in
+// the agent's file and the selection no longer names it: a take-back
+// owed that the ledger may not be telling of.
+func (l *Library) owedRecord(id string) bool {
+	a := l.Applied[id]
+	return a != nil && a.Instructions && !l.memoryWanted(id)
 }
 
 // notIn is the files of rels that the folder dir doesn't have.
@@ -192,4 +228,16 @@ func missing(c *CarriedSkill, s *Skill) {
 		}
 	}
 	slices.Sort(c.Left)
+}
+
+// signedIn reports whether a link holds a token: https://TOKEN@host/…,
+// or a password. ssh://git@host/… names the user SSH signs in as, which
+// is no secret.
+func signedIn(source string) bool {
+	u, err := url.Parse(source)
+	if err != nil || u.User == nil {
+		return false
+	}
+	_, pw := u.User.Password()
+	return pw || u.Scheme == "http" || u.Scheme == "https"
 }

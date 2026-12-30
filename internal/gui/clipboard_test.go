@@ -1,6 +1,8 @@
 package gui
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestCopyHeld: a copy counts as made only when the clipboard was read
 // back holding the text itself (#1881). GTK 3 under KDE Plasma without a

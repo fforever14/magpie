@@ -3,12 +3,11 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/plugin"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // leftPlugins installs two plugins from folders (so removing one runs no

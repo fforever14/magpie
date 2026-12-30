@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // A sign-in asked to keep to its link opens nothing here (Wing8Aqua on X),

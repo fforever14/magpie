@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"os"
+	"path/filepath"
+	"sync"
+)
+
 // Claude Code itself on an account added by a setup-token (liukaybee on X).
 // There is no sign-in to put in Claude Code's keychain or
 // .credentials.json for such an account, but Claude Code takes the token
@@ -20,23 +36,6 @@ package provider
 // (claude-token-env.json), and the value counts as its own only while it
 // still has that hash. Claude Code reads its env as it starts, so it is
 // the sessions started after a switch that are on the new account.
-
-import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"sync"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-)
 
 const claudeTokenEnvKey = "CLAUDE_CODE_OAUTH_TOKEN"
 
@@ -131,16 +130,6 @@ func claudeTokenOursLocked() string {
 		return ""
 	}
 	return v
-}
-
-// ClaudeTokenUser is the saved setup-token account Claude Code itself
-// uses now (magpie's token in its settings.json), "" for none.
-func ClaudeTokenUser() string {
-	tok := claudeTokenInUse()
-	if tok == "" {
-		return ""
-	}
-	return claudeTokenUserIn(sharedLogins(), tok)
 }
 
 func claudeTokenUserIn(ls []savedLogin, tok string) string {
@@ -260,4 +249,12 @@ func claudeTokenGone(l savedLogin) error {
 		return nil
 	}
 	return setClaudeEnvTokenLocked("")
+}
+
+func ClaudeTokenUser() string {
+	tok := claudeTokenInUse()
+	if tok == "" {
+		return ""
+	}
+	return claudeTokenUserIn(sharedLogins(), tok)
 }

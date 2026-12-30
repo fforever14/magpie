@@ -4,12 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // ClineVersion and ClineCoreVersion are the Cline desktop release magpie
@@ -196,13 +195,6 @@ func isClineFree(id string) bool {
 	return false
 }
 
-// clineFreeModel reports whether model, Cline's own id, is one of Cline's
-// free models on p: one the fetched list marks free, else one free by its
-// id.
-func (p *Provider) clineFreeModel(model string) bool {
-	return p.IsCline() && p.clineFree(model)
-}
-
 // clineFree is clineFreeModel on a provider known to be Cline's.
 func (p *Provider) clineFree(model string) bool {
 	if strings.HasPrefix(model, clineFreePrefix) {
@@ -286,4 +278,8 @@ func (p *Provider) ClinePin(model string) (upstream string, openRouter bool) {
 func (p *Provider) ClinePassAsked(model string) string {
 	up, _ := p.ClinePin(model)
 	return up
+}
+
+func (p *Provider) clineFreeModel(model string) bool {
+	return p.IsCline() && p.clineFree(model)
 }

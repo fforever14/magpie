@@ -1,11 +1,5 @@
 package provider
 
-// #9811 (recih): Claude accounts kept apart from Claude Code. With the
-// mode on, magpie never reads, writes or moves Claude Code's own sign-in
-// (~/.claude, ~/.claude.json); every account, the first too, lives in
-// magpie's own claude-accounts directory, the keep-alive covers each one,
-// and nothing switches Claude Code to another account.
-
 import (
 	"context"
 	"crypto/sha256"
@@ -22,6 +16,12 @@ import (
 	"testing"
 	"time"
 )
+
+// #9811 (recih): Claude accounts kept apart from Claude Code. With the
+// mode on, magpie never reads, writes or moves Claude Code's own sign-in
+// (~/.claude, ~/.claude.json); every account, the first too, lives in
+// magpie's own claude-accounts directory, the keep-alive covers each one,
+// and nothing switches Claude Code to another account.
 
 // claudeCodeOwnFiles is every file of Claude Code's own under home, with a
 // hash of its bytes and its modification time: what magpie must leave as

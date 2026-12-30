@@ -1,6 +1,8 @@
 package sessions
 
-import "bytes"
+import (
+	"bytes"
+)
 
 // A Claude Code tool result holds what the tool gave back twice, in its
 // message and in toolUseResult: a screenshot is a line of megabytes, and a

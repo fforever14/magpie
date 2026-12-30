@@ -1,5 +1,20 @@
 package agent
 
+import (
+	"encoding/json"
+	"github.com/tidwall/gjson"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/provider"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	syncatomic "sync/atomic"
+)
+
 // VS Code's own chat (GitHub Copilot Chat, built into VS Code) takes models
 // of other vendors through its Custom Endpoint provider, in VS Code Stable
 // since 1.122, with no GitHub sign-in or Copilot plan needed: groups of
@@ -27,22 +42,6 @@ package agent
 // only while Copilot Chat is signed in to GitHub with a personal Copilot
 // plan; the Notice says so. Which of the two magpie writes is the one the
 // installed extension's package.json declares (vscodeChatOf).
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strconv"
-	"strings"
-	syncatomic "sync/atomic"
-
-	"github.com/tidwall/gjson"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 // vscodeDefault is chat.defaultModel, a key with a dot in it, escaped for
 // edit's key paths.
@@ -128,10 +127,6 @@ func (k vscodeKind) token() string {
 // VS Code keeps its User folder under Application Support on macOS, Roaming
 // AppData on Windows and XDG on Linux, Insiders' beside it.
 func vscode(home, cfg string) *Agent { return vscodeOf(vscodeStable, home, cfg) }
-
-func vscodeInsidersAgent(home, cfg string) *Agent { return vscodeOf(vscodeInsiders, home, cfg) }
-
-func vscodium(home, cfg string) *Agent { return vscodeOf(vscodiumKind, home, cfg) }
 
 func vscodeOf(k vscodeKind, home, cfg string) *Agent {
 	dir, exts := vscodeDirs(k, home, cfg)
@@ -344,8 +339,6 @@ func scoopShim(bin string) string {
 	}
 	return ""
 }
-
-func vscodeAt(dir string) *Agent { return vscodeKindAt(vscodeStable, dir) }
 
 // what Check says of a group written for another version of Copilot Chat
 var noticeVscodeVendor = newNotice("{agent}'s Copilot Chat {version} lists a group for {vendor} and magpie's is for {want}; magpie writes it again when it next starts.")

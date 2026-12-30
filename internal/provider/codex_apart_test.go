@@ -2,10 +2,9 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/codexcat"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/codexcat"
 )
 
 // Two providers both called Codex, each serving GPT-6.1-Sol (nb5p on

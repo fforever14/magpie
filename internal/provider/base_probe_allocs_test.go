@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // The Providers page asks every provider whether it is a Tencent Token
 // Plan or OpenCode's gateway; a base of another vendor's is told apart

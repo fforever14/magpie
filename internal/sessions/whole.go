@@ -1,11 +1,9 @@
 package sessions
 
 import (
-	"cmp"
 	"maps"
 	"slices"
 	"sort"
-	"strings"
 )
 
 // Whole is a conversation summed whole: the session and every subagent
@@ -177,134 +175,4 @@ func wholeOf(p *Session, n int, under func(int) *Session) *Whole {
 // rollUpSessions is rollUp over a list.
 func rollUpSessions(out []Session) {
 	rollUp(len(out), func(i int) *Session { return &out[i] })
-}
-
-// tops gives each of n sessions the one whose conversation it is part of:
-// itself, or, for a subagent that is a session of its own (Codex's
-// threads), the session at the top of its chain of parents among the n.
-// of gives where a session is and its parent's id ("" for a session that
-// is no such subagent), which is of its agent and WSL distro. A chain that
-// loops, or is longer than wholeDepth, leaves each of its sessions a
-// conversation of its own, as the Sessions page leaves such a chain on top.
-func tops(n int, of func(int) (at sessionAt, parent string)) []int {
-	out := make([]int, n)
-	// where each session a subagent names is, -1 for one not among the n: a
-	// map of every session was made for the few that are named
-	var at map[sessionAt]int
-	for i := range n {
-		out[i] = i
-		if s, p := of(i); p != "" {
-			if at == nil {
-				at = map[sessionAt]int{}
-			}
-			at[sessionAt{s.agent, s.wsl, p}] = -1
-		}
-	}
-	if at == nil {
-		return out
-	}
-	for i := range n {
-		k, _ := of(i)
-		if _, ok := at[k]; ok {
-			at[k] = i
-		}
-	}
-	for i := range n {
-		j := i
-		for depth := 0; ; depth++ {
-			k, p := of(j)
-			up := -1
-			if p != "" && p != k.id {
-				up = at[sessionAt{k.agent, k.wsl, p}]
-			}
-			if up < 0 {
-				out[i] = j
-				break
-			}
-			if depth >= wholeDepth {
-				break // a loop: i stays its own
-			}
-			j = up
-		}
-	}
-	return out
-}
-
-// sessionPlace is where a listed session is and its parent's id, for tops:
-// the parent only for a subagent that is a session of its own, linked as
-// rollUp links it, by agent, WSL distro and id.
-func sessionPlace(s *Session) (at sessionAt, parent string) {
-	if s.Role == codexRoleSubagent {
-		parent = s.ParentSession
-	}
-	return sessionAt{s.Agent, s.WSL, s.ID}, parent
-}
-
-// countTops is how many of the n sessions of gives are at their own top.
-func countTops(n int, of func(int) (at sessionAt, parent string)) int {
-	c := 0
-	for i, top := range tops(n, of) {
-		if top == i {
-			c++
-		}
-	}
-	return c
-}
-
-// CountConversations is how many conversations the n sessions at(i) gives
-// are: a subagent that is a session of its own (Codex's threads) is part of
-// the conversation over it when that one is among them, as a Claude Code
-// subagent is part of its session (shangyuan0818 on X: the Sessions page's
-// agent and folder counts said a Codex conversation with 86 subagents was
-// 87 sessions).
-func CountConversations(n int, at func(int) *Session) int {
-	return countTops(n, func(i int) (sessionAt, string) { return sessionPlace(at(i)) })
-}
-
-// Conversations is the sessions of list that are conversations of their
-// own, in list's order: a subagent that is a session of its own goes with
-// the conversation over it when that one is in list, where its row shows
-// it summed in (Whole). One whose conversation isn't in list (a search
-// found it alone) stays.
-func Conversations(list []Session) []Session {
-	t := tops(len(list), func(i int) (sessionAt, string) { return sessionPlace(&list[i]) })
-	n := 0
-	for i, top := range t {
-		if top == i {
-			n++
-		}
-	}
-	if n == len(list) {
-		return list
-	}
-	out := make([]Session, 0, n)
-	for i, top := range t {
-		if top == i {
-			out = append(out, list[i])
-		}
-	}
-	return out
-}
-
-// SumModelEffort adds the rows of several threads up by model and effort,
-// in that order; a sum is priced when each row in it is.
-func SumModelEffort(rows ...[]ModelEffort) []ModelEffort {
-	var out []ModelEffort
-	for _, rs := range rows {
-		for _, r := range rs {
-			i, ok := slices.BinarySearchFunc(out, r, func(a, b ModelEffort) int {
-				return cmp.Or(strings.Compare(a.Model, b.Model), strings.Compare(a.Effort, b.Effort))
-			})
-			if !ok {
-				out = slices.Insert(out, i, r)
-				continue
-			}
-			o := &out[i]
-			o.Tokens.add(r.Tokens)
-			o.Reasoning += r.Reasoning
-			o.Cost += r.Cost
-			o.Priced = o.Priced && r.Priced
-		}
-	}
-	return out
 }

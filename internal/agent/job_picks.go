@@ -2,10 +2,9 @@ package agent
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/provider"
+	"strings"
 )
 
 // DeleteGroup removes a routing group and moves the agents on it as

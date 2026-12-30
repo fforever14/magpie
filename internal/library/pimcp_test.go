@@ -2,15 +2,13 @@ package library
 
 import (
 	"encoding/json"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 func piDoc(t *testing.T, p string) map[string]any {

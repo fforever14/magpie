@@ -1,5 +1,12 @@
 package agent
 
+import (
+	"github.com/yetone/magpie/internal/gateway"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
 // DSH Desktop (github.com/dataelement/dsh-desktop, appId io.dsh.desktop) is
 // a cross-platform Electron shell around DeepSeek Harness. Unlike the
 // official DeepSeek Harness Desktop and anywhere-labs/dsh-desktop, which read
@@ -10,14 +17,6 @@ package agent
 // (0.3.0-rc.2 in 0.12.1) reads llm-pi-ai routes, agent-default-model, .env
 // and .credentials.yaml in that folder, so magpie wires it through dshOn as
 // its own agent row.
-
-import (
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/gateway"
-)
 
 const dshDesktopID = "dsh-desktop"
 

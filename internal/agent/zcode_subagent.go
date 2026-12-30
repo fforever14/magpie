@@ -4,9 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
-
 	"github.com/yetone/magpie/internal/edit"
+	"slices"
 )
 
 // ZCode (4.1) keeps the model of each built-in subagent in

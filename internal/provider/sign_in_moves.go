@@ -1,6 +1,8 @@
 package provider
 
-import "slices"
+import (
+	"slices"
+)
 
 // SignInMoves is how magpie moves an agent's own sign-in between its
 // accounts, as NextLogin decides it, for the Providers page to say

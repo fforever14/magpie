@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // A model's decision model (GoldenLoaf12h on X) is saved from the editor's

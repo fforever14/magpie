@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/netfs"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/yetone/magpie/internal/netfs"
 )
 
 // kitemoon_X on X: /config on an NFS-backed Kubernetes volume, its SQLite

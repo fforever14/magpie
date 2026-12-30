@@ -3,13 +3,12 @@
 package gui
 
 import (
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/w32"
 	"reflect"
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/w32"
 )
 
 // Go keeps every callback it makes and throws past about 2000, so a read

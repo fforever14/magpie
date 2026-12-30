@@ -15,14 +15,13 @@ package tune
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/sessions"
 	"math"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // Call is one model call of an agent's conversation, as tune replays it. A
@@ -146,18 +145,6 @@ func newest(cs Calls) *Call {
 		}
 	}
 	return c
-}
-
-// FromCalls makes tune's calls of an agent's calls read from its files,
-// leaving out those that failed or carried no prompt.
-func FromCalls(cs []sessions.Call) []Call {
-	out := make([]Call, 0, len(cs))
-	for i := range cs {
-		if c, ok := FromCall(&cs[i]); ok {
-			out = append(out, c)
-		}
-	}
-	return out
 }
 
 // FromCall is FromCalls of one, false when it is left out.

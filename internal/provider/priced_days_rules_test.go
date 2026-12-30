@@ -1,6 +1,8 @@
 package provider
 
-import "github.com/yetone/magpie/internal/catalog"
+import (
+	"github.com/yetone/magpie/internal/catalog"
+)
 
 // PriceSnapshotsAsBefore prices as the magpie before datedPriceIn did, for
 // the rest of the process: a dated snapshot no list names has no price. For

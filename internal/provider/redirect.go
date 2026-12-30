@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"net/http"
-
 	"github.com/yetone/magpie/internal/redirect"
+	"net/http"
 )
 
 // A request that carries a vendor's credential is followed through a
@@ -20,12 +19,6 @@ import (
 // sends a vendor's credential.
 func KeepsCredentials(next *http.Request, via []*http.Request) error {
 	return redirect.Keep(next, via)
-}
-
-// SameOrigin is redirect.SameOrigin: whether a redirect from scheme://host
-// to toScheme://toHost may carry a credential.
-func SameOrigin(scheme, host, toScheme, toHost string) bool {
-	return redirect.SameOrigin(scheme, host, toScheme, toHost)
 }
 
 // Keyed is redirect.Keyed: c with KeepsCredentials after c's own

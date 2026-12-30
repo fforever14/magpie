@@ -2,8 +2,6 @@ package sessions
 
 import (
 	"cmp"
-	"math"
-	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -40,53 +38,6 @@ func MergeExternal(native []Session, external []ExternalSession) []Session {
 	out = append(out, added...)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Last.After(out[j].Last) })
 	return out
-}
-
-// MergedOrder is the order MergeExternal(native, external) lists its
-// sessions in, at most limit of them, without making that list: i for
-// native[i] and ^i for external[i], of which there are n and last(i) is the
-// last moment. external holds none of native's sessions and no nameless
-// one, as usage.GatewayBeside gives them. The Sessions page's poll copied
-// every session into the merged list, then into its own rows.
-func MergedOrder(native []Session, n int, last func(i int) time.Time, limit int) []int32 {
-	mine := newestFirst(len(native), func(i int) time.Time { return native[i].Last })
-	added := newestFirst(n, last)
-	at := func(order []int32, i int) int {
-		if order == nil {
-			return i
-		}
-		return int(order[i])
-	}
-	out := make([]int32, 0, min(limit, len(native)+n))
-	// a merge of the two, natives first among equals, as SliceStable over
-	// native then added gives
-	i, j := 0, 0
-	for len(out) < limit && (i < len(native) || j < n) {
-		if j < n && (i == len(native) || last(at(added, j)).After(native[at(mine, i)].Last)) {
-			out, j = append(out, int32(^at(added, j))), j+1
-		} else {
-			out, i = append(out, int32(at(mine, i))), i+1
-		}
-	}
-	return out
-}
-
-// newestFirst is the order that puts n moments newest first, equals as
-// they were; nil when they are in it already, as a listing's are.
-func newestFirst(n int, last func(i int) time.Time) []int32 {
-	sorted := true
-	for i := 1; i < n && sorted; i++ {
-		sorted = !last(i).After(last(i - 1))
-	}
-	if sorted {
-		return nil
-	}
-	order := make([]int32, n)
-	for i := range order {
-		order[i] = int32(i)
-	}
-	slices.SortStableFunc(order, func(a, b int32) int { return last(int(b)).Compare(last(int(a))) })
-	return order
 }
 
 // externalAdded are the external sessions MergeExternal adds to native, in
@@ -201,104 +152,4 @@ type ExternalDayUsage struct {
 	Tokens
 	Cost   float64
 	Priced bool
-}
-
-// st itself is not written: its Days and Sessions may be kept for the next
-// read (keptStats), so what is changed is copied first.
-func MergeExternalStats(st Stats, days []ExternalDayUsage, external []ExternalSession) Stats {
-	oldFirst, _ := time.ParseInLocation(time.DateOnly, st.From, Local())
-	for _, d := range days {
-		if d.Date <= st.To && (st.From == "" || d.Date < st.From) {
-			st.From = d.Date
-		}
-	}
-	first, _ := time.ParseInLocation(time.DateOnly, st.From, Local())
-	if !oldFirst.IsZero() && !first.Equal(oldFirst) {
-		// noted, not written into a copy of every session
-		st.shift += int(math.Round(oldFirst.Sub(first).Hours() / 24))
-	}
-	st.Days = slices.Clone(st.Days)
-	byDate, own := map[string]int{}, map[int]bool{}
-	for i := range st.Days {
-		byDate[st.Days[i].Date] = i
-	}
-	for _, u := range days {
-		if u.Date < st.From || u.Date > st.To {
-			continue
-		}
-		i, ok := byDate[u.Date]
-		if !ok {
-			st.Days = append(st.Days, Day{Date: u.Date, Usage: []Usage{}, Active: []Active{}})
-			i = len(st.Days) - 1
-			byDate[u.Date], own[i] = i, true
-		}
-		d := &st.Days[i]
-		if !own[i] {
-			// a day of st's: its rows are copied before one is added to
-			d.Usage, own[i] = slices.Clone(d.Usage), true
-		}
-		found := false
-		for i := range d.Usage {
-			if d.Usage[i].Agent == u.Agent && d.Usage[i].Cwd == u.Cwd && d.Usage[i].Model == u.Model {
-				d.Usage[i].Tokens.add(u.Tokens)
-				d.Usage[i].Cost += u.Cost
-				d.Usage[i].Priced = d.Usage[i].Priced && u.Priced
-				found = true
-				break
-			}
-		}
-		if !found {
-			d.Usage = append(d.Usage, Usage{Agent: u.Agent, Cwd: u.Cwd, Model: u.Model, Tokens: u.Tokens, Cost: u.Cost, Priced: u.Priced})
-		}
-	}
-	names := desktopExternalTitles(external)
-	// the gateway's go beside Sessions, not into a copy of them (#2278),
-	// in a list made once to size: grown a session at a time it was made
-	// about five times over, ~9 MB at each start for a few thousand
-	st.gateway = slices.Grow(slices.Clip(st.gateway), len(external))
-	for _, e := range external {
-		if e.ID == "" || e.Agent == "" {
-			continue
-		}
-		s := Summary{Key: e.Agent + ":" + e.ID, Agent: e.Agent, ID: e.ID, Title: cmp.Or(names[e.Agent+"|"+e.ID], e.Title), Gateway: true, Last: e.Last, Tokens: e.Tokens, Cost: e.Cost, Priced: true, Models: []string{}, Days: []int{}}
-		perDay := map[int]*summaryDay{}
-		for _, u := range e.Daily {
-			day, err := time.ParseInLocation(time.DateOnly, u.Date, Local())
-			if err != nil {
-				continue
-			}
-			// in Sessions' days, st.shift after the range's
-			d := int(math.Round(day.Sub(first).Hours()/24)) - st.shift
-			if first.IsZero() || u.Date < st.From || u.Date > st.To {
-				continue
-			}
-			pd := perDay[d]
-			if pd == nil {
-				pd = &summaryDay{day: d}
-				perDay[d] = pd
-				s.Days = append(s.Days, d)
-			}
-			pd.output += u.Output
-		}
-		sort.Ints(s.Days)
-		for _, d := range s.Days {
-			s.perDay = append(s.perDay, *perDay[d])
-		}
-		for _, m := range e.Models {
-			s.Models = append(s.Models, m.Model)
-			s.Priced = s.Priced && m.Priced
-		}
-		st.gateway = append(st.gateway, s)
-	}
-	sort.Slice(st.Days, func(i, j int) bool { return st.Days[i].Date < st.Days[j].Date })
-	sort.SliceStable(st.gateway, func(i, j int) bool { return st.gateway[i].Last.After(st.gateway[j].Last) })
-	// the sessions counted name the gateway's too (linkaww on Discord):
-	// Usage › Sessions lists only the keys here, so a session that came
-	// through the gateway alone, every one in gateway mode, wasn't listed
-	if len(st.gateway) > 0 {
-		keys := make([]string, 0, len(st.Sessions)+len(st.gateway))
-		st.eachSession(func(s *Summary) { keys = append(keys, s.Key) })
-		st.Keys = keys
-	}
-	return st
 }

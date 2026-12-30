@@ -1,5 +1,17 @@
 package agent
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/edit"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Whether an agent that searches its MCP tools itself has that search
 // turned off by the user, for the router (gateway.HubSearchOff): Claude
 // Code with ENABLE_TOOL_SEARCH=false sends every tool it is given whole on
@@ -7,19 +19,6 @@ package agent
 // in their place, as for any agent that doesn't search (jjaychen1e on X,
 // #7349: 89 tools, ~38K tokens, on each request). OpenCode 2 with its code
 // mode off is another (opencode_codemode.go).
-
-import (
-	"encoding/json"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/desktopdir"
-	"github.com/yetone/magpie/internal/edit"
-)
 
 // claudeBetasEnv turns Claude Code's experimental betas off, tool search
 // with them: Claude Code 2.1.316's oae keeps tool search off while it is
@@ -180,11 +179,4 @@ func HubSearchOff(agent string) bool {
 	hubSearch.seen[agent] = hubSearchSeen{off, time.Now()}
 	hubSearch.Unlock()
 	return off
-}
-
-// hubSearchForget drops what HubSearchOff read, for tests.
-func hubSearchForget() {
-	hubSearch.Lock()
-	hubSearch.seen = nil
-	hubSearch.Unlock()
 }

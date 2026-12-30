@@ -1,14 +1,11 @@
 package provider
 
-// A Claude account's allowance, as Claude Code's own /usage tells it:
-// magpie runs `claude -p /usage` (a command Claude Code answers itself,
-// asking no model) and reads its lines, never asking Anthropic itself.
-
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"math"
 	"os"
 	"path/filepath"
@@ -18,12 +15,12 @@ import (
 	"strings"
 	"sync"
 	"time"
-	// the zone /usage names its resets in: Windows has no zone database,
-	// and without one a reset was read in the machine's own zone
 	_ "time/tzdata"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
+
+// A Claude account's allowance, as Claude Code's own /usage tells it:
+// magpie runs `claude -p /usage` (a command Claude Code answers itself,
+// asking no model) and reads its lines, never asking Anthropic itself.
 
 // claudeCLIUsage runs Claude Code's /usage in configDir, or its own
 // directory when empty, and is what it printed. The gateway sets it

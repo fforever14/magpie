@@ -112,7 +112,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
         // the global proxy row is drawn as before, its Test with it
         assert.equal(await page.locator("#proxySegs button.proxy-test").count(), 1);
-        assert.equal(await page.locator("#updateProxySegs button.proxy-test").count(), 0);
+        assert.equal(await page.locator("#updateProxyRow").count(), 0, "update proxy row is gone");
         assert.equal(await page.locator("#syncProxySegs button.proxy-test").count(), 0);
         assert.equal(await page.locator("#pluginProxySegs button.proxy-test").count(), 0);
         // nothing is wider than the page

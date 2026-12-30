@@ -2,13 +2,12 @@ package davsync
 
 import (
 	"context"
-	"net/http/httptest"
-	"slices"
-	"testing"
-
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http/httptest"
+	"slices"
+	"testing"
 )
 
 // A computer with no setup of its own that writes the folder's file first

@@ -5,17 +5,16 @@ package gui
 import (
 	"errors"
 	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"time"
-	"unsafe"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
 	"golang.org/x/sys/windows"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+	"unsafe"
 )
 
 // webView2Check says whether app's windows can be made. Without the

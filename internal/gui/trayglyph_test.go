@@ -5,13 +5,12 @@ package gui
 import (
 	"bytes"
 	"fmt"
+	dbus "github.com/godbus/dbus/v5"
 	"image"
 	"image/color"
 	"image/png"
 	"slices"
 	"testing"
-
-	"github.com/godbus/dbus/v5"
 )
 
 // ylorn on Discord: a Linux bar's tray icon was the app's icon, a bird on

@@ -1,20 +1,19 @@
 package gui
 
-// The editor's Fetch the model list (axelburks on Discord): unticked, it is
-// saved as listOff and kept by a save that doesn't name it; the card says
-// so, and serves the ids added alone, not the list fetched before.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
+
+// The editor's Fetch the model list (axelburks on Discord): unticked, it is
+// saved as listOff and kept by a save that doesn't name it; the card says
+// so, and serves the ids added alone, not the list fetched before.
 
 func TestProviderSaveListOff(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

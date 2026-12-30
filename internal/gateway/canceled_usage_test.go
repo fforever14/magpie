@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // 取消发生在路由切换后，账本仍应把最后尝试的供应商与模型一起记录。
@@ -72,7 +71,7 @@ func TestCanceledRouteUsageKeepsAttemptedModel(t *testing.T) {
 			}
 			// the first member's 429 has its handed-on row, the request
 			// its one canceled row
-			records, handedOn := answersOf(usage.Load(time.Time{}))
+			records, handedOn := answersOf(usageLoad(time.Time{}))
 			if len(records) != 1 {
 				t.Fatalf("ledger has %d records, want one canceled request", len(records))
 			}

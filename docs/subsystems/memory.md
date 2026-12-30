@@ -4,7 +4,11 @@ What the agents know from earlier conversations, kept once for all of
 them: a preference the user states in Claude Code is known to Codex the
 next day. It is read and written three ways: an MCP server every agent can
 mount, a digest written into the instructions of the agents ticked under
-Library → Instructions, and the Library's Memory tab.
+Settings' memory digest agents (`/api/memory/digest`), and the Memory tab
+in the Library page, which reads, adds, edits and statuses them. This is a
+fresh-start build: an agent that isn't on the machine when a take-back
+runs goes on a pending list, and its file is cleaned the next time it is
+here.
 
 ## Source of truth
 
@@ -264,19 +268,21 @@ their agents never searched (af3g453f on X, `TestDigestSaysToSearchAtTheStart`).
 `memory_search` is also marked always loaded ([MCP router](mcp-router.md)).
 
 The digest changes only when published, so an agent's instructions — and
-the prompt cache built on them — change mid-session only then
-(`TestDigestChangesOnlyWhenPublished`):
+the prompt cache built on them — change mid-session only then:
 
 - a change the user makes in the GUI publishes at once
   (`library.PublishMemory(false)` from [internal/gui/memory.go](../../internal/gui/memory.go));
-- `KeepLinked`'s loop publishes once a day for what agents saved meanwhile
-  (`PublishMemory(true)` → `memory.PublishDue`, which writes nothing while
-  memory has never held anything).
+- `library.KeepBorrowing`'s loop publishes once a day for what agents
+  saved meanwhile (`PublishMemory(true)` → `memory.PublishDue`, which
+  writes nothing while memory has never held anything); the desktop app's
+  backend runs the same pass through `library.KeepPublishedMemory`
+  ([internal/gui/backend.go](../../internal/gui/backend.go)), and magpie
+  serve and the web entries through `KeepBorrowing`.
 
 `Library.memoryDigest` adds the agent's digest (global, its own, and each
 project's under the folders it was seen in) to the instructions of the
-agents ticked under Instructions, unless `Instructions.NoMemory`
-(`TestMemoryDigestInInstructions`). The Memory tab's switch sets it.
+agents ticked under the memory settings' agent chips, unless
+`Memory.NoMemory` — the Memory tab's switch sets it.
 
 A memory's why goes into its item as `(why: …)`, and counts against the
 budget, unless the user turns "Include reasons in summary" off under the
@@ -452,8 +458,8 @@ further (`State.Since`), unless a range is picked.
 - `Keep` runs 5 minutes after a backend starts, then hourly
   (`keepDistilling`, started by `keepMemory` in
   `internal/gui/memory_distill.go`). Every backend starts it: the app's,
-  `magpie web`'s and `magpie serve --web`'s (`startBackend`, Docker's
-  web), and plain `magpie serve`'s (`gui.KeepMemory`, Docker's default
+  `magpie web`'s and `magpie daemon --web`'s (`startBackend`, Docker's
+  web), and plain `magpie daemon`'s (`gui.KeepMemory`, Docker's default
   and the service's); each ends it with its context, on quit, `Close` or
   a signal. Before, only the app started it, so a headless magpie never
   read a conversation, tidied or applied retention (#7399,
@@ -684,7 +690,7 @@ further (`State.Since`), unless a range is picked.
   a 400, `TestDistillRangeAndEffortRoutes`, `TestDistillKeepRoute`) and
   `POST /api/memory/distill/run`. Only the magpie serving the gateway offers
   Read now and Tidy now (`canRunHere`): another one (the app beside
-  `magpie serve`, `magpie web` beside the app) says "Run by the magpie
+  `magpie daemon`, `magpie web` beside the app) says "Run by the magpie
   serving the gateway" in their place, saves the settings without reading
   at once, and answers both run routes 409 before starting anything or
   writing the last run (`TestManualMemoryRunsRequireGateway`, #8204).

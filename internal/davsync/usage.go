@@ -1,5 +1,28 @@
 package davsync
 
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/labels"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
+	"io"
+	"net/http"
+	"net/url"
+	pathpkg "path"
+	"slices"
+	"strings"
+	"time"
+)
+
 // Shared usage (#542): with Config.Usage on, each computer puts its calls on
 // the server beside the backup, at magpie/usage/<id>-<day>.magpie-usage, one
 // file a day, sealed with the passphrase, and brings the other computers'
@@ -13,30 +36,6 @@ package davsync
 // alone, so none is ever written over by another; nothing of them is in the
 // backup, nor in what is hashed to tell whether it changed. A magpie
 // before them never looks in the folder.
-
-import (
-	"bytes"
-	"compress/gzip"
-	"context"
-	"encoding/json"
-	"encoding/xml"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	pathpkg "path"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/backup"
-	"github.com/yetone/magpie/internal/labels"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 // usageFolder is the folder the days go in, in magpie's.
 const (

@@ -4,13 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/catalog"
 	"io"
 	"net/http"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // KiloVersion is the Kilo CLI release magpie says it is to the Kilo
@@ -186,17 +185,14 @@ func isKiloFree(id string) bool {
 	return strings.HasSuffix(id, ":free") || id == "kilo-auto/free"
 }
 
-// kiloFreeModel reports whether model, Kilo's own id, is one of the Kilo
-// Gateway's free models on p: one the fetched list marks free, else one
-// free by its id.
-func (p *Provider) kiloFreeModel(model string) bool {
-	return p.IsKilo() && p.kiloFree(model)
-}
-
 // kiloFree is kiloFreeModel on a provider known to be Kilo's.
 func (p *Provider) kiloFree(model string) bool {
 	if ms := p.liveByOwnID(model); len(ms) > 0 {
 		return ms[0].Free
 	}
 	return isKiloFree(model)
+}
+
+func (p *Provider) kiloFreeModel(model string) bool {
+	return p.IsKilo() && p.kiloFree(model)
 }

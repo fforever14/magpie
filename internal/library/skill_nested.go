@@ -28,7 +28,7 @@ import (
 
 // nestsSkills is whether the agent t finds skills in folders below the
 // first level of its skills folder.
-func nestsSkills(t *Target) bool { return t != nil && t.Skills != "" && baseID(t) == "hermes" }
+func nestsSkills(t *Target) bool { _ = t; return false } // no kept agent nests its skills folder
 
 // nestSkip are the folders Hermes never looks in for skills
 // (EXCLUDED_SKILL_DIRS in agent/skill_utils.py), beside every folder whose

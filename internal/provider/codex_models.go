@@ -6,6 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/codexcat"
+	"github.com/yetone/magpie/internal/lazy"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/settings"
 	"io"
 	"maps"
 	"net/http"
@@ -17,14 +24,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/codexcat"
-	"github.com/yetone/magpie/internal/lazy"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // codexClientVersion is the oldest Codex CLI version the models list is
@@ -35,16 +34,6 @@ import (
 // CLI never saw them (zzstar101 and m0eaki on X). A fixed version goes
 // stale as Codex releases, so npm's latest counts too (codexPublished).
 const codexClientVersion = "0.169.1"
-
-// codexModels asks the ChatGPT backend which Codex models the account's own
-// plan has — a Free account lists fewer than a Plus or Pro one, and one it
-// doesn't have fails with a 400. It is the list Codex CLI keeps in
-// models_cache.json, but that one is of whichever account Codex CLI last
-// asked with, if it ran at all.
-func codexModels(ctx context.Context, sign func(context.Context, *http.Request, []byte) error) ([]catalog.Model, error) {
-	l, err := codexModelsAsked(ctx, sign)
-	return l.models, err
-}
 
 // codexList is a ChatGPT account's list as it was fetched: its models, the
 // slugs it marks hidden (parseCodexHidden), and the client version it was
@@ -343,22 +332,6 @@ func SawCodexClient(h http.Header) {
 		return
 	}
 	codexSeen.saw(v)
-}
-
-// ForgetCodexClientsForTest forgets the Codex versions the gateway saw a
-// client say it was and the one it found installed, for a test that asks
-// what the pool says it is: both are kept for the process's life (the
-// installed one for ten minutes, read in whichever test's HOME asked
-// first), so an earlier test's Codex 0.165.0 spoke for the next test's
-// 0.161.0 (#4807).
-func ForgetCodexClientsForTest() {
-	codexSeen.Lock()
-	codexSeen.v = ""
-	codexSeen.Unlock()
-	codexAppSeen.forget()
-	codexVersionCache.Lock()
-	codexVersionCache.v, codexVersionCache.at = "", time.Time{}
-	codexVersionCache.Unlock()
 }
 
 // codexExecutable finds the codex CLI; a var so tests can fake it. Beyond
@@ -1391,16 +1364,6 @@ func codexApart(shown []Entry, labels []string, listed func(Entry) bool) []strin
 	return out
 }
 
-// CodexTiers sets on m what Codex is offered on e's service tiers
-// (codexcat.Entries turns them into the entry's service_tiers): one source
-// for every list Codex is handed, the gateway's and the models.json file
-// magpie writes for a Codex CLI that names magpie its provider (#1530), and
-// the /v1/models another magpie that has this one as its provider reads
-// them from (RemoteTiers, #1234).
-func CodexTiers(m *catalog.Model, e Entry, members func(id string) []Member) {
-	CodexTiersWith(m, e, members, lazy.Value(UltraModels))
-}
-
 // CodexTiersWith is CodexTiers with UltraModels read through ultra, once
 // for a whole list.
 func CodexTiersWith(m *catalog.Model, e Entry, members func(id string) []Member, ultra func() map[string]bool) {
@@ -1498,3 +1461,18 @@ const codexUltraTier = "ultrafast"
 // Codex's sign-in revoked (SignInRevoked), not a refusal a refresh mends,
 // a 5xx or a network error.
 func CodexListRevoked(err error) bool { return codexRevoked(err) }
+
+func codexModels(ctx context.Context, sign func(context.Context, *http.Request, []byte) error) ([]catalog.Model, error) {
+	l, err := codexModelsAsked(ctx, sign)
+	return l.models, err
+}
+
+func ForgetCodexClientsForTest() {
+	codexSeen.Lock()
+	codexSeen.v = ""
+	codexSeen.Unlock()
+	codexAppSeen.forget()
+	codexVersionCache.Lock()
+	codexVersionCache.v, codexVersionCache.at = "", time.Time{}
+	codexVersionCache.Unlock()
+}

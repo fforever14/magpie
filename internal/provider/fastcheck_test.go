@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // FastCheck's Can, which reads the provider once for its list, says what
 // CanFast says of each model: on OpenAI's and Anthropic's own APIs, a

@@ -3,14 +3,13 @@ package provider
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // newProcess is what a magpie run from a terminal starts with: nothing

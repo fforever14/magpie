@@ -1,15 +1,8 @@
 package provider
 
-// YaCo on Discord (12-10): Claude's page said the sign-in was done while
-// magpie's card had nothing to paste into, and a sign-in for a browser on
-// another computer gave the link that ends on this computer's listener.
-// The card takes what a user copies, in every shape (the whole address,
-// with or without http://, the code page's address, the code on its own
-// or as code#state); a sign-in for another computer gets Claude's code
-// page; and a failed exchange says the page was done.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
 	"net"
 	"net/url"
 	"os"
@@ -17,9 +10,15 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
+
+// YaCo on Discord (12-10): Claude's page said the sign-in was done while
+// magpie's card had nothing to paste into, and a sign-in for a browser on
+// another computer gave the link that ends on this computer's listener.
+// The card takes what a user copies, in every shape (the whole address,
+// with or without http://, the code page's address, the code on its own
+// or as code#state); a sign-in for another computer gets Claude's code
+// page; and a failed exchange says the page was done.
 
 // callbackPortOf is the port a Claude sign-in link sends the browser back
 // to here.

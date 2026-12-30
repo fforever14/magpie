@@ -2,10 +2,9 @@ package library
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/provider"
 	"os"
 	"path/filepath"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // ccSwitchOrigin is where on GitHub CC Switch got a skill the library has

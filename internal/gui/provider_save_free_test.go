@@ -1,22 +1,21 @@
 package gui
 
-// Free only (niuniu_8964 on X): the editor's Free only is saved as
-// freeOnly with no model picked, kept by a save that doesn't name it, and
-// the card serves the models the list marks free, as the editor's FREE
-// badge has them (free, zero, a name that says free).
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// Free only (niuniu_8964 on X): the editor's Free only is saved as
+// freeOnly with no model picked, kept by a save that doesn't name it, and
+// the card serves the models the list marks free, as the editor's FREE
+// badge has them (free, zero, a name that says free).
 
 func TestProviderSaveFreeOnly(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

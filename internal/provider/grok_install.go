@@ -1,5 +1,24 @@
 package provider
 
+import (
+	"compress/gzip"
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Grok ("grok") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-grok-auth (provider.BuiltinRetired). Its
@@ -16,26 +35,6 @@ package provider
 // ~/.grok/downloads and linked from ~/.grok/bin as grok and agent. magpie
 // runs this only where the installer can't run, its Docker image having no
 // bash, curl or wget; the binary is static, so it runs there.
-
-import (
-	"compress/gzip"
-	"context"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-	"path/filepath"
-	"regexp"
-	"runtime"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // grokCLIBases are where the installer looks, first to last: x.ai, then
 // the bucket behind it. A var so tests can point it elsewhere.

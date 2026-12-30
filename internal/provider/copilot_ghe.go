@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"errors"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net/url"
+	"strings"
+)
+
 // Copilot on GitHub Enterprise Cloud with data residency (#723): an
 // enterprise's accounts live at <name>.ghe.com, not github.com. They sign in
 // with the same device flow and OAuth app at https://<name>.ghe.com, trade
@@ -9,14 +16,6 @@ package provider
 // Copilot Chat, copilot.lua and `copilot login --host` do. An account
 // remembers its host; one on github.com has none, and every URL it uses is
 // the one it always was.
-
-import (
-	"errors"
-	"net/url"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // gheName is an enterprise's subdomain of ghe.com: one DNS label.
 var gheName = lazyre.New(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)

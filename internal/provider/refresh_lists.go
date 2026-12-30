@@ -1,5 +1,17 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/plugin"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // The refresh of every model list: the round button on Providers (POST
 // /api/sync) and `magpie sync`. models.dev's catalog is read again, then
 // each provider's own list, asked of its vendor.
@@ -13,19 +25,6 @@ package provider
 // head start, a few providers are asked at once, and each list that
 // wasn't read is told, with why.
 
-import (
-	"context"
-	"errors"
-	"fmt"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/plugin"
-)
-
 var (
 	// refreshFor is how long the whole refresh is given.
 	refreshFor = 30 * time.Second
@@ -38,14 +37,6 @@ var (
 
 // refreshAtOnce is how many providers are asked at once.
 const refreshAtOnce = 4
-
-// RefreshTimesForTest has a refresh keep these times in place of
-// refreshFor, catalogFirst and refreshEach.
-func RefreshTimesForTest(whole, first, each time.Duration) (restore func()) {
-	w, f, e := refreshFor, catalogFirst, refreshEach
-	refreshFor, catalogFirst, refreshEach = whole, first, each
-	return func() { refreshFor, catalogFirst, refreshEach = w, f, e }
-}
 
 // RefreshAll fetches models.dev's catalog and every provider's list
 // (RefreshLists), in refreshFor. catalogErr is why the catalog wasn't
@@ -209,4 +200,10 @@ func eachApart(keys [][]string, atOnce int, do func(int)) {
 		}()
 	}
 	wg.Wait()
+}
+
+func RefreshTimesForTest(whole, first, each time.Duration) (restore func()) {
+	w, f, e := refreshFor, catalogFirst, refreshEach
+	refreshFor, catalogFirst, refreshEach = whole, first, each
+	return func() { refreshFor, catalogFirst, refreshEach = w, f, e }
 }

@@ -1,14 +1,14 @@
 package provider
 
-// Headers of a vendor's reply the gateway passes on to the agent
-// (ReplyHeaders, #4145): the vendor's own request id, which the agent's
-// side can then match with the vendor's logs.
-
 import (
 	"net/http"
 	"slices"
 	"strings"
 )
+
+// Headers of a vendor's reply the gateway passes on to the agent
+// (ReplyHeaders, #4145): the vendor's own request id, which the agent's
+// side can then match with the vendor's logs.
 
 // DefaultReplyHeaders are passed on from every provider's reply, without a
 // word from the user: request ids, opaque to everyone but the vendor, which
@@ -133,15 +133,4 @@ func (p *Provider) PassedReplyHeaders(h http.Header) http.Header {
 		}
 	}
 	return out
-}
-
-// ReplyHeadersNever are the names and prefixes ReplyHeaderPassable
-// refuses, for the GUI's own check of a list typed (its test holds the
-// two the same).
-func ReplyHeadersNever() (names, prefixes []string) {
-	for k := range replyHeadersNever {
-		names = append(names, k)
-	}
-	slices.Sort(names)
-	return names, slices.Clone(replyHeadersNeverPrefix)
 }

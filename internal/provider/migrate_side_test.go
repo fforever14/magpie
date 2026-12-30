@@ -2,15 +2,14 @@ package provider
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/testenv"
+	"github.com/yetone/magpie/internal/update"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/testenv"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // moveAndBack does what Move, and putBack after a failed one, do with a

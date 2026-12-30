@@ -2,12 +2,11 @@ package library
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/agent"
 )
 
 // cindyLeftovers takes out of Cindy's folders the servers magpie wrote

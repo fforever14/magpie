@@ -1,9 +1,8 @@
 package provider
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/settings"
+	"testing"
 )
 
 // ManTouMT (#9103): a card of one of a provider's keys was hidden by the

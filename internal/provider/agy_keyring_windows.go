@@ -3,10 +3,9 @@ package provider
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/sys/windows"
 	"runtime"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // agyCredential is CREDENTIALW, as go-keyring's wincred fills it.

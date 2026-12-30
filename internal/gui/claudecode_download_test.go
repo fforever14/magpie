@@ -1,15 +1,14 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Download Claude Code automatically (Alex on Discord): on by default;

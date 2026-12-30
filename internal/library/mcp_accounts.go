@@ -3,12 +3,11 @@ package library
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/mcpauth"
 	"maps"
 	"slices"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/mcpauth"
 )
 
 // A remote server can hold several accounts (Elorynth on X: several OAuth

@@ -3,14 +3,12 @@ package library
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
 	"slices"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A server's tools can be turned off one by one (nf1qaz2w on Discord): the
@@ -383,22 +381,18 @@ func (l *Library) syncToolRules(t *Target, how toolsOffHow, given []string, b *b
 	}
 }
 
-// cleanTools is a list of tool names as kept: trimmed, each once, in
-// order, none empty, none with a line break, none too long to be a name.
-func cleanTools(names []string) ([]string, error) {
-	var out []string
-	for _, n := range names {
-		n = strings.TrimSpace(n)
-		if n == "" || slices.Contains(out, n) {
-			continue
+// claudeRuled is whether Claude Code's settings allow the tool, or ask
+// before it, by a rule of the user's.
+func claudeRuled(doc map[string]any, tool string) bool {
+	for _, k := range []string{"allow", "ask"} {
+		list, _ := entryTools(doc, []string{"permissions", k})
+		for _, r := range list {
+			if r == tool || r == tool+"(*)" {
+				return true
+			}
 		}
-		if strings.ContainsAny(n, "\r\n\x00") || utf8.RuneCountInString(n) > maxToolName {
-			return nil, fmt.Errorf("%q isn't a tool's name", n)
-		}
-		out = append(out, n)
 	}
-	slices.Sort(out)
-	return out, nil
+	return false
 }
 
 // ServerTools sets the tools of a server its agents leave out (nf1qaz2w on
@@ -418,16 +412,20 @@ func ServerTools(name string, off []string) (*Result, error) {
 	})
 }
 
-// claudeRuled is whether Claude Code's settings allow the tool, or ask
-// before it, by a rule of the user's.
-func claudeRuled(doc map[string]any, tool string) bool {
-	for _, k := range []string{"allow", "ask"} {
-		list, _ := entryTools(doc, []string{"permissions", k})
-		for _, r := range list {
-			if r == tool || r == tool+"(*)" {
-				return true
-			}
+// cleanTools is a list of tool names as kept: trimmed, each once, in
+// order, none empty, none with a line break, none too long to be a name.
+func cleanTools(names []string) ([]string, error) {
+	var out []string
+	for _, n := range names {
+		n = strings.TrimSpace(n)
+		if n == "" || slices.Contains(out, n) {
+			continue
 		}
+		if strings.ContainsAny(n, "\r\n\x00") || utf8.RuneCountInString(n) > maxToolName {
+			return nil, fmt.Errorf("%q isn't a tool's name", n)
+		}
+		out = append(out, n)
 	}
-	return false
+	slices.Sort(out)
+	return out, nil
 }

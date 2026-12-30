@@ -1,5 +1,11 @@
 package library
 
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 // Serena (oraios/serena) is told which client starts it by --context:
 // each context leaves out the tools the client has of its own (Claude
 // Code's Read, Edit and shell; Codex's) and words its prompt for that
@@ -14,12 +20,6 @@ package library
 // wrote (ide, agent, a file of their own) stays as written, and so does
 // the line for an agent Serena has no context for. library.json keeps
 // the line as written.
-
-import (
-	"path/filepath"
-	"slices"
-	"strings"
-)
 
 // serenaContexts is the context Serena names for each agent, by the
 // agent's kind (its id without a profile or a WSL distro). Contexts

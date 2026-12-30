@@ -285,7 +285,7 @@ func TestLoopGuardLeavesOrdinaryRepliesAlone(t *testing.T) {
 	var texts = map[string]string{}
 	for _, f := range []string{
 		"internal/gateway/gateway.go", "internal/gateway/fallback.go", "internal/gateway/anthropic.go",
-		"internal/gui/assets/app.js", "internal/gui/assets/i18n.js", "internal/gui/assets/app.css", "internal/gui/assets/plugins/routing/client.js", "internal/gui/assets/plugins/sessions/client.js", "internal/gui/assets/index.html",
+		"internal/gui/assets/app.js", "internal/gui/assets/i18n.js", "internal/gui/assets/app.css", "internal/gui/assets/plugins/routing/client.js", "internal/gui/assets/plugins/library/client.js", "internal/gui/assets/index.html",
 		"docs/code-standards.md", "LESSONS.md", "docs/subsystems/gateway-routing.md", "docs/subsystems/providers-accounts.md",
 		"go.sum",
 	} {
@@ -541,7 +541,7 @@ func loopCut(t *testing.T, v *loopingVendor, got, done, failed, provider string,
 	}
 	var rec usage.Record
 	for i := 0; i < 50; i++ {
-		if recs := usage.Load(time.Time{}); len(recs) > 0 {
+		if recs := usageLoad(time.Time{}); len(recs) > 0 {
 			rec = recs[len(recs)-1]
 			break
 		}
@@ -630,7 +630,7 @@ func TestReasoningLoopIsAskedAgain(t *testing.T) {
 			}
 			var rec usage.Record
 			for i := 0; i < 50; i++ {
-				if recs := usage.Load(time.Time{}); len(recs) > 0 {
+				if recs := usageLoad(time.Time{}); len(recs) > 0 {
 					rec = recs[len(recs)-1]
 					break
 				}

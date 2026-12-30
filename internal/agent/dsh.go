@@ -1,5 +1,41 @@
 package agent
 
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/beat"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/steady"
+	yaml "gopkg.in/yaml.v3"
+	"hash/maphash"
+	"io"
+	"io/fs"
+	"log"
+	"maps"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	satomic "sync/atomic"
+	"time"
+)
+
 // DeepSeek Harness (dsh) boots from its shipped rows and then applies a
 // personal patch list: a YAML list of {id, config} entries, each replacing
 // the whole config of the row with that id. Since 0.1.5 every profile has
@@ -23,44 +59,6 @@ package agent
 // (the TUI) and api-gateway's route (`dsh -p`, `dsh web`). Entries magpie
 // writes whole are marked as magpie's, the user's own entries stay as they
 // are, and one magpie replaces is stashed and put back when it steps out.
-
-import (
-	"bytes"
-	"cmp"
-	"context"
-	"crypto/sha256"
-	"encoding/binary"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"hash/maphash"
-	"io"
-	"io/fs"
-	"log"
-	"maps"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	satomic "sync/atomic"
-	"time"
-
-	"gopkg.in/yaml.v3"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/beat"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/steady"
-)
 
 const dshMark = "# magpie"
 
@@ -505,16 +503,6 @@ func dshBeforeProfiles(dir, version string, cold bool) bool {
 	_, items, err := dshRead(filepath.Join(dir, "config.yaml"))
 	return err == nil && slices.ContainsFunc(items, func(it dshItem) bool { return !it.magpie })
 }
-
-// dshMakeDesktop makes the desktop app's patch list, as dsh's template,
-// for an app installed and never opened (#2279, liangjinyuan-sihan): with
-// no profile at all magpie had nowhere to write, and DeepSeek Harness
-// Desktop has no ~/.dsh until its first start. The app's initProfile
-// writes each of a profile's files only where it is missing ("Existing
-// files are never touched"), so on its first start it adds its
-// package.json and pnpm-workspace.yaml beside this one and keeps
-// magpie's entries. The folder is owner-only, as the app makes it.
-func dshMakeDesktop(dir string) error { return dshMakeProfile(dshDesktopFile(dir)) }
 
 // dshMakeProfile makes the patch list f of a profile dsh hasn't made yet, as
 // dsh's template; dsh's initProfile adds the profile's other files beside
@@ -1272,60 +1260,6 @@ func dshGetLegacy(path string) string {
 		return magpieID + "/" + model
 	}
 	return model
-}
-
-// DshThrough points magpie's route in dsh's patch lists (a, DeepSeek
-// Harness) at the gateway through prefix, an address a local proxy takes the
-// gateway's after (billion-context's http://127.0.0.1:8787/bili/), "" for
-// the gateway itself. dsh must be on magpie already. bili's own plugin for
-// dsh (dsh plugin add billion-context) rides proxy settings of dsh's
-// process, which a provider at http://127.0.0.1 never takes; its docs'
-// /bili/ prefix takes any client whose model address can be edited. A
-// sync, a pick and the serving round keep the prefix (dshReach).
-func DshThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "dsh" || a.through == nil {
-		return fmt.Errorf("not DeepSeek Harness")
-	}
-	return a.through(prefix)
-}
-
-// DshURL is the baseURL of magpie's first route in dsh's connected patch
-// list (a, DeepSeek Harness), "" without one.
-func DshURL(a *Agent) string {
-	_, items, err := dshLook(a.Path)
-	if err != nil {
-		return ""
-	}
-	r := dshRoutesIn(dshOver(a.Dir, items))
-	// magpie's first route, else, written by provider, the first on
-	// Chat Completions as magpie's first is
-	keys := slices.Sorted(maps.Keys(r))
-	slices.SortStableFunc(keys, func(a, b string) int {
-		return dshKindRank(a) - dshKindRank(b)
-	})
-	for _, k := range keys {
-		if v := yamlKey(r[k], "baseURL"); v != nil && v.Kind == yaml.ScalarNode {
-			return v.Value
-		}
-	}
-	return ""
-}
-
-// dshKindRank is where a route of magpie's key stands among dshKinds: its
-// own place, or a provider's route's by its protocol, after the four.
-func dshKindRank(key string) int {
-	for i, k := range dshKinds {
-		if k.key == dshCanon(key) {
-			return i
-		}
-	}
-	k := dshKindOf(key)
-	for i := range dshKinds {
-		if k != nil && dshKinds[i].api == k.api {
-			return len(dshKinds) + i
-		}
-	}
-	return 2 * len(dshKinds)
 }
 
 // dshReach is gw behind the prefix magpie's routes in dsh's profiles go
@@ -3514,11 +3448,6 @@ const dshDefaultOutput = gateway.DshDefaultOutput
 // dshDefaultOutputKey is the route's field dshDefaultOutput goes in.
 const dshDefaultOutputKey = "defaultMaxTokens"
 
-// dshRouteConfig is magpie's first route with every one of models on it.
-func dshRouteConfig(models []catalog.Model, api, gw string) dshPiRoute {
-	return dshKindConfig(dshKinds[0], models, api, gw)
-}
-
 // dshKindConfig is magpie's route k for models, of the catalog one round
 // read: what the round decides from and what it writes come from the same
 // list. api is the wire protocol the route has now, kept when the gateway
@@ -3707,14 +3636,6 @@ func dshRouteLines(model string) []string {
 	}
 }
 
-// dshSync puts the catalog as it is now into magpie's route (its
-// llm-deepseek entry before 0.1.5), in every patch list that has it; a
-// profile still on dsh's DeepSeek row taken over moves to the route.
-// Nothing else in the patch lists changes.
-func dshSync(dir, gw string) error {
-	return dshSyncFresh(here(""), dir, gw, func() string { return "" })
-}
-
 // dshSyncFresh is dshSync for a dsh whose first profile, when it has none
 // yet, is fresh's patch list ("" for a dsh before profiles). A model of
 // magpie's set in config.yaml, which no dsh since profiles reads, goes to the
@@ -3800,25 +3721,6 @@ func dshCarried(v string, files []string) bool {
 // is one of magpie's, read the way dsh starts sessions.
 func dshStartsOnMagpie(dir string, items []dshItem) bool {
 	return strings.HasPrefix(dshStart(dir, items), magpieID+"/")
-}
-
-// dshRouteAgain writes magpie's route again in one patch list where it is no
-// longer what magpie would write, and says whether it wrote; magpie's web
-// search entry in a profile goes to the gateway's address with it. It is the one
-// thing that may be done again at any time: the route is magpie's list of
-// its own models, while the model a session starts on is the user's pick
-// (see dshCheck). A patch list without magpie's route is written back only
-// while the start still names one of magpie's models — dsh's own save keeps
-// a snapshot and can write the list back without the route, and stripping
-// the route under a start magpie still owes is not the user taking magpie
-// out; a start of dsh's own or of the user's says that they were. One
-// written between the read and the write is the newer of the two, and is
-// read again (dshChange). models is the catalog the round
-// read: with none there is no route to write, and writing an empty one
-// would take a working list away.
-func dshRouteAgain(f string, models []catalog.Model, gw string) (bool, error) {
-	what, err := dshRouteAgainSaid(here(""), f, models, gw)
-	return what != "", err
 }
 
 // dshRouteAgainSaid is dshRouteAgain saying what it wrote, for the log:
@@ -4056,27 +3958,10 @@ func dshModelsStale(at, now time.Time) bool {
 	return y1 != y2 || m1 != m2 || d1 != d2
 }
 
-// The idle wiring rounds repeatedly join the same paths even on machines
-// with no DSH apps (#10863). Keep one root per fixed suffix, never the
-// result of a filesystem or environment lookup.
-func dshPathUnder(suffix string) func(string) string {
-	type joined struct{ root, path string }
-	var last satomic.Pointer[joined]
-	return func(root string) string {
-		if v := last.Load(); v != nil && v.root == root {
-			return v.path
-		}
-		path := filepath.Join(root, suffix)
-		last.Store(&joined{root, path})
-		return path
-	}
-}
-
-// dshHomesRounds are a round for each dsh home magpie keeps wired: dsh's
-// own, DataElement's DSH Desktop, and DS Bot's, each running its own dsh
-// on a home of its own and reading its patch list live as dsh does.
+// dshHomesRounds is the round for dsh's own home, the only one magpie
+// keeps wired now.
 func dshHomesRounds() []*dshRounds {
-	return []*dshRounds{{}, {home: dshDesktopDataDir, list: dshDesktopID}, {home: dsbotDataDir, list: dsbotID}}
+	return []*dshRounds{{}}
 }
 
 // dshRoundsOnce does each of rounds once, and says what any could not write.
@@ -4201,16 +4086,10 @@ func dshModelsSum(models []catalog.Model) uint64 {
 // is not what magpie would write now, in each dsh home, and says what could
 // not be written.
 func dshWiredOnce() string {
-	rounds := [3]dshRounds{
-		{},
-		{home: dshDesktopDataDir, list: dshDesktopID},
-		{home: dsbotDataDir, list: dsbotID},
-	}
 	var trouble []string
-	for i := range rounds {
-		if t := rounds[i].once(); t != "" {
-			trouble = append(trouble, t)
-		}
+	r := &dshRounds{}
+	if t := r.once(); t != "" {
+		trouble = append(trouble, t)
 	}
 	if len(trouble) == 0 {
 		return ""
@@ -4295,16 +4174,7 @@ func (r *dshRounds) once() string {
 // (Howard on Discord: 获取模型列表之后 cordis.patch.yml 会被修改).
 func dshHandWired(list string) bool {
 	home, _ := homes()
-	var a *Agent
-	switch list {
-	case dshDesktopID:
-		a = dshDesktop(home)
-	case dsbotID:
-		a = dsbot(home)
-	default:
-		a = dsh(home)
-	}
-	return a.handWired()
+	return dsh(home).handWired()
 }
 
 // dshWiredWith is a round's work, with the models it writes the route from.
@@ -4941,35 +4811,18 @@ func dshKeepRound(dir, list string, key dshRoundKey) {
 	edit.WriteAtomic(p, b)
 }
 
-// DshDesktopCLI is the dsh command DeepSeek Harness Desktop carries, and
-// the app's version, the dsh it runs; "" when the official app isn't
-// installed here or carries none. It is the one dsh that may change the
-// app's own profile, profiles/desktop: the npm CLI refuses `--profile
-// desktop` ("managed exclusively by the Electron application", apps/cli's
-// rejectElectronProfile), while this one runs the CLI as the app's carrier
-// (manageDesktopProfile, with the app's own pnpm: runDesktopCli in
-// apps/desktop-host/src/cli.ts). The app ships it as
-// runtime/cli/bin/dsh in its resources, dsh.cmd on Windows
-// (apps/desktop/scripts/prepare-cli.ts, since 0.2.1). The community's
-// shells (DSH NEXT, DSH Desktop) carry none.
-func DshDesktopCLI() (bin, version string) {
-	app := desktopApps["dsh"]
-	for _, bundle := range macBundles(app) {
-		info, ok := bundleInfo(bundle)
-		if !ok || info.id != app.id || info.version == "" {
-			continue
+// The idle wiring rounds repeatedly join the same paths even on machines
+// with no DSH apps (#10863). Keep one root per fixed suffix, never the
+// result of a filesystem or environment lookup.
+func dshPathUnder(suffix string) func(string) string {
+	type joined struct{ root, path string }
+	var last satomic.Pointer[joined]
+	return func(root string) string {
+		if v := last.Load(); v != nil && v.root == root {
+			return v.path
 		}
-		if p := filepath.Join(bundle, "Contents", "Resources", "runtime", "cli", "bin", "dsh"); isFile(p) {
-			return p, info.version
-		}
+		path := filepath.Join(root, suffix)
+		last.Store(&joined{root, path})
+		return path
 	}
-	// on Windows, beside the exe its installer registered with the version
-	dir, v := app.registered()
-	if dir == "" || v == "" {
-		return "", ""
-	}
-	if p := filepath.Join(dir, "resources", "runtime", "cli", "bin", "dsh.cmd"); isFile(p) {
-		return p, v
-	}
-	return "", ""
 }

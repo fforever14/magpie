@@ -298,7 +298,7 @@ func TestAntigravityTurnedAwayStillLandsInTheLedger(t *testing.T) {
 	if code, out := turnOn(t, s, claudeTurn(claudeCodeSystem)); code != 200 || !strings.Contains(out, "from the other") {
 		t.Fatalf("the turn: %d %s", code, out)
 	}
-	rows, _, _ := usage.Ledger(usage.All, usage.Filter{Provider: "antigravity"})
+	rows, _, _ := usageLedger(usage.All, usage.Filter{Provider: "antigravity"})
 	if len(rows) == 0 {
 		t.Fatal("the refusal is in no usage row")
 	}
@@ -437,7 +437,7 @@ func TestAntigravityTurnedAwayLastIsNoQuota(t *testing.T) {
 			if _, ok := restOf("antigravity@u@example.com"); ok {
 				t.Fatalf("antigravity@u@example.com rests for a request it turned away: %v", rests())
 			}
-			rows, _, _ := usage.Ledger(usage.All, usage.Filter{Provider: "antigravity"})
+			rows, _, _ := usageLedger(usage.All, usage.Filter{Provider: "antigravity"})
 			if len(rows) != 1 || rows[0].Status != http.StatusBadRequest || rows[0].ErrType != turnedAwayErrType {
 				t.Fatalf("the request list's row: %+v", rows)
 			}

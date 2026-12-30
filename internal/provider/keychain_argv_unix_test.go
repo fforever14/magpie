@@ -4,12 +4,11 @@ package provider
 
 import (
 	"encoding/base64"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A sign-in magpie writes to the keychain is never on `security`'s command

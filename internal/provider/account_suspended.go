@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"bytes"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"net/http"
+	"strings"
+)
+
 // Some vendors say in so many words that they suspended or banned the
 // account a request went by. That is the account's, not the request's nor
 // its credit's, and nothing it is sent changes it, so the gateway leaves it
@@ -7,15 +15,6 @@ package provider
 //
 // Read by the vendor's own code or sentence, from that vendor alone:
 // "suspended" is credit's in most other places (creditWords).
-
-import (
-	"bytes"
-	"net/http"
-	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // suspendedSaid is what magpie adds, after the vendor's name, to its
 // refusal of an account it suspended (SuspendedHint).

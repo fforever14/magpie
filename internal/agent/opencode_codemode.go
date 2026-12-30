@@ -1,27 +1,27 @@
 package agent
 
+import (
+	"bytes"
+	"errors"
+	"github.com/tidwall/gjson"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+)
+
 // Whether an OpenCode searches its MCP tools itself, for the router
 // (gateway.HubFindsFrom): OpenCode 2's code mode gives its model execute
 // in place of every MCP server's tools, whose code finds them by search, so
 // it is given every tool of the router's; find_tools in their place hid all
 // but those always listed from that search (samwei12, #6200).
-
-import (
-	"bytes"
-	"errors"
-	"io/fs"
-	"os"
-	"path/filepath"
-	"regexp"
-	"strings"
-
-	"github.com/tidwall/gjson"
-	"github.com/tidwall/jsonc"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // HubFindsFrom is whether agent (opencode, or opencode@wsl:<distro>)
 // searches its MCP tools itself at version v, "" for the one installed
@@ -170,4 +170,31 @@ func openCodeActionMatches(pattern, action string) bool {
 	}
 	ok, _ := regexp.MatchString("(?s)^"+re+"$", action)
 	return ok
+}
+
+// openCodeShared are the OpenCode configs every project reads before the
+// one OPENCODE_CONFIG names: the system folder's, then the user's
+// (openCodeDir), each opencode.json, then opencode.jsonc.
+func openCodeShared(cfg string) []string {
+	var out []string
+	for _, dir := range []string{openCodeSystemDir(), openCodeDir(cfg)} {
+		out = append(out, filepath.Join(dir, "opencode.json"), filepath.Join(dir, "opencode.jsonc"))
+	}
+	return out
+}
+
+// openCodeSystemDir is the folder OpenCode 2 reads a config for every
+// user of this computer from (ConfigDiscovery.systemDirectory); a var so
+// tests can move it.
+var openCodeSystemDir = func() string {
+	switch runtime.GOOS {
+	case "darwin":
+		return "/Library/Application Support/opencode"
+	case "windows":
+		if d := appdir.Getenv("ProgramData"); d != "" {
+			return filepath.Join(d, "opencode")
+		}
+		return `C:\ProgramData\opencode`
+	}
+	return "/etc/opencode"
 }

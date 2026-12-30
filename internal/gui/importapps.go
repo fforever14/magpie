@@ -4,9 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/provider"
+	"net/http"
 )
 
 // Bringing over the providers another app (CC Switch, Alma) has set up:

@@ -1,5 +1,20 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/redact"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+)
+
 // Check-in alerts (Jhon xin on X): a notification when an account's daily
 // check-in keeps failing. magpie checks in by itself, so a failure showed
 // only on the Usage page, seen by opening it. It is told once magpie's own
@@ -10,22 +25,6 @@ package provider
 // The check-ins are made by whichever magpie serves the gateway and the
 // notifications by the app, so the app looks at the check-in files, as it
 // looks at the accounts for the sign-in alerts (WatchSignIns).
-
-import (
-	"context"
-	"encoding/json"
-	"log"
-	"os"
-	"path/filepath"
-	"sort"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/redact"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // CheckinAlert is an account whose check-in the user is told of.
 type CheckinAlert struct {

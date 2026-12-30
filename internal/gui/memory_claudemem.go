@@ -2,10 +2,9 @@ package gui
 
 import (
 	"errors"
-	"net/http"
-
 	"github.com/yetone/magpie/internal/claudemem"
 	"github.com/yetone/magpie/internal/memory"
+	"net/http"
 )
 
 // claudeMemView is claude-mem's store as the Memory tab offers it (#8642):

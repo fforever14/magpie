@@ -2,12 +2,11 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/sessions"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // TestStaleMtimeQueryPageToday verifies on every OS that QueryPage(Today)

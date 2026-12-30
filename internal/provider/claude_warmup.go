@@ -1,24 +1,23 @@
 package provider
 
-// Starting a Claude account's next window as soon as the last one resets,
-// as codex_warmup.go does a ChatGPT account's: a Claude window, the 5-hour
-// one and the weekly one, starts at the account's first request after it
-// resets. The request goes through Claude Code itself, as the gateway's
-// Claude Subscription does, so it is Claude Code's own; the gateway, which
-// runs Claude Code, says how.
-
 import (
 	"context"
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
 	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// Starting a Claude account's next window as soon as the last one resets,
+// as codex_warmup.go does a ChatGPT account's: a Claude window, the 5-hour
+// one and the weekly one, starts at the account's first request after it
+// resets. The request goes through Claude Code itself, as the gateway's
+// Claude Subscription does, so it is Claude Code's own; the gateway, which
+// runs Claude Code, says how.
 
 func claudeWarmPath() string { return filepath.Join(filepath.Dir(Path()), "claude-warmup.json") }
 
@@ -191,14 +190,6 @@ func claudeWarmAtOf() map[string]string {
 	return ownWarmAts(settings.Load().ClaudeWarmAtOf)
 }
 
-// ClaudeWarmAtOf is the Claude account user's own time of day to start
-// its 5-hour window at, "off" for none; false when it follows settings'
-// ClaudeWarmAts.
-func ClaudeWarmAtOf(user string) (string, bool) {
-	at, ok := settings.Ref().ClaudeWarmAtOf[strings.ToLower(strings.TrimSpace(user))]
-	return at, ok
-}
-
 // SetClaudeWarmAt gives the Claude account user a time of day of its own
 // ("06:00"), set in zone (the browser's, "" for this computer's), none
 // ("off"), or, "", has it follow settings' ClaudeWarmAts again (DD on
@@ -237,4 +228,9 @@ func forgetClaudeAccountSettings(user string) error {
 // Usage credits (Allowance.extraCapped).
 func claudeHeldFull(user string, q SubscriptionQuota, now time.Time) bool {
 	return ClaudeExtraHeld(user, allowanceOf(q.Windows, now), now)
+}
+
+func ClaudeWarmAtOf(user string) (string, bool) {
+	at, ok := settings.Ref().ClaudeWarmAtOf[strings.ToLower(strings.TrimSpace(user))]
+	return at, ok
 }

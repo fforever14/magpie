@@ -5,9 +5,8 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"strings"
-
 	"github.com/tidwall/gjson"
+	"strings"
 )
 
 // Grok Build's updates.jsonl is a transcript of its session. User, agent

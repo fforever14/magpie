@@ -1,5 +1,32 @@
 package provider
 
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/redact"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // The Qwen AI platform's Token Plan (platform.qianwenai.com, sk-sp- keys at
 // token-plan.maas.qianwenaiapi.com) tells its monthly or weekly window only
 // to a sign-in on the platform, never to the plan's key: the console's
@@ -36,34 +63,6 @@ package provider
 // hosts, and Alibaba's support says so (cxzlw on Discord). Its usage is
 // read with the same sign-in, when its provider has no AccessKey ID and
 // Secret; with them, alibaba_usage.go reads it as before.
-
-import (
-	"bytes"
-	"cmp"
-	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/redact"
-)
 
 const (
 	qianwenAuthHost = "t.qianwenai.com"

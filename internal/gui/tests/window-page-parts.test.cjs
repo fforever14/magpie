@@ -50,6 +50,7 @@ const answers = {
     instructions: { shared: "Be brief.", sets: [{ id: "default", name: "", on: true, text: "Be brief." }], agents: [{ agent: "codex", name: "Codex", icon: "generic", path: "/test/AGENTS.md", on: true, extra: "", own: 0 }] },
     foundServers: [], projects: [], foundSkills: [], skills: [], servers: [],
   },
+  "/api/memory": { agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] },
 };
 
 async function open(t, engine, { whole = false, url = "/?view=usage", kept = {}, lang = "en", hide = "", slow = 0, fail = () => false, broken = false, adds = 0, api = {}, boot = {} } = {}) {
@@ -110,7 +111,7 @@ async function same(late, whole, v) {
   assert.deepEqual(is, was, v);
 }
 const READY = { routing: "gpt-6-sol", groups: "Team", artifacts: "Page 1", library: "Codex" };
-const ready = (page, v) => page.locator("#view-" + v).getByText(READY[v]).first().waitFor();
+const ready = (page, v) => v === "library" ? page.locator("#view-library .lib-body:not(.lib-skel)").waitFor() : page.locator("#view-" + v).getByText(READY[v]).first().waitFor();
 
 const engines = process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"];
 for (const engine of engines) {
@@ -120,7 +121,7 @@ for (const engine of engines) {
     assert.deepEqual(late.asked, [], "a script or stylesheet came before its page was wanted");
     const side = (page) => page.evaluate(() => [[...document.querySelectorAll("#nav [data-view]")].map((b) => [b.dataset.view, b.hidden, b.innerText]), [...document.querySelectorAll("main.view")].map((m) => m.id)]);
     assert.deepEqual(await side(late.page), await side(whole.page), "the sidebar, or the pages' order");
-    const named = (page) => page.evaluate(() => ["routing", "groups", "gallery", "library", "artifacts"].map((v) => {
+    const named = (page) => page.evaluate(() => ["routing", "groups", "library", "artifacts"].map((v) => {
       const { title, icon, under, loads } = magpie.page(v);
       return { v, name: pageName(v), title, icon, under, loads };
     }));
@@ -140,7 +141,7 @@ for (const engine of engines) {
     assert.equal(await late.page.evaluate(() => document.querySelectorAll('script[type="late"]').length), 0);
   });
 
-  for (const [v, sheet] of [["sessions", "plugins/sessions/sessions.css"], ["masking", "plugins/redact/redact.css"], ["skydive", "plugins/skydive/page.css"]]) {
+  for (const [v, sheet] of [["masking", "plugins/redact/redact.css"], ["skydive", "plugins/skydive/page.css"]]) {
     test(`${engine}: ${v} is shown once its stylesheet is here, in its place among the others`, { timeout: 120000 }, async (t) => {
       const boot = { skydive: true }; // as in the Mac app's own window, which alone has it
       const late = await open(t, engine, { slow: 500, boot }), whole = await open(t, engine, { whole: true, boot });
@@ -207,11 +208,11 @@ for (const engine of engines) {
     // the same until the library is read
     assert.deepEqual(was.map(([id]) => id).filter((id) => ["rules", "commands", "hooks", "rtk"].includes(id)), []);
     const { page: gate } = await open(t, engine, { kept: { "magpie.libAgentless": "1" } });
-    assert.deepEqual((await gate.evaluate(() => magpie.call("library", "tabs"))).map(([id]) => id), ["instructions", "memory", "mcp", "skills"]);
+    assert.deepEqual((await gate.evaluate(() => magpie.call("library", "tabs"))).map(([id]) => id), ["memory", "mcp", "skills"]);
     const real = await whole.evaluate(() => magpie.call("library", "tabs"));
     const plain = (l) => l.map(([id, name]) => [id, String(name).replace(/ ?\d+$/, "")]);
     for (const [id, name] of plain(real)) if (was.some(([w]) => w === id)) assert.deepEqual(plain(was).find(([w]) => w === id), [id, name]);
-    assert.ok(was.length > 5, JSON.stringify(was));
+    assert.ok(was.length >= 2, JSON.stringify(was));
   });
 
   test(`${engine}: the button that hides the accounts is one with the others from the start`, { timeout: 120000 }, async (t) => {
@@ -250,7 +251,7 @@ for (const engine of engines) {
 
   // Agents, the page a window starts from, is gone in gateway mode: the way off
   // it is not taken while the page asked for is still on its way
-  for (const v of ["sessions", "library", "groups"]) {
+  for (const v of ["masking", "library", "groups"]) {
     test(`${engine}: in gateway mode a window that opens on ${v} stays on it`, { timeout: 60000 }, async (t) => {
       const views = [], gateway = { gatewayMode: "on", gatewayOn: true, gatewayWhy: "on" };
       const { page, errors } = await open(t, engine, {
@@ -266,7 +267,7 @@ for (const engine of engines) {
   }
 
   test(`${engine}: in gateway mode a page whose stylesheet didn't come gives way to Providers, not Agents`, { timeout: 60000 }, async (t) => {
-    const { page } = await open(t, engine, { fail: () => true, url: "/?view=sessions", boot: { gateway: true } });
+    const { page } = await open(t, engine, { fail: () => true, url: "/?view=library", boot: { gateway: true } });
     await shows(page, "providers");
     assert.equal(await page.evaluate(() => view), "providers");
   });

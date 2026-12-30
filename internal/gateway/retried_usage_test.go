@@ -34,7 +34,7 @@ func TestRetriedRequestCountsOnce(t *testing.T) {
 	if len(route.Tries) < 3 {
 		t.Fatalf("tries: %+v", route.Tries)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if n := len(recs); n != 2+b.n || recs[0].Provider != "a" || !recs[0].HandedOn || recs[0].Status != 400 ||
 		recs[n-1].Provider != "c" || recs[n-1].HandedOn || recs[n-1].Status != 200 || recs[n-1].Tries != len(route.Tries) {
 		t.Fatalf("usage (b asked %d times): %+v", b.n, recs)
@@ -44,16 +44,16 @@ func TestRetriedRequestCountsOnce(t *testing.T) {
 			t.Fatalf("b's try: %+v", r)
 		}
 	}
-	_, sum, _ := usage.Ledger(usage.All, usage.Filter{})
+	_, sum, _ := usageLedger(usage.All, usage.Filter{})
 	if sum.Calls != 1 || sum.Errors != 0 || sum.Retried != 1 {
 		t.Fatalf("ledger counts %d calls, %d failed, %d retried", sum.Calls, sum.Errors, sum.Retried)
 	}
 	// Failed lists every request a try failed on, the ones a later try
 	// answered too (d370bef98): every row of this one, as Routing shows.
-	if rows, _, _ := usage.Ledger(usage.All, usage.Filter{Failed: true}); len(rows) != 2+b.n {
+	if rows, _, _ := usageLedger(usage.All, usage.Filter{Failed: true}); len(rows) != 2+b.n {
 		t.Fatalf("failed filter leaves out the tries a fallback answered: %+v", rows)
 	}
-	if rows, _, _ := usage.Ledger(usage.All, usage.Filter{Retried: true}); len(rows) != 1 || rows[0].Provider != "c" {
+	if rows, _, _ := usageLedger(usage.All, usage.Filter{Retried: true}); len(rows) != 1 || rows[0].Provider != "c" {
 		t.Fatalf("retried filter: %+v", rows)
 	}
 
@@ -65,11 +65,11 @@ func TestRetriedRequestCountsOnce(t *testing.T) {
 	if code < 400 {
 		t.Fatalf("%d %s", code, body)
 	}
-	_, sum, _ = usage.Ledger(usage.All, usage.Filter{})
+	_, sum, _ = usageLedger(usage.All, usage.Filter{})
 	if sum.Calls != 1 || sum.Errors != 1 || sum.Retried != 0 {
 		t.Fatalf("outright failure counts %d calls, %d failed, %d retried", sum.Calls, sum.Errors, sum.Retried)
 	}
-	if rows, _, _ := usage.Ledger(usage.All, usage.Filter{Failed: true}); len(rows) != 1 || rows[0].HandedOn || rows[0].Tries > 1 {
+	if rows, _, _ := usageLedger(usage.All, usage.Filter{Failed: true}); len(rows) != 1 || rows[0].HandedOn || rows[0].Tries > 1 {
 		t.Fatalf("failed filter: %+v", rows)
 	}
 }
@@ -103,7 +103,7 @@ func TestGroupMemberFailedTryHasItsRow(t *testing.T) {
 				t.Fatalf("%d %s (a %d, b %d)", code, body, a.n, b.n)
 			}
 			route := s.trace.routes[len(s.trace.routes)-1]
-			recs := usage.Load(time.Time{})
+			recs := usageLoad(time.Time{})
 			n := len(recs)
 			if n != a.n+1 || recs[n-1].Provider != "b" || recs[n-1].HandedOn || recs[n-1].Status != 200 || recs[n-1].Tries != len(route.Tries) {
 				t.Fatalf("usage (a asked %d times): %+v", a.n, recs)
@@ -113,7 +113,7 @@ func TestGroupMemberFailedTryHasItsRow(t *testing.T) {
 					t.Fatalf("a's try: %+v", r)
 				}
 			}
-			rows, sum, _ := usage.Ledger(usage.All, usage.Filter{})
+			rows, sum, _ := usageLedger(usage.All, usage.Filter{})
 			if len(rows) != n || sum.Calls != 1 || sum.Errors != 0 || sum.Retried != 1 || sum.CacheUnknownCalls != 0 {
 				t.Fatalf("requests page: %d rows, %d calls, %d failed, %d retried, %d left out of the hit rate", len(rows), sum.Calls, sum.Errors, sum.Retried, sum.CacheUnknownCalls)
 			}

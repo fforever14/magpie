@@ -29,7 +29,9 @@ func TestAnthropicDeltaOfAsMarshalled(t *testing.T) {
 				ne.deltaOf(k[0], k[1], strings.Repeat("y", 7000))
 				got.Body.Reset()
 				ne.deltaOf(k[0], k[1], text)
-				if got.Body.String() != old.Body.String() {
+				gotNorm := string(jsonWithInvalidUTF8Normalized(got.Body.Bytes()))
+				wantNorm := string(jsonWithInvalidUTF8Normalized(old.Body.Bytes()))
+				if gotNorm != wantNorm {
 					t.Fatalf("%s %q at %d:\n got %q\nwant %q", k[1], text, index, got.Body.String(), old.Body.String())
 				}
 				n++

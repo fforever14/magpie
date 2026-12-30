@@ -1,12 +1,11 @@
 package agent
 
 import (
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"path/filepath"
 	"strings"
 	syncatomic "sync/atomic"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // OpenCode's desktop apps need no opencode on PATH: each ships its own

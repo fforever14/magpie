@@ -2,10 +2,9 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/gateway"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 func init() {

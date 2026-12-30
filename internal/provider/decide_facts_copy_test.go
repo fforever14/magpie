@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"testing"
-	"unsafe"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
+	"testing"
+	"unsafe"
 )
 
 // A provider's decision models are filled in with their vendor's facts in

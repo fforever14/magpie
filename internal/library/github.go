@@ -1,10 +1,9 @@
 package library
 
 import (
+	"github.com/yetone/magpie/internal/ghtoken"
 	"net/http"
 	"sync"
-
-	"github.com/yetone/magpie/internal/ghtoken"
 )
 
 // ---- asking GitHub's API with the user's token ----------------------------
@@ -19,10 +18,6 @@ var GitHubTokenEnv = ghtoken.Env
 // GitHubToken is the token requests to GitHub's API carry, and where it
 // came from: "settings", the environment variable's name, or "" for none.
 func GitHubToken() (token, from string) { return ghtoken.Token() }
-
-// withGitHubToken has req carry the token, if there is one and req goes to
-// GitHub's API (githubAPI's host); it says whether it did.
-func withGitHubToken(req *http.Request) bool { return ghtoken.Authorize(req, githubAPI) }
 
 // doGitHub sends req with send, carrying the token as withGitHubToken
 // does, and says whether the answer is to a request that carried it: an

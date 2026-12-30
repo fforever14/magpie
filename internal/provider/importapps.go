@@ -1,17 +1,16 @@
 package provider
 
-// Providers another app has already set up — CC Switch, Alma, Claude Code's
-// own settings, OpenCode's sign-ins — offered for the user to bring over: each source is read
-// (never written), every entry turned into the provider magpie would add,
-// and matched against what is already here, so the picker can say which are
-// new, which are already in, and which would take an id that is in use.
-// Nothing is added until the user picks.
-
 import (
 	"cmp"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"github.com/tidwall/jsonc"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	_ "github.com/yetone/magpie/internal/sqlitedb"
 	"io/fs"
 	"maps"
 	"net"
@@ -21,14 +20,14 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-
-	"github.com/tidwall/jsonc"
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-	_ "github.com/yetone/magpie/internal/sqlitedb"
 )
+
+// Providers another app has already set up — CC Switch, Alma, Claude Code's
+// own settings, OpenCode's sign-ins — offered for the user to bring over: each source is read
+// (never written), every entry turned into the provider magpie would add,
+// and matched against what is already here, so the picker can say which are
+// new, which are already in, and which would take an id that is in use.
+// Nothing is added until the user picks.
 
 // AppSource is one app magpie can import from, with what it holds.
 type AppSource struct {

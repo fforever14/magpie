@@ -72,12 +72,6 @@ func TestFreshInstallReadsNoAgentUntilAllowed(t *testing.T) {
 		if l := List(0); len(l) != 0 {
 			t.Errorf("%s: List read %d sessions: %+v", when, len(l), l)
 		}
-		if a := Agents(); len(a) != 0 {
-			t.Errorf("%s: Agents() = %+v", when, a)
-		}
-		if l := ListAgent("claude"); len(l) != 0 {
-			t.Errorf("%s: ListAgent(claude) = %d", when, len(l))
-		}
 		if c := Calls(time.Time{}); len(c) != 0 {
 			t.Errorf("%s: Calls read %d calls", when, len(c))
 		}
@@ -87,17 +81,8 @@ func TestFreshInstallReadsNoAgentUntilAllowed(t *testing.T) {
 		if s := CallSources(); len(s) != 0 {
 			t.Errorf("%s: CallSources = %+v", when, s)
 		}
-		if f := traceLineFiles(); len(f) != 0 {
-			t.Errorf("%s: the trace reader lists %d files", when, len(f))
-		}
-		if st := StatsAt(0, callT0.Add(time.Hour)); len(st.Keys) != 0 {
-			t.Errorf("%s: stats count %v", when, st.Keys)
-		}
 		if _, err := TranscriptOf(Session{Agent: "claude", ID: "sess1", Path: claudeFile}); !errors.Is(err, ErrNotRead) {
 			t.Errorf("%s: TranscriptOf a session listed before read it: %v", when, err)
-		}
-		if _, _, err := SearchSession(t.Context(), Session{Agent: "claude", ID: "sess1", Path: claudeFile}, "secret"); !errors.Is(err, ErrNotRead) {
-			t.Errorf("%s: SearchSession read it: %v", when, err)
 		}
 	}
 	none("not asked")

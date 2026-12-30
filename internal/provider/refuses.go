@@ -1,12 +1,11 @@
 package provider
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/plugin"
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
+	"strings"
 )
 
 // Refuses reports whether the gateway is known to refuse agent the model

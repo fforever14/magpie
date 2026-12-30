@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"cmp"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
 // An account's name of the user's own (#1515, aindijrncom): a team's GLM
 // seats are told apart by who holds each, while the vendor names a seat
 // by a masked email (31****36@qq.com) or not at all. The name is kept in
@@ -10,17 +20,6 @@ package provider
 // (SubscriptionQuota.Alias, Quota.Alias), the Usage page's Accounts and
 // the request log's Account filter, a gateway key's accounts, and the
 // Routing page (which reads accountNames from /api/providers).
-
-import (
-	"cmp"
-	"fmt"
-	"slices"
-	"strings"
-	"unicode"
-	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // MaxAccountName bounds an account's name, in characters.
 const MaxAccountName = 64
@@ -88,12 +87,12 @@ func AccountByName(id string, users []string, ref string) (string, error) {
 		return "", nil
 	case 1:
 	default:
-		return "", fmt.Errorf("%q is the name of %d accounts, %q: name one by its email, or give them names apart (magpie accounts alias)", ref, len(named), named)
+		return "", fmt.Errorf("%q is the name of %d accounts, %q: name one by its email, or give them names apart, on the web page", ref, len(named), named)
 	}
 	for _, u := range users {
 		email, _, _ := strings.Cut(u, " · ")
 		if !strings.EqualFold(u, named[0]) && (strings.EqualFold(u, ref) || strings.EqualFold(strings.TrimSpace(email), ref)) {
-			return "", fmt.Errorf("%q is the name of %s and the email of %s: name it by its email, or give %s another name (magpie accounts alias)", ref, named[0], u, named[0])
+			return "", fmt.Errorf("%q is the name of %s and the email of %s: name it by its email, or give %s another name, on the web page", ref, named[0], u, named[0])
 		}
 	}
 	return named[0], nil
@@ -346,11 +345,6 @@ func withKeyNames(qs []SubscriptionQuota) []SubscriptionQuota {
 	return out
 }
 
-// Named is qs with each account's name on its card, as withAccountNames
-// gives it: for cards read outside the Usage page's (LoginUsage's, a
-// check-in's), so every card names an account the same way.
-func Named(qs []SubscriptionQuota) []SubscriptionQuota { return withAccountNames(qs) }
-
 // AccountAlias is the name a card or row of the account user of id goes
 // by besides user (its Alias): the user's own, else its plugin's
 // (AccountLabelOf), else seat, the key plan it stands in for.
@@ -369,3 +363,5 @@ func NamedBy(m map[string]SubscriptionQuota) map[string]SubscriptionQuota {
 // Shown is how the card's account is shown: its name (Alias, set by
 // withAccountNames), else as its vendor names it.
 func (q SubscriptionQuota) Shown() string { return cmp.Or(q.Alias, q.User) }
+
+func Named(qs []SubscriptionQuota) []SubscriptionQuota { return withAccountNames(qs) }

@@ -6,6 +6,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/fileid"
 	"hash"
 	"os"
 	"path/filepath"
@@ -13,8 +14,6 @@ import (
 	"sync"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/fileid"
 )
 
 // TitleApplication is an actual name write, not just a chat's current name.
@@ -58,8 +57,6 @@ type titleNames struct {
 func newTitleNames(n, text int) titleNames {
 	return titleNames{ids: make(map[[16]byte]uint64, n), text: make([]byte, 0, text)}
 }
-
-func (t *titleNames) len() int { return len(t.ids) + len(t.odd) }
 
 func (t *titleNames) put(id, name string) {
 	if len(name) == 0 || len(t.text)+len(name) > 1<<32-1 {

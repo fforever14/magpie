@@ -1,10 +1,8 @@
 package cli
 
 import (
-	"context"
 	"os"
 	"os/signal"
-	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -181,14 +179,3 @@ func leaveSignals() {
 // interrupts counts the commands ending themselves on Ctrl+C.
 var interrupts atomic.Int32
 
-// interruptContext is signal.NotifyContext(…, os.Interrupt), for a command
-// that ends itself on Ctrl+C rather than being ended by it.
-func interruptContext() (context.Context, context.CancelFunc) {
-	interrupts.Add(1)
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	var once sync.Once
-	return ctx, func() {
-		stop()
-		once.Do(func() { interrupts.Add(-1) })
-	}
-}

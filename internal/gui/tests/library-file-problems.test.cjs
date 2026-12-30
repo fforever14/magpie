@@ -1,4 +1,4 @@
-// File-wide write failures stay beside the affected agent when the
+// File-wide MCP write failures stay beside the affected agent when the
 // dismissible summary is hidden (#3987)
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
@@ -55,49 +55,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
   test(`${engine}: hidden Library summary keeps each failed file marked`, async (t) => {
     const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
     t.after(() => browser.close());
-    for (const [lang, w] of Object.entries(words)) for (const width of [420, 1180]) {
-      await t.test(`${lang} ${width}`, async () => {
-        const context = await browser.newContext({ viewport: { width, height: 1100 }, reducedMotion: "reduce" });
-        t.after(() => context.close());
-        await context.addInitScript(() => localStorage.setItem("magpie.libTab", "instructions"));
-        const page = await context.newPage(), errors = [], posts = [];
-        page.setDefaultTimeout(5000);
-        page.setDefaultNavigationTimeout(60000);
-        const state = { problems: [instr, mcp, item, unrelated], servers: [] };
-        page.on("pageerror", (e) => errors.push(e.message));
-        await page.route("**/*", serve(lang, state, posts));
-        await page.goto("http://magpie.test/?view=library");
-        const summary = page.locator("#view-library > .lib-problems");
-        await summary.getByRole("button", { name: w.hide, exact: true }).click();
-        await summary.waitFor({ state: "detached" });
-        const grok = page.locator(".lib-row").filter({ has: page.locator(".name", { hasText: /^Grok Build$/ }) });
-        const mark = grok.getByRole("img", { name: new RegExp(instr.error.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
-        assert.equal(await mark.count(), 1, "hiding the summary must leave the failed instructions file marked on its agent row");
-        await mark.waitFor();
-        assert.equal(await mark.getAttribute("title"), instr.error);
-        assert.equal(await page.locator('.lib-row .name [role="img"]').count(), 1, "unaffected instructions have no failure mark");
-        if (width <= 760) {
-          await page.locator('#view-library .sub-menu').click();
-          await page.locator('.sub-menu-pop .pm-item', { hasText: w.mcp }).click();
-        } else {
-          await page.locator('.nav-sub[data-view="library"] .nav-s', { hasText: w.mcp }).click();
-        }
-        await summary.waitFor({ state: "detached" });
-        const files = page.locator(".lib-mcpfiles");
-        await files.getByRole("img", { name: new RegExp("invalid JSON") }).waitFor();
-        assert.equal(await files.locator(".row").count(), 1, "only file-wide MCP failures get an agent file row");
-        assert.equal(await files.locator(".name").textContent(), "Grok Build");
-        assert.equal(await files.locator('[role="img"]').getAttribute("title"), mcp.error);
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "file warning fits the viewport");
-        if (process.env.ARTIFACT_DIR && lang === "zh") {
-          await fs.mkdir(process.env.ARTIFACT_DIR, { recursive: true });
-          await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR, `library-file-problems-${engine}-${width}.png`), fullPage: true });
-        }
-        assert.deepEqual(posts, [], "hiding or reading a warning writes nothing");
-        assert.deepEqual(errors, []);
-        await context.close();
-      });
-    }
     await t.test("a server chip's completed write refreshes the file warning", async () => {
       const context = await browser.newContext({ viewport: { width: 1180, height: 1100 }, reducedMotion: "reduce" });
       t.after(() => context.close());

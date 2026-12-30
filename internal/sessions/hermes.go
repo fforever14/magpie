@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/dirent"
 	"math"
 	"net/url"
 	"os"
@@ -14,9 +16,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/dirent"
 )
 
 // Hermes stores canonical, non-overlapping input/cache buckets. Reasoning is
@@ -67,8 +66,6 @@ func canonicalHermesPath(path string) string {
 	}
 	return filepath.Clean(path)
 }
-
-func hermesID(path, sid string) string { return hermesStoreID(path) + "-" + sid }
 
 // hermesStoreID is what a store's session ids begin with. Include the store
 // even for the default profile so selecting another home cannot collide

@@ -2,18 +2,17 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/tune"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/tune"
 )
 
 // Nine499 on #7460: Claude Code run in a WSL distro, magpie on Windows.
@@ -47,7 +46,7 @@ func TestTuneCardIsTheWSLClaudes(t *testing.T) {
 	// magpie lists its agents, the distros' with them, as it starts
 	agent.All()
 	const id = "claude@wsl:Ubuntu"
-	by := map[string]tune.Calls{id: {tune.FromCalls(tuneCalls("claude", "claude-opus-5", 80))}}
+	by := map[string]tune.Calls{id: {tuneFromCalls(tuneCalls("claude", "claude-opus-5", 80))}}
 	card := func() tuneAgent {
 		t.Helper()
 		st := adviseOf(by, 7, "")
@@ -144,7 +143,7 @@ func TestTuneNoWindowsCardForWSLOnly(t *testing.T) {
 	}
 	agent.All()
 	const id = "claude@wsl:Ubuntu"
-	by := map[string]tune.Calls{id: {tune.FromCalls(tuneCalls("claude", "claude-opus-5", 80))}}
+	by := map[string]tune.Calls{id: {tuneFromCalls(tuneCalls("claude", "claude-opus-5", 80))}}
 	hostCard := func() *tuneAgent {
 		t.Helper()
 		var mine *tuneAgent
@@ -239,7 +238,7 @@ func TestTuneCardIsTheWSLCodexs(t *testing.T) {
 	}
 	agent.All()
 	const id = "codex@wsl:Ubuntu"
-	by := map[string]tune.Calls{id: {tune.FromCalls(tuneCalls("codex", "gpt-5.5", 80))}}
+	by := map[string]tune.Calls{id: {tuneFromCalls(tuneCalls("codex", "gpt-5.5", 80))}}
 	card := func() tuneAgent {
 		t.Helper()
 		st := adviseOf(by, 7, "")
@@ -349,7 +348,7 @@ func TestTuneCodexWSLBackgroundCompaction(t *testing.T) {
 	}
 	agent.All()
 	const id = "codex@wsl:Ubuntu"
-	by := map[string]tune.Calls{id: {tune.FromCalls(tuneCalls("codex", "gpt-5.5", 80))}}
+	by := map[string]tune.Calls{id: {tuneFromCalls(tuneCalls("codex", "gpt-5.5", 80))}}
 	async := func() agent.TuneSetting {
 		t.Helper()
 		for _, a := range adviseOf(by, 7, "").Agents {

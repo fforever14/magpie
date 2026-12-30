@@ -55,7 +55,7 @@ func TestUsageRowsKeepTheClientsAddress(t *testing.T) {
 		t.Fatal("link-local v6:", c, b)
 	}
 	got := map[string]bool{}
-	for _, r := range usage.Load(time.Time{}) {
+	for _, r := range usageLoad(time.Time{}) {
 		got[r.ClientIP] = true
 		if want := map[bool]string{true: "10.9.9.9"}[r.ClientIP == "192.168.1.9"]; r.ClientFwd != want {
 			t.Fatalf("the row from %s says it was forwarded for %q", r.ClientIP, r.ClientFwd)

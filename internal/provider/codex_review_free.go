@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // CodexAutoReview is the reviewer model of OpenAI's that Codex asks its
 // auto-review of an approval (the guardian) on.

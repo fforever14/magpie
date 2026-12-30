@@ -1,9 +1,8 @@
 package gui
 
 import (
-	"time"
-
 	"github.com/yetone/magpie/internal/settings"
+	"time"
 )
 
 // The Mac's menu bar bird shows whether the gateway has requests in flight

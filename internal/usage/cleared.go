@@ -2,14 +2,13 @@ package usage
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
 	"os"
 	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Clearing the Usage page's figures (CrazyMouse_TT on X: a local model

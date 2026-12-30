@@ -1,16 +1,10 @@
 package provider
 
-// Several Copilot subscriptions. Copilot's editors and its CLI keep one
-// GitHub account, which magpie only ever reads. Each further account is
-// signed in by magpie itself, with GitHub's device code under the Copilot
-// editors' own OAuth app, and its GitHub token kept in logins.json; the
-// editors' own account is remembered there too, with nothing of its token,
-// so it can stand behind another or be turned off.
-
 import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/appdir"
 	"io"
 	"log"
 	"net/http"
@@ -20,9 +14,14 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
+
+// Several Copilot subscriptions. Copilot's editors and its CLI keep one
+// GitHub account, which magpie only ever reads. Each further account is
+// signed in by magpie itself, with GitHub's device code under the Copilot
+// editors' own OAuth app, and its GitHub token kept in logins.json; the
+// editors' own account is remembered there too, with nothing of its token,
+// so it can stand behind another or be turned off.
 
 // copilotConfigDir is where the Copilot editors keep their sign-in.
 func copilotConfigDir() string {

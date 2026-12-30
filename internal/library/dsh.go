@@ -1,5 +1,19 @@
 package library
 
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/lazyre"
+	yaml "gopkg.in/yaml.v3"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+)
+
 // DeepSeek Harness has no MCP file: a server is a row of the plugin
 // @deepseek-ai/dsh-mcp-client, one a server, which a patch list (a
 // profile's cordis.patch.yml, or config.yaml before profiles) adds with a
@@ -16,22 +30,6 @@ package library
 // magpie writes each server as an insert of its own, marked; a row the
 // user inserted is read like any other agent's entry, and one by a name
 // magpie writes is taken out of the user's insert for magpie's.
-
-import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"maps"
-	"os"
-	"slices"
-	"strings"
-
-	"gopkg.in/yaml.v3"
-
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 const dshMCPPlugin = "@deepseek-ai/dsh-mcp-client"
 

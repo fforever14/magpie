@@ -1,5 +1,15 @@
 package agent
 
+import (
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/proc"
+	"github.com/yetone/magpie/internal/update"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+)
+
 // An agent a plugin adds that takes the gateway only from how it is
 // started (agentplug.Launch: agy reads GEMINI_API_KEY and
 // GOOGLE_GEMINI_BASE_URL from its environment and resolves a model only
@@ -12,17 +22,6 @@ package agent
 // <id> env` for them. A WSL distro has no magpie to ask, so its function
 // reads the model from the file itself (or holds it, where the file can't
 // be read so), with the variables written in.
-
-import (
-	"os"
-	"regexp"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/proc"
-	"github.com/yetone/magpie/internal/update"
-)
 
 // launchSpec is how a plugin's agent is started: its id, which `magpie
 // <id> run` names, its command, the flag that names the model ("" none),

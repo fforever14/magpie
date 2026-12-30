@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Host is the host of the first protocol the provider speaks, as it was
 // when it read Speaks' list; it builds no list now: one for each look was

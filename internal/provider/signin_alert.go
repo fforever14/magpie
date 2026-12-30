@@ -1,5 +1,21 @@
 package provider
 
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/plugin"
+	"log"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Sign-in alerts (steven_4422 on Discord): a notification when an account
 // in use has to be signed in again, and, for Claude, before its sign-in
 // ends. Until now a sign-in its vendor refused or revoked showed only on
@@ -16,23 +32,6 @@ package provider
 // login expires in N days · run /login to renew" from three days before;
 // past it, it takes the sign-in for none. A refresh doesn't move it unless
 // Anthropic sends a new one. magpie tells the same, from the same field.
-
-import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"log"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // SignInAlert is a sign-in to tell the user of. Kind is "lapsed" for an
 // account that has to be signed in again, "ending" for one whose sign-in
@@ -216,17 +215,6 @@ func withSignInEnds(qs []SubscriptionQuota, now time.Time) []SubscriptionQuota {
 		}
 	}
 	return qs
-}
-
-// SignInEndDays is the days left until a card's SignInEnds, counted up
-// as the app's card counts them (signInEndText): 1 for anything under a
-// day, 0 once it has passed.
-func SignInEndDays(at, now time.Time) int {
-	left := at.Sub(now)
-	if left <= 0 {
-		return 0
-	}
-	return int((left + 24*time.Hour - 1) / (24 * time.Hour))
 }
 
 // signInState is one account as the alerts see it.

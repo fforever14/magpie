@@ -1,13 +1,12 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/settings"
 	"log"
 	"slices"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Disabled models (#1867): models the user turned off for every request
@@ -388,34 +387,6 @@ func SetDisabledModels(list []string) error {
 	return nil
 }
 
-// DisableModels adds patterns to the disabled list.
-func DisableModels(pats ...string) error {
-	s, err := settings.LoadChecked()
-	if err != nil {
-		return err
-	}
-	return SetDisabledModels(append(slices.Clone(s.DisabledModels), pats...))
-}
-
-// EnableModels takes patterns off the disabled list (ignoring case); it
-// says which of them weren't on it.
-func EnableModels(pats ...string) (missing []string, err error) {
-	s, err := settings.LoadChecked()
-	if err != nil {
-		return nil, err
-	}
-	keep := slices.Clone(s.DisabledModels)
-	for _, p := range pats {
-		p = strings.TrimSpace(p)
-		n := len(keep)
-		keep = slices.DeleteFunc(keep, func(o string) bool { return strings.EqualFold(o, p) })
-		if len(keep) == n && p != "" {
-			missing = append(missing, p)
-		}
-	}
-	return missing, SetDisabledModels(keep)
-}
-
 // GroupDisabledOut is the group id names when it has no model left only
 // because the user disabled every one it would have (#1867), and those
 // models: the gateway says so, not that the group is empty.
@@ -487,4 +458,29 @@ func BareDisabled(id string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+func DisableModels(pats ...string) error {
+	s, err := settings.LoadChecked()
+	if err != nil {
+		return err
+	}
+	return SetDisabledModels(append(slices.Clone(s.DisabledModels), pats...))
+}
+
+func EnableModels(pats ...string) (missing []string, err error) {
+	s, err := settings.LoadChecked()
+	if err != nil {
+		return nil, err
+	}
+	keep := slices.Clone(s.DisabledModels)
+	for _, p := range pats {
+		p = strings.TrimSpace(p)
+		n := len(keep)
+		keep = slices.DeleteFunc(keep, func(o string) bool { return strings.EqualFold(o, p) })
+		if len(keep) == n && p != "" {
+			missing = append(missing, p)
+		}
+	}
+	return missing, SetDisabledModels(keep)
 }

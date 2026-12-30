@@ -75,7 +75,7 @@ func TestCodexOwnModelPassesThrough(t *testing.T) {
 	if code != 200 || !strings.Contains(body, `"input_tokens":9`) {
 		t.Fatalf("%d %s", code, body)
 	}
-	if u := usage.Load(time.Time{}); len(u) != 1 || u[0].Input != 9 || u[0].Output != 2 || u[0].Provider != "openai" || u[0].ResponseID != "r1" {
+	if u := usageLoad(time.Time{}); len(u) != 1 || u[0].Input != 9 || u[0].Output != 2 || u[0].Provider != "openai" || u[0].ResponseID != "r1" {
 		t.Errorf("usage %+v", u)
 	}
 	if path != "/backend-api/codex/responses" || head.Get("Authorization") != "Bearer chatgpt-token" || head.Get("chatgpt-account-id") != "acct-1" {
@@ -150,7 +150,7 @@ func TestCodexOwnModelRecordedAsCodexAccount(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
-	u := usage.Load(time.Time{})
+	u := usageLoad(time.Time{})
 	if len(u) != 1 || u[0].Provider != "codex" || u[0].ProviderAccount != "me@example.com" || u[0].Input != 9 || u[0].Output != 2 {
 		t.Fatalf("usage %+v", u)
 	}
@@ -186,7 +186,7 @@ func TestCodexAPIKeyRecordedAsOpenAI(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
-	u := usage.Load(time.Time{})
+	u := usageLoad(time.Time{})
 	if len(u) != 1 || u[0].Provider != "openai" || u[0].ProviderAccount != "" || u[0].Input != 4 {
 		t.Fatalf("usage %+v", u)
 	}
@@ -370,7 +370,7 @@ func TestCodexOwnModelTraced(t *testing.T) {
 	if st.Totals.Requests != 1 {
 		t.Errorf("totals %+v", st.Totals)
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].RouteID != r.ID || r.ID == 0 {
+	if recs := usageLoad(time.Time{}); len(recs) != 1 || recs[0].RouteID != r.ID || r.ID == 0 {
 		t.Fatalf("usage: %+v, route %d", recs, r.ID)
 	}
 }
@@ -1132,7 +1132,7 @@ func TestCodexBackendKeepsNativeSession(t *testing.T) {
 	req.Header.Set(SessionHeader, "routing-override")
 	rec := httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)
-	rs := usage.Load(time.Time{})
+	rs := usageLoad(time.Time{})
 	if len(rs) != 1 || rs[0].NativeSession != "native-thread" || rs[0].Session != "routing-override" {
 		t.Fatalf("lost native session: %+v", rs)
 	}
@@ -1215,7 +1215,7 @@ func TestCodexOwnModelKindAccounting(t *testing.T) {
 			if calls := s.Recent(); len(calls) != 1 || calls[0].Kind != tc.kind {
 				t.Fatalf("request log: %+v", calls)
 			}
-			recs := usage.Load(time.Time{})
+			recs := usageLoad(time.Time{})
 			if len(recs) != 1 || recs[0].Kind != tc.kind {
 				t.Fatalf("usage: %+v", recs)
 			}
@@ -1245,7 +1245,7 @@ func TestCodexOwnModelLogsEffort(t *testing.T) {
 	if rec.Code != 200 || !strings.Contains(string(got), `"effort":"xhigh"`) {
 		t.Fatalf("%d %s, sent %s", rec.Code, rec.Body, got)
 	}
-	if u := usage.Load(time.Time{}); len(u) != 1 || u[0].Effort != "xhigh" {
+	if u := usageLoad(time.Time{}); len(u) != 1 || u[0].Effort != "xhigh" {
 		t.Errorf("usage %+v", u)
 	}
 	if rs := s.Trace(t.Context(), 0, 0).Routes; len(rs) != 1 || rs[0].Effort != "xhigh" || rs[0].Tries[0].Effort != "xhigh" {
@@ -1412,7 +1412,7 @@ func TestCodexOwnSignInKeepsItsMaskingTime(t *testing.T) {
 	if got := st.Routes[0].Masking; got < hold.Milliseconds() {
 		t.Fatalf("route's masking %d ms, held %s", got, hold)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 || recs[len(recs)-1].Masking != st.Routes[0].Masking {
 		t.Fatalf("usage records %+v, route's masking %d", recs, st.Routes[0].Masking)
 	}
@@ -1512,7 +1512,7 @@ func TestCodexOwnSignInSeatNamesItsAccount(t *testing.T) {
 		}
 		w := rs[before].Order[0]
 		// the account the ledger counts the turn to, whose card it is
-		if u := usage.Load(time.Time{}); len(u) != before+1 || u[before].ProviderAccount != w.User {
+		if u := usageLoad(time.Time{}); len(u) != before+1 || u[before].ProviderAccount != w.User {
 			t.Fatalf("seat %+v, ledger %+v", w, u)
 		}
 		return w

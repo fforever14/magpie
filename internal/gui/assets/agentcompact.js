@@ -12,12 +12,7 @@ const compactFill = function (list, a) {
   const row = el("div", "row pref agent-compact");
   row.dataset.agent = kind;
   const who = el("div", "who"), box = el("div");
-  // Grok Build compacts at a percent of the window of its own, and with no
-  // size typed for it or for every agent, that is where it compacts
-  // (settings.ForAgent: @taktoshilite on X, a 1M model compacted at 27%)
-  const sub = kind === "grok"
-    ? t("Grok Build compacts at 85% of the window, or at the size picked; a smaller size is faster and cheaper. magpie's models only: a subscription's own models keep their own.")
-    : t("{agent} compacts at 272K or the size picked; the full window is slower and costlier. magpie's models only: a subscription's own models keep their own.", { agent: a.name });
+  const sub = t("{agent} compacts at 272K or the size picked; the full window is slower and costlier. magpie's models only: a subscription's own models keep their own.", { agent: a.name });
   who.append(el("div", "name", t("Long conversations")), el("div", "sub", sub));
   row.append(who, box);
   // what Codex's own config holds back, said under the row (renderAgentPrefs)
@@ -31,10 +26,8 @@ const compactFill = function (list, a) {
     const key = JSON.stringify([own, s.compactAt, s.fullContext, s.defaultWindow]);
     if (key === drawn) return;
     drawn = key;
-    // Grok Build by magpie's default runs each model's listed window
-    // (settings.ForAgent), not the most it takes (FullWindowChosen)
     const mode = own ? (own.full ? (own.default ? "default" : "full") : "at")
-      : s.fullContext ? (s.defaultWindow ? "default" : "full") : kind === "grok" && !s.compactAt ? "default" : "at";
+      : s.fullContext ? (s.defaultWindow ? "default" : "full") : "at";
     const full = mode !== "at";
     const at = own ? own.at || 0 : s.compactAt || 0;
     const set = (body) => writingPrefs(api("settings/agent-compact", { agent: kind, own: true, ...body }))
@@ -195,7 +188,7 @@ function claudeAttributionRow(options) {
 // their own for it (settings.CompactPctAgents). The window is the one Long
 // conversations gives the agent; Default leaves the agent's own. Seldom
 // changed, so it sits under Advanced.
-const PCT_AGENTS = ["codex", "claude", "grok", "qwen"];
+const PCT_AGENTS = ["codex", "claude", "qwen"];
 const PCTS = [50, 60, 65, 70, 75, 80, 85, 90];
 function compactPctRow(a) {
   const kind = kindOf(a);
@@ -452,7 +445,7 @@ function settingRow(a, f) {
 // those (compactFill).
 window.compactOwnLines = function (box, s) {
   box.querySelectorAll(".compact-own").forEach((l) => l.remove());
-  for (const [kind, name] of [["codex", "Codex"], ["claude", "Claude Code"], ["grok", "Grok Build CLI"]]) {
+  for (const [kind, name] of [["codex", "Codex"], ["claude", "Claude Code"]]) {
     const own = (s.agentCompacts || {})[kind];
     if (!own) continue;
     const what = own.full ? t(own.default ? "Default window" : "Full window") : t("Compact at {n}", { n: contextsText({ "*": own.at || 272000 }).toUpperCase() });

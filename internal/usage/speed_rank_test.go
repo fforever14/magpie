@@ -3,7 +3,7 @@ package usage
 import (
 	"encoding/json"
 	"math"
-	"math/rand/v2"
+	rand "math/rand/v2"
 	"reflect"
 	"testing"
 	"time"

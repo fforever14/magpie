@@ -2,9 +2,8 @@ package provider
 
 import (
 	"fmt"
-	"strings"
-
 	"github.com/yetone/magpie/internal/settings"
+	"strings"
 )
 
 // CodexSmallModel is the model that stands in for the small one Codex asks

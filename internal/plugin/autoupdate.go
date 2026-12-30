@@ -1,5 +1,12 @@
 package plugin
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+)
+
 // Whether magpie updates a plugin by itself, each plugin's own switch on
 // its page (@ApocalypseYun on X: 插件能不能允许用户来设置是否自动更新呢？第三方的
 // 插件现在必须手动点击更新，社区的又是自动更新不能锁版本). The hourly look
@@ -11,13 +18,6 @@ package plugin
 // keepMovedCurrent, its mover's min) is not an automatic update in this
 // sense: a min is a fix the subscription needs, so a plugin below it is
 // raised to it, and to it alone when its switch is off.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"slices"
-)
 
 // The values of Entry.AutoUpdate the user can set: "" is magpie's default.
 const (

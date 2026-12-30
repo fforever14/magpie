@@ -95,7 +95,7 @@ func TestClaudeSubscriptionRunExitedMidReplyFails(t *testing.T) {
 						// what the cut try billed keeps its row (d2a83de61)
 						var handed []usage.Record
 						for deadline := time.Now().Add(10 * time.Second); len(handed) == 0 && time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-							for _, u := range usage.Load(time.Time{}) {
+							for _, u := range usageLoad(time.Time{}) {
 								if u.RouteID == r.ID && u.HandedOn {
 									handed = append(handed, u)
 								}

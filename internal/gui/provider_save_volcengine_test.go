@@ -1,21 +1,20 @@
 package gui
 
-// A Volcengine Ark provider's editor shows the account's control-plane
-// AccessKey ID and whether a Secret is saved, never the Secret itself (#1427).
-// A Save that leaves the Secret blank keeps the saved one, as a key's own
-// Save does; one that doesn't name the access key keeps it; Remove
-// (clearAccessKey) drops both.
-
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
+
+// A Volcengine Ark provider's editor shows the account's control-plane
+// AccessKey ID and whether a Secret is saved, never the Secret itself (#1427).
+// A Save that leaves the Secret blank keeps the saved one, as a key's own
+// Save does; one that doesn't name the access key keeps it; Remove
+// (clearAccessKey) drops both.
 
 func TestProviderSaveKeepsVolcengineSecret(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

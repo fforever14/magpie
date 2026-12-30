@@ -1,22 +1,21 @@
 package provider
 
+import (
+	"context"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/plugin"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+)
+
 // A plugin's accounts show their allowance as the built-ins' do: on the
 // usage page, in the menu bar, beside each account, and to the gateway,
 // which passes over one used up. The plugin tells it (auth.usage, see
 // internal/plugin/host.js); a built-in moved onto its plugin keeps its
 // card's name and icon.
-
-import (
-	"context"
-	"encoding/json"
-	"net/http"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // movedCards are the names and icons the built-ins' usage cards have,
 // and the sites their providers link to.
@@ -117,39 +116,6 @@ func UsageWithheldCard(cardProvider string) (string, bool) {
 		}
 	}
 	return "", false
-}
-
-// UsageUnread is why `magpie accounts` shows no allowance for agent's
-// accounts, "" when magpie reads it: an Antigravity provider's is
-// withheld (usageWithheld), and the retired Antigravity built-in's
-// accounts, with no plugin of their own, serve nothing and are read by
-// nothing. Without it a row's "windows": [] read as a reading that
-// failed, and Switch by itself as one that could never fire (#1762).
-func UsageUnread(agent string) string {
-	if pp, ok := pluginOfAgent(agent); ok {
-		if !usageWithheld[pp.ID] {
-			return ""
-		}
-		why := "usage not read: asking Google for it every few minutes puts the account at risk"
-		switch pp.ID {
-		case agyCLIID:
-			// the account agy is on by itself where agy has `agy usage`
-			// (agy_auto_read.go); each account when the user asks
-			// (agy_asked.go)
-			why = "usage read when you ask (magpie quota refresh agy-cli [<account>]), and for the account agy is on every 10 minutes with agy " + agyUsageCmdMin + " or later"
-		case agyTUIID:
-			// read when the user asks, each account (agyTUICardFetches)
-			why = "usage read only when you ask: magpie quota refresh agy-tui <account>"
-		}
-		if pp.ID == agyCLIID && agyAutoSwitching() {
-			why += "; Switch by itself reads the account agy is on, and app.log says why it didn't switch"
-		}
-		return why
-	}
-	if agent == "antigravity" && BuiltinRetired(agent) {
-		return "retired: these sign-ins serve nothing and aren't read; agy's accounts are agy-cli's (magpie accounts agy-cli)"
-	}
-	return ""
 }
 
 // agySwitchReadKey marks a context as Switch automatically's own reading
@@ -552,8 +518,33 @@ func (a *Account) UsageAgent() string {
 	return a.Agent
 }
 
-// PluginAllowanceForTest is the allowance a plugin's usage answer gives
-// routing, for the gateway's tests.
+func UsageUnread(agent string) string {
+	if pp, ok := pluginOfAgent(agent); ok {
+		if !usageWithheld[pp.ID] {
+			return ""
+		}
+		why := "usage not read: asking Google for it every few minutes puts the account at risk"
+		switch pp.ID {
+		case agyCLIID:
+			// the account agy is on by itself where agy has `agy usage`
+			// (agy_auto_read.go); each account when the user asks
+			// (agy_asked.go)
+			why = "usage read when you ask (magpie quota refresh agy-cli [<account>]), and for the account agy is on every 10 minutes with agy " + agyUsageCmdMin + " or later"
+		case agyTUIID:
+			// read when the user asks, each account (agyTUICardFetches)
+			why = "usage read only when you ask: magpie quota refresh agy-tui <account>"
+		}
+		if pp.ID == agyCLIID && agyAutoSwitching() {
+			why += "; Switch by itself reads the account agy is on, and app.log says why it didn't switch"
+		}
+		return why
+	}
+	if agent == "antigravity" && BuiltinRetired(agent) {
+		return "retired: these sign-ins serve nothing and aren't read; agy's accounts are agy-cli's (magpie accounts agy-cli)"
+	}
+	return ""
+}
+
 func PluginAllowanceForTest(usage []byte, now time.Time) Allowance {
 	var u plugin.Usage
 	if json.Unmarshal(usage, &u) != nil {

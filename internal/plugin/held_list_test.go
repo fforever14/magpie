@@ -1,11 +1,10 @@
 package plugin
 
 import (
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // A request asks some eight times whether the plugins changed. plugins.json

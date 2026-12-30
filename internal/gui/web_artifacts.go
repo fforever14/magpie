@@ -2,14 +2,13 @@ package gui
 
 import (
 	"crypto/subtle"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/gateway"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"strings"
-
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // An artifact (gateway's ArtifactPagePath) is served by the gateway to a

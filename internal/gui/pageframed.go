@@ -2,14 +2,13 @@ package gui
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/gateway"
 	"net"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // A page that sends its frame to its own local service (window-warmup's

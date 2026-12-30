@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"slices"
+	"time"
+)
+
 // A provider switched off for a while (KaCli Core H on Discord: a relay
 // turned off from the Routing page for an hour, then on by itself), as a
 // key (key_off_until.go) or an account (login_off_until.go) is. It is off
@@ -9,11 +14,6 @@ package provider
 // has it on again (allProviders, wakeProvidersDue), and the gateway's loop
 // writes it so (KeepTimedOffWoken). A time that doesn't read is reached:
 // a provider is never left off for good by a value no one can see.
-
-import (
-	"slices"
-	"time"
-)
 
 // SetOffFor switches a provider off until the time until, as SetOff(true)
 // does: then it is on again by itself. A time already reached switches it

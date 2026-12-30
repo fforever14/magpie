@@ -1,10 +1,10 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // A computer that follows the server (Settings > Sync > This computer) has
 // what it changes in the Library replaced by the next sync (a report on X:
-// a skill added there was taken for deleted by the update). Skills, MCP,
-// Instructions, Hooks, Subagents and Plugins say so in one line above their
-// body with a link to that setting; Memory says it while memory is synced;
-// RTK says nothing; nothing is said when the computer is not following.
+// a skill added there was taken for deleted by the update). Skills and MCP
+// say so in one line above their body with a link to that setting; Memory
+// says it while memory is synced; nothing is said when the computer is not
+// following.
 // The link opens Settings > Sync with the This computer row. English, Chinese,
 // Chromium and WebKit, 1100 and 420px. The API is faked.
 const assert = require("node:assert/strict");
@@ -47,9 +47,8 @@ function server(lang, sync) {
 
 const follows = { on: true, kind: "webdav", keys: true, agents: true, library: true, memory: false, followServer: true, auto: 3 };
 const cases = [
-  ["skills", follows, true], ["mcp", follows, true], ["instructions", follows, true],
-  ["hooks", follows, true], ["subagents", follows, true], ["plugins", follows, true],
-  ["rtk", follows, false], ["memory", follows, false],
+  ["skills", follows, true], ["mcp", follows, true],
+  ["memory", follows, false],
   ["memory", { ...follows, memory: true }, true],
   ["skills", { ...follows, followServer: undefined }, false],
   ["skills", { ...follows, on: false }, false],

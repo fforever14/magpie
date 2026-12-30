@@ -1,5 +1,16 @@
 package usage
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/settings"
+	"math"
+	"slices"
+	"strings"
+	"time"
+)
+
 // What a whole subscription window holds (Chiao on Discord): the Usage
 // page's account cards show each window's share used, as the vendor reads
 // it; magpie knows what it routed through the account since the window
@@ -7,18 +18,6 @@ package usage
 // that is honest: the window's start and the account's calls are known,
 // magpie's log reaches back to the start, and enough of it is used for a
 // rounded percent to scale up (provider.HoldsFloor).
-
-import (
-	"math"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // magpie quota --json and GET /v1/magpie/quotas tell the same whole as the
 // Usage page (#2333).

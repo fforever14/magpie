@@ -3,11 +3,10 @@ package plugin
 import (
 	"encoding/json"
 	"errors"
-	"io/fs"
-	"os"
-
 	"github.com/yetone/magpie/internal/lastgood"
 	"github.com/yetone/magpie/internal/settings"
+	"io/fs"
+	"os"
 )
 
 // AuthEntries is plugin-auth.json's sign-ins by key, each as written, for

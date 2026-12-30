@@ -128,7 +128,7 @@ func Find() string {
 
 // InstallHint is what an error about a missing Claude Code adds: how to
 // have magpie download it.
-const InstallHint = "or run `magpie claude-code install` to download Anthropic's own build for magpie"
+const InstallHint = "or turn the Claude subscription's \u201cDownload Claude Code automatically\u201d on, on the web page, to download Anthropic's own build for magpie"
 
 // DownloadOff is whether magpie downloads no Claude Code of its own:
 // "Download Claude Code automatically" turned off in the Claude

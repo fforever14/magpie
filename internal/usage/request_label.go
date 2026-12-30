@@ -3,11 +3,10 @@ package usage
 import (
 	"cmp"
 	"context"
+	"github.com/yetone/magpie/internal/sessions"
 	"reflect"
 	"slices"
 	"time"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // In tells whether a call is of the sessions a reader picked by its label:

@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"github.com/yetone/magpie/internal/settings"
+	"log"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A Codex rate-limit reset about to run out unused is spent by itself
 // (#624), for the accounts the user lets spend their resets, if the
 // account's windows have been used at all — a reset that would start
@@ -17,17 +27,6 @@ package provider
 // is spent (UseCodexReset), so one that lasts longer is kept. This is
 // apart from the week's one when the week is used up (AutoUseCodexReset):
 // a reset that would be lost anyway takes none of the week's.
-
-import (
-	"context"
-	"errors"
-	"log"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // resetLead is how long before a reset runs out it is spent: the user's
 // CodexResetLead, half an hour by default — as late as is safe, with room

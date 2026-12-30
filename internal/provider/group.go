@@ -1,5 +1,22 @@
 package provider
 
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"time"
+	"unicode"
+	"unicode/utf8"
+)
+
 // Routing groups: several models, from one provider or many, that an agent
 // picks as one. The gateway serves a group's id like any model's and
 // routes each request over every member's keys or accounts together — a
@@ -20,24 +37,6 @@ package provider
 // own group's, ordered by its own routing, rules and Sink. A group can't
 // be in itself, however deep: SaveGroup refuses the loop, and one written
 // into providers.json by hand is cut where it closes.
-
-import (
-	"cmp"
-	"errors"
-	"fmt"
-	"maps"
-	"slices"
-	"strconv"
-	"strings"
-	"sync/atomic"
-	"time"
-	"unicode"
-	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // GroupPrefix starts a group's id in the catalog: "group/<id>".
 const GroupPrefix = "group/"
@@ -1589,14 +1588,6 @@ func foundFrom(entries, idle []Entry) []Entry {
 	return out
 }
 
-// autoGroups are the models more than one provider serves under the
-// same name — however each vendor spells it (see sameModel), or as the
-// user said one is the same as another (same: settings' ModelSameAs) — in
-// the order the providers were added.
-func autoGroups(entries []Entry, same map[string]string) []Group {
-	return autoGroupsOf(entries, same, 2)
-}
-
 // autoGroupsOf is autoGroups of the models at least that many providers
 // serve: 1 makes a group of a model one provider alone serves too
 // (AutoGroupsOfOne).
@@ -1986,10 +1977,6 @@ type groupFound struct {
 // groupsFound counts the groups GroupFinder found members for, for a test
 // that counts them.
 var groupsFound atomic.Int64
-
-// GroupsFound is how many times a group's members were found, for another
-// package's test that counts them.
-func GroupsFound() int64 { return groupsFound.Load() }
 
 // FindDrawingGroup is FindGroup for a drawing (the gateway's images API):
 // a member that is one of its provider's image models, as draws says, is
@@ -2872,19 +2859,9 @@ func (e Entry) Quiet() bool {
 }
 
 // NoteLongest is how many characters a group's note keeps: as many as a
-// share's description, which the note is on the other computers
-// (groupshare.Worded; site/groups.js MAX_DESCRIPTION).
+// shared group's description, which the note is in the text another
+// magpie pastes.
 const NoteLongest = 300
-
-// ReadNote is CleanNote of a note just typed, one too long an error: none
-// is cut with nothing said.
-func ReadNote(s string) (string, error) {
-	n := CleanNote(s)
-	if long := utf8.RuneCountInString(strings.Join(strings.Fields(s), " ")); long > NoteLongest {
-		return n, fmt.Errorf("a note is at most %d characters, this one is %d", NoteLongest, long)
-	}
-	return n, nil
-}
 
 // CleanNote is a group's note as stored: one line, its spaces and line
 // breaks run together, at most NoteLongest characters.
@@ -3498,14 +3475,11 @@ func deleteGroup(id string) error {
 // GroupsGone, when set, is told the ids of the user's groups that were
 // removed, once the removal is stored: by DeleteGroup (and so
 // DeleteGroups) and by a sync that mirrors another computer's groups.
-// groupshare sets it, so a group made later under the same id is not
-// taken as the one that was shared or imported (#7883).
 var GroupsGone func(ids []string)
 
 // GroupRenamed, when set, is told a group of the user's goes by another id
 // now, once that is stored: renamed here (RenameGroup), or on another
-// computer and taken in by a sync. groupshare sets it, so the link the
-// group is shared at goes with it.
+// computer and taken in by a sync.
 var GroupRenamed func(from, to string)
 
 func groupRenamed(from, to string) {
@@ -4041,4 +4015,16 @@ func UnmaskedBy(redact string, p Provider) bool {
 		return true
 	}
 	return p.SkipsRedaction()
+}
+
+func autoGroups(entries []Entry, same map[string]string) []Group {
+	return autoGroupsOf(entries, same, 2)
+}
+
+func ReadNote(s string) (string, error) {
+	n := CleanNote(s)
+	if long := utf8.RuneCountInString(strings.Join(strings.Fields(s), " ")); long > NoteLongest {
+		return n, fmt.Errorf("a note is at most %d characters, this one is %d", NoteLongest, long)
+	}
+	return n, nil
 }

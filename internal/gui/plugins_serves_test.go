@@ -1,10 +1,9 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/plugin"
 	"slices"
 	"testing"
-
-	"github.com/yetone/magpie/internal/plugin"
 )
 
 // TestPluginServesItsProviders: the Plugins row's "Serves" chip names the

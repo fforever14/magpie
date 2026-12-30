@@ -4,11 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
-	"strings"
-
 	"github.com/yetone/magpie/internal/netproxy"
 	"github.com/yetone/magpie/internal/settings"
+	"net/url"
+	"strings"
 )
 
 // Claude Code's own hosts for a sign-in (its TOKEN_URL and BASE_API_URL,

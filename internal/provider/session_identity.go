@@ -1,17 +1,17 @@
 package provider
 
-// Local identities for associating historical session metadata. No credential
-// refresh, sign-in discovery command or login-store write is needed here.
 import (
 	"cmp"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/settings"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/settings"
 )
+
+// Local identities for associating historical session metadata. No credential
+// refresh, sign-in discovery command or login-store write is needed here.
 
 // SessionIdentity is an account's public identity, without its credentials.
 type SessionIdentity struct {

@@ -1,5 +1,18 @@
 package provider
 
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/proc"
+	"log"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // agy's account switched by itself when it runs low (#1908), and the
 // check every switch of agy's sign-in makes first: nothing running on it.
 //
@@ -28,20 +41,6 @@ package provider
 // servers alone, idle, are ended for it (agyEndIdleAcp). The
 // account magpie moved off is not signed in again by itself: one used up,
 // then the next.
-
-import (
-	"context"
-	"errors"
-	"fmt"
-	"log"
-	"os"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // agyFamily and agyEnvOf are how agy's processes are listed and told
 // apart, and agySelfPID which of them is magpie itself; a test stands in
@@ -148,17 +147,6 @@ func (e *AgyUnlistedError) Error() string {
 }
 
 func (e *AgyUnlistedError) Unwrap() error { return e.Err }
-
-// agyRunningOwn lists what runs on agy's own sign-in now (AgyRunning's
-// names). A process whose environment can't be read is counted: it may
-// be on the keyring. One magpie started (the agy-cli plugin's) is told by
-// its environment too; on Windows, which doesn't tell it, one of
-// magpie's is the plugin's, which runs agy on the keyring for a moment
-// only to read its usage.
-func agyRunningOwn(ctx context.Context) ([]string, error) {
-	r, err := agyRunningNow(ctx)
-	return r.names(), err
-}
 
 func agyRunningNow(ctx context.Context) (AgyRunning, error) {
 	var r AgyRunning
@@ -544,4 +532,9 @@ func KeepAgyOnAnAccountWithRoom(ctx context.Context) {
 		}
 		t.Reset(max(next, time.Second))
 	}
+}
+
+func agyRunningOwn(ctx context.Context) ([]string, error) {
+	r, err := agyRunningNow(ctx)
+	return r.names(), err
 }

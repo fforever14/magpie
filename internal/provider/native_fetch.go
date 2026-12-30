@@ -1,6 +1,8 @@
 package provider
 
-import "github.com/yetone/magpie/internal/settings"
+import (
+	"github.com/yetone/magpie/internal/settings"
+)
 
 // DeepSeekOwnAnthropic reports whether p targets DeepSeek's own Anthropic
 // API directly (not an account sign-in, not a plugin, host == api.deepseek.com).

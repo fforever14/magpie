@@ -2,6 +2,8 @@ package gui
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/settings"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -10,10 +12,6 @@ import (
 	"slices"
 	"strings"
 	"sync"
-
-	_ "golang.org/x/image/webp"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // Text over a background image (258a14 on X): the veil keeps the

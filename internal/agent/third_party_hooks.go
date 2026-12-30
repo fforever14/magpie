@@ -2,11 +2,10 @@ package agent
 
 import (
 	"encoding/json"
-	"path/filepath"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/filememo"
+	"path/filepath"
+	"strings"
 )
 
 // integrationOnly recognizes config files that third-party hook installers

@@ -27,7 +27,6 @@ function server(lang, own) {
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light" } });
     if (url.pathname === "/api/settings") return json({ theme: "light", lang, version: "0.1.400", gateway: "http://127.0.0.1:3425", visionModels: [], imageGenModels: [], lanURLs: [] });
-    if (url.pathname === "/api/update") return json({ state: "ready", version: "0.1.590", latest: "0.1.592" });
     if (url.pathname === "/api/providers") return json({ providers: [], presets: [], excluded: [], gateway: { running: true, window: true } });
     if (url.pathname === "/api/groups") return json({ groups: [], models: [] });
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
@@ -67,7 +66,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.route("**/*", server(lang, own));
       await page.goto(BASE + "?view=settings");
       await page.waitForSelector("#navPagesRow:not([hidden]) .nav-pages-pick", { state: "attached" });
-      await page.waitForFunction(() => !document.querySelector("#update").hidden);
       return { ctx, page, errors };
     };
 
@@ -89,7 +87,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await settled(page);
       };
       // the six in the report's screenshot are left
-      const out = ["gateway", "library", "sessions"];
+      const out = ["gateway", "library", "usage"];
       await toggle(out);
       assert.deepEqual(await page.evaluate(() => navMine().sort()), out);
       const fewer = await header(page);
@@ -108,7 +106,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         for (let w = 1000; w >= 560; w -= 20) {
           await page.setViewportSize({ width: w, height: 640 });
           await settled(page);
-          for (const out of [["library"], ["library", "sessions", "plugin-alpha"], []]) {
+          for (const out of [["library"], ["library", "usage", "plugin-alpha"], []]) {
             const was = await header(page);
             await page.evaluate((out) => { localStorage.setItem("magpie.navHidden", JSON.stringify(out)); navHides(); }, out);
             await settled(page);

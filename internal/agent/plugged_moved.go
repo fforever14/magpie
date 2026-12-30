@@ -1,5 +1,13 @@
 package agent
 
+import (
+	"encoding/json"
+	"github.com/yetone/magpie/internal/agentplug"
+	"github.com/yetone/magpie/internal/plugin"
+	"path/filepath"
+	"strings"
+)
+
 // A built-in agent can move onto a community agent plugin, as the retired
 // built-in subscriptions moved onto provider plugins (AGENTS.md). While
 // the plugin agentMovers names for it is installed and on, the agent is
@@ -8,15 +16,6 @@ package agent
 // and what the built-in had wired is handed over (handovers), so the
 // plugin's agent reads as connected and puts back what the user had when
 // magpie steps out. With the plugin off or removed the built-in is back.
-
-import (
-	"encoding/json"
-	"path/filepath"
-	"strings"
-
-	"github.com/yetone/magpie/internal/agentplug"
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // agentMovers are the built-in agents a community plugin serves, by id:
 // the plugin's npm package. A var so tests can name their own.

@@ -6,6 +6,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/artifact"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/settings"
+	xdraw "golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/jpeg"
 	"image/png"
@@ -15,13 +20,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	xdraw "golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
-
-	"github.com/yetone/magpie/internal/artifact"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A server's own icon (@qingnianxiaozhe on X: a local server with no icon

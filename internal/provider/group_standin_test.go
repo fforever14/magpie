@@ -156,15 +156,16 @@ func TestReplacingTheUsersGroupKeepsItsPatterns(t *testing.T) {
 	if err := SaveGroup(Group{ID: "ours", Name: "Ours", Match: []string{"work/*"}, Placed: []string{"work/b", "work/a"}}); err != nil {
 		t.Fatal(err)
 	}
-	s, err := PublicGroup("ours")
+	s, err := sharedGroup("ours")
 	if err != nil {
 		t.Fatal(err)
 	}
+	s.Group.mapRefs(publicMember)
 	s.Group.Placed = []string{"custom/a", "custom/b", "custom/c"}
 	if _, err := ImportShared(s, WithPatterns(s, nil, nil, true), true); err != nil {
 		t.Fatal(err)
 	}
-	if g := oursNow(t); !slices.Equal(g.Match, []string{"work/*"}) || !slices.Equal(g.Members, []string{"work/a", "work/b"}) {
+	if g := groupByID(t, "ours"); !slices.Equal(g.Match, []string{"work/*"}) || !slices.Equal(g.Members, []string{"work/a", "work/b"}) {
 		t.Errorf("matches %v, its models %v", g.Match, g.Members)
 	}
 }

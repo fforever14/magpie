@@ -59,10 +59,6 @@ func TestZedSkillsShared(t *testing.T) {
 			if tg.MCP == nil || tg.MCP.Path != filepath.Join(c.dir(h), "settings.json") {
 				t.Errorf("zed's MCP file: %+v", tg.MCP)
 			}
-			// the same folder as Goose's
-			if !slices.Contains(tg.SkillsAlso, "goose") {
-				t.Errorf("zed shares ~/.agents/skills with goose: %v", tg.SkillsAlso)
-			}
 
 			// the page offers Zed for a skill, and for a project's
 			v, err := Read(nil)

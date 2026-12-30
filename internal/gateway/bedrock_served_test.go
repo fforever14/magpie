@@ -90,7 +90,7 @@ func TestBedrockProfileAnsweredByItsModelIsNoSwap(t *testing.T) {
 		b, _ := json.Marshal(r)
 		t.Errorf("route marked swapped for Bedrock's own name of the model: %s", b)
 	}
-	rows, _, _ := usage.Ledger(usage.All, usage.Filter{})
+	rows, _, _ := usageLedger(usage.All, usage.Filter{})
 	for _, row := range rows {
 		if row.Swapped {
 			t.Errorf("usage row marked swapped: model %q served %q", row.Model, row.Served)

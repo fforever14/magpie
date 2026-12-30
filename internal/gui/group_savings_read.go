@@ -2,12 +2,11 @@ package gui
 
 import (
 	"cmp"
+	"github.com/yetone/magpie/internal/usage"
 	"maps"
 	"slices"
 	"sync/atomic"
 	"time"
-
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // savedReading is a period's savings as last read, and what the next

@@ -2,7 +2,9 @@
 
 package gui
 
-import "C"
+import (
+	"C"
+)
 
 // The export lives separately because its cgo preamble must not define functions.
 // Copy the native string before returning; a refresh can replace the drawn cells.

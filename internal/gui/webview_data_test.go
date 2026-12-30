@@ -3,11 +3,10 @@
 package gui
 
 import (
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // #508: a portable magpie on Windows still made %APPDATA%\magpie.exe,

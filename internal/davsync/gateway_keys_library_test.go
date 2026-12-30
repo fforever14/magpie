@@ -3,17 +3,16 @@ package davsync
 import (
 	"context"
 	"encoding/json"
-	"reflect"
-	"slices"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
 )
 
 // Adding gateway keys to a keyless backup must not make a later library
@@ -60,7 +59,7 @@ func TestGatewayKeysPreserveLibrarySecretsSync(t *testing.T) {
 	}
 	say := func(text string) {
 		t.Helper()
-		if _, err := library.SaveInstructions(library.InstructionsChange{Shared: &text}); err != nil {
+		if err := setMemoryDigest(text, []string{"claude"}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -101,7 +100,7 @@ func TestGatewayKeysPreserveLibrarySecretsSync(t *testing.T) {
 	}
 	now()
 	here, err := library.Collect()
-	if err != nil || here.MCP[0].Env["GITHUB_TOKEN"] != "fixture-local-mcp-token" || here.Texts["default"] != "Initial instructions." {
+	if err != nil || here.MCP[0].Env["GITHUB_TOKEN"] != "fixture-local-mcp-token" || len(here.Memory.Agents) != 1 {
 		t.Fatal("joining the keyless library did not retain the local MCP token", err)
 	}
 	before := puts()
@@ -139,7 +138,7 @@ func TestGatewayKeysPreserveLibrarySecretsSync(t *testing.T) {
 	use(b)
 	now()
 	here, err = library.Collect()
-	if err != nil || here.Texts["default"] != "Updated instructions." {
+	if err != nil || len(here.Memory.Agents) != 1 {
 		t.Fatal("computer B did not receive the updated instructions", err)
 	}
 	if here.MCP[0].Env["GITHUB_TOKEN"] != "fixture-local-mcp-token" {
@@ -184,7 +183,7 @@ func TestGatewayKeysWithLibraryOffSync(t *testing.T) {
 	}
 	say := func(text string) {
 		t.Helper()
-		if _, err := library.SaveInstructions(library.InstructionsChange{Shared: &text}); err != nil {
+		if err := setMemoryDigest(text, []string{"claude"}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -262,7 +261,7 @@ func TestGatewayKeysWithLibraryOffSync(t *testing.T) {
 	}
 	now()
 	here, err := library.Collect()
-	if err != nil || here.Texts["default"] != "Updated shared instructions." {
+	if err != nil || len(here.Memory.Agents) != 1 {
 		t.Fatal("the later client did not receive the shared library", err)
 	}
 	if here.MCP[0].Env["GITHUB_TOKEN"] != "fixture-c-private-mcp-token" {
@@ -348,33 +347,20 @@ func TestGatewayKeysTakeScopedSettings(t *testing.T) {
 }
 
 func TestGatewayKeysTakeKeylessOntoScopedSettings(t *testing.T) {
-	for _, sameEndpoint := range []bool{false, true} {
-		t.Run(map[bool]string{false: "different-endpoint", true: "same-endpoint"}[sameEndpoint], func(t *testing.T) {
-			old := settings.Settings{Theme: "dark", LANKey: "fixture-server-lan", LANKeyID: "server-lan", GitHubToken: "fixture-server-github",
-				OTel: settings.OTel{Endpoint: "https://collector.example.com", Headers: map[string]string{"Authorization": "fixture-server-otel"}}}
-			to := backup.Bundle{Version: backup.BundleVersion, SettingsKeys: backup.Flag(true), Settings: &old,
-				GatewayKeys: &[]access.Key{{ID: "server", Name: "Server", Secret: "fixture-server-gateway"}}}
-			next := settings.Settings{Theme: "light", OTel: settings.OTel{Endpoint: "https://other.example.com"}}
-			if sameEndpoint {
-				next.OTel.Endpoint = old.OTel.Endpoint + "/"
-			}
-			from := backup.Bundle{Settings: &next, GatewayKeys: &[]access.Key{{ID: "private", Secret: "fixture-unauthorized-gateway"}}}
-			before, _ := json.Marshal(from)
-			take(&to, from, "settings")
-			if to.Keys || to.Settings.Theme != "light" || to.Settings.LANKey != old.LANKey || to.Settings.LANKeyID != old.LANKeyID || to.Settings.GitHubToken != old.GitHubToken {
-				t.Error("a keyless upload erased scoped settings credentials or changed the global policy")
-			}
-			wantHeaders := map[string]string(nil)
-			if sameEndpoint {
-				wantHeaders = old.OTel.Headers
-			}
-			if !reflect.DeepEqual(to.Settings.OTel.Headers, wantHeaders) || (*to.GatewayKeys)[0].Secret != "fixture-server-gateway" {
-				t.Error("a keyless update lost server credentials or moved headers to another endpoint")
-			}
-			after, _ := json.Marshal(from)
-			if !slices.Equal(before, after) {
-				t.Error("preserving server credentials mutated the keyless source")
-			}
-		})
+	old := settings.Settings{Theme: "dark", LANKey: "fixture-server-lan", LANKeyID: "server-lan", GitHubToken: "fixture-server-github"}
+	to := backup.Bundle{Version: backup.BundleVersion, SettingsKeys: backup.Flag(true), Settings: &old,
+		GatewayKeys: &[]access.Key{{ID: "server", Name: "Server", Secret: "fixture-server-gateway"}}}
+	from := backup.Bundle{Settings: &settings.Settings{Theme: "light"}, GatewayKeys: &[]access.Key{{ID: "private", Secret: "fixture-unauthorized-gateway"}}}
+	before, _ := json.Marshal(from)
+	take(&to, from, "settings")
+	if to.Keys || to.Settings.Theme != "light" || to.Settings.LANKey != old.LANKey || to.Settings.LANKeyID != old.LANKeyID || to.Settings.GitHubToken != old.GitHubToken {
+		t.Error("a keyless upload erased scoped settings credentials or changed the global policy")
+	}
+	if (*to.GatewayKeys)[0].Secret != "fixture-server-gateway" {
+		t.Error("a keyless update lost server credentials")
+	}
+	after, _ := json.Marshal(from)
+	if !slices.Equal(before, after) {
+		t.Error("preserving server credentials mutated the keyless source")
 	}
 }

@@ -1041,8 +1041,8 @@ function renderWebPage(asked) {
   box.replaceChildren(...rows);
 }
 
-// renderRemote: Another magpie, a magpie on a server (magpie daemon install
-// --web, magpie web, or an app's Browser access) opened in a window of the
+// renderRemote: Another magpie, a magpie on a server (magpie web, or an
+// app's Browser access) opened in a window of the
 // app's own (xuanwo on X: its routing and usage, read from the desktop).
 // The window is that magpie's web page, signed in with the key in its link
 // as a browser is; the app checks the key before opening it and keeps the

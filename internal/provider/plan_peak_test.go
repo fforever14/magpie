@@ -1,11 +1,10 @@
 package provider
 
 import (
-	"testing"
-	"time"
-
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/filememo"
+	"testing"
+	"time"
 )
 
 // The GLM Coding Plan's peak hours are 14:00 to 18:00 UTC+8, Monday to

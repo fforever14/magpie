@@ -2,11 +2,10 @@ package gui
 
 import (
 	"cmp"
-	"net/http"
-	"time"
-
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/usage"
+	"net/http"
+	"time"
 )
 
 // speedJSON is how fast a model answered on one provider over the last

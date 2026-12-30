@@ -1,7 +1,5 @@
 package sessions
 
-import "strings"
-
 // A search an agent runs from inside a session finds that session too:
 // what it was just told is in it, so `magpie sessions search` gave the
 // agent its own conversation back as an earlier one (plugins#1878,
@@ -39,43 +37,4 @@ var callerVars = []struct {
 	{"ANTIGRAVITY_CONVERSATION_ID", []string{"agy"}},
 	// Hermes (agent_init.py): the session's id in its store
 	{"HERMES_SESSION_ID", []string{"hermes"}},
-}
-
-// CallersOf are the sessions the environment getenv reads names as the
-// one running this command: none outside an agent, or in an agent that
-// doesn't say.
-func CallersOf(getenv func(string) string) []Caller {
-	var out []Caller
-	for _, v := range callerVars {
-		id := strings.TrimSpace(getenv(v.name))
-		if id == "" {
-			continue
-		}
-		for _, a := range v.agents {
-			out = append(out, Caller{Agent: a, ID: id})
-		}
-	}
-	return out
-}
-
-// is: s is the caller's session, by its exact id. Hermes's ids begin
-// with their store's (hermesID), which its own id doesn't.
-func (c Caller) is(s Session) bool {
-	if s.Agent != c.Agent {
-		return false
-	}
-	if s.Agent == "hermes" {
-		_, sid, ok := strings.Cut(s.ID, "-")
-		return ok && sid == c.ID
-	}
-	return s.ID == c.ID
-}
-
-func calledFrom(s Session, by []Caller) bool {
-	for _, c := range by {
-		if c.is(s) {
-			return true
-		}
-	}
-	return false
 }

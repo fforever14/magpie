@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"context"
+	"fmt"
+	"maps"
+	"net/url"
+	"strings"
+)
+
 // One relay, keys of two accounts (Kylin_Cloud on X: a New API site's
 // keys from two accounts in one provider, both showing one account's
 // balance). The provider's access token and user id (BalanceToken,
@@ -9,14 +17,6 @@ package provider
 // its card is asked with in place of the provider's. A key without them
 // keeps the provider's, or its own key-alone query when the provider has
 // no token.
-
-import (
-	"context"
-	"fmt"
-	"maps"
-	"net/url"
-	"strings"
-)
 
 // KeyBalanceAuth is what one key's account balance is asked with, where
 // the provider's BalanceToken is another account's: the account's access

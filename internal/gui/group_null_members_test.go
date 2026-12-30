@@ -2,12 +2,11 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // A group made of patterns only whose provider stops listing the models

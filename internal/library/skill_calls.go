@@ -4,13 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A skill that tells the agent to run another skill of its own repository
@@ -307,15 +306,6 @@ func callRoot(roots []string, path string) string {
 	return ""
 }
 
-// AddSkillCalls adds to the library the skills of its repository or
-// folder that the skill called name calls and the library doesn't have
-// (callViews), from where it came, and gives them to the agents it goes
-// to. Only what the user asked: one the library has already is left as
-// it is.
-func AddSkillCalls(ctx context.Context, name string) (*Result, error) {
-	return AddSkillCallsSeen(ctx, name, "")
-}
-
 // AddSkillCallsSeen is AddSkillCalls asked for with the warnings of them
 // the user was shown (UnseenError).
 func AddSkillCallsSeen(ctx context.Context, name, seen string) (*Result, error) {
@@ -392,23 +382,4 @@ func AddSkillCallsSeen(ctx context.Context, name, seen string) (*Result, error) 
 	return installChange(func(l *Library, in *installed) error {
 		return installFrom(l, p, paths, agents, false, in)
 	})
-}
-
-// CallsApart is what a SkillView's Calls say, for a line of text: the
-// names the library hasn't, the names it has and doesn't give some of the
-// agents the skill goes to, and those agents.
-func CallsApart(cs []CallView) (missing, ungiven, agents []string) {
-	for _, c := range cs {
-		if c.Have == "" {
-			missing = append(missing, c.Name)
-			continue
-		}
-		ungiven = append(ungiven, c.Have)
-		for _, a := range c.Lacks {
-			if !slices.Contains(agents, a) {
-				agents = append(agents, a)
-			}
-		}
-	}
-	return missing, ungiven, agents
 }

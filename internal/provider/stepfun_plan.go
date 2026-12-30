@@ -1,5 +1,27 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/lastgood"
+	"io"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // StepFun's Step Plan: its windows and the month's credits. The plan's own
 // key is told them at
 //
@@ -34,29 +56,6 @@ package provider
 // alone, one per provider: two StepFun providers on one site can be two
 // accounts, each with its own windows (#2384). The site, which platform
 // is asked, is the provider's (StepFunSite), never the session's.
-
-import (
-	"cmp"
-	"context"
-	"encoding/base64"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"maps"
-	"net/http"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // stepfunSites are StepFun's two platforms, by the API host a provider uses.
 var stepfunSites = map[string]struct{ platform, app string }{

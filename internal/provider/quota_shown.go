@@ -2,9 +2,8 @@ package provider
 
 import (
 	"cmp"
-	"slices"
-
 	"github.com/yetone/magpie/internal/settings"
+	"slices"
 )
 
 // What the app's Usage page hides from its Overview (onkashiko on X) is

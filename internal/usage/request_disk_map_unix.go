@@ -3,10 +3,9 @@
 package usage
 
 import (
+	"golang.org/x/sys/unix"
 	"os"
 	"runtime"
-
-	"golang.org/x/sys/unix"
 )
 
 // mapDiskFile maps the file at path read-only. The file is only ever

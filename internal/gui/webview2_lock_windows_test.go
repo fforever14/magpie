@@ -4,12 +4,11 @@ package gui
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"golang.org/x/sys/windows"
 )
 
 // Chromium holds EBWebView\lockfile without sharing while its browser

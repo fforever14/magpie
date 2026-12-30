@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"github.com/yetone/magpie/internal/settings"
+	"io"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Qoder's daily credits (ARNO on Discord: 100 Credits a day, claimed as
 // wallechfox/qoder-checkin claims them): Qoder and Qoder CN list an
 // account's campaigns on their openapi host, the day's credits among them
@@ -14,25 +32,6 @@ package provider
 //
 // What came of it is kept in qoder-checkin.json by site and account id, as
 // WorkBuddy's and Trae CN's are (checkin.go).
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
-	"net/url"
-	"path/filepath"
-	"sort"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-	"github.com/yetone/magpie/internal/settings"
-)
 
 // qoderCampaignURLs are the campaigns of each site, by the plugin's
 // provider; a claim is …/{id}/claim.

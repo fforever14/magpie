@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A usage window kept to its pace: the account is held once it has used a
 // larger share of the window than the share of the window's time gone by,
 // and is free again once time has caught up (chet030714 on X: stop when
@@ -37,15 +46,6 @@ package provider
 // holds. No account is kept to one turn at a time near its line, as near
 // a fixed share (gateway/cap_near.go): a turn that takes it past costs a
 // wait of minutes, not the rest of the window.
-
-import (
-	"fmt"
-	"math"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-)
 
 const (
 	paceRoom   = 5.0       // points used below which a window is never ahead
@@ -227,14 +227,6 @@ func (s *paceSeen) slide(end, at time.Time, used float64) {
 	s.slideEnd, s.slideAt = end, at
 }
 
-// ForgetPacesForTest forgets every window's last reading, as a restart
-// does.
-func ForgetPacesForTest() {
-	paces.Lock()
-	defer paces.Unlock()
-	paces.m = nil
-}
-
 // aheadHeard is l once a reply told what is used of it (NoteCodexLimits),
 // judged at now as a reading's window is.
 func (l Limit) aheadHeard(who string, now time.Time) Limit {
@@ -311,13 +303,6 @@ func aheadReached(q SubscriptionQuota, caps WindowCaps, now time.Time) bool {
 	})
 }
 
-// SetWindowPace keeps the window named window of the account ref of the
-// subscription id to its pace, or with on false no longer. A share or an
-// amount of its own stays as it is.
-func SetWindowPace(id, ref, window string, on bool) error {
-	return SetWindowPaces(id, ref, []string{window}, on)
-}
-
 // SetWindowPaces is SetWindowPace of several windows at once, as
 // SetWindowCaps is of SetWindowCap.
 func SetWindowPaces(id, ref string, windows []string, on bool) error {
@@ -389,4 +374,8 @@ func normalWindowPaces(m map[string]map[string]bool) map[string]map[string]bool 
 		}
 	}
 	return out
+}
+
+func SetWindowPace(id, ref, window string, on bool) error {
+	return SetWindowPaces(id, ref, []string{window}, on)
 }

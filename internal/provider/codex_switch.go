@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/lastgood"
+	"log"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // Signing Codex or Claude Code in to the next of its accounts when the one
 // it is on has used its allowance up. Codex's requests on its own models go
 // through magpie while more of its accounts are on there, and move on to
@@ -31,25 +49,6 @@ package provider
 // magpie only switches the sign-in (SwitchOnly): moving it is then all
 // magpie is asked to do, and kept on one account nothing would ever move
 // (#1907, keepsLogin).
-
-import (
-	"cmp"
-	"context"
-	"encoding/json"
-	"fmt"
-	"log"
-	"math"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/lastgood"
-)
 
 // ClaudeThroughMagpie is set by the agent package: whether Claude Code's
 // settings send its requests to magpie's gateway (ANTHROPIC_BASE_URL),
@@ -254,20 +253,6 @@ func usedUp(q SubscriptionQuota, now time.Time) bool {
 	return usedPast(q, 100, now)
 }
 
-// UsedUp is usedUp for the CLI's magpie quota wait, so what it waits out
-// is what stops an account here. A window the account goes on past on
-// its credits (GoesOnCredits) doesn't stop it: a Kiro account whose month
-// is used up while a bonus has credits left is still answering, and
-// waiting for the month's reset would wait for nothing.
-func UsedUp(q SubscriptionQuota, now time.Time) bool {
-	for _, w := range q.Windows {
-		if !w.Aside && w.Model == "" && w.Used >= 100 && !resetPassed(w, now) && !GoesOnCredits(q, w) {
-			return true
-		}
-	}
-	return false
-}
-
 // GoesOnCredits says whether the account of q goes on past w, used up,
 // on credits it holds (QuotaWindow.Credits): a plugin's account whose
 // plugin says so, or a ChatGPT account the user lets spend them
@@ -275,11 +260,6 @@ func UsedUp(q SubscriptionQuota, now time.Time) bool {
 func GoesOnCredits(q SubscriptionQuota, w QuotaWindow) bool {
 	return w.Credits && (q.Provider != "codex" || CodexCredits(q.User))
 }
-
-// BackAt is when a used-up account has room again: when the last of the
-// windows that stop it (UsedUp's) starts again, a window's seconds to go
-// counted from now. Zero when one of them doesn't say.
-func BackAt(q SubscriptionQuota, now time.Time) time.Time { return backAt(q, now, true) }
 
 // backAt is BackAt; credits false counts a window the account goes on
 // past on its credits too, as usedUp does.
@@ -587,83 +567,6 @@ func roomLeft(q SubscriptionQuota, share float64, caps WindowCaps, now time.Time
 	return room
 }
 
-// NextInOrder is the account `magpie accounts switch <agent> next` signs
-// agent in to: of its other accounts the agent can be signed in to, taken
-// in their order from the one after the account it is on, the first whose
-// allowance is known and has room; when none has, the one with the most
-// room left (roomLeft), and over says so. A saved Claude account not read
-// yet is read then, as NextLogin's spares are.
-//
-// An account off in magpie is taken too, as switching to it by name or
-// from the accounts list is: on/off is whether the gateway's requests go
-// to it, not whether the agent may be signed in to it. An account the
-// agent signed itself in to (Claude Code's /login, codex login) starts
-// off, and next passed over it (StringKe, #4532). The automatic switch
-// (NextLogin) still takes only accounts that are on.
-func NextInOrder(ctx context.Context, agent string) (to string, over bool, err error) {
-	if !slices.Contains(loginAgents, agent) {
-		return "", false, fmt.Errorf("next switches Claude Code's and Codex's accounts; name the %s account to switch to", agent)
-	}
-	ls := Logins(agent)
-	at := slices.IndexFunc(ls, func(l Login) bool { return l.Active })
-	var order []Login
-	for i := range ls {
-		l := ls[(at+1+i)%len(ls)]
-		if !l.Active && l.Lapsed == "" && switchable(l) {
-			order = append(order, l)
-		}
-	}
-	if len(order) == 0 {
-		return "", false, fmt.Errorf("%s has no other account in magpie to switch to", agent)
-	}
-	users := make([]string, 0, len(order))
-	for _, l := range order {
-		users = append(users, l.User)
-	}
-	share, _ := loginSwitching(agent)
-	u := someLoginUsage(ctx, agent, users...)
-	now := time.Now()
-	var fams []string
-	if agent == "claude" {
-		fams = claudeOnFamilies(now)
-	}
-	best, most := "", math.Inf(-1)
-	stale := ""
-	for _, l := range order {
-		q, known := u[l.User]
-		old := false
-		if agent == "claude" {
-			var out bool
-			if q, known, old, out = claudeSpare(ctx, l, fams, q, known, now); out {
-				continue
-			}
-		}
-		if !known || q.Error != "" || q.Held {
-			continue
-		}
-		caps := AccountCapsOf(agent, l.User)
-		if !usedPast(q, share, now) && !capReached(q, caps, now) {
-			if old {
-				if stale == "" {
-					stale = l.User
-				}
-				continue
-			}
-			return l.User, false, nil
-		}
-		if r := roomLeft(q, share, caps, now); r > most && !old {
-			best, most = l.User, r
-		}
-	}
-	if best == "" && stale != "" {
-		return stale, false, nil
-	}
-	if best == "" {
-		return "", false, fmt.Errorf("magpie has no reading of %s's other accounts' usage: name the one to switch to (magpie accounts switch %s <email>)", agent, agent)
-	}
-	return best, true, nil
-}
-
 // claudeSpare is the saved Claude account l's reading for the switch,
 // read (q as routing has it, known: there is one): read again now
 // (readSpare) when there is none to go by (unreadSpare) or it is too old
@@ -967,4 +870,79 @@ func lookAtSignIn(ctx context.Context, agent string) {
 	if _, err := SwitchWhenSpent(c, agent); err != nil {
 		log.Printf("%s: switching to an account with room: %v", agent, err)
 	}
+}
+
+func BackAt(q SubscriptionQuota, now time.Time) time.Time { return backAt(q, now, true) }
+
+func NextInOrder(ctx context.Context, agent string) (to string, over bool, err error) {
+	if !slices.Contains(loginAgents, agent) {
+		return "", false, fmt.Errorf("next switches Claude Code's and Codex's accounts; name the %s account to switch to", agent)
+	}
+	ls := Logins(agent)
+	at := slices.IndexFunc(ls, func(l Login) bool { return l.Active })
+	var order []Login
+	for i := range ls {
+		l := ls[(at+1+i)%len(ls)]
+		if !l.Active && l.Lapsed == "" && switchable(l) {
+			order = append(order, l)
+		}
+	}
+	if len(order) == 0 {
+		return "", false, fmt.Errorf("%s has no other account in magpie to switch to", agent)
+	}
+	users := make([]string, 0, len(order))
+	for _, l := range order {
+		users = append(users, l.User)
+	}
+	share, _ := loginSwitching(agent)
+	u := someLoginUsage(ctx, agent, users...)
+	now := time.Now()
+	var fams []string
+	if agent == "claude" {
+		fams = claudeOnFamilies(now)
+	}
+	best, most := "", math.Inf(-1)
+	stale := ""
+	for _, l := range order {
+		q, known := u[l.User]
+		old := false
+		if agent == "claude" {
+			var out bool
+			if q, known, old, out = claudeSpare(ctx, l, fams, q, known, now); out {
+				continue
+			}
+		}
+		if !known || q.Error != "" || q.Held {
+			continue
+		}
+		caps := AccountCapsOf(agent, l.User)
+		if !usedPast(q, share, now) && !capReached(q, caps, now) {
+			if old {
+				if stale == "" {
+					stale = l.User
+				}
+				continue
+			}
+			return l.User, false, nil
+		}
+		if r := roomLeft(q, share, caps, now); r > most && !old {
+			best, most = l.User, r
+		}
+	}
+	if best == "" && stale != "" {
+		return stale, false, nil
+	}
+	if best == "" {
+		return "", false, fmt.Errorf("magpie has no reading of %s's other accounts' usage: name the one to switch to (magpie accounts switch %s <email>)", agent, agent)
+	}
+	return best, true, nil
+}
+
+func UsedUp(q SubscriptionQuota, now time.Time) bool {
+	for _, w := range q.Windows {
+		if !w.Aside && w.Model == "" && w.Used >= 100 && !resetPassed(w, now) && !GoesOnCredits(q, w) {
+			return true
+		}
+	}
+	return false
 }

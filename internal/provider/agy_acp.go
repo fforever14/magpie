@@ -1,5 +1,23 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
 // agy's ACP server (`agy acp`), which an editor drives in place of agy's
 // terminal: Orca keeps one running per chat between messages (`agy.exe
 // acp --dangerously-skip-permissions`) and stops it itself only after 30
@@ -25,25 +43,6 @@ package provider
 //
 // The command line's switch still refuses (SwitchLogin): it says what to
 // quit, and ends nothing.
-
-import (
-	"bytes"
-	"context"
-	"fmt"
-	"io"
-	"log"
-	"os"
-	"path/filepath"
-	"slices"
-	"strconv"
-	"strings"
-	"sync"
-	"sync/atomic"
-	"time"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // agyAcpEnd ends an ACP server (its children with it on Windows), and
 // agyAcpGone is how long its end is waited for; a test stands in.

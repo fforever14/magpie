@@ -483,7 +483,6 @@ func Collect(keys bool, app string) (Bundle, error) {
 		s.UpdateHook, s.UpdateHookToken = "", ""
 		if !keys {
 			s.LANKey, s.LANKeyID = "", ""
-			s.OTel.Headers = nil
 			s.GitHubToken = ""
 			s.BarkKey = ""
 			// a bot's token and its chat go together: a chat with another
@@ -544,18 +543,18 @@ func withoutKeys(p provider.Provider) provider.Provider {
 	return p
 }
 
-// sealVersion is the envelope's version for b: 3 for sign-ins moved into
-// it (provider.SignIns.Moved), which a magpie before it would leave out
-// unread while the computer that made the file has let them go; 2 for a
-// Library that leaves its skills or servers out (library.Bundle.Without),
-// which a magpie before it would read as every one of them removed. Each
-// is told to update instead. 1, as before, for every other.
+// sealVersion is the envelope's version for b. 4 for a Library inside:
+// the slim Library's bundle (library.Bundle V 2) is a shape a magpie
+// before the slim-down reads as an old one and would take a missing part
+// for a deletion (修订 D), so the whole file is sealed at a version its
+// Open refuses, before a preview, an import or a sync picks a side. 3
+// for sign-ins moved into it (provider.SignIns.Moved), which a magpie
+// before it would leave out unread while the computer that made the file
+// has let them go. Each is told to update instead. 1, as before, for
+// every other — a backup with no Library part stays readable there.
 func sealVersion(b Bundle) int {
-	if b.SignIns != nil && len(b.SignIns.Moved) > 0 {
+	if b.Library != nil || (b.SignIns != nil && len(b.SignIns.Moved) > 0) {
 		return maxSealVersion
-	}
-	if b.Library != nil && len(b.Library.Without) > 0 {
-		return 2
 	}
 	return 1
 }
@@ -573,8 +572,10 @@ func LibraryOff(skills, mcp *bool) []string {
 	return off
 }
 
-// maxSealVersion is the newest envelope this magpie writes and reads.
-const maxSealVersion = 3
+// maxSealVersion is the newest envelope this magpie writes and reads:
+// 4 seals a Library inside, which a magpie before the slim-down refuses
+// whole (its max is 3), rather than read as an old Library and clear.
+const maxSealVersion = 4
 
 // Seal encrypts the bundle under the passphrase.
 func Seal(b Bundle, pass string) ([]byte, error) {
@@ -786,6 +787,15 @@ func keysHere(file, here []access.Key, fileSettings *settings.Settings, cur sett
 // machine are set.
 func Restore(b Bundle, parts Parts) (Result, error) {
 	var r Result
+	// the Library's own version gate before anything is applied: an old
+	// slim-less Library in the file would have the providers, keys and
+	// the rest of the chosen parts go in and only then fail — the user
+	// would be left with half a restore and a full report of failure
+	if parts.Library && b.Library != nil {
+		if err := b.Library.CheckVersion(); err != nil {
+			return r, fmt.Errorf("the library: %w", err)
+		}
+	}
 	// the sign-ins first: the subscriptions the providers name are signed
 	// in to then, and aren't listed as not signed in (SignIn)
 	if parts.SignIns && b.SignIns != nil {
@@ -883,10 +893,6 @@ func Restore(b Bundle, parts Parts) (Result, error) {
 			s.PushoverToken, s.PushoverUser = cur.PushoverToken, cur.PushoverUser
 			s.DingTalkWebhook, s.DingTalkSecret, s.ServerChanKey = cur.DingTalkWebhook, cur.DingTalkSecret, cur.ServerChanKey
 			s.NtfyServer, s.NtfyTopic, s.NtfyToken = cur.NtfyServer, cur.NtfyTopic, cur.NtfyToken
-			s.OTel.Headers = nil
-			if strings.TrimRight(strings.TrimSpace(s.OTel.Endpoint), "/") == cur.OTel.Endpoint {
-				s.OTel.Headers = cur.OTel.Headers
-			}
 		} else if b.GatewayKeys == nil {
 			// An older backup may carry a marker without its named-key store.
 			s.LANKeyID = ""
@@ -1022,6 +1028,25 @@ func Restore(b Bundle, parts Parts) (Result, error) {
 			return r, fmt.Errorf("the library: %w", err)
 		}
 		r.Library, r.LibraryProblems = true, res.Problems
+		// the digest selection that came with it: the agents' instructions
+		// follow, as after a change the user made to memory (library.Put
+		// applies it; nil there is an older bundle's missing field, kept).
+		// The take-back path, not the automatic one: a selection the
+		// bundle named is the user's, empty included, so its cleanup runs
+		// even where an automatic write would leave the parts alone.
+		if lib.Memory != nil {
+			// both halves are kept when a take-back partly fails: the
+			// per-agent problems name whose file couldn't be written, and
+			// the error says what the run itself tripped over (the ledger
+			// write, a library that couldn't be saved)
+			tb, err := library.MemoryTakeBack()
+			if tb != nil {
+				r.LibraryProblems = append(r.LibraryProblems, tb.Problems...)
+			}
+			if err != nil {
+				r.LibraryProblems = append(r.LibraryProblems, library.Problem{What: "memory digest", Error: err.Error()})
+			}
+		}
 	}
 	if parts.AgentFiles && b.AgentFiles != nil {
 		res, err := library.PutAgentFiles(*b.AgentFiles)

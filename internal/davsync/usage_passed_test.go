@@ -3,14 +3,13 @@ package davsync
 import (
 	"context"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // named gives the computer in use a name of its own, as a host name says
@@ -159,7 +158,7 @@ func TestUsagePassedOnCountedOnce(t *testing.T) {
 		t.Fatalf("a's overview: %d calls, %d in", s.Calls, s.Input)
 	}
 	// the ledger (CSV, TUI) as the page
-	if l := usage.LedgerOf(usage.All, usage.Filter{}); len(l.Rows) != 6 || l.Sum.Input != 7537 {
+	if l := usage.LedgerOfAt(usage.All, usage.Filter{}, usage.Clock()); len(l.Rows) != 6 || l.Sum.Input != 7537 {
 		t.Fatalf("a's ledger: %d rows, %d in", len(l.Rows), l.Sum.Input)
 	}
 }
@@ -272,7 +271,7 @@ func TestUsagePassedOnHandNamedAndIPFallback(t *testing.T) {
 		t.Fatalf("a overview: %d calls, %d in; want 6, 9030", ov.Calls, ov.Input)
 	}
 	// Ledger matches QueryPage
-	if l := usage.LedgerOf(usage.All, usage.Filter{}); len(l.Rows) != 6 || l.Sum.Input != 9030 {
+	if l := usage.LedgerOfAt(usage.All, usage.Filter{}, usage.Clock()); len(l.Rows) != 6 || l.Sum.Input != 9030 {
 		t.Fatalf("a ledger: %d rows, %d in; want 6, 9030", len(l.Rows), l.Sum.Input)
 	}
 }

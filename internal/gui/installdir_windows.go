@@ -5,18 +5,16 @@ package gui
 import (
 	"encoding/binary"
 	"errors"
+	ole "github.com/go-ole/go-ole"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
+	"golang.org/x/sys/windows"
 	"log"
 	"os"
 	"path/filepath"
 	"runtime"
 	"syscall"
 	"unsafe"
-
-	ole "github.com/go-ole/go-ole"
-	"golang.org/x/sys/windows"
-
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/update"
 )
 
 // askInstallFolder has update.Settle ask where to install, in the

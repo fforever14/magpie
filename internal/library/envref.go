@@ -1,5 +1,17 @@
 package library
 
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/proc"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+)
+
 // References to environment variables in a server's headers and
 // environment (#1250). The library writes one as ${NAME} and keeps it as
 // written; each agent is given it in the syntax that agent reads, so a
@@ -7,19 +19,6 @@ package library
 // agent that reads no reference where the server has one isn't given the
 // server: written as it is, the agent would send "${NAME}" itself, and
 // written with the value, the token would be in its file after all.
-
-import (
-	"encoding/json"
-	"errors"
-	"fmt"
-	"maps"
-	"os"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/proc"
-)
 
 // envRef is a reference as the library writes one: ${NAME}.
 var envRef = lazyre.New(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)

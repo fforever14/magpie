@@ -1,6 +1,8 @@
 package provider
 
-import "strings"
+import (
+	"strings"
+)
 
 // The formats a provider's images and videos are asked in (MediaAPI).
 const (

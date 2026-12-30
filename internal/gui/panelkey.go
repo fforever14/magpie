@@ -2,14 +2,13 @@ package gui
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"runtime"
 	"slices"
 	"strings"
 	"sync/atomic"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 // The quick panel's global shortcut (Settings › General): a key

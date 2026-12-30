@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/urlmemo"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
 // Tencent Cloud's Token Plan 企业版 (#1574, undirectlookable) tells what a
 // team's plan has used of its cycle's credits (专业套餐) or tokens (轻享套餐)
 // only to TokenHub's cloud API (api/1823/132270): DescribeTokenPlanList
@@ -25,21 +39,6 @@ package provider
 // Not tried against the real API: magpie has no Tencent Cloud account.
 // What is read is the docs' reply: TotalUsed of CycleQuota (else
 // TotalQuota), resetting at TokenSummary's CycleEndTime.
-
-import (
-	"context"
-	"encoding/hex"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"strconv"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/yetone/magpie/internal/urlmemo"
-)
 
 const (
 	tcAPIHost     = "tokenhub.tencentcloudapi.com"

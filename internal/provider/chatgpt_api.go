@@ -1,5 +1,28 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filelock"
+	"github.com/yetone/magpie/internal/lazyre"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+)
+
 // A ChatGPT API subscription is a ChatGPT plan used through OpenAI's own
 // API, as OpenAI's Sign in with ChatGPT lets an open-source app that runs
 // on the user's machine (#933): the account's access token is sent to
@@ -15,30 +38,6 @@ package provider
 // keeps its own client id. Plus shares one usage limit (five hours)
 // between ChatGPT and every app it is used in; OpenAI says how much is left
 // only at chatgpt.com/settings/usage.
-
-import (
-	"bytes"
-	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"net"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filelock"
-	"github.com/yetone/magpie/internal/lazyre"
-)
 
 // ChatGPTAPIID is the subscription's id, as a provider and in logins.json.
 const ChatGPTAPIID = "chatgpt-api"
@@ -1006,13 +1005,6 @@ func siwcAccount() (Provider, bool) {
 	return siwcProvider(ls[0]), true
 }
 
-// SIWCForTest points the sign-in and the API at test servers.
-func SIWCForTest(issuer, api string) func() {
-	oldI, oldA, oldT, oldS := siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI
-	siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI = issuer, issuer+"/api/accounts/authorize", issuer+"/api/accounts/oauth/token", api
-	return func() { siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI = oldI, oldA, oldT, oldS }
-}
-
 // siwcAlsoOn is the ChatGPT API accounts in use behind the first; withOff,
 // those turned off too, marked off.
 func siwcAlsoOn(withOff bool) []Provider {
@@ -1023,4 +1015,10 @@ func siwcAlsoOn(withOff bool) []Provider {
 		}
 	}
 	return out
+}
+
+func SIWCForTest(issuer, api string) func() {
+	oldI, oldA, oldT, oldS := siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI
+	siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI = issuer, issuer+"/api/accounts/authorize", issuer+"/api/accounts/oauth/token", api
+	return func() { siwcIssuer, siwcAuthorizeURL, siwcTokenURL, siwcAPI = oldI, oldA, oldT, oldS }
 }

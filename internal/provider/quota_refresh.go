@@ -139,18 +139,6 @@ func RefreshEach(ctx context.Context, cards []SubscriptionQuota) {
 	}
 }
 
-// RefreshReport is RefreshUsage answering the cards it read, as
-// QuotaReport tells them: magpie quota refresh (#2104), which reads the
-// card the Usage page's refresh button does and shows only it. A process
-// that has read no other card yet (the CLI) has nothing to merge it into,
-// so the cards come from the read itself, not from the caches.
-func RefreshReport(ctx context.Context, provider, user string, now time.Time) []Quota {
-	subs, plans, balances := refreshCards(oneCardAsked(ctx), provider, user)
-	plans, subs = seatCards(plans, subs)
-	subs, plans, balances = withSignInEnds(withAccountNames(subs), now), withKeyNames(plans), withKeyNames(balances)
-	return withServed(quotaReport(subs, plans, balances, now), LastServed())
-}
-
 // refreshCards is RefreshUsage, with the cards it read: only the asked
 // card's provider (and account), each kind apart.
 func refreshCards(ctx context.Context, provider, user string) (subs, plans, balances []SubscriptionQuota) {
@@ -342,4 +330,11 @@ func sameCard(a, b SubscriptionQuota) bool {
 		return a.Key == b.Key && a.From == b.From
 	}
 	return strings.EqualFold(a.User, b.User)
+}
+
+func RefreshReport(ctx context.Context, provider, user string, now time.Time) []Quota {
+	subs, plans, balances := refreshCards(oneCardAsked(ctx), provider, user)
+	plans, subs = seatCards(plans, subs)
+	subs, plans, balances = withSignInEnds(withAccountNames(subs), now), withKeyNames(plans), withKeyNames(balances)
+	return withServed(quotaReport(subs, plans, balances, now), LastServed())
 }

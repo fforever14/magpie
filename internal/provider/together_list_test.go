@@ -2,12 +2,11 @@ package provider
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/catalog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Together AI's /v1/models is a bare JSON array (together-python's

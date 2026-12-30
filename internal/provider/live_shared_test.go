@@ -2,6 +2,8 @@ package provider
 
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/filememo"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -9,9 +11,6 @@ import (
 	"testing"
 	"time"
 	"unsafe"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/filememo"
 )
 
 // A look at one model of the vendor's list (its APIs, price, tiers), asked

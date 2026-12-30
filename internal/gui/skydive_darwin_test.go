@@ -5,17 +5,15 @@ package gui
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/yetone/magpie/internal/gui/windowshape"
 	"net/http"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
-
-	"github.com/yetone/magpie/internal/gui/windowshape"
 )
 
 // The Skydive window is dark or light as its page is: as the query says,

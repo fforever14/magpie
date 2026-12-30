@@ -8,6 +8,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/iconproxy"
+	"github.com/yetone/magpie/internal/lazyre"
+	"github.com/yetone/magpie/internal/provider"
 	"html"
 	"io"
 	"maps"
@@ -22,11 +26,6 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/iconproxy"
-	"github.com/yetone/magpie/internal/lazyre"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // The market is where the page finds MCP servers and skills to add in one
@@ -104,7 +103,6 @@ var featured = []MarketServer{
 	searchServer(),
 	visionServer(),
 	memoryServer(),
-	sessionsServer(),
 	settingsServer(),
 	mailboxServer(),
 	artifactsServer(),
@@ -267,21 +265,10 @@ func memoryServer() MarketServer {
 		"Memory shared by every agent: your preferences, rules and what each project needs, kept in Magpie. Agents search it when they start a task and before asking again, and save what you ask them to remember.", magpieCommand, []string{"mcp", "memory"})
 }
 
-// sessionsServerName is the name Magpie Sessions' server is written
-// under, the name the gateway's own sessions server goes by (ownMCP).
-const sessionsServerName = "magpie-sessions"
-
-// sessionsServer is Magpie Sessions: what was said in every agent's
 // sessions on this computer, as search_sessions and read_session, through
 // `magpie mcp sessions`, which passes each call to the gateway's
 // SessionsMCPPath (cryingLiu on X). An agent given it reads the user's
 // other conversations, so it is given only to the agents picked for it.
-func sessionsServer() MarketServer {
-	m := localServer(sessionsServerName, "Magpie Sessions", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
-		"Search and read what was said in every agent's sessions on this computer: an earlier conversation, decision or fix, from Claude Code, Codex or any agent Magpie reads.", magpieCommand, []string{"mcp", "sessions"})
-	m.OptIn = true
-	return m
-}
 
 // settingsServerName is the name Magpie Settings' server is written
 // under, the name the gateway's own settings server goes by (ownMCP).
@@ -1117,12 +1104,6 @@ func InstallServer(id string, values map[string]string, agents []string) (*Resul
 	})
 }
 
-// serverIcon is a server's own icon: the user's, the market's where it
-// knows the server (marketIcon), and for one reached by URL its website's
-// before its publisher's GitHub avatar (normalcoder_ on X), once it was
-// asked for (View.AskIcons). None is made up for the rest.
-func serverIcon(l *Library, s *Server) string { return (&View{}).iconOf(l, s) }
-
 // iconOf is serverIcon, keeping the website it is, or would be, asked of.
 func (v *View) iconOf(l *Library, s *Server) string {
 	icon, host := marketIcon(l, s)
@@ -1336,9 +1317,7 @@ type MarketSkill struct {
 // magpie-community/plugins, beside its plugins. magpie-setup has an agent
 // set magpie up as the user asks, through its commands (Leyuu_5 on X: so
 // many features that an AI could do the setting up); magpie-quota reads
-// what magpie quota tells (ttmouse on X); magpie-sessions searches and
-// reads every agent's sessions through magpie sessions search and show
-// (yansheng1003 on X); magpie-api teaches an agent the gateway's own HTTP
+// what magpie quota tells (ttmouse on X); magpie-api teaches an agent the gateway's own HTTP
 // API, /v1/magpie/quotas, /v1/models and /v1/magpie/route, for one that
 // orchestrates work across models (thedavidweng on X; its copy in
 // internal/gateway/testdata is held to the handlers).
@@ -1348,10 +1327,7 @@ var featuredSkills = []MarketSkill{{
 }, {
 	Source: "magpie-community/plugins", SkillID: "magpie-quota", Name: "magpie-quota", Official: true, Featured: true,
 	Description: "Check how much is left of the user's AI subscriptions, coding plans and API key balances through magpie: each usage window's percent used and when it resets, each key's balance, and wait until a subscription has allowance again.",
-}, {
-	Source: "magpie-community/plugins", SkillID: "magpie-sessions", Name: "magpie-sessions", Official: true, Featured: true,
-	Description: "Search what was said in every coding agent's sessions on this computer through magpie, Claude Code's, Codex's and the others', and read the session a hit is in: find an earlier conversation, decision or fix.",
-}, {
+}, {}, {
 	Source: "magpie-community/plugins", SkillID: "magpie-api", Name: "magpie-api", Official: true, Featured: true,
 	Description: "Read magpie's own HTTP API from an agent: what is left of every subscription, coding plan and key balance, the models available now, and which model a routing group picked for a session and what it fell back from. For an agent orchestrating work across models.",
 }}
@@ -1631,25 +1607,6 @@ func SkillsAbout(ids []string) map[string]string {
 	return out
 }
 
-// InstallMarketSkill adds a skill from the market, found in its repository,
-// and gives it to the agents named — to every agent that can have skills
-// when none are.
-func InstallMarketSkill(source, id string, agents []string) (*Result, error) {
-	return InstallMarketSkillCtx(context.Background(), source, id, agents)
-}
-
-// InstallMarketSkillCtx is InstallMarketSkill whose download ctx stops;
-// once the library's change begins it goes on.
-func InstallMarketSkillCtx(ctx context.Context, source, id string, agents []string) (*Result, error) {
-	return InstallMarketSkillSeen(ctx, source, id, "", agents, "")
-}
-
-// InstallMarketSkillInProjectCtx is InstallMarketSkillCtx into the project
-// at dir, for the agents named there (intoProject).
-func InstallMarketSkillInProjectCtx(ctx context.Context, source, id, dir string, agents []string) (*Result, error) {
-	return InstallMarketSkillSeen(ctx, source, id, dir, agents, "")
-}
-
 // InstallMarketSkillSeen is InstallMarketSkillInProjectCtx, or
 // InstallMarketSkillCtx with no dir, asked for with the warnings the user
 // was shown (UnseenError).
@@ -1673,9 +1630,6 @@ func InstallMarketSkillSeen(ctx context.Context, source, id, dir string, agents 
 	// the market showed this one skill: the repository's others are
 	// offered as new by a check, beside it
 	path := p.Candidates[i].Path
-	if err := skillsUnseen(p, []string{path}, seen); err != nil {
-		return nil, err
-	}
 	return installChange(func(l *Library, in *installed) error {
 		give, global, err := l.intoProject(dir, agents)
 		if err != nil {

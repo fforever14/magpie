@@ -2,11 +2,10 @@ package agent
 
 import (
 	"encoding/json"
-	"slices"
-	"strings"
-
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
+	"slices"
+	"strings"
 )
 
 // The protocol omp asks magpie's models on, picked in omp's row as Pi's is

@@ -4,12 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/memory"
 	"os"
 	"path/filepath"
 	"strings"
 	"unicode"
-
-	"github.com/yetone/magpie/internal/memory"
 )
 
 // MemorySkill makes the procedure memory with id a skill of the library's
@@ -61,7 +60,7 @@ func skillAgentsOf(l *Library) []string {
 			continue
 		}
 		all = append(all, t.Agent.ID)
-		for _, a := range l.Instructions.Agents {
+		for _, a := range l.Memory.Agents {
 			if a == t.Agent.ID {
 				ticked = append(ticked, a)
 			}

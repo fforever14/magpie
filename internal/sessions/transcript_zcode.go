@@ -1,5 +1,11 @@
 package sessions
 
+import (
+	"database/sql"
+	"encoding/json"
+	"strings"
+)
+
 // ZCode keeps its conversations in OpenCode's tables, but reads its own
 // database, and writes a message's id in the row and not in its JSON. Its
 // parts are ordered by sequence, not by the time they were written, and a
@@ -8,12 +14,6 @@ package sessions
 // said. This reader is the transcript half of what calls_zcode.go does for
 // calls: the part decoder is openCodeTranscriptPart's, the rows here are
 // ZCode's.
-
-import (
-	"database/sql"
-	"encoding/json"
-	"strings"
-)
 
 // zcodeMaxPart is the largest part's row decoded: a tool output or an
 // inline image can be tens of megabytes, and the transcript's 400,000

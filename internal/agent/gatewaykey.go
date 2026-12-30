@@ -3,13 +3,12 @@ package agent
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/access"
+	"github.com/yetone/magpie/internal/gateway"
 	"net"
 	"net/url"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/access"
-	"github.com/yetone/magpie/internal/gateway"
 )
 
 // keyAt is the key an agent that reaches the gateway at gw sends it. On
@@ -121,16 +120,6 @@ func keyedV1(gw string) string {
 	return gw + keyPathAt(gw) + "/v1"
 }
 
-// keyedV1 is keyedV1 for the agent at p.
-func (p place) keyedV1() string { return keyedV1(p.gw()) }
-
-// keyedAgentURL is gateway.AgentURL, the address that names the agent, for
-// such an agent: with the local key before it as keyedV1's.
-func keyedAgentURL(gw, id string) string {
-	gw = strings.TrimRight(gw, "/")
-	return gateway.AgentURL(gw+keyPathAt(gw), id)
-}
-
 // namedAtPath are the agents keyedAgentURL is called for: magpie writes
 // each of them the address that names it, <gateway>/agent/<id>/v1
 // (TestNamedAtPathListsEveryAgentURL keeps the list to the calls).
@@ -187,33 +176,6 @@ var (
 	unreadKeyNotice = newNotice("{agent}'s key can't be read: {error}. Disconnect and connect again for a new one.")
 )
 
-// chosenIn is Agent.ChosenIn for the agent id, name to the user, that takes
-// its key pasted at where.
-func chosenIn(id, name, where string) Chosen {
-	k, err := pastedKey(id)
-	c := Chosen{Where: where, Key: k, Err: err}
-	if err != nil {
-		// Windows ends its own errors with a full stop
-		c.Say = unreadKeyNotice.say("agent", name, "error", strings.TrimSuffix(err.Error(), "."))
-	} else if old := gateway.AppKeyOld(id); old != "" {
-		c.Old = true
-		c.Say = oldKeyNotice.say("key", old, "agent", name)
-	}
-	return c
-}
-
-// pastedKey is the key the user types into an app that takes it in its own
-// form (Agent.ChosenIn): one made for the app alone (gateway.AppKey),
-// whether or not a key is asked here, so turning that on or off doesn't end
-// the one pasted; the sharing key where MAGPIE_ADDR pins the gateway beyond
-// loopback, as agentKeyAt.
-func pastedKey(agent string) (string, error) {
-	if k := agentKey(agent); !namedKey(k, agent) {
-		return k, nil
-	}
-	return gateway.AppKey(agent)
-}
-
 // hereKey is keyAt for the gateway's own address, gateway.URL(): an agent
 // on this machine given that address sends the gateway's own token, unless
 // MAGPIE_ADDR pins it to an address beyond loopback, which the gateway
@@ -266,23 +228,6 @@ const sealedKey = ".sealed_key"
 func keySum(k string) string {
 	s := sha256.Sum256([]byte(k))
 	return hex.EncodeToString(s[:8])
-}
-
-// sealedStale says the key magpie sealed for agent, noted under stash key
-// k, isn't agentKey(agent), the one it gives now. One sealed before magpie
-// noted it is the one it gave then, before a key was asked here.
-func sealedStale(k, agent string) bool {
-	want := agentKey(agent)
-	if had := unstashPeek(k); had != "" {
-		return had != keySum(want)
-	}
-	lk := gateway.LocalKeyMade()
-	return lk != "" && strings.HasPrefix(want, lk)
-}
-
-// sealedNote notes agentKey(agent) as the key sealed under stash key k.
-func sealedNote(k, agent string) {
-	stash(map[string]string{k: keySum(agentKey(agent))})
 }
 
 // gatewayTakes says the gateway would authenticate a request carrying k: a

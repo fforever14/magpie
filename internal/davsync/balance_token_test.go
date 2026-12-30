@@ -3,11 +3,10 @@ package davsync
 import (
 	"context"
 	"fmt"
-	"reflect"
-	"testing"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
+	"reflect"
+	"testing"
 )
 
 // A computer sending no keys leaves the server's balance token in place,

@@ -1,10 +1,9 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // Claude Code takes a Claude model by its id's version written with dashes

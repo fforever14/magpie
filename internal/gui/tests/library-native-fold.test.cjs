@@ -5,10 +5,9 @@
 // shows them all without scrolling the page and "Show less" folds them
 // again. Open stays open for the session, across a redraw. A list of 7 or
 // fewer is shown whole, and so is one plugin's own, picked from a row. On
-// the Skills, MCP, Hooks and Subagents tabs, in every language, both
-// engines, at 1100 and 380. No backend: the API is faked, and any write to
-// it fails the test. On Skills and MCP the list is in the In your agents
-// part.
+// the Skills and MCP tabs, in every language, both engines, at 1100 and
+// 380. No backend: the API is faked, and any write to it fails the test. On
+// Skills and MCP the list is in the In your agents part.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -80,8 +79,6 @@ function server(lang, tab, writes) {
 const TABS = [
   ["skills", 12, "skill-00"],
   ["mcp", 8, "srv-00"],
-  ["hooks", 9, "hook-00"],
-  ["subagents", 7, null],
 ];
 
 const inView = (b) => b.evaluate((e) => { const r = e.getBoundingClientRect(), v = e.closest(".view").getBoundingClientRect(); return r.top >= v.top && r.bottom <= v.bottom; });

@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"net/url"
+	"strings"
+)
+
 // A vendor may sell its plans and its pay as you go on keys of their own,
 // each taken only at its own endpoints: Volcengine's Coding Plan at
 // /api/coding, its Agent Plan at /api/plan, its pay as you go at /api/v3
@@ -10,11 +15,6 @@ package provider
 // model list is that plan's, and its windows and balance are read where
 // that plan's are. A key that says none is on the provider's own plan, as
 // every key was before.
-
-import (
-	"net/url"
-	"strings"
-)
 
 // keyRegion is the region of p's preset a key's plan names, and the
 // region p sits at; nil for a key on p's own plan, or a preset whose keys

@@ -2,13 +2,12 @@ package provider
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/testenv"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // A sign-in too long for `security -i`'s line, written by macOS' own

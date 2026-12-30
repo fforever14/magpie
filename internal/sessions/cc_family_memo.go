@@ -1,7 +1,6 @@
 package sessions
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -9,7 +8,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 )
@@ -204,78 +202,4 @@ func ccFamiliesForget() {
 var ccRestKept struct {
 	path  string // where ccRestMemo was read from
 	dirty bool   // ccRestMemo changed since
-}
-
-func ccRestPath() string { return filepath.Join(filepath.Dir(CachePath()), "cc-rest.json") }
-
-// ccRestKey names a rest by both files as they were when it was read.
-func ccRestKey(copyPath string, m *ccRestOf) string {
-	return copyPath + "\x00" + m.keeper + "\x00" + strconv.FormatInt(m.size, 10) + "\x00" +
-		strconv.FormatInt(m.mod, 10) + "\x00" + strconv.FormatInt(m.ksize, 10) + "\x00" + strconv.FormatInt(m.kmod, 10)
-}
-
-// ccRestLoad reads the kept rests into ccRestMemo, once for each place
-// they are kept in. Under mu.
-func ccRestLoad() {
-	p := ccRestPath()
-	if ccRestKept.path == p {
-		return
-	}
-	ccRestKept.path, ccRestKept.dirty = p, false
-	b, err := os.ReadFile(p)
-	if err != nil {
-		return
-	}
-	files, ok := decodeCache(b, zone())
-	if !ok {
-		return
-	}
-	ids := map[string][][16]byte{}
-	if b, err := os.ReadFile(ccRestIDsPath()); err == nil {
-		ids = decodeRestIDs(b)
-	}
-	for k, st := range files {
-		f := strings.Split(k, "\x00")
-		if len(f) != 6 || st == nil {
-			continue
-		}
-		var n [4]int64
-		bad := false
-		for i := range n {
-			v, err := strconv.ParseInt(f[2+i], 10, 64)
-			n[i], bad = v, bad || err != nil
-		}
-		if bad {
-			continue
-		}
-		if _, ok := ccRestMemo[f[0]]; !ok {
-			// ids known only when kept by the same key: nil is not known
-			ccRestMemo[f[0]] = &ccRestOf{size: n[0], mod: n[1], keeper: f[1], ksize: n[2], kmod: n[3], st: st, ids: ids[k]}
-		}
-	}
-}
-
-// ccRestSave writes the rests when they changed. Encoded under mu, written
-// behind it.
-func ccRestSave() {
-	ccUUIDSave()
-	if !ccRestKept.dirty || ccRestKept.path == "" {
-		return
-	}
-	ccRestKept.dirty = false
-	files := make(map[string]*state, len(ccRestMemo))
-	ids := map[string][][16]byte{}
-	for p, m := range ccRestMemo {
-		k := ccRestKey(p, m)
-		files[k] = m.st
-		if m.ids != nil {
-			ids[k] = m.ids
-		}
-	}
-	ccRestIDWrites.write(ccRestIDsPath(), encodeRestIDs(ids))
-	var b bytes.Buffer
-	if encodeCache(&b, cacheFile{Version: cacheVersion, Zone: zone(), Parsers: parseVersions, Files: files}) != nil {
-		return
-	}
-	ccRestWrites.write(ccRestKept.path, b.Bytes())
 }

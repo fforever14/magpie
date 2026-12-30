@@ -1,5 +1,23 @@
 package agent
 
+import (
+	"bytes"
+	"cmp"
+	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/filememo"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/provider"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+)
+
 // WorkBuddy (Tencent's CodeBuddy desktop app) takes models of one's own
 // from ~/.workbuddy/models.json ($WORKBUDDY_CONFIG_DIR if set): a list of
 // OpenAI chat-completions models, or {"models":[…],"availableModels":[…]}
@@ -29,25 +47,6 @@ package agent
 // WORKBUDDY_CONFIG_DIR isn't set. magpie wires it as its own agent, its
 // models under its own key, so each build's picker is written in its own
 // folder (#1494).
-
-import (
-	"bytes"
-	"cmp"
-	"encoding/json"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/edit"
-	"github.com/yetone/magpie/internal/filememo"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/provider"
-)
 
 func workbuddy(home string) *Agent {
 	dir := appdir.Getenv("WORKBUDDY_CONFIG_DIR")
@@ -230,13 +229,6 @@ func workbuddyWired(path string) bool {
 	})
 	return on
 }
-
-// workbuddyWrite puts magpie's models into models.json (on) or takes them
-// out, leaving every other entry and key as WorkBuddy wrote it. A model
-// turned off in WorkBuddy stays off, and models the user pointed at a magpie
-// on another machine (a NAS's) stay there with its key, as ZCode's do
-// (zcodeAddress): a sync brings the models up to date, not the address.
-func workbuddyWrite(path string, on bool) error { return buddyWrite(path, "workbuddy", on) }
 
 // buddyWrite is workbuddyWrite for an agent that reads this models.json:
 // WorkBuddy, or CodeBuddy Code (codebuddy.go), whose models go under the

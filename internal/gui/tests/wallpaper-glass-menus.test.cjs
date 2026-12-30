@@ -111,8 +111,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       };
 
       await t.test(`${c.name}: the menu a plugin's tab opens`, async (t) => {
-        const page = await open(t, "gallery");
-        await page.locator(".rt-gal-card").first().waitFor();
+        const page = await open(t, "agents");
+        await page.locator('#nav [data-view="plugin-fingerprint"]').waitFor();
         await page.locator('[data-view="plugin-fingerprint"]').click({ button: "right" });
         const menu = page.locator(".pop.row-menu");
         await menu.waitFor();
@@ -147,30 +147,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual(page.errors, []);
       });
 
-      await t.test(`${c.name}: a gallery group while it loads`, async (t) => {
-        const page = await open(t, "gallery");
-        await page.locator(".rt-gal-card").first().click();
-        const rows = page.locator(".rt-gal-skflow-row");
-        await rows.first().waitFor();
-        await page.waitForTimeout(400);
-        const r = await look(rows.first());
-        const [x0, y0, x1, y1] = r.box, y = (y0 + y1) / 2;
-        await shot(page, "loading");
-        assert(x0 < 720 && x1 > 840, `the row is over both colours: ${r.box}`);
-        const [left, right] = await pixels(page, [[x0 + 12, y], [x1 - 12, y]]);
-        const apart = Math.abs((left[0] - left[2]) - (right[0] - right[2]));
-        const stops = alphas(r.image);
-        assert(stops.length >= 3, r.image);
-        if (glass) {
-          assert(stops.every((v) => v > .2 && v < .72), `the block is ${r.image}`);
-          assert.match(r.blur, /blur\(/);
-          assert(apart > 40, `the picture shows through: ${left} and ${right}`);
-        } else {
-          assert(stops.every((v) => v === 1), `the block is ${r.image}`);
-          assert(apart < 12, `the block is whole: ${left} and ${right}`);
-        }
-        assert.deepEqual(page.errors, []);
-      });
     }
   });
 }

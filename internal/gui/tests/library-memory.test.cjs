@@ -255,9 +255,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const rows = page.locator(`${view} .lib-mems .lib-mem`);
         await rows.first().waitFor();
 
-        // the tab is named, after Instructions
+        // the tab is named, first of the Library's tabs
         const tabs = await page.locator(`${view} .lib-tabs .opt`).allTextContents();
-        assert.equal(tabs[1].trim(), w.tab);
+        assert.equal(tabs[0].trim(), w.tab);
         assert.ok((await page.locator(`${view} .lib-tabs .opt.on`).textContent()).includes(w.tab));
         // the page is in the reader's language and fits the window
         if (lang !== "en") assert.doesNotMatch(await page.locator(`${view} .lib-intro`).textContent(), /What your agents know/);

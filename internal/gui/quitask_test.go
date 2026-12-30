@@ -3,13 +3,12 @@ package gui
 import (
 	"encoding/json"
 	"errors"
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/settings"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // A Quit the user chose while agents go through magpie asks first

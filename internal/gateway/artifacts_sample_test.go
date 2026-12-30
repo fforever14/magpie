@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // sampleUpstream is an Anthropic provider with a Haiku, a Sonnet and an
@@ -235,7 +234,7 @@ func TestArtifactPageSampleIsArtifacts(t *testing.T) {
 	}
 	var agents []string
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline) && len(agents) == 0; time.Sleep(10 * time.Millisecond) {
-		for _, r := range usage.Load(time.Time{}) {
+		for _, r := range usageLoad(time.Time{}) {
 			if r.Provider == "fake" {
 				agents = append(agents, r.Agent)
 			}

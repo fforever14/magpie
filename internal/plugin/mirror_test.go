@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/source"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,8 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/source"
 )
 
 // with 「国内镜像」, bun installs from npmmirror, unless the environment

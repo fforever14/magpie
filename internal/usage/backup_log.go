@@ -1,13 +1,5 @@
 package usage
 
-// The usage log in a backup file (JasonLeeForOnly on Discord, who moved
-// magpie to a new server with backup and restore and lost every call's
-// history): LogBackup packs usage.jsonl's lines, gzipped, and MergeLog
-// adds the ones this computer's log doesn't have yet. A line is the
-// call's record as it was written, so a line already here, from an
-// earlier restore of the same backup or from the log itself, is the same
-// bytes and is never added twice.
-
 import (
 	"bufio"
 	"bytes"
@@ -18,6 +10,14 @@ import (
 	"os"
 	"path/filepath"
 )
+
+// The usage log in a backup file (JasonLeeForOnly on Discord, who moved
+// magpie to a new server with backup and restore and lost every call's
+// history): LogBackup packs usage.jsonl's lines, gzipped, and MergeLog
+// adds the ones this computer's log doesn't have yet. A line is the
+// call's record as it was written, so a line already here, from an
+// earlier restore of the same backup or from the log itself, is the same
+// bytes and is never added twice.
 
 // LogBackup is the log's whole lines, its parts in usage-archive/ and
 // then usage.jsonl, gzipped, and how many there are: none (nil, 0) when

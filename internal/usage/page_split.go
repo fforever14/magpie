@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/sessions"
 	"maps"
 	"os"
 	"path/filepath"
@@ -13,8 +14,6 @@ import (
 	"sync"
 	"time"
 	"unique"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A page's cells of the rows before its last few days are kept as the
@@ -732,19 +731,6 @@ func pageDiskEntryAt(b []byte, h pageDiskHead) (pageDiskEntry, bool) {
 	return e, true
 }
 
-// pageDiskFind is where in the file the page of key is, or false.
-func pageDiskFind(key string) (int, bool) {
-	pageDiskIndex.Lock()
-	defer pageDiskIndex.Unlock()
-	heads, _ := pageDiskHeads(false)
-	for at, h := range heads {
-		if h.Key == key {
-			return at, true
-		}
-	}
-	return 0, false
-}
-
 // pageDiskRead is the cells the file holds under key and where in the file
 // they are, or false.
 func pageDiskRead(key string) (*chunkPart, int, bool) {
@@ -861,4 +847,16 @@ func pageDiskWrite(key string, cut, since time.Time, part *chunkPart) error {
 		pageDiskIndex.path, pageDiskIndex.size, pageDiskIndex.mod, pageDiskIndex.heads = path, st.Size(), st.ModTime(), kept
 	}
 	return nil
+}
+
+func pageDiskFind(key string) (int, bool) {
+	pageDiskIndex.Lock()
+	defer pageDiskIndex.Unlock()
+	heads, _ := pageDiskHeads(false)
+	for at, h := range heads {
+		if h.Key == key {
+			return at, true
+		}
+	}
+	return 0, false
 }

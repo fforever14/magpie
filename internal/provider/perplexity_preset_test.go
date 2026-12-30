@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // Perplexity's Orchestrator API (burp on Discord) is a vendor preset on a
 // Perplexity API key: chat completions at /orchestrator/v1 and Anthropic's

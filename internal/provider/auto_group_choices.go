@@ -1,6 +1,8 @@
 package provider
 
-import "slices"
+import (
+	"slices"
+)
 
 // AutoGroupChoices are what the user chose about the groups magpie finds
 // on its own, as a backup and sync carry them with the providers

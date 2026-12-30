@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // xAI answers a request for grok-4.7 as grok-4.7-build (#1455, cybershape's
 // requests log): its name for the build serving the model, not another

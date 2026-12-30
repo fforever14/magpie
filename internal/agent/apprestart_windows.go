@@ -4,6 +4,8 @@ package agent
 
 import (
 	"errors"
+	"github.com/yetone/magpie/internal/proc"
+	"golang.org/x/sys/windows"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -11,10 +13,6 @@ import (
 	"sync"
 	"time"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
-
-	"github.com/yetone/magpie/internal/proc"
 )
 
 var procGetApplicationUserModelID = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetApplicationUserModelId")

@@ -3,10 +3,9 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // Ollama (0.35.0 and later, 0.40.5 for its cloud models) serves decision

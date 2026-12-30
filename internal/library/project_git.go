@@ -3,14 +3,13 @@ package library
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/yetone/magpie/internal/edit"
 	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/edit"
 )
 
 // A project in a git repository keeps what magpie places in it out of git

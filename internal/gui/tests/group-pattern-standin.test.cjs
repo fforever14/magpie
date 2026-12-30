@@ -147,29 +147,4 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.deepEqual(errors, []);
     });
   }
-
-  for (const [lang, width] of [["zh", 980], ["zh", 420], ["en", 980], ["en", 420]]) {
-    test(`${engine} ${lang} ${width}: the gallery says a pattern's provider here`, async (t) => {
-      const { page, errors, say, snap, inside } = await open(t, engine, lang, width);
-      await page.locator(".rt-togallery").first().click();
-      await page.locator("#view-gallery .rt-gal-card").first().click();
-      const list = page.locator("#view-gallery .rt-gal-models .rt-gimp-m");
-      await list.filter({ hasText: "office/*" }).waitFor({ state: "attached" });
-      // folded under how it plays
-      await page.locator("#view-gallery button.rt-gal-sub").click();
-      await list.filter({ hasText: "office/*" }).waitFor();
-      assert.deepEqual(await page.locator("#view-gallery .rt-gal-sub").evaluateAll((all) => all.map((e) => e.textContent.trim())), [await say("Models"), await say("Patterns")]);
-      assert.deepEqual(await list.locator(".from").allTextContents(), ["custom/x", "custom/z", "custom/*", "free:custom/*", "*/x"]);
-      const two = await say("{n} models", { n: 2 });
-      assert.deepEqual(await list.locator(".to").allTextContents(), [await say("Not in your magpie"), "office/* · " + two, await say("matches nothing now"), two]);
-      assert.deepEqual(await list.locator(".note").allTextContents(), [await say("picked by magpie")]);
-      // what isn't here has no green dot; the count is of the models
-      assert.deepEqual(await list.evaluateAll((all) => all.map((r) => r.classList.contains("out"))), [false, true, false, true, false]);
-      const facts = page.locator("#view-gallery .rt-gal-facts .here").first();
-      assert.equal((await facts.textContent()).trim(), await say("{here} of {n} models in your magpie", { here: 1, n: 2 }));
-      await inside(list, "a row");
-      await snap("pattern-gallery", "#view-gallery .rt-gal");
-      assert.deepEqual(errors, []);
-    });
-  }
 }

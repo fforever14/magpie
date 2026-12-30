@@ -1,9 +1,8 @@
 package tune
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/testenv"
+	"testing"
 )
 
 func TestMain(m *testing.M) { testenv.Main(m) }

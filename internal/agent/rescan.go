@@ -1,9 +1,8 @@
 package agent
 
 import (
-	"time"
-
 	"github.com/yetone/magpie/internal/proc"
+	"time"
 )
 
 // Rescan forgets what was found of the agents on this machine a while ago,
@@ -21,10 +20,6 @@ func Rescan() {
 	// after magpie started showed no update until the memo ran out (#4980)
 	latests.expireAll()
 	wslProbes.expireAll()
-
-	cursorLocalSeen.Lock()
-	cursorLocalSeen.at = time.Time{}
-	cursorLocalSeen.Unlock()
 
 	wsl.Lock()
 	wsl.at, wsl.runAt = time.Time{}, time.Time{}

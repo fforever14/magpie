@@ -1,5 +1,15 @@
 package provider
 
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"io"
+	"net/http"
+	"runtime"
+	"time"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Devin ("devin") is a retired built-in
 // subscription, served by its plugin alone,
 // @magpie-community/opencode-devin-auth (provider.BuiltinRetired). Its
@@ -16,16 +26,6 @@ package provider
 // gpt-6-1-sol), so agents were told a model that takes images doesn't and
 // dropped them (#417). The CLI's picker reads GetCliModelConfigs, whose
 // ClientModelConfig gives each model's supports_images.
-
-import (
-	"bytes"
-	"context"
-	"encoding/binary"
-	"io"
-	"net/http"
-	"runtime"
-	"time"
-)
 
 // devinUsageVersion is the CLI version Devin's API is asked as.
 const devinUsageVersion = "3000.11.3"
@@ -94,22 +94,6 @@ func parseDevinModelConfigs(b []byte) map[string]bool {
 		return nil
 	}
 	return out
-}
-
-// withDevinImages is families with what Devin said of each variant's images
-// on it; a variant Devin didn't name is left unsaid.
-func withDevinImages(families []DevinFamily, images map[string]bool) []DevinFamily {
-	if len(images) == 0 {
-		return families
-	}
-	for i := range families {
-		for j, m := range families[i].Models {
-			if v, ok := images[m.ID]; ok {
-				families[i].Models[j].ImageInput = &v
-			}
-		}
-	}
-	return families
 }
 
 // images is whether the family takes images, as its variants Devin named
@@ -184,4 +168,18 @@ func devinFields(b []byte) []devinField {
 		out = append(out, f)
 	}
 	return out
+}
+
+func withDevinImages(families []DevinFamily, images map[string]bool) []DevinFamily {
+	if len(images) == 0 {
+		return families
+	}
+	for i := range families {
+		for j, m := range families[i].Models {
+			if v, ok := images[m.ID]; ok {
+				families[i].Models[j].ImageInput = &v
+			}
+		}
+	}
+	return families
 }

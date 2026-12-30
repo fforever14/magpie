@@ -2,17 +2,16 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/access"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/usage"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/access"
-	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 func TestLANSettingSharesCallerKeyStore(t *testing.T) {
@@ -82,7 +81,11 @@ func TestLANSettingSharesCallerKeyStore(t *testing.T) {
 	if _, ok := access.Authenticate(secret); !ok {
 		t.Fatal("rotating LAN revoked another named key")
 	}
-	if recs := usage.Load(time.Time{}); len(recs) != 1 || recs[0].CallerKeyID != id || recs[0].Input != 30 {
+	var recs []usage.Record
+	if f := usage.VisitWhole(time.Time{}, func(r usage.Record) { recs = append(recs, r) }); f != nil {
+		t.Fatal(f)
+	}
+	if len(recs) != 1 || recs[0].CallerKeyID != id || recs[0].Input != 30 {
 		t.Fatal("rotation changed historical usage", recs)
 	}
 	post("/api/settings", `{"theme":"dark"}`)

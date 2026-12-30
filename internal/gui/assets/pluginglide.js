@@ -24,11 +24,10 @@
 // What moved it: the room taken away before the new list was in the page
 // (the view fell to its top), the browser keeping the install bar where it
 // was as a long list came in above it (1,100px down), and the draw keeping a
-// shelf of the kind just left. And Partners, above the strip: under All and
-// the partner's own kind only, so it comes and goes with the pick, and the
-// view put back at the scroll it had left the strip Partners' height down
-// (115px) until the glide took it up again (chen, A002). So it is the strip
-// that is put back where it was on screen, not the scroll.
+// shelf of the kind just left. A section that comes and goes above the
+// strip (Partners used to, chen, A002) put the view back at the scroll it
+// had left the strip's height down (115px) until the glide took it up again.
+// So it is the strip that is put back where it was on screen, not the scroll.
 (() => {
   const box = el("div", "pm-room");
   box.setAttribute("aria-hidden", "true");

@@ -1,19 +1,18 @@
 package provider
 
-// A rule's folders (Rule.Folders): the request's working folder, as the
-// agent states it in the request (gateway/workdir.go), is one of them or
-// under one (Cario0x on X: routing by the project being worked on).
-
 import (
 	"fmt"
+	"github.com/yetone/magpie/internal/lazyre"
 	"os"
 	"path"
 	"runtime"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
+
+// A rule's folders (Rule.Folders): the request's working folder, as the
+// agent states it in the request (gateway/workdir.go), is one of them or
+// under one (Cario0x on X: routing by the project being worked on).
 
 // foldCase: folders are told apart without case, as macOS's and
 // Windows's file systems tell them by default; tests set it.

@@ -1,6 +1,8 @@
 package provider
 
-import "bytes"
+import (
+	"bytes"
+)
 
 // Unechoed is an error body without the request it echoes: a relay that
 // puts the whole request in its error, "…; request payload: {…}" in the

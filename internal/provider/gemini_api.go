@@ -1,11 +1,10 @@
 package provider
 
 import (
+	"github.com/yetone/magpie/internal/lazyre"
 	"net/url"
 	"slices"
 	"strings"
-
-	"github.com/yetone/magpie/internal/lazyre"
 )
 
 // A custom provider can be given a Gemini API (#1346): Google's own at

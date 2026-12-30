@@ -94,7 +94,7 @@ func TestRemoteMagpieGroupNotSwapped(t *testing.T) {
 			if n := len(r.Tries); n == 0 || r.Tries[n-1].Swapped != c.swapped || r.Tries[n-1].Routed != c.routed {
 				t.Errorf("tries %+v", r.Tries)
 			}
-			rows, _, _ := usage.Ledger(usage.All, usage.Filter{})
+			rows, _, _ := usageLedger(usage.All, usage.Filter{})
 			var row *usage.Row
 			for i := range rows {
 				if rows[i].Requested == c.model || rows[i].Requested == strings.TrimPrefix(c.model, "group/") {
@@ -121,7 +121,7 @@ func TestRemoteMagpieGroupLedgerRow(t *testing.T) {
 	}
 	usage.Append(usage.Record{Time: time.Now(), Agent: "claude", Provider: "office", Model: "group/auto-deepseek-v4-1-flash",
 		Requested: "office/group/auto-deepseek-v4-1-flash", Served: "deepseek/deepseek-v4.1-flash", Input: 5, Output: 2, Status: 200})
-	rows, _, _ := usage.Ledger(usage.All, usage.Filter{})
+	rows, _, _ := usageLedger(usage.All, usage.Filter{})
 	if len(rows) != 1 || rows[0].Swapped || !rows[0].Routed {
 		t.Fatalf("rows %+v", rows)
 	}

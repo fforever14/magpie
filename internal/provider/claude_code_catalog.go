@@ -1,5 +1,19 @@
 package provider
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/filememo"
+	"io/fs"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // Claude Code 2.1.323 and later keep an account's models in a catalog of
 // their own beside .claude.json: <config dir>/cache/model-catalog/
 // <organizationUuid>-<first 12 hex of sha256(accountUuid)>-cc.json, a
@@ -10,21 +24,6 @@ package provider
 // it. The file's shape and name are read from Claude Code's own on a Mac
 // (11-14): models with id, name and runtime (max_input_tokens,
 // max_output_tokens, effort_levels, capabilities).
-
-import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
-	"io/fs"
-	"path/filepath"
-	"slices"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/filememo"
-)
 
 // claudeCatalog is what one model-catalog file says of an account's models.
 type claudeCatalog struct {

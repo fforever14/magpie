@@ -1,11 +1,10 @@
 package sessions
 
 import (
+	"github.com/yetone/magpie/internal/catalog"
 	"reflect"
 	"slices"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
 )
 
 // keptStats are the ranges statsReadAll last read, and what they were read
@@ -117,34 +116,6 @@ func keptFileOf(f file) keptFile {
 		main: f.main, readOnly: f.readOnly, st: cache[f.path]}
 }
 
-// keptFor is how files differ from those the kept ranges were read from,
-// for statsHeld.grow to bring them up to date, when that is all that does:
-// today, the aliases and the prices and names they got are still the same.
-// When it isn't, or too many files changed, what was kept is let go, to be
-// read from files as they are.
-func keptFor(files []file, today time.Time, names string, price func(string) *catalog.Price, titles func(string) string) filesChanged {
-	k := &keptStats
-	if k.ranges != nil && k.gen == cacheGeneration && k.today.Equal(today) && k.names == names && k.orca == orcaNamesGen() &&
-		answersStill(k.prices, &k.titles, k.desktop, price, titles) {
-		if c, ok := changedFiles(k.files, files); ok {
-			return c
-		}
-	}
-	k.start(files, today, names)
-	return filesChanged{}
-}
-
-// start lets go of what is kept, and keeps files for the ranges to be read
-// from them.
-func (k *statsHeld) start(files []file, today time.Time, names string) {
-	forgetKeptStats()
-	k.files, k.today, k.gen, k.names, k.orca = make([]keptFile, len(files)), today, cacheGeneration, names, orcaNamesGen()
-	for i, f := range files {
-		k.files[i] = keptFileOf(f)
-	}
-	k.ranges, k.prices, k.titles, k.desktop = map[int]keptRange{}, map[string]*catalog.Price{}, titleAnswers{}, map[string]string{}
-}
-
 // answersStill reports whether prices, names and desktop are still what
 // price, titles and Claude Desktop's names answer.
 func answersStill(prices map[string]*catalog.Price, names *titleAnswers, desktop map[string]string,
@@ -171,20 +142,6 @@ func answersStill(prices map[string]*catalog.Price, names *titleAnswers, desktop
 // days= of any other number is not kept beside them for ever.
 const keptRanges = 8
 
-// keepRange keeps st as days' Stats, letting go of a range asked is not
-// among when there are keptRanges already.
-func keepRange(days int, st Stats, asked []int) {
-	if len(keptStats.ranges) >= keptRanges {
-		for d := range keptStats.ranges {
-			if !slices.Contains(asked, d) {
-				delete(keptStats.ranges, d)
-				break
-			}
-		}
-	}
-	keptStats.ranges[days] = keptRange{st, time.Now()}
-}
-
 // desktopKnown is names without the ids that have none, as DesktopTitles
 // gives them.
 func desktopKnown(names map[string]string) map[string]string {
@@ -197,52 +154,7 @@ func desktopKnown(names map[string]string) map[string]string {
 	return out
 }
 
-// keptPrice and keptTitle answer as price and titles do, and note the
-// answer for keptFor.
-func keptPrice(price func(string) *catalog.Price) func(string) *catalog.Price {
-	return func(model string) *catalog.Price {
-		p := price(model)
-		keptStats.prices[model] = p
-		return p
-	}
-}
-
-func keptTitle(titles func(string) string) func(string) string {
-	return func(id string) string {
-		t := titles(id)
-		keptStats.titles.note(id, t)
-		return t
-	}
-}
-
-// keepDesktop notes the Claude Desktop names a range's sessions got.
-func keepDesktop(st Stats) {
-	var ids []string
-	for _, s := range st.Sessions {
-		if s.Agent == "claude-desktop" {
-			ids = append(ids, s.ID)
-		}
-	}
-	if len(ids) == 0 {
-		return
-	}
-	names := DesktopTitles(ids)
-	for _, id := range ids {
-		keptStats.desktop[id] = names[id]
-	}
-}
-
 func forgetKeptStats() {
 	keptStats.files, keptStats.from, keptStats.ranges, keptStats.native = nil, nil, nil, nil
 	keptStats.prices, keptStats.titles, keptStats.desktop = nil, titleAnswers{}, nil
-}
-
-// ForgetKeptRanges lets go of the ranges' Stats kept for the next read,
-// and what they were checked against, once no page has asked for a while.
-// The parsed files stay: a page that asks again sums them up again
-// (~0.1 s for a long history) and reads no file.
-func ForgetKeptRanges() {
-	mu.Lock()
-	defer mu.Unlock()
-	forgetKeptStats()
 }

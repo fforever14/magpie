@@ -11,7 +11,6 @@ import (
 
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // archivedOf reads every object in b back, by the call's provider.
@@ -86,7 +85,7 @@ func TestArchiveKeepsSystemOne(t *testing.T) {
 		t.Errorf("archived %+v", a)
 	}
 	n := 0
-	for _, row := range usage.Load(time.Time{}) {
+	for _, row := range usageLoad(time.Time{}) {
 		if row.Provider == "load-a" && row.Archive != "" {
 			if row.Archive != a.ID {
 				t.Errorf("usage row names %q, archived %q", row.Archive, a.ID)
@@ -125,7 +124,7 @@ func TestArchiveKeepsJevClassifier(t *testing.T) {
 		t.Errorf("archived %+v", a)
 	}
 	n := 0
-	for _, row := range usage.Load(time.Time{}) {
+	for _, row := range usageLoad(time.Time{}) {
 		if row.Provider == "ts" {
 			if row.Archive != a.ID || row.Kind != "routing" {
 				t.Errorf("Jev's row %+v, archived %q", row, a.ID)

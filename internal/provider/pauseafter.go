@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"time"
+)
+
 // A pause with an amount (IsaacInJoy on X): "from 08:30 to 17:30, 100M
 // tokens of this model, then the group's others; no limit outside those
 // hours". A pause rule (grouprule.go) with one leaves its model out only
@@ -12,13 +19,6 @@ package provider
 // reads when asked, of every call magpie sent that provider's model,
 // whichever group or agent asked. This package can't read the usage log:
 // the gateway tells what was used (AmountJudge).
-
-import (
-	"encoding/json"
-	"fmt"
-	"slices"
-	"time"
-)
 
 // PauseAfter is the amount a pause waits for.
 type PauseAfter struct {

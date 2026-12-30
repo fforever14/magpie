@@ -118,8 +118,12 @@ func TestBackupCarriesUsageHistory(t *testing.T) {
 	if len(lines) != 5 {
 		t.Fatalf("log has %d lines, want 5", len(lines))
 	}
-	if got := len(usage.Load(time.Time{})); got != 5 {
-		t.Fatalf("Load reads %d calls, want 5", got)
+	var loaded []usage.Record
+	if f := usage.VisitWhole(time.Time{}, func(r usage.Record) { loaded = append(loaded, r) }); f != nil {
+		t.Fatal(f)
+	}
+	if got := len(loaded); got != 5 {
+		t.Fatalf("the usage log reads %d calls, want 5", got)
 	}
 	hist, err := os.ReadFile(filepath.Join(filepath.Dir(provider.Path()), "quota-history.json"))
 	if err != nil || !bytes.Contains(hist, []byte("me@example.com")) {

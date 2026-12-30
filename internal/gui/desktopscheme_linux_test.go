@@ -5,14 +5,13 @@ package gui
 import (
 	"bufio"
 	"context"
+	dbus "github.com/godbus/dbus/v5"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/godbus/dbus/v5"
 )
 
 // fakePortal is xdg-desktop-portal's Settings on a private bus: Read

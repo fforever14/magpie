@@ -3,9 +3,8 @@
 package gui
 
 import (
-	"testing"
-
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"testing"
 )
 
 // #238: on Windows the frameless, translucent panel showed DWM's caption

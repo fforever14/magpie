@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // Antigravity lists Gemini Helium as gemini-4-helium; Google's Gemini API
 // names it gemini-helium. NT51014991 on X (12-21): an Antigravity CLI

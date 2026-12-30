@@ -1,6 +1,8 @@
 package usage
 
-import "testing"
+import (
+	"testing"
+)
 
 // ClinePass answers a cline-pass/ model under its virtual model config's
 // name, the version's dot written "p" (cline-pass/deepseek-v4.1-flash-1017

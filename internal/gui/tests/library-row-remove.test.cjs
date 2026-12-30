@@ -104,7 +104,7 @@ const sideways = (page) => page.evaluate(() => {
 });
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
-  test(engine + ": one MCP server, or one hook, out of the library from its row", async (t) => {
+  test(engine + ": one MCP server out of the library from its row", async (t) => {
     assert(["chromium", "webkit"].includes(engine), "BROWSER must be chromium or webkit");
     I18N = strings().I18N;
     const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || "chromium" }));
@@ -118,9 +118,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         };
         const posts = [], errors = [];
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
-        // the tab the page opens on: MCP servers, then Hooks after a reload (at
-        // 1100px the tabs are in the side bar); MCP on its servers part, not
-        // the router part it opens on
+        // the tab the page opens on: MCP servers (at 1100px the tabs are in
+        // the side bar), on its servers part, not the router part it opens on
         await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", sessionStorage.getItem("tab") || "mcp"); localStorage.setItem("magpie.mcpPart", "servers"); } catch {} });
         const page = await ctx.newPage();
         page.setDefaultTimeout(5000);
@@ -185,26 +184,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await srow("exa").count(), 1, "exa went too");
         assert.deepEqual(await sideways(page), [], "sideways on the servers");
 
-        // a hook's row, the same
-        await page.evaluate(() => sessionStorage.setItem("tab", "hooks"));
-        await page.reload();
-        await page.locator('button[data-view="library"]').click();
-        const hrow = (name) => v.locator(".lib-hook").filter({ has: page.locator(".name", { hasText: new RegExp("^" + name + "$") }) });
-        await hrow("fmt").waitFor();
-        await press(page, hrow("fmt").locator(".lib-rowacts .lib-icon.danger"));
-        await sheet.waitFor();
-        await settled(page);
-        assert.equal((await sheet.locator(".ehead b").textContent()).trim(), w("Remove the hook {name}?", { name: "fmt" }));
-        assert.deepEqual(await lines(), [
-          w("It is taken out of the library and out of {agents}.", { agents: "Claude Code, Codex" }),
-          w("Hooks your agents have that aren't in the library stay as they are, and so does one you changed in an agent's file."),
-        ]);
-        assert.deepEqual(await sideways(page), [], "sideways with the hook's sheet");
-        await sheet.locator(".bar button.primary").click();
-        await sheet.waitFor({ state: "detached" });
-        assert.deepEqual(posts.shift(), { what: "hooks/remove", body: { name: "fmt" } });
-        await hrow("fmt").waitFor({ state: "detached" });
-        assert.equal(await hrow("notify").count(), 1, "notify went too");
         assert.deepEqual(posts, []);
         assert.deepEqual(errors, []);
         await ctx.close();

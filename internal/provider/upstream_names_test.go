@@ -1,6 +1,8 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+)
 
 // A magpie's list tells another the provider serving each model
 // (magpie_by): its own provider, the one at the start of a chain of

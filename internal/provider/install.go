@@ -1,24 +1,23 @@
 package provider
 
-// Some subscriptions are used through the vendor's own CLI — Claude
-// Code, Cursor's, Grok's, Devin's — and signed in with it too. One that isn't installed is
-// installed with the vendor's own installer when its sign-in starts, as the
-// vendor's page tells a person to, rather than leaving the sign-in to fail
-// or, as Devin's did, to finish with nothing to show for it.
-
 import (
 	"bytes"
 	"context"
+	"github.com/yetone/magpie/internal/claudecode"
+	"github.com/yetone/magpie/internal/netproxy"
+	"github.com/yetone/magpie/internal/proc"
 	"os"
 	"os/exec"
 	"runtime"
 	"strings"
 	"time"
-
-	"github.com/yetone/magpie/internal/claudecode"
-	"github.com/yetone/magpie/internal/netproxy"
-	"github.com/yetone/magpie/internal/proc"
 )
+
+// Some subscriptions are used through the vendor's own CLI — Claude
+// Code, Cursor's, Grok's, Devin's — and signed in with it too. One that isn't installed is
+// installed with the vendor's own installer when its sign-in starts, as the
+// vendor's page tells a person to, rather than leaving the sign-in to fail
+// or, as Devin's did, to finish with nothing to show for it.
 
 // agentCLI is a CLI a subscription runs through: how to find it, and the
 // vendor's install one-liners for a POSIX shell and for PowerShell. native,

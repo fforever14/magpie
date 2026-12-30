@@ -1,5 +1,12 @@
 package provider
 
+import (
+	"github.com/yetone/magpie/internal/catalog"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // A relay the user added by its address may list one model once for each
 // reasoning effort it serves it at, the effort baked into the id
 // (gemini-4-argon-low, -medium, -high; elis_pina on X, after #6582), so the
@@ -34,14 +41,6 @@ package provider
 // agent's config, a routing rule or a key's allow-list naming it reaches the
 // relay under that very id, at whatever effort it is asked (SentIDAt), as
 // before the family was folded.
-
-import (
-	"slices"
-	"strings"
-	"sync"
-
-	"github.com/yetone/magpie/internal/catalog"
-)
 
 // relayEffortWords are the words after an id's last "-" that name the
 // effort a relay serves the model at, weakest first.

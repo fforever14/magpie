@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
 // A plugin's list can be narrower for a while with nothing wrong on the
 // user's side. Kiro answers its list by where the request comes from:
 // asked from China it lists no Claude model. A relist made while the
@@ -18,15 +27,6 @@ package provider
 // keeps asking for, costs no more than that. Requests that arrive while
 // a read runs wait for it rather than starting another. A provider that
 // acts only when asked (AskedOnly) is never read this way.
-
-import (
-	"context"
-	"log"
-	"slices"
-	"strings"
-	"sync"
-	"time"
-)
 
 // leftFor is how long a model a plugin's list left is remembered as one
 // a request may bring back (leftLists).
@@ -261,8 +261,6 @@ func relistMissing(ctx context.Context, id, asked string) bool {
 	}
 }
 
-// MissingReadSoonForTest lets the next read of the provider id's list
-// for a missing model come at once, as if its gap had gone by.
 func MissingReadSoonForTest(id string) {
 	missingReads.Lock()
 	if s := missingReads.of[id]; s != nil {

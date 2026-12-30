@@ -2,15 +2,14 @@ package gui
 
 import (
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"strings"
-	"testing"
-
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
 )
 
 // adminGroupsHome is a sandbox with two providers, the first with one

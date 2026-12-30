@@ -2,11 +2,10 @@ package gui
 
 import (
 	"encoding/json"
+	"github.com/yetone/magpie/internal/provider"
 	"net/http"
 	"strings"
 	"sync"
-
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // localHostsRoutes: POST /api/local-hosts {"hosts":[...]} answers

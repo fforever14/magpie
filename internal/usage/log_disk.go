@@ -6,16 +6,14 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"github.com/klauspost/compress/s2"
+	"github.com/yetone/magpie/internal/sessions"
 	"hash/crc32"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync"
 	"time"
-
-	"github.com/klauspost/compress/s2"
-
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // The log's full blocks are kept on disk between runs (log-v1.bin). A

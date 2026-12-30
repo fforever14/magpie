@@ -1,10 +1,8 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
 // Settings' search offers only the Library tabs the Library shows
-// (ManTouMT, #9384). A tab for agents none here takes (Hooks, Environment
-// variables and Subagents with only Goose, remembered in
-// magpie.libUntaken while the library loads) and one the reader hid in
-// Library's Sections are not offered: their Open went to the Library and
-// found no tab to open, leaving the reader where they were. A tab it
+// (ManTouMT, #9384). One the reader hid in Library's Sections is not
+// offered: its Open went to the Library and found no tab to open, leaving
+// the reader where they were. A tab it
 // shows is still found, and Open opens it. Every language, Chromium and
 // WebKit, in the smallest window; no backend, the API is faked here.
 const assert = require("node:assert/strict");
@@ -74,24 +72,19 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.waitForTimeout(60);
     };
 
-    // with nothing left out, Hooks is found (what the rest is measured against)
+    // with nothing left out, Memory is found (what the rest is measured against)
     await t.test("every tab shown", async () => {
       const page = await open("en");
-      await type(page, "hooks");
-      assert.deepEqual(await libRows(page), ["Hooks"]);
+      await type(page, "memory");
+      assert.deepEqual(await libRows(page), ["Memory"]);
       assert.deepEqual(page.errors, []);
       await page.context().close();
     });
 
     for (const lang of LANGS) {
       await t.test(lang, async () => {
-        const page = await open(lang, { untaken: "hooks,env,subagents", hide: "memory" });
+        const page = await open(lang, { hide: "memory" });
         const tr = (s) => page.evaluate((s) => t(s), s);
-        // no agent here takes them
-        for (const q of ["hooks", "environment variables", "subagents", await tr("Hooks")]) {
-          await type(page, q);
-          assert.deepEqual(await libRows(page), [], q);
-        }
         // hidden in Library's Sections
         await type(page, "memory");
         assert(!(await libRows(page)).includes(await tr("Memory")), "Memory is hidden");

@@ -100,24 +100,6 @@ var remoteRouteReads struct {
 	m map[string]bool
 }
 
-// RemoteAllowance is what the Remote magpie p has left for model, its id
-// there ("claude/claude-sonnet-5-5"), by the card of the provider serving
-// it there ("claude"; "relay" for "relay/strata/m" when no card of
-// relay/strata is told), as last read from p. inner is model as that
-// card counts it ("claude-sonnet-5-5"). Of several accounts there, the
-// one with the most left for the model: the other magpie's own routing
-// sends it there. ok is false when nothing is known.
-//
-// It never waits. With ask, cards older than remoteCardsFor, or none, are
-// asked for in the background (the other magpie answers from what it
-// keeps, asking no vendor), and what was read stands meanwhile: routing
-// asks only when it weighs p against another, so a request to one Remote
-// magpie alone sends it nothing more.
-func RemoteAllowance(p Provider, model string, ask bool) (a Allowance, inner string, ok bool) {
-	a, inner, _, ok = RemoteSeat(p, model, ask)
-	return a, inner, ok
-}
-
 // RemoteSeat is RemoteAllowance, with whether the account its allowance
 // is of is signed in to a free plan there: a subscription's card whose
 // plan FreePlan names free. Free quota by expiry spends it before a paid
@@ -193,4 +175,9 @@ func askRemoteForRouting(p Provider, id string) {
 		cards, err := askRemote(context.Background(), p, http.MethodGet, RemoteCardsPath, remoteWait)
 		keepRemoteCardsOf(id, gen, asked, cards, err)
 	})
+}
+
+func RemoteAllowance(p Provider, model string, ask bool) (a Allowance, inner string, ok bool) {
+	a, inner, _, ok = RemoteSeat(p, model, ask)
+	return a, inner, ok
 }

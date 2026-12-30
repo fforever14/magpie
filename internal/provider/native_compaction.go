@@ -44,21 +44,6 @@ func (p *Provider) CompactsOn(model string) bool {
 	return apis == nil && !p.NamedOnlyOn(Responses) || slices.Contains(apis, Responses)
 }
 
-// SetNativeCompaction turns a provider's native compaction on or off
-// (Provider.NativeCompaction). One whose wire can't carry it is refused
-// turning it on.
-func SetNativeCompaction(id string, on bool) error {
-	p, err := Find(id)
-	if err != nil {
-		return err
-	}
-	if on && !p.CarriesCompaction() {
-		return fmt.Errorf("%s can't carry Codex's native compaction: a Responses provider or account must support compaction, and plugins must declare it", p.Name)
-	}
-	p.NativeCompaction = on
-	return Save(*p)
-}
-
 // NativeCompactionOf says, for many model or group ids an agent's config
 // names, whether a compaction asked of it goes to its vendor as the agent
 // sent it: a model whose provider CompactsOn it, a group whose every member
@@ -77,4 +62,16 @@ func NativeCompactionOf() func(id string) bool {
 		p, model, _, ok := resolveRef(id)
 		return ok && p.CompactsOn(model)
 	}
+}
+
+func SetNativeCompaction(id string, on bool) error {
+	p, err := Find(id)
+	if err != nil {
+		return err
+	}
+	if on && !p.CarriesCompaction() {
+		return fmt.Errorf("%s can't carry Codex's native compaction: a Responses provider or account must support compaction, and plugins must declare it", p.Name)
+	}
+	p.NativeCompaction = on
+	return Save(*p)
 }

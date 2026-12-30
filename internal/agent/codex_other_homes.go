@@ -3,18 +3,17 @@ package agent
 import (
 	"bytes"
 	"encoding/json"
-	"log"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/codexcat"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/provider"
+	"log"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
 )
 
 // syncOtherCodexCatalogs refreshes existing lists in other local Codex

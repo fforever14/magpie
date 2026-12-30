@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"context"
+	"github.com/yetone/magpie/internal/settings"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -9,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/settings"
 )
 
 // jiakun_zhao on 𝕏 found page_<hash>.html and magpie_*.md files after

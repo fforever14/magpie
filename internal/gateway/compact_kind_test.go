@@ -73,7 +73,7 @@ func TestCompactionRecordedAsCompaction(t *testing.T) {
 			if u.Kind != want || u.Output != 1277 {
 				t.Fatalf("recorded as kind %q with %d output tokens, want kind %q", u.Kind, u.Output, want)
 			}
-			rows, _, _ := usage.Ledger(usage.All, usage.Filter{Purpose: usage.PurposeOf("compact")})
+			rows, _, _ := usageLedger(usage.All, usage.Filter{Purpose: usage.PurposeOf("compact")})
 			if tc.compact != (len(rows) == 1) {
 				t.Fatalf("the Compaction purpose lists %d rows", len(rows))
 			}

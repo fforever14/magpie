@@ -1,10 +1,9 @@
 package davsync
 
 import (
-	"testing"
-
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/provider"
+	"testing"
 )
 
 // Whether a Remote magpie that is this magpie is used anyway is this

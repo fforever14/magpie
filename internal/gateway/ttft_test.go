@@ -88,7 +88,7 @@ const pacedGap = 80 * time.Millisecond
 
 func lastUsage(t *testing.T) usage.Record {
 	t.Helper()
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) == 0 {
 		t.Fatal("no usage recorded")
 	}

@@ -5,7 +5,7 @@
 // sits over the tab, at the top, beside the library's list, and picking it
 // shows the market alone, its search box in sight, the long list gone. The
 // head has no Discover button of its own for them any more; the
-// Instructions tab keeps its market's button. The segment fits a narrow
+// The segment fits a narrow
 // window and browser, has no left border, and only its click moves the
 // page. In English and Chinese. No backend: the API is faked here.
 const assert = require("node:assert/strict");
@@ -47,7 +47,7 @@ function serve(lang, web) {
   };
 }
 
-const words = { en: { discover: "Discover", tabs: ["Instructions", "MCP servers", "Skills"] }, zh: { discover: "发现", tabs: ["指令", "MCP 服务器", "技能"] } };
+const words = { en: { discover: "Discover", tabs: ["Memory", "MCP servers", "Skills"] }, zh: { discover: "发现", tabs: ["记忆", "MCP 服务器", "技能"] } };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   for (const lang of ["en", "zh"]) {
@@ -118,12 +118,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           });
         }
 
-        await t.test("the Instructions tab has no Discover button, only its market's", async () => {
-          await openLibTab(view.page(), words[lang].tabs[0]);
-          await view.locator(".lib-body").first().waitFor();
-          assert.equal(await head.locator(".lib-discover:not(.lib-tomarket)").count(), 0);
-          assert.equal(await head.locator(".lib-tomarket").count(), 1);
-        });
         assert.deepEqual(errors, []);
       });
     }

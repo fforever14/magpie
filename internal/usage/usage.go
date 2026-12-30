@@ -9,9 +9,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/provider"
 	"io/fs"
 	"maps"
-	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -21,9 +22,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/provider"
 )
 
 // Record is one call.
@@ -422,32 +420,6 @@ func (r Record) IsRejected() bool { return r.Rejected || r.Provider == "" && r.S
 // answers or remembered model) reads it, since it may be a backfill of
 // calls long past and none of them were magpie's to route.
 func (r Record) IsReported() bool { return r.Source == SourceReported }
-
-// Load streams complete records from the log. Historical request bodies are
-// not retained by a global cache after the caller finishes with this snapshot.
-func Load(since time.Time) []Record {
-	mu.Lock()
-	loads++
-	f, err := os.Open(Path())
-	mu.Unlock()
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	var out []Record
-	reader := bufio.NewReaderSize(f, 64<<10)
-	for {
-		b, err := reader.ReadBytes('\n')
-		if err != nil {
-			break
-		} // an unfinished line is left for the next read
-		var r Record
-		if json.Unmarshal(b, &r) == nil && !r.IsProbe() && (since.IsZero() || !r.Time.Before(since)) {
-			out = append(out, r)
-		}
-	}
-	return out
-}
 
 // Known is an agent as its requests name it.
 type Known struct {
@@ -915,18 +887,6 @@ func (r Record) Decode() (tokens int, w int64) {
 	return DecodeOf(r.Output, r.Reasoning, r.Millis, r.TTFT, r.FirstText, r.Flow, r.FirstReasoning)
 }
 
-// FormatCredits is what t's credited calls cost in their plans' credits,
-// as their replies said (#2512): "" when none said.
-func FormatCredits(t Totals) string {
-	switch {
-	case t.Credited == 0:
-		return ""
-	case t.Credits > 0 && t.Credits < 0.01:
-		return "<0.01 credits"
-	}
-	return strconv.FormatFloat(math.Round(t.Credits*100)/100, 'f', -1, 64) + " credits"
-}
-
 // FormatCost renders an effective-price cost, kept in USD everywhere it's
 // stored, as the CLI and TUI show it: at amountUSD's own price when
 // currency isn't "cny", else converted at rate (CNY per one USD, from
@@ -993,26 +953,6 @@ func (t Totals) HitRate() (float64, bool) {
 		return 0, false
 	}
 	return float64(t.CacheRead) / float64(p), true
-}
-
-// HitPct is a hit rate (0 to 1) as a percent, whole unless rounding would
-// say 100% or 0% of a prompt not all or none cached, then to one or two
-// decimals (ZhangXiaof48473 on X); the GUI's hitPct says it the same way.
-func HitPct(h float64) string {
-	s, v := "", 0.0
-	for d := 0; d <= 2; d++ {
-		s = strconv.FormatFloat(100*h, 'f', d, 64)
-		if v, _ = strconv.ParseFloat(s, 64); h <= 0 || h >= 1 || (v > 0 && v < 100) {
-			break
-		}
-	}
-	switch {
-	case h < 1 && v >= 100:
-		s = "99.99"
-	case h > 0 && v <= 0:
-		s = "0.01"
-	}
-	return s + "%"
 }
 
 func (t *Totals) add(r Record, price *catalog.Price) { t.addFrom(Row{Record: r}, price) }
@@ -1227,24 +1167,6 @@ func Summarize(p Period) Summary {
 	return indexedSummary(p, localNow())
 }
 
-func summarize(p Period, now time.Time, recs []Record) Summary {
-	var first time.Time
-	keys := map[string]bool{}
-	for _, r := range recs {
-		if !r.IsRejected() && (first.IsZero() || r.Time.Before(first)) {
-			first = r.Time
-		}
-		if r.ProviderKeyID != "" {
-			keys[r.Provider] = true
-		}
-	}
-	return summarizeFrom(p, now, first, keys, func(fn func(Record)) {
-		for _, r := range recs {
-			fn(r)
-		}
-	})
-}
-
 func summarizeFrom(p Period, now time.Time, first time.Time, historicalKeys map[string]bool, read func(func(Record))) Summary {
 	u := newSummaryRun(p, now, first, historicalKeys)
 	hosts := newSummaryHosts()
@@ -1276,12 +1198,6 @@ type Via struct {
 	Credited int     `json:"credited,omitempty"`
 }
 
-// Vias is what the gateway sent each session's calls to since a time, by
-// agent id and the session's id ("codex|<id>"), the most calls first.
-func Vias(since time.Time) ViaIndex {
-	return cachedVias(since)
-}
-
 // LogVersion is a number for the log as it stands, which changes when a
 // call is written to it, and whether there is one: a synthetic log
 // (LogCalls), or one not read to its end, has none; no log yet is one. The Sessions page
@@ -1294,14 +1210,6 @@ func LogVersion() (uint64, bool) {
 	return s.version, s.info == nil || s.complete()
 }
 
-// A provider renamed since is listed by the id it has now (renames): the
-// Sessions tab named a renamed one by its old id (cybercaius).
-func buildVias(snapshot *logSnapshot, since time.Time, renames provider.Renames) *viaLists {
-	counted := map[string]viaAcc{}
-	countVias(snapshot.blocks, since, renames, nil, counted, keptStrings{})
-	return listedVias(&viaLists{m: map[string][]Via{}, first: map[string]time.Time{}}, counted)
-}
-
 // viaAcc is one session's lists as counted, in the order its calls first
 // named each, and when its first call was.
 type viaAcc struct {
@@ -1309,8 +1217,65 @@ type viaAcc struct {
 	first time.Time
 }
 
-// countVias counts blocks' calls into own, a session's counts begun from
-// a copy of base's: base is never written.
+// Saw notes a request from an agent arriving now.
+func Saw(agent string) { seen.Store(agent, time.Now()) }
+
+// LastSeen is when a request from the agent last reached the gateway: this
+// process's own, else the newest in the log's last stretch. Zero if none.
+func LastSeen(agent string) time.Time {
+	var last time.Time
+	if t, ok := seen.Load(agent); ok {
+		last = t.(time.Time)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	f, err := os.Open(Path())
+	if err != nil {
+		return last
+	}
+	defer f.Close()
+	const tail = 256 << 10
+	if st, err := f.Stat(); err == nil && st.Size() > tail {
+		f.Seek(st.Size()-tail, 0)
+	}
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 64<<10), 1<<20)
+	for sc.Scan() {
+		var r Record
+		if json.Unmarshal(sc.Bytes(), &r) == nil && r.Agent == agent && r.Via == "" && !r.IsProbe() && r.Time.After(last) {
+			last = r.Time
+		}
+	}
+	return last
+}
+
+func Vias(since time.Time) ViaIndex {
+	return cachedVias(since)
+}
+
+func HitPct(h float64) string {
+	s, v := "", 0.0
+	for d := 0; d <= 2; d++ {
+		s = strconv.FormatFloat(100*h, 'f', d, 64)
+		if v, _ = strconv.ParseFloat(s, 64); h <= 0 || h >= 1 || (v > 0 && v < 100) {
+			break
+		}
+	}
+	switch {
+	case h < 1 && v >= 100:
+		s = "99.99"
+	case h > 0 && v <= 0:
+		s = "0.01"
+	}
+	return s + "%"
+}
+
+func buildVias(snapshot *logSnapshot, since time.Time, renames provider.Renames) *viaLists {
+	counted := map[string]viaAcc{}
+	countVias(snapshot.blocks, since, renames, nil, counted, keptStrings{})
+	return listedVias(&viaLists{m: map[string][]Via{}, first: map[string]time.Time{}}, counted)
+}
+
 func countVias(blocks []*rowChunk, since time.Time, renames provider.Renames, base, own map[string]viaAcc, keep keptStrings) {
 	visitBlocks(blocks, since, func(r Record) {
 		if r.IsRejected() || r.IsReported() || r.Session == "" || r.Model == "" {
@@ -1349,8 +1314,6 @@ func countVias(blocks []*rowChunk, since time.Time, renames provider.Renames, ba
 	})
 }
 
-// listedVias is lists with each session counted in counted listed in
-// place of its own, the most calls first; lists itself is not written.
 func listedVias(lists *viaLists, counted map[string]viaAcc) *viaLists {
 	if len(counted) == 0 {
 		return lists
@@ -1362,36 +1325,4 @@ func listedVias(lists *viaLists, counted map[string]viaAcc) *viaLists {
 		out.m[k], out.first[k] = vs, a.first
 	}
 	return out
-}
-
-// Saw notes a request from an agent arriving now.
-func Saw(agent string) { seen.Store(agent, time.Now()) }
-
-// LastSeen is when a request from the agent last reached the gateway: this
-// process's own, else the newest in the log's last stretch. Zero if none.
-func LastSeen(agent string) time.Time {
-	var last time.Time
-	if t, ok := seen.Load(agent); ok {
-		last = t.(time.Time)
-	}
-	mu.Lock()
-	defer mu.Unlock()
-	f, err := os.Open(Path())
-	if err != nil {
-		return last
-	}
-	defer f.Close()
-	const tail = 256 << 10
-	if st, err := f.Stat(); err == nil && st.Size() > tail {
-		f.Seek(st.Size()-tail, 0)
-	}
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 64<<10), 1<<20)
-	for sc.Scan() {
-		var r Record
-		if json.Unmarshal(sc.Bytes(), &r) == nil && r.Agent == agent && r.Via == "" && !r.IsProbe() && r.Time.After(last) {
-			last = r.Time
-		}
-	}
-	return last
 }

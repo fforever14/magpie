@@ -250,39 +250,22 @@ func TestHubToolsCarryCallTimeout(t *testing.T) {
 	}
 }
 
-// An agent whose key isn't its format's is given its own: OmO's
-// requestTimeoutMs (a key it doesn't know refuses its whole mcp.json, Pi's
-// timeout too), AtomCode's timeout_ms; and dsh's goes in the plugin's
-// config.
+// DeepSeek Harness's call timeout goes in the plugin's config under its
+// own key, and is taken off when the server has none.
 func TestCallTimeoutOwnKeys(t *testing.T) {
 	h := sandbox(t)
-	write(t, filepath.Join(h, ".omo", "agent", "settings.json"), "{}")
-	holdCLI(t, h, "omo")
-	write(t, filepath.Join(h, ".atomcode", "config.toml"), "")
-	holdCLI(t, h, "atomcode")
 	patch := filepath.Join(h, ".dsh/profiles/web/cordis.patch.yml")
 	write(t, patch, "[]\n")
-	for _, id := range []string{"omo", "atomcode", "dsh"} {
-		if targetByID(id) == nil {
-			t.Fatalf("no %s in the sandbox", id)
-		}
+	if targetByID("dsh") == nil {
+		t.Fatal("no dsh in the sandbox")
 	}
 	ok(t)(SaveServer("", Server{Name: "render", Transport: "stdio", Command: "npx", Args: []string{"render-mcp"},
-		CallTimeout: 300, Agents: []string{"omo", "atomcode", "dsh"}}))
-	if e := entryOf(t, "omo", "render"); !isNumber(e["requestTimeoutMs"], 300000) || e["timeout"] != nil {
-		t.Errorf("OmO: %v", e)
-	}
-	if e := entryOf(t, "atomcode", "render"); !isNumber(e["timeout_ms"], 300000) || e["timeout"] != nil {
-		t.Errorf("AtomCode: %v", e)
-	}
+		CallTimeout: 300, Agents: []string{"dsh"}}))
 	if s := read(t, patch); !strings.Contains(s, "toolCallTimeoutMs: 300000") {
 		t.Errorf("dsh:\n%s", s)
 	}
 	ok(t)(SaveServer("render", Server{Name: "render", Transport: "stdio", Command: "npx", Args: []string{"render-mcp"},
-		Agents: []string{"omo", "atomcode", "dsh"}}))
-	if e := entryOf(t, "omo", "render"); e == nil || e["requestTimeoutMs"] != nil {
-		t.Errorf("OmO kept the timeout taken off: %v", e)
-	}
+		Agents: []string{"dsh"}}))
 	if s := read(t, patch); strings.Contains(s, "toolCallTimeoutMs") {
 		t.Errorf("dsh kept the timeout taken off:\n%s", s)
 	}
@@ -300,16 +283,10 @@ func TestCallTimeoutOwnKeys(t *testing.T) {
 // wrote on the hub's entry stays.
 func TestHubEntryOutwaitsHubList(t *testing.T) {
 	h := hubSandbox(t)
-	piDesktopHere(t, h)
-	ok(t)(SaveServer("", Server{Name: "fs", Transport: "stdio", Command: "npx", Args: []string{"-y", "fs"}, Agents: []string{"claude", "codex", "pi-desktop"}}))
+	ok(t)(SaveServer("", Server{Name: "fs", Transport: "stdio", Command: "npx", Args: []string{"-y", "fs"}, Agents: []string{"claude", "codex"}}))
 	ok(t)(SetMCPHub(true))
 	list := int(gateway.HubListWait().Seconds())
-	call := int(gateway.HubCallWait().Seconds())
 
-	pd := entryOf(t, "pi-desktop", HubEntry)
-	if pd == nil || numberOf(pd["timeoutSeconds"]) <= max(list, call) {
-		t.Fatalf("PI-Desktop's hub entry: timeoutSeconds %v, not past the hub's %ds list and %ds call waits: %v", pd["timeoutSeconds"], list, call, pd)
-	}
 	cx := entryOf(t, "codex", HubEntry)
 	if cx == nil || numberOf(cx["startup_timeout_sec"]) <= list {
 		t.Fatalf("Codex's hub entry: startup_timeout_sec %v, not past the hub's %ds list wait: %v", cx["startup_timeout_sec"], list, cx)
@@ -320,21 +297,5 @@ func TestHubEntryOutwaitsHubList(t *testing.T) {
 	if e := entryOf(t, "claude", HubEntry); e == nil || e["timeout"] != nil {
 		t.Errorf("Claude Code's hub entry: %v", e)
 	}
-
-	// a longer call timeout behind the hub still wins
-	ok(t)(SaveServer("fs", Server{Name: "fs", Transport: "stdio", Command: "npx", Args: []string{"-y", "fs"}, CallTimeout: 300, Agents: []string{"claude", "codex", "pi-desktop"}}))
-	if e := entryOf(t, "pi-desktop", HubEntry); !isNumber(e["timeoutSeconds"], 300+hubCallMargin) {
-		t.Errorf("PI-Desktop's hub entry with a 300s server: %v", e["timeoutSeconds"])
-	}
-
-	// PI-Desktop's own on the hub's entry
-	p := filepath.Join(h, ".agents", "servers", HubEntry+".json")
-	m := readPIDesktopServer(t, p)
-	m["timeoutSeconds"] = 45
-	b, _ := json.MarshalIndent(m, "", "  ")
-	write(t, p, string(b))
-	ok(t)(SaveServer("fs", Server{Name: "fs", Transport: "stdio", Command: "npx", Args: []string{"-y", "fs"}, Agents: []string{"claude", "codex", "pi-desktop"}}))
-	if e := entryOf(t, "pi-desktop", HubEntry); !isNumber(e["timeoutSeconds"], 45) {
-		t.Errorf("the user's timeoutSeconds on PI-Desktop's hub entry became %v", e["timeoutSeconds"])
-	}
+	_ = h
 }

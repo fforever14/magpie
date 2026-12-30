@@ -57,7 +57,7 @@ func TestUsageNamesAccountThatTookOver(t *testing.T) {
 	if code, body := codexAskOn(s, `{"model":"gpt-5.5","stream":true,"input":"ping"}`); code != 200 {
 		t.Fatalf("status %d: %s", code, body)
 	}
-	recs := usage.Load(time.Time{})
+	recs := usageLoad(time.Time{})
 	if len(recs) != 2 {
 		t.Fatalf("want the refusal and the answer: %+v", recs)
 	}

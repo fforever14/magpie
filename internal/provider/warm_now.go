@@ -1,15 +1,5 @@
 package provider
 
-// Warm up now (a Windows user on Discord): one account's warm-up sent at
-// once from Settings › Warm-up and check-in, whatever the warm-up settings
-// say. It is the request the scheduled warm-up sends — warmCodexLogin for
-// a ChatGPT account, Claude Code's own run (WarmClaudeVia) for a Claude
-// one — to that account alone, and what it says back is the result. An
-// agy CLI account has none: a request only to start its windows is one
-// agy's own users never send (xuanwo on X). The scheduled warm-up's file
-// is left to the scheduled one: its next look reads the window as
-// started, from its own read.
-
 import (
 	"context"
 	"errors"
@@ -19,6 +9,16 @@ import (
 	"sync"
 	"time"
 )
+
+// Warm up now (a Windows user on Discord): one account's warm-up sent at
+// once from Settings › Warm-up and check-in, whatever the warm-up settings
+// say. It is the request the scheduled warm-up sends — warmCodexLogin for
+// a ChatGPT account, Claude Code's own run (WarmClaudeVia) for a Claude
+// one — to that account alone, and what it says back is the result. An
+// agy CLI account has none: a request only to start its windows is one
+// agy's own users never send (xuanwo on X). The scheduled warm-up's file
+// is left to the scheduled one: its next look reads the window as
+// started, from its own read.
 
 // warmNowWait is how long Warm up now waits on its request, as long as
 // the scheduled warm-up gives one look.

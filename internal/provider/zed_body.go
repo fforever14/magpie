@@ -1,5 +1,10 @@
 package provider
 
+import (
+	"bytes"
+	"encoding/json"
+)
+
 // PLUGIN-SERVED (see AGENTS.md): Zed ("zed") is a deprecated built-in
 // subscription served by its plugin, @magpie-community/opencode-zed-auth,
 // once moved onto it (provider.Moved; the default for a new sign-in). A
@@ -8,11 +13,6 @@ package provider
 // accounts). A fix here alone doesn't reach those users; fix the plugin
 // (github.com/magpie-community/plugins, packages/zed) and raise the mover's
 // min in internal/provider/migrate_zed.go.
-
-import (
-	"bytes"
-	"encoding/json"
-)
 
 // Zed's cloud reads an OpenAI model's request into its own Responses types
 // (zed-industries/zed, crates/open_ai/src/responses.rs) before it goes on to

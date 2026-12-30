@@ -2,9 +2,8 @@ package agent
 
 import (
 	"fmt"
-	"slices"
-
 	"github.com/yetone/magpie/internal/edit"
+	"slices"
 )
 
 // piCompatFields are Pi's provider compatibility fields that control prompt

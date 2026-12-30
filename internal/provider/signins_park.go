@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/yetone/magpie/internal/plugin"
+	"maps"
+	"slices"
+	"time"
+)
+
 // Parked sign-ins: the ones a copy can't carry (a plugin whose refresh
 // token rotates, Stay), kept in a sync's file for the computer that has
 // them, so that one reinstalled, or replaced, gets them back without
@@ -25,16 +34,6 @@ package provider
 // What is left is a window, from the take to that next sync, where both
 // hold one token: the offer says to take a set only from a computer that
 // is gone or no longer used.
-
-import (
-	"encoding/json"
-	"fmt"
-	"maps"
-	"slices"
-	"time"
-
-	"github.com/yetone/magpie/internal/plugin"
-)
 
 // ParkedSignIns are one computer's sign-ins of Stay's kind, kept in a
 // sync's file for it (SignIns.Parked).
@@ -111,18 +110,6 @@ func ParkedNames(m map[string]json.RawMessage) []string {
 	for k := range m {
 		if n := subName(names, plugin.ProviderOf(k)); !slices.Contains(out, n) {
 			out = append(out, n)
-		}
-	}
-	slices.Sort(out)
-	return out
-}
-
-// ParkedIDs are the subscriptions (provider ids) a parked set holds.
-func ParkedIDs(m map[string]json.RawMessage) []string {
-	var out []string
-	for k := range m {
-		if id := plugin.ProviderOf(k); !slices.Contains(out, id) {
-			out = append(out, id)
 		}
 	}
 	slices.Sort(out)

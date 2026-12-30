@@ -2,10 +2,9 @@
 // jinpwng: a project with linked worktrees has "Only this checkout" on its
 // open card (#7252): a switch that posts projects/main-only {dir, on},
 // and a line saying what the other worktrees get. A project with no
-// worktree has no such switch. The Pi entries another build kept by
-// category, which magpie can't carry (#7282), are rows marked Not carried
-// with nothing to press. Chromium and WebKit, every language, at 420 and
-// 1100 with nothing wider than the window. No backend: the API is faked.
+// worktree has no such switch. Chromium and WebKit, every language, at
+// 420 and 1100 with nothing wider than the window. No backend: the API is
+// faked.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -37,9 +36,9 @@ function server(lang, posts) {
       agent("claude", "Claude Code", { projectSkills: ".claude/skills", projectMCP: ".mcp.json" }),
       agent("pi", "Pi", { projectSkills: ".agents/skills", projectMCP: ".pi/mcp.json" }),
     ],
-    instructions: { agents: [] }, servers: [], subagents: [], skills: [], foundServers: [], foundSkills: [], hooks: [], hookAgents: [], plugins: [], claudeInstalled: [{ id: "fmt@acme", on: false }],
+    instructions: { agents: [] }, servers: [], skills: [{ name: "kit", kind: "folder", description: "d", agents: ["claude"], source: `${HOME}/.magpie/library/skills/kit` }], foundServers: [], foundSkills: [],
     projects: [
-      proj(DIR, "app", { mainOnly, trees: mainOnly ? [] : [HOME + "/code/app-wt", HOME + "/code/app-fix"], pi: [{ source: "npm:pi-a", name: "pi-a", state: "on", adopted: true }], piNotCarried: [{ kind: "extension", source: "./ext/guard.ts" }] }),
+      proj(DIR, "app", { mainOnly, trees: mainOnly ? [] : [HOME + "/code/app-wt", HOME + "/code/app-fix"], skills: { "kit": ["claude"] } }),
       proj(LONE, "lone"),
     ],
   });
@@ -49,6 +48,7 @@ function server(lang, posts) {
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return route.fulfill({ json: { agents: [], profiles: [], settings: { lang, theme: "light" } } });
     if (url.pathname === "/api/library") return route.fulfill({ json: lib() });
+    if (url.pathname === "/api/memory") return route.fulfill({ json: { agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] } });
     if (url.pathname === "/api/library/projects/main-only") {
       const b = req.postDataJSON();
       posts.push(b);
@@ -97,7 +97,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const w = (key, vars) => tr(lang, key, vars);
         const posts = [];
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
-        await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "plugins"); } catch {} });
+        await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "skills"); localStorage.setItem("magpie.skillPart", "library"); } catch {} });
         const page = await ctx.newPage();
         page.setDefaultTimeout(5000);
         page.setDefaultNavigationTimeout(60000);
@@ -112,12 +112,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await main.waitFor();
         assert.equal((await main.locator("label").textContent()).trim(), w("Only this checkout"));
         assert.equal((await main.locator(".note").textContent()).trim(), w("The repository's {n} other worktrees get what this project has.", { n: 2 }));
-        // what isn't carried: a row, a tag, nothing to press
-        const left = card.locator(".lib-projpileft");
-        assert.equal(await left.count(), 1);
-        assert.equal(await left.getAttribute("data-source"), "./ext/guard.ts");
-        assert.equal((await left.locator(".lib-tag").textContent()).trim(), w("Not carried"));
-        assert.equal(await left.locator("button, .lib-switch").count(), 0);
         assert.deepEqual(await sideways(page), [], "sideways scroll at " + width);
 
         await main.locator(".lib-switch").click();

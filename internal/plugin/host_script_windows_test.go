@@ -2,11 +2,10 @@ package plugin
 
 import (
 	"bytes"
+	"github.com/yetone/magpie/internal/steady"
 	"os"
 	"syscall"
 	"testing"
-
-	"github.com/yetone/magpie/internal/steady"
 )
 
 func TestHostScriptDestinationHeld(t *testing.T) {

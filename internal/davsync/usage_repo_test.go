@@ -4,6 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yetone/magpie/internal/gitrepo"
+	"github.com/yetone/magpie/internal/gitrepo/repotest"
+	"github.com/yetone/magpie/internal/sessions"
+	"github.com/yetone/magpie/internal/usage"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -14,11 +18,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/gitrepo"
-	"github.com/yetone/magpie/internal/gitrepo/repotest"
-	"github.com/yetone/magpie/internal/sessions"
-	"github.com/yetone/magpie/internal/usage"
 )
 
 // repoDAV is a server two computers share their usage through; it counts

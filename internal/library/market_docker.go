@@ -1,9 +1,8 @@
 package library
 
 import (
-	"strings"
-
 	"github.com/yetone/magpie/internal/lazyre"
+	"strings"
 )
 
 // A registry entry's runtimeArguments for an OCI package are docker run's

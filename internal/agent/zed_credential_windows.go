@@ -2,10 +2,9 @@ package agent
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows"
 	"runtime"
 	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 // zedWindowsCredential matches CREDENTIALW. Zed's blob is UTF-8, not UTF-16.

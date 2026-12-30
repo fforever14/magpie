@@ -176,12 +176,6 @@ func check(ctx context.Context, choice string, within time.Duration) Result {
 	return r
 }
 
-// Forget drops every lookup kept (a test's cleanup).
-func Forget() {
-	mu.Lock()
-	results = map[string]Result{}
-	mu.Unlock()
-}
 
 // Again has Keep look every choice up again now (the GUI's Check again).
 func Again() {
@@ -189,6 +183,13 @@ func Again() {
 	case kick <- struct{}{}:
 	default:
 	}
+}
+
+// Forget drops every lookup kept (a test's cleanup).
+func Forget() {
+	mu.Lock()
+	results = map[string]Result{}
+	mu.Unlock()
 }
 
 func shown(choice string) string {

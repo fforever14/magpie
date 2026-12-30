@@ -1,5 +1,13 @@
 package provider
 
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+	"sync"
+)
+
 // A routing group's "Listed as" (Group.ListedAs, 煮酒 on Discord): the
 // id agents are given for it, as a model's own "Listed as" is
 // (localid.go). A group's id is lowercase (GroupSlug), so a user who
@@ -16,14 +24,6 @@ package provider
 // group's own id wins over a listed name written into the file by hand,
 // and a bare id is a provider's model before it is a listed name
 // (listedIn).
-
-import (
-	"cmp"
-	"fmt"
-	"slices"
-	"strings"
-	"sync"
-)
 
 // listedLongest is how long a listed name may be.
 const listedLongest = 100

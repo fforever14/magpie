@@ -1,5 +1,14 @@
 package library
 
+import (
+	"errors"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+)
+
 // A skill linked in from a folder the user keeps, whose source is gone
 // (@Eternalfate__ on X, #7226): "Bring in all" links a skill of the skills
 // CLI's ~/.agents/skills into the library instead of moving it, and
@@ -10,15 +19,6 @@ package library
 // `gives` reads, so no sync writes an agent a link to it. Nothing the user
 // owns is touched: only magpie's own links are taken away, and a folder
 // that can't be read is unknown, not gone.
-
-import (
-	"errors"
-	"io/fs"
-	"log"
-	"os"
-	"path/filepath"
-	"time"
-)
 
 // sourceGone is whether the library's skill by that name is a link to a
 // folder that isn't there any more, or has no SKILL.md left. A skill that

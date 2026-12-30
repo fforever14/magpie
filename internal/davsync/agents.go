@@ -1,5 +1,18 @@
 package davsync
 
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/yetone/magpie/internal/library"
+	"github.com/yetone/magpie/internal/usage"
+	"log"
+	"slices"
+	"strings"
+	"time"
+)
+
 // The agents each computer has (立夏 on Discord): with the library synced,
 // each computer puts its agents, and where each keeps its instructions,
 // MCP servers, skills and subagents (library.Mine), at
@@ -13,20 +26,6 @@ package davsync
 // goes in the library as any tick does. With the library not synced, a
 // computer takes its record off the server and lists none of the
 // others'.
-
-import (
-	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"log"
-	"slices"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/usage"
-)
 
 const agentsExt = ".magpie-agents"
 

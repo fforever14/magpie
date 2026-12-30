@@ -619,7 +619,7 @@ func TestAdvisorCallInItsRequestsSession(t *testing.T) {
 	var row usage.Record
 	deadline := time.Now().Add(10 * time.Second)
 	for row.RouteID == 0 && time.Now().Before(deadline) {
-		for _, u := range usage.Load(time.Time{}) {
+		for _, u := range usageLoad(time.Time{}) {
 			if u.RouteID == adv.ID {
 				row = u
 			}

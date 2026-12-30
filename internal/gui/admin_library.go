@@ -3,17 +3,15 @@ package gui
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/library"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"slices"
-
-	"github.com/yetone/magpie/internal/library"
-	"github.com/yetone/magpie/internal/libshare"
 )
 
 // The management API's Library routes (new_niu_ma on X): the Library's
-// instructions and skills, written from a script on another computer
+// skills, written from a script on another computer
 // without Git sync, by a key that carries Library (access.Key.Library) and
 // nothing else under AdminPath needs (gateway's admin decides who reaches
 // them). Each write is the Library page's own, so the two can't drift: the
@@ -25,8 +23,8 @@ import (
 // skills, since the page's whole view carries the MCP servers, and with
 // them their keys and headers.
 //
-// Left out on purpose: the MCP servers, plugins, hooks, subagents and the
-// rest, a skill from a folder on this computer or over SSH (git would sign
+// Left out on purpose: the MCP servers and the rest, a skill from a
+// folder on this computer or over SSH (git would sign
 // in with this computer's own key, library.RemoteSkillSource), a skill
 // installed into a project's folder, and a skill's files read or edited
 // one by one.
@@ -49,51 +47,6 @@ func adminSkills(res *library.Result) (adminSkillsJSON, error) {
 		out.Skills, out.AutoUpdateSkills = v.Skills, v.AutoUpdateSkills
 	}
 	return out, err
-}
-
-// adminInstructions is what instructions/save takes: the page's own save,
-// but for a set linked to a file, which is added in magpie.
-type adminInstructions struct {
-	Shared   *string            `json:"shared"`
-	Agents   []string           `json:"agents"`
-	Extra    map[string]*string `json:"extra"`
-	Rewrite  []string           `json:"rewrite"`
-	Texts    map[string]*string `json:"texts"`
-	Activate string             `json:"activate"`
-	Create   *struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-		File string `json:"file"` // refused
-	} `json:"create"`
-	Rename *struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-	} `json:"rename"`
-	Remove    string                        `json:"remove"`
-	On        map[string]bool               `json:"setsOn"`
-	SetAgents map[string][]string           `json:"setAgents"`
-	Join      map[string]string             `json:"join"`
-	SubTexts  map[string]map[string]*string `json:"subTexts"`
-	SubLock   *library.SubLockChange        `json:"subLock"`
-	SubAdd    *library.SubChange            `json:"subAdd"`
-	SubMove   *library.SubChange            `json:"subMove"`
-	SubRemove *library.SubChange            `json:"subRemove"`
-	SubOrder  *library.SubOrderChange       `json:"subOrder"`
-}
-
-func (in adminInstructions) change() library.InstructionsChange {
-	c := library.InstructionsChange{
-		Shared: in.Shared, Agents: in.Agents, Extra: in.Extra, Rewrite: in.Rewrite,
-		Texts: in.Texts, Activate: in.Activate, Remove: in.Remove, On: in.On, SetAgents: in.SetAgents, Join: in.Join,
-		SubTexts: in.SubTexts, SubLock: in.SubLock, SubAdd: in.SubAdd, SubMove: in.SubMove, SubRemove: in.SubRemove, SubOrder: in.SubOrder,
-	}
-	if x := in.Create; x != nil {
-		c.Create = &library.InstrSet{ID: x.ID, Name: x.Name, File: x.File}
-	}
-	if x := in.Rename; x != nil {
-		c.Rename = &library.InstrSet{ID: x.ID, Name: x.Name}
-	}
-	return c
 }
 
 // adminSkill is what the skills actions take, passed on to the page's
@@ -139,41 +92,6 @@ func adminLibraryRoutes(mux *http.ServeMux, app http.Handler) {
 		r2.ContentLength = int64(len(body))
 		app.ServeHTTP(w, r2)
 	}
-	mux.HandleFunc("GET /library/instructions", func(w http.ResponseWriter, r *http.Request) {
-		v, err := instructionsViewOf(nil, library.ReadInstructionsAPI)
-		if err != nil {
-			adminError(w, http.StatusInternalServerError, err.Error())
-			return
-		}
-		writeJSON(w, v)
-	})
-	// the page's save, which answers with the instructions alone
-	mux.HandleFunc("POST /library/instructions/save", func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(r.Body)
-		if err != nil {
-			adminError(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		var in adminInstructions
-		if err := json.Unmarshal(body, &in); err != nil {
-			adminError(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		res, err := library.SaveInstructionsAPI(in.change())
-		if err != nil {
-			fail(w, err)
-			return
-		}
-		if in.Remove != "" {
-			shareNote(libshare.Forget(libshare.Instructions, []string{in.Remove}))
-		}
-		v, err := instructionsViewOf(res, library.ReadInstructionsAPI)
-		if err != nil {
-			adminError(w, http.StatusInternalServerError, err.Error())
-			return
-		}
-		writeJSON(w, v)
-	})
 	mux.HandleFunc("GET /library/skills", func(w http.ResponseWriter, r *http.Request) {
 		v, err := adminSkills(nil)
 		if err != nil {

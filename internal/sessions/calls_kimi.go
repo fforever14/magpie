@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"github.com/yetone/magpie/internal/appdir"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
-
-	"github.com/yetone/magpie/internal/appdir"
 )
 
 // Kimi Code's calls (#1607, infinitr0us: its direct calls to api.kimi.com

@@ -1,5 +1,14 @@
 package provider
 
+import (
+	"context"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/probelog"
+	"log"
+	"strings"
+	"time"
+)
+
 // A signed-in account's model list is fetched once by FetchNew, when magpie
 // has none for it yet, and after that only when Refresh is pressed. A model
 // the vendor adds to the plan later never reached a magpie left running, nor
@@ -17,16 +26,6 @@ package provider
 // 400 "is a decisions model … Use the /api/alpha/decisions endpoint
 // instead" (coeo91 on Discord, 11-26). The same loop fetches that list
 // again once it is decideListAge old.
-
-import (
-	"context"
-	"log"
-	"strings"
-	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/probelog"
-)
 
 // accountRelistEvery is how often the gateway's magpie looks for an
 // account's list that is due; accountRelistFirst is how long after it

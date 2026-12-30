@@ -1,5 +1,16 @@
 package agent
 
+import (
+	"errors"
+	"fmt"
+	toml "github.com/pelletier/go-toml/v2"
+	"github.com/yetone/magpie/internal/edit"
+	"io/fs"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 // Codex's status line, magpie's (lyj1115 on X: the current account's quota,
 // or the relay's balance, under Codex's chat box, off unless turned on).
 // Codex's TUI, from 0.171.0-alpha.12, draws its footer from a status line
@@ -19,19 +30,6 @@ package agent
 // complaint and draws nothing. The desktop app has no such footer, and is
 // not reached into (cockpit-tools drives it through its debug port).
 // Only on this computer, as Claude Code's switch.
-
-import (
-	"errors"
-	"fmt"
-	"io/fs"
-	"path/filepath"
-	"slices"
-	"strings"
-
-	"github.com/pelletier/go-toml/v2"
-
-	"github.com/yetone/magpie/internal/edit"
-)
 
 const (
 	// the names config.toml has for magpie's server and its tool;

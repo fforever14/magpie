@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"embed"
 	"fmt"
+	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/sessions"
 	"io"
 	"io/fs"
 	"os"
@@ -11,9 +13,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/yetone/magpie/internal/catalog"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // A started magpie reads the session files' chunks from the file the last

@@ -4,6 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/sessions"
+	_ "github.com/yetone/magpie/internal/sqlitedb"
 	"math"
 	"net/url"
 	"os"
@@ -12,11 +15,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	_ "github.com/yetone/magpie/internal/sqlitedb"
-
-	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 )
 
 // CC Switch's tables as its schema makes them (cc-switch
