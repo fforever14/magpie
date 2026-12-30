@@ -7,7 +7,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
 )
 
 // busyThenAnswers holds its first request for hold and answers it 503, as

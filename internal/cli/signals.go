@@ -178,4 +178,3 @@ func leaveSignals() {
 
 // interrupts counts the commands ending themselves on Ctrl+C.
 var interrupts atomic.Int32
-

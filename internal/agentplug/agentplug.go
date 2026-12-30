@@ -390,7 +390,6 @@ func List() ([]*Agent, map[string]string) {
 	return s.list, s.errs
 }
 
-
 func current() *set {
 	s := cur.Load()
 	now := time.Now().UnixNano()

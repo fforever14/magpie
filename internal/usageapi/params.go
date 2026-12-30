@@ -25,7 +25,6 @@ type ParamError struct {
 	Message string
 }
 
-
 // periodHelp says the periods a read takes.
 const periodHelp = "today, 7d, 30d, all, days picked as YYYY-MM-DD..YYYY-MM-DD (either end may name its minute, YYYY-MM-DDTHH:MM), or a rolling window ending now as last:<duration> (last:24h, last:90m)"
 

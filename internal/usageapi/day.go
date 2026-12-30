@@ -92,7 +92,6 @@ type Day struct {
 	Days []DayCount `json:"days"`
 }
 
-
 // SpanAll as SpanOf's from is every day there is a call for, up to date.
 const SpanAll = "all"
 

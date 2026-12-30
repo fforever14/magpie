@@ -217,7 +217,6 @@ func proxyLink(key string) string {
 	return ""
 }
 
-
 // openInBrowser opens url in the user's browser, printing it beside, to
 // open by hand when this fails (#2043).
 var openInBrowser = func(url string) {

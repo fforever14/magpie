@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
 )
 
 // anthCacheStart reports the writes billed for one Anthropic round.

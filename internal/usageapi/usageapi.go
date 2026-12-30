@@ -93,7 +93,6 @@ type Usage struct {
 	Providers []Group `json:"providers"`
 }
 
-
 // StateWhere is State of the calls f keeps (usage.SummarizeWhere): the
 // gateway's summary of one agent's calls with one key, say (#10921).
 func StateWhere(p usage.Period, f usage.Filter) Usage { return stateOf(usage.SummarizeWhere(p, f)) }
@@ -101,7 +100,6 @@ func StateWhere(p usage.Period, f usage.Filter) Usage { return stateOf(usage.Sum
 // PageSessions is how many sessions Page lists: the Usage page draws none of
 // them, and SessionCount says how many there are.
 const PageSessions = 100
-
 
 // PageIn is Page with the period's days and the chart's hours in zone, the
 // reader's (ZoneOf); nil is this computer's.

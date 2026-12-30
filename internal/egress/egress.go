@@ -176,7 +176,6 @@ func check(ctx context.Context, choice string, within time.Duration) Result {
 	return r
 }
 
-
 // Again has Keep look every choice up again now (the GUI's Check again).
 func Again() {
 	select {
