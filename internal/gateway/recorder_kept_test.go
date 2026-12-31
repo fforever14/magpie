@@ -52,7 +52,12 @@ func TestEndlessSideReplyIsGivenUpOn(t *testing.T) {
 			if code != c.code || !strings.Contains(body, c.want) {
 				t.Errorf("answered %d %.300s", code, body)
 			}
-			rows := usage.Load(time.Time{})
+			var rows []usage.Record
+			usage.Visit(time.Time{}, func(r usage.Record) {
+				if !r.IsProbe() {
+					rows = append(rows, r)
+				}
+			})
 			if len(rows) != 1 || !strings.Contains(rows[0].Error, "more than magpie holds") {
 				t.Errorf("the usage rows: %+v", rows)
 			}
