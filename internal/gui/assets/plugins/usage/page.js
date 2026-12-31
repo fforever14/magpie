@@ -5115,7 +5115,7 @@ function renderLedger() {
     wrap.classList.add("none");
     const filtered = ledPurpose || ledDay || ledRoute || ledAgent || ledProvider || ledAccount || ledComputer || ledCallerKey || ledModel || ledVia || ledFailed || ledRetried || ledQuery.trim();
     const none = noCallsIn(period);
-    wrap.replaceChildren(el("div", "led-none", untold ? ledUntold(untold) : l.unread ? logUnread(l.unread) : filtered ? t("No requests match these filters.") : t(none, { n: periodHours(period) })));
+    wrap.replaceChildren(el("div", "led-none", l.unread ? logUnread(l.unread) : filtered ? t("No requests match these filters.") : t(none, { n: periodHours(period) })));
     if (!filtered && !l.unread) readsNote(wrap.firstChild);
     ledFit();
     ledHScroll();
