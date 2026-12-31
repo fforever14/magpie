@@ -233,7 +233,7 @@ func TestAnMCPServersLongRefusalIsCut(t *testing.T) {
 		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"no: %s"}}`, m.ID, long)
 	}))
 	defer up.Close()
-	h := CheckServer(t.Context(), &Server{Name: "long", Transport: "http", URL: up.URL})
+	h := checkServer(t.Context(), &Server{Name: "long", Transport: "http", URL: up.URL}, nil)
 	if h.State != "error" || !strings.Contains(h.Detail, "no: é") {
 		t.Fatalf("the check says %s, %s, %.80q", h.State, h.Why, h.Detail)
 	}
