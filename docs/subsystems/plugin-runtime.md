@@ -553,8 +553,7 @@ remembering its layer (`Source`):
   (`magpie plugin preset essentials|all`). Off is refused while the plugin
   is in use, but for an `Optional` one, whose `Leave` runs before the row is
   written: a plugins.yml that can't be read, or a `Leave` that fails, leaves
-  it installed. On also brings back the pages it adds that *Features to show*
-  had left out (`gui.ShowBuiltinPages`).
+  it installed.
 - **The window**: see [GUI app shell](gui-shell.md), "Built-in plugins".
 - **The gateway**: the process serving it runs `pluginrt.KeepFresh` (every
   2s), which refreshes when plugins.yml, settings.json or providers.json

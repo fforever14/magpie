@@ -5,7 +5,7 @@
 // .nav-pic for <span class="mask">. A second loadPluginPages() then matched
 // that .mask span with b.querySelector("span") and wrote the title into it,
 // leaving the real label span stale and doubling the button's textContent.
-// Sibling nav label readers (renderCrumb, navSubs, navpages.js, usefor.js,
+// Sibling nav label readers (renderCrumb, navSubs, navpages.js,
 // phonetabs.js) also hit .mask before the direct label span.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");

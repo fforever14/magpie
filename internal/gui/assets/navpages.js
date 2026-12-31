@@ -4,14 +4,11 @@
 // (navMine in app.js reads it), and the order they go in (chet030714 on
 // X: Routing, Providers and Agents first in a phone's tab bar, the rest
 // under More), kept in magpie.navOrder (navorder.js).
-// A page the picks of what the user does with magpie leave out (usefor.js)
-// is unticked here too, and ticking it brings it back.
 // A row is dragged to its place, or moved with Alt+↑/↓; Providers is
 // always shown. app.js imports this when Settings draws, so it weighs
 // nothing on the core.
 import "./navorder.js";
 import "./guideback.js";
-import "./usefor.js"; // the row over these, drawn with them
 const navPagesOf = (nav) => [...nav.querySelectorAll(":scope > button[data-view]")]
   .filter((b) => !gatewayHides(b.dataset.view) && !featureHides(b))
   .map((b) => ({ v: b.dataset.view, name: (b.querySelector(":scope > span[data-t]") || b.querySelector(":scope > span"))?.textContent || b.textContent.trim(), plugin: "pluginPage" in b.dataset }));
@@ -28,8 +25,8 @@ function navPagesSave(k, list) {
   window.renderNavPages();
 }
 
-// left out, by the reader here or by the picks
-const navPageOut = (v) => navMine().includes(v) || useForOff.has(v);
+// left out, by the reader here
+const navPageOut = (v) => navMine().includes(v);
 
 const words = (name) => { const w = el("span", "pm-words"); w.append(el("span", "pm-name page-name", name)); return w; };
 
@@ -74,11 +71,10 @@ function navPagesMenu(anchor) {
     }
     r.onclick = () => {
       if (r.dataset.dragged || p.v === "providers") return;
-      const h = navMine(), kept = !on && useForOff.has(p.v) && self.useForKeep([p.v]);
+      const h = navMine();
       navPagesSave("Hidden", on ? [...h, p.v] : h.filter((x) => x !== p.v));
       draw();
       focus(p.v);
-      kept && kept.catch((err) => { statusErr(err); if (list.isConnected) { draw(); focus(p.v); } });
     };
     hoverFocus(r);
     // a plugin's page keeps its place in the Plugins group (pluginpages.js)
@@ -115,8 +111,6 @@ function navPagesMenu(anchor) {
 
 window.renderNavPages = function () {
   window.guideBack(); // Get started, beside these (guideback.js)
-  // what the user does with magpie, over these (usefor.js)
-  window.useForRowDraw(); // not useForRow: that is the row's own id
   window.panelArtBack?.(); // the panel's artifacts, by the tray's options (plugins/library/panelart.js)
   const row = $("#navPagesRow"), nav = $("#nav");
   if (!row) return;

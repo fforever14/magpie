@@ -85,11 +85,6 @@ const gatewayHides = (v) => gatewayMode && gatewayWhy !== "no-agents" && GATEWAY
 // boot.js says which before paint, applyFeatures after. data-feature-off is
 // there only while off: where a page says what went (bigbenniu).
 let featuresOff = new Set(window.bootPrefs?.featuresOff || []);
-// What the user does with magpie (usefor.go): the pages their picks leave
-// out of the window and the panel's tabs, by the server's word (boot.js,
-// then /api/settings); usefor.js redraws on a change, and draws the rest
-let useForOff = new Set(window.bootPrefs?.useForHidden || []);
-const USEFOR_TABS = { art: "artifacts", stats: "usage", routing: "routing" };
 const featureSel = () => [...featuresOff].map((id) => `[data-feature~="${id}"]`).join(",");
 const featureHides = (n) => { const sel = featureSel(); return !!sel && !!n?.closest(sel); };
 function featureStyle() {
@@ -2037,9 +2032,8 @@ function guideCard(g) {
   card.append(head);
   const list = el("ol", "guide-steps");
 
-  // 1: a model source; a subscription first when that is what the user
-  // came for (usefor.js)
-  const [title, say] = self.useForSource?.() || ["Add a model source", "A subscription you already pay for, a provider, or an API key"];
+  // 1: a model source
+  const [title, say] = ["Add a model source", "A subscription you already pay for, a provider, or an API key"];
   const one = guideStep(1, g.source, t(title), g.source ? t("{n} models ready to use", { n: state.served || 0 }) : t(say));
   one.li.dataset.step = "source";
   if (!g.source) {
@@ -2079,12 +2073,7 @@ function guideCard(g) {
   if (!g.agent) magpie.call("gateway", "guide", two.body, found.length > 0);
   list.append(two.li);
 
-  // 3, optional: a routing group of the user's own models, unless the
-  // picks left routing out; then the steps the picks add (usefor.js)
-  if (self.useForSteps?.(list, 3, true)) {
-    card.append(list);
-    return card;
-  }
+  // 3, optional: a routing group of the user's own models
   const three = guideStep(3, g.routing, t("Set up routing (optional)"),
     g.routing ? g.own.map((x) => x.name || x.id).join(", ") : t("A routing group sends each request to the right model, and to the next one when a model fails"));
   three.li.dataset.step = "routing";
@@ -2107,7 +2096,6 @@ function guideCard(g) {
     self.guideOffer?.(acts, three.body);
   }
   list.append(three.li);
-  self.useForSteps?.(list, 4);
   card.append(list);
   return card;
 }
@@ -4564,9 +4552,6 @@ async function load(again) {
   if (state?.configBlocked && !configBlockedAsked && $("#modal").hidden) configBlockedAsk(state.configBlocked);
   recoveredOnce();
   netfsOnce();
-  // what the user does with magpie: picks changed in another window, the
-  // question, the pages left out (usefor.js)
-  if (!gatewayMode || useForOff.size) import("./usefor.js").then(() => self.useForLoad?.(again), () => {});
 }
 
 // recoveredOnce tells, once each, of a file of magpie's own a crash left
@@ -16458,7 +16443,7 @@ function setPanelTab(tab) {
   // no usage to show, no tab for it (nor for profiles: they open from the
   // foot), nor for a page a built-in plugin switched off (Routing)
   const b = tabs.querySelector(`[data-ptab="${tab}"]`);
-  if (!b || b.hidden || featureHides(b) || useForOff.has(USEFOR_TABS[tab])) tab = "agents";
+  if (!b || b.hidden || featureHides(b)) tab = "agents";
   closeProfiles();
   if (tab !== "usage") panelPeek = "";
   panelTab = tab;
@@ -16601,7 +16586,6 @@ if (mode === "panel") {
   tabs.setAttribute("role", "tablist");
   for (const b of tabs.querySelectorAll("button")) {
     b.setAttribute("role", "tab");
-    b.classList.toggle("uf-off", useForOff.has(USEFOR_TABS[b.dataset.ptab]));
     // Allowances picked is the reader opening them (#1588)
     b.onclick = () => { setPanelTab(b.dataset.ptab); if (panelTab === "usage") quotasOpened(); };
   }
@@ -18962,7 +18946,6 @@ async function loadSettings(values) {
   // the state's copy too, which the other pages draw from (#1433)
   prefs = state.settings = s;
   applyFeatures(s.builtins);
-  setHold(import("./usefor.js").then(() => self.useForSet(s), () => {}));
   // the WebDAV setup can have been changed from outside the window (magpie
   // webdav at the terminal): the page's copy of it is dropped, so the page
   // is drawn from a fresh read. Coming back to the window is safe with a
@@ -19233,7 +19216,7 @@ function setPreload() {
   setHolds = [];
   let map = {};
   try { if (HTMLScriptElement.supports?.("importmap")) map = JSON.parse($('script[type="importmap"]')?.textContent || "{}").imports || {}; } catch {}
-  for (const n of "usefor appearance gatewaymodepref instancename navpages navorder guideback panelkey generalmore loginallow autoresetown acctfind warmnow checkinnow plugincheckins currencyprefs timezone alerts bark agentcompact proxies pluginproxy githubtoken visionpref videogen pipecheck replymodel riskmark egress fallbackall keepheld disabledmodels translatemodel masktry accountdiscovery skillcheckpref passkeys ramuse clirow autobackup".split(" "))
+  for (const n of "appearance gatewaymodepref instancename navpages navorder guideback panelkey generalmore loginallow autoresetown acctfind warmnow checkinnow plugincheckins currencyprefs timezone alerts bark agentcompact proxies pluginproxy githubtoken visionpref videogen pipecheck replymodel riskmark egress fallbackall keepheld disabledmodels translatemodel masktry accountdiscovery skillcheckpref passkeys ramuse clirow autobackup".split(" "))
     document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", fetchPriority: "low", href: new URL(map[`./${n}.js`] || `./${n}.js`, location.href).href }));
 }
 async function setShow() {
@@ -21470,7 +21453,7 @@ function navHides() {
   if (mode !== "window") return;
   // the reader's own order (navorder.js), imported only once there is one
   window.navArrange ? navArrange() : navList("Order").length && import("./navorder.js").then(navHides, () => {});
-  for (const b of $("#nav").querySelectorAll("button[data-view]")) b.hidden = gatewayHides(b.dataset.view) || featureHides(b) || navMine().includes(b.dataset.view) || useForOff.has(b.dataset.view);
+  for (const b of $("#nav").querySelectorAll("button[data-view]")) b.hidden = gatewayHides(b.dataset.view) || featureHides(b) || navMine().includes(b.dataset.view);
   // the header is fitted to the tabs left, which may have room in the middle
   // again (煮酒 on Discord), and the thumb goes where the page's tab now is
   if (!sideNav()) { fitTop(); slide($("#nav"), "nav"); }
@@ -21480,8 +21463,6 @@ function applyFeatures(list) {
   for (const f of list) if (f.schema) magpie.configure(f.id, f.config);
   const off = new Set(list.filter((f) => !f.on).map((f) => f.id));
   if (off.size === featuresOff.size && [...off].every((id) => featuresOff.has(id))) return;
-  // the pages of what comes on (usefor.js)
-  self.useForCame?.(list);
   featuresOff = off;
   featureStyle();
   if (mode === "panel" && panelTab !== "agents") setPanelTab(panelTab); // its tab may be gone

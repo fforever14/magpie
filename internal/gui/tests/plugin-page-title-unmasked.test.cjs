@@ -4,9 +4,9 @@
 // "Light Decision 决策配置", read as stand-in letters in the sidebar and the
 // top bar). A page is named by its plugin or by magpie: its tab, the
 // header, the screen reader's heading, its frame's tooltip, Settings'
-// Sidebar pages, More features and Finder all say it, while the same word
-// is hidden where it is the account's, the provider named in the header
-// among them. From ggbdpq's test. Chromium and WebKit, English and Chinese.
+// Sidebar pages and Finder all say it, while the same word is hidden where
+// it is the account's, the provider named in the header among them. From
+// ggbdpq's test. Chromium and WebKit, English and Chinese.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -18,10 +18,9 @@ const assets = process.env.MAGPIE_ASSETS || path.resolve(__dirname, "../assets")
 const TITLE = "Light Decision 决策配置", ACCOUNT = "Light", PAGE = "light-decision";
 const USAGE = { en: "Usage", zh: "用量" };
 
-function serve(lang, off) {
+function serve(lang) {
   const settings = {
     lang, theme: "light", version: "0.1.400", gateway: "http://127.0.0.1:3425", visionModels: [], imageGenModels: [], lanURLs: [],
-    useFor: ["own"], useForChosen: true, useForShown: [], useForHidden: off, useForBack: [],
   };
   // a second account called what a built-in page is
   const logins = [{ user: ACCOUNT, active: true, on: true }, { user: USAGE[lang], on: true }];
@@ -35,7 +34,7 @@ function serve(lang, off) {
   return async (route) => {
     const url = new URL(route.request().url());
     const json = (data) => route.fulfill({ json: data });
-    if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:true,useForHidden:${JSON.stringify(off)},useForBack:[]};` });
+    if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:true};` });
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings });
     if (url.pathname === "/api/settings") return json(settings);
@@ -58,7 +57,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     test(`${engine} ${lang}: Hide accounts leaves what a page is called in sight`, async (t) => {
       const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
       t.after(() => browser.close());
-      const open = async (view, off = []) => {
+      const open = async (view) => {
         const context = await browser.newContext({ viewport: { width: 1100, height: 760 }, reducedMotion: "reduce" });
         await context.addInitScript(() => { try { localStorage.setItem("magpie.maskEmails", "1"); localStorage.setItem("magpie.navLayout", "side"); } catch {} });
         const page = await context.newPage();
@@ -66,7 +65,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         page.setDefaultNavigationTimeout(60000);
         page.errors = [];
         page.on("pageerror", (e) => page.errors.push(e.message));
-        await page.route("**/*", serve(lang, off));
+        await page.route("**/*", serve(lang));
         await page.goto("http://magpie.test/?view=" + view);
         await page.locator(`#nav button[data-view="${PAGE}"]`).waitFor();
         // the names to hide are read: the same word elsewhere on this page is hidden
@@ -83,17 +82,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       const said = (page, sel) => page.locator(sel).first().evaluate((e) => ({ text: e.textContent.trim(), hidden: [...e.querySelectorAll(".pii")].map((x) => x.dataset.raw) }));
       const whole = async (page, sel, text) => assert.deepEqual(await said(page, sel), { text, hidden: [] }, sel);
 
-      let page = await open(PAGE, ["usage"]);
+      let page = await open(PAGE);
       const tab = `#nav button[data-view="${PAGE}"]`;
       await whole(page, tab, TITLE);
       await whole(page, "#crumb b", TITLE);
       await whole(page, "#pageTitle", TITLE);
       await page.locator("iframe.plugin-frame").waitFor({ state: "attached" });
       assert.equal(await page.locator("iframe.plugin-frame").getAttribute("title"), TITLE);
-
-      // More features names the pages left out, one of them as an account is
-      await page.locator(".uf-more-h").click();
-      await whole(page, '.uf-more-row[data-view="usage"] .uf-more-n', USAGE[lang]);
 
       // the account and the provider are still hidden, in the header too
       await page.locator('#nav button[data-view="providers"]').click();

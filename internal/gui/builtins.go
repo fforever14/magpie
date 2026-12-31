@@ -7,7 +7,6 @@ import (
 	"github.com/yetone/magpie/internal/pluginrt"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
-	"log"
 	"net/http"
 )
 
@@ -54,9 +53,6 @@ type builtinJSON struct {
 	SetAt string `json:"setAt,omitempty"`
 	Page  string `json:"page,omitempty"`
 	Opens string `json:"opens,omitempty"`
-	// Pages are the pages "Features to show" can leave out that come back
-	// as it is turned on (usefor.go), so the window needn't wait to be told
-	Pages []string `json:"pages,omitempty"`
 	// Schema is its settings' (pluginrt/schema.go), which the page draws
 	// a form of; Config their values now
 	Schema *pluginrt.Schema `json:"schema,omitempty"`
@@ -89,7 +85,7 @@ func builtinsState() []builtinJSON {
 	for _, m := range pluginrt.Registered() {
 		c, s := byID[m.ID], st[m.ID]
 		j := builtinJSON{ID: m.ID, Name: m.Name, Sub: m.Sub, On: s.State == pluginrt.Active, Chosen: c.Chosen, Source: c.Source, State: s.State, Why: s.Why, InUse: c.InUse, Parts: s.Parts, Schema: m.Schema(), Config: c.Config}
-		j.Optional, j.About, j.SetAt, j.Opens, j.Pages = m.Optional, m.About, m.SetAt, m.Opens, builtinPages(m)
+		j.Optional, j.About, j.SetAt, j.Opens = m.Optional, m.About, m.SetAt, m.Opens
 		for _, p := range m.Parts {
 			// the first page is where its settings are (the Library's
 			// second is Artifacts)
@@ -201,12 +197,6 @@ func builtinRoutes(mux *http.ServeMux) {
 				// what removing it switched off is off before the page is
 				// told: Skydive's shortcut, its window and a session
 				settingsFollowed.look()
-			}
-			if err == nil && *in.On {
-				// the switch is on whatever becomes of its page
-				if e := ShowBuiltinPages(in.ID); e != nil {
-					log.Printf("%s is on, its page not brought back: %v", in.ID, e)
-				}
 			}
 		} else {
 			err = pluginrt.SetConfig(in.ID, in.Config)
