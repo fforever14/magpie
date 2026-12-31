@@ -155,11 +155,9 @@ func decodedShape(body []byte) (*codexTurnShape, bool) {
 		case "input", "client_metadata", "stream_options", "max_output_tokens":
 			continue
 		}
-		var b bytes.Buffer
-		if json.Compact(&b, v) != nil {
-			return nil, false
-		}
-		s.fields[k] = sha256.Sum256(b.Bytes())
+		var b []byte
+		b = appendCompactJSON(b, v, false)
+		s.fields[k] = sha256.Sum256(b)
 	}
 	for i, raw := range input {
 		m, ok := decodedItem(raw)
